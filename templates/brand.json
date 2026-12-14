@@ -1,0 +1,22 @@
+{
+  "colors": {
+    "background": "#0f1328",
+    "text": "#ffffff",
+    "up": "#5fe0b4",
+    "down": "#ff7b7b",
+    "highlight": "#ffd84d"
+  },
+  "fonts": { "headline": "Montserrat", "body": "Inter" },
+  "frame": { "width": 1080, "height": 1920 },
+  "safe_zone": { "top_percent": 8, "bottom_percent": 20 },
+  "captions": {
+    "position": "middle_third",
+    "max_words_on_screen": 3,
+    "highlight_spoken_word": true
+  },
+  "motion": {
+    "transition_seconds": 0.2,
+    "max_seconds_between_visual_changes": 3,
+    "static_image_zoom": "100% to 108%"
+  }
+}
