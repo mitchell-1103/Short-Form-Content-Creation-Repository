@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# MO Adding
+.env
+credentials*.json
+client_secret*.json
+token*.json
+output/
+assets/
+templates/references/
+node_modules/
+*.mp4
+*.mov
