@@ -1,0 +1,281 @@
+"""Tests for pipeline/editor.py. Offline: made-up (--demo) prices, silent
+narration with hand-made word timings. Run: python -m pytest pipeline/tests"""
+
+import json
+import sys
+import wave
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import editor as ed  # noqa: E402
+
+TODAY = __import__("datetime").date(2026, 12, 14)
+
+
+# --- text helpers ------------------------------------------------------------
+
+def test_written_tokens_keep_script_numbers_with_spoken_timing():
+    text = "It closed at $210.15 today."
+    spoken = "It closed at 210 dollars and 15 cents today.".split()
+    words = [{"word": w, "start": i * 0.2, "end": i * 0.2 + 0.15} for i, w in enumerate(spoken)]
+    toks = ed.written_tokens(text, words)
+    assert [t.text for t in toks] == ["It", "closed", "at", "$210.15", "today."]
+    money = toks[3]
+    assert money.start == words[3]["start"] and money.end == words[7]["end"]
+
+
+def test_written_tokens_fall_back_to_spoken_words():
+    words = [{"word": "hello", "start": 0, "end": 0.2}]
+    assert [t.text for t in ed.written_tokens("two words", words)] == ["hello"]
+
+
+@pytest.mark.parametrize("raw, shown", [
+    ("today,", "today"), ("9.4%.", "9.4%"), ("$210.15.", "$210.15"), ("why?", "why?"), ("10th.", "10th"),
+])
+def test_display(raw, shown):
+    assert ed.display(raw) == shown
+
+
+def test_number_values_skip_dates():
+    assert ed.number_values("On Dec 10 it fell -6.12%") == [(6.12, 2)]
+    assert ed.number_values("$1,200.50 and 3.5B") == [(1200.5, 2), (3.5, 1)]
+
+
+def test_untraced_numbers():
+    known = [210.15, 9.40249, 6.12]
+    assert ed.untraced_numbers(["$210.15", "-9.4%", "-9.40%", "GTA 6", "since 2022"], known) == []
+    assert ed.untraced_numbers(["-9.5%"], known) == ["9.5 in '-9.5%'"]
+
+
+def test_card_spec_from_on_screen_text():
+    spec = ed.card_spec({"on_screen_text": "TAKE-TWO / -9.4%"})
+    assert spec["title"] == ["TAKE-TWO"] and spec["big"] == {"text": "-9.4%", "tone": "down"}
+    spec = ed.card_spec({"on_screen_text": "TWO DROPS / Dec 10: -6.12% / Dec 14: -9.40%"})
+    assert [i["label"] for i in spec["items"]] == ["Dec 10", "Dec 14"]
+
+
+def test_visual_kind():
+    assert ed.visual_kind("price chart") == "chart"
+    assert ed.visual_kind("comparison split") == "comparison"
+    assert ed.visual_kind("stock clip") == "media"
+    assert ed.visual_kind("headline card") == "headline"
+    assert ed.visual_kind("stat card") == "stat"
+
+
+def test_format_layout_override(tmp_path):
+    f = tmp_path / "formats.json"
+    f.write_text(json.dumps({"formats": [{"id": "F01", "name": "Number shock",
+                                          "editor": {"hook_big_px": 300, "unknown_key": 1}}]}))
+    layout, entry = ed.load_layout(ed.format_name(None, "Number shock"), f)
+    assert layout["hook_big_px"] == 300 and "unknown_key" not in layout and entry["id"] == "F01"
+    layout, entry = ed.load_layout("nope", f)
+    assert entry is None and layout == ed.DEFAULT_LAYOUT
+
+
+def test_audio_filter_ducks_music_under_voice():
+    assert "sidechaincompress" not in ed.audio_filter(30, False, -30)
+    f = ed.audio_filter(30, True, -30)
+    assert "[music][key]sidechaincompress" in f and "loudnorm=I=-14" in f
+
+
+# --- a small job -------------------------------------------------------------
+
+SCENES = [
+    ("Take-Two just fell 9.4% in one day.", "stat card",
+     {"title": "TAKE-TWO", "big": "-9.4%", "sub": "in one day"}),
+    ("It closed at $210.15 today, down from $231.96 on Friday, and that is a lot.", "price chart", None),
+    ("It was the second big drop in under a week, after a fall of 6.12% on December 10th.",
+     "comparison split", {"title": "TWO BIG DROPS", "items": [{"label": "Dec 10", "value": "-6.12%"},
+                                                              {"label": "Dec 14", "value": "-9.40%"}]}),
+    ("Nobody has said why yet, so keep an eye on what the company says next.", "stat card",
+     {"title": "WHY? / NOT CONFIRMED"}),
+]
+
+
+def make_job(root: Path, scenes=SCENES, seconds_per_word=0.42, topic_extra=None):
+    import narrate
+
+    jid = "job-0099"
+    (root / "jobs").mkdir()
+    (root / "scripts").mkdir()
+    (root / "data" / jid).mkdir(parents=True)
+    assets = root / "assets" / jid
+    assets.mkdir(parents=True)
+    (root / "jobs" / f"{jid}.json").write_text(json.dumps(
+        {"id": jid, "topic": "test", "stage": "assets", "status": "done", "logs": [], "checks": []}))
+    script = {"id": jid, "scenes": [
+        {"voiceover": vo, "visual": vis, "on_screen_text": "", "source": "Sample data", **({"card": c} if c else {})}
+        for vo, vis, c in scenes]}
+    (root / "scripts" / f"{jid}.json").write_text(json.dumps(script))
+    topic = {"chart": {"ticker": "TTWO", "kind": "drop"},
+             "facts": {"close": 210.15, "prev": 231.96, "move": -9.40, "move2": -6.12}, **(topic_extra or {})}
+    (root / "data" / jid / "topic.json").write_text(json.dumps(topic))
+    t, out = 0.0, []
+    for i, (vo, _, _) in enumerate(scenes):
+        words = narrate.spoken(vo).split()
+        ws = []
+        for w in words:
+            ws.append({"word": w, "start": round(t, 3), "end": round(t + seconds_per_word * 0.9, 3)})
+            t += seconds_per_word
+        out.append({"scene": i + 1, "text": vo, "spoken": " ".join(words), "start": ws[0]["start"],
+                    "end": ws[-1]["end"], "words": ws})
+        t += 0.2
+    dur = round(t, 3)
+    with wave.open(str(assets / "narration.wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(24000)
+        w.writeframes(np.zeros(int(dur * 24000), np.int16).tobytes())
+    (assets / "narration.json").write_text(json.dumps({"duration": dur, "scenes": out,
+                                                        "files": {"wav": str(assets / "narration.wav")}}))
+    return jid
+
+
+def editor_for(root, jid, **kw):
+    brand = json.loads(ed.BRAND_PATH.read_text())
+    return ed.Editor(ed.JobPaths(root, jid), brand, demo=True, today=TODAY, **kw)
+
+
+def test_plan_keeps_captions_clear_of_chart_and_cards(tmp_path):
+    jid = make_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    e.check()
+    band_top = e.frame.band[0]
+    assert e.chart.chart_box[3] < band_top  # the chart ends above the caption band
+    for sc in e.scenes:
+        for el in sc.elements:
+            assert el.max_box()[3] < band_top, el.name
+    for gi in range(len(e.captions.groups)):
+        assert e.captions.box_of(e.captions.sprite(gi, 0))[1] >= band_top
+    assert {c["name"]: c["result"] for c in e.checks}["layout: safe zone, caption band, no overlaps"] == "pass"
+
+
+def test_hook_number_is_exact_on_frame_one(tmp_path):
+    jid = make_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    hook = e.scenes[0]
+    big = next(el for el in hook.elements if el.name == "big number")
+    assert big.text == "-9.4%" and big.appear == 0.0 and big.slam > 1
+    # The only text the number element can show is its final value; frame 1 draws it.
+    frame = e.render_frame(0.0)
+    arr = np.asarray(frame)[int(big.y):int(big.y + big.img.height), int(big.x):int(big.x + big.img.width), :3]
+    red = np.array(ed.rgb(e.colors["down"]))
+    assert (np.abs(arr.astype(int) - red).sum(axis=2) < 60).mean() > 0.05
+
+
+def test_overlapping_layout_fails(tmp_path):
+    jid = make_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    els = e.scenes[0].elements
+    els[1].y = els[0].y  # put the number on top of the title
+    with pytest.raises(ed.EditError, match="overlaps"):
+        e.check()
+
+
+def test_card_too_tall_fails(tmp_path):
+    long = [(vo, vis, c) for vo, vis, c in SCENES]
+    long[3] = (long[3][0], "stat card", {"title": "WHY? / " + "VERY LONG WORDS HERE " * 40,
+                                         "sub": "x " * 40, "big": "-9.4%",
+                                         "items": [{"label": "A", "value": "-6.12%"}, {"label": "B", "value": "-9.40%"}]})
+    jid = make_job(tmp_path, long)
+    e = editor_for(tmp_path, jid)
+    with pytest.raises(ed.EditError):
+        e.plan()
+        e.check()
+
+
+def test_too_short_fails_and_marks_job_failed(tmp_path):
+    jid = make_job(tmp_path, seconds_per_word=0.1)
+    code = ed.main(["--job", jid, "--root", str(tmp_path), "--demo"], today=TODAY)
+    assert code == 1
+    job = json.loads((tmp_path / "jobs" / f"{jid}.json").read_text())
+    assert job["status"] == "failed" and "25-45" in job["logs"][-1]["message"]
+    assert not (tmp_path / "output" / f"{jid}.mp4").exists()
+
+
+def test_music_must_be_logged(tmp_path):
+    jid = make_job(tmp_path)
+    music = tmp_path / "assets" / jid / "music.wav"
+    with wave.open(str(music), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(24000)
+        w.writeframes(np.zeros(24000, np.int16).tobytes())
+    code = ed.main(["--job", jid, "--root", str(tmp_path), "--demo", "--music", str(music)], today=TODAY)
+    assert code == 1
+    assert "sources.json" in json.loads((tmp_path / "jobs" / f"{jid}.json").read_text())["logs"][-1]["message"]
+
+
+def test_approved_job_is_never_touched(tmp_path):
+    jid = make_job(tmp_path)
+    p = tmp_path / "jobs" / f"{jid}.json"
+    p.write_text(json.dumps({"id": jid, "stage": "review", "status": "approved"}))
+    assert ed.main(["--job", jid, "--root", str(tmp_path), "--demo"], today=TODAY) == 2
+    assert json.loads(p.read_text())["status"] == "approved"
+
+
+def test_render_end_to_end(tmp_path):
+    jid = make_job(tmp_path)
+    # an article overlay on scene 2 (over the chart) and a photo for a media scene
+    from PIL import Image
+    assets = tmp_path / "assets" / jid
+    ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    ov.paste((255, 255, 255, 255), (60, 160, 940, 520))
+    ov.save(assets / "article-test-overlay.png")
+    Image.new("RGB", (64, 64)).save(assets / "article-test.png")
+    (assets / "sources.json").write_text(json.dumps([
+        {"file": f"assets/{jid}/article-test.png", "scene": 2, "type": "article screenshot"}]))
+    code = ed.main(["--job", jid, "--root", str(tmp_path), "--demo", "--fps", "3"], today=TODAY)
+    assert code == 0
+    out = tmp_path / "output" / f"{jid}.mp4"
+    assert out.exists() and out.stat().st_size > 10_000
+    job = json.loads((tmp_path / "jobs" / f"{jid}.json").read_text())
+    assert job["stage"] == "edit" and job["status"] == "done"
+    assert job["outputs"]["video"] == f"output/{jid}.mp4"
+    rec = json.loads(out.with_suffix(".edit.json").read_text())
+    assert rec["scenes"][1]["overlay"] is True and rec["demo"] is True
+    assert any(c["name"].startswith("layout") and c["result"] == "pass" for c in rec["checks"])
+
+
+def test_format_layout_boxes(tmp_path):
+    boxes = {"sample_label": [54, 158, 950, 218], "hook_text": [54, 230, 950, 450],
+             "main_visual": [54, 470, 950, 1290], "source_line": [54, 1296, 950, 1340],
+             "captions": [54, 1346, 950, 1536]}
+    fmt = tmp_path / "formats.json"
+    fmt.write_text(json.dumps({"layouts": {"boxes": boxes},
+                               "formats": [{"id": "F01", "name": "Shock number", "length": {"min_s": 20, "max_s": 45},
+                                            "hook": {"on_screen_style": "giant number"}}]}))
+    jid = make_job(tmp_path)
+    e = editor_for(tmp_path, jid, formats_path=fmt, format_id="F01")
+    e.plan()
+    e.check()
+    assert e.frame.band == (1346, 1536)
+    for sc in e.scenes:
+        for el in sc.elements:
+            b = el.max_box()
+            if el.name == "source":
+                assert ed.inside(b, boxes["source_line"])
+            elif el.name.startswith(("title", "kicker")):
+                assert ed.inside(b, boxes["hook_text"]), (sc.index, el.name)
+            elif el.text:
+                assert ed.inside(b, boxes["main_visual"]), (sc.index, el.name)
+    assert ed.inside(e.chart.chart_box, boxes["main_visual"])
+    assert {c["name"]: c["result"] for c in e.checks}["format F01 (Shock number)"] == "pass"
+
+
+def test_format_boxes_that_squash_the_chart_fail(tmp_path):
+    boxes = {"hook_text": [54, 230, 950, 450], "main_visual": [54, 470, 950, 760],
+             "source_line": [54, 1300, 950, 1400], "captions": [54, 1040, 950, 1270]}
+    fmt = tmp_path / "formats.json"
+    fmt.write_text(json.dumps({"layouts": {"boxes": boxes}, "formats": [{"id": "F09"}]}))
+    jid = make_job(tmp_path)
+    e = editor_for(tmp_path, jid, formats_path=fmt, format_id="F09")
+    with pytest.raises(ed.EditError, match="chart"):
+        e.plan()
+        e.check()

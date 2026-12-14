@@ -611,6 +611,11 @@ def pick_and_save(mood: str, seconds: float, out_dir: Path, source: str = "auto"
     if mood not in MOODS:
         raise MusicError(f"mood must be one of {', '.join(MOODS)}")
     out_wav = out_dir / "music.wav"
+    # Logged relative to the repo (assets/<id>/music.wav), as editor.py --music matches it.
+    try:
+        out_file = str(out_wav.resolve().relative_to(REPO))
+    except ValueError:
+        out_file = str(out_wav.resolve())
     order = ["incompetech", "openverse", "generated"] if source == "auto" else [source]
     blocked, used = load_blocklist(), recently_used(exclude_job)
     errors = []
@@ -618,7 +623,7 @@ def pick_and_save(mood: str, seconds: float, out_dir: Path, source: str = "auto"
         if src == "generated":
             audio = generate_bed(mood, seconds, seed=stable_rank(mood, salt))
             write_wav(out_wav, audio)
-            entry = source_entry(None, mood, seconds, 0.0, out_wav.name)
+            entry = source_entry(None, mood, seconds, 0.0, out_file)
             merge_sources(out_dir / "sources.json", entry)
             if errors:
                 entry["fallback_reasons"] = errors
@@ -654,7 +659,7 @@ def pick_and_save(mood: str, seconds: float, out_dir: Path, source: str = "auto"
                 log(f"[music] {src}: {t.title}: {e}", file=sys.stderr)
                 continue
             write_wav(out_wav, clip)
-            entry = source_entry(t, mood, seconds, start, out_wav.name)
+            entry = source_entry(t, mood, seconds, start, out_file)
             merge_sources(out_dir / "sources.json", entry)
             return entry
     raise MusicError("no music found: " + "; ".join(errors))

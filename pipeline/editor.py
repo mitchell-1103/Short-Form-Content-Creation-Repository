@@ -1,0 +1,1603 @@
+"""Assemble a finished Short from a job: hook, cards, chart, overlays, narration,
+word-timed captions and optional music, rendered to output/<id>.mp4.
+
+Usage:
+    python pipeline/editor.py --job job-0001
+    python pipeline/editor.py --job job-0001 --music assets/job-0001/music.mp3
+    python pipeline/editor.py --job job-0001 --demo        # sample prices, SAMPLE DATA label
+
+Reads (CLAUDE.md file layout):
+    scripts/<id>.json          scenes: voiceover, on_screen_text, visual, source (+ optional "card")
+    assets/<id>/narration.*    from pipeline/narrate.py (run automatically if missing)
+    data/<id>/topic.json       the chart story ("chart" section) and the verified numbers
+    assets/<id>/sources.json   article overlays, photos and clips per scene, music
+    jobs/<id>.json             updated: stage edit, running -> done or failed
+
+Layout rules this tool enforces (the render fails, with no video, if any is broken):
+    - Every element sits inside the safe zone from templates/brand.json.
+    - Captions have their own band at the bottom of the safe zone. Nothing else
+      (chart, numbers, cards, overlays, source lines) may enter that band, so
+      captions never cover the chart line or a key number.
+    - No two elements of a scene overlap, at any scale they reach while animating.
+    - Every number on screen is exact from its first frame: numbers pop in, they
+      never count up through made-up values such as -0.0%.
+
+The chosen format is an input: --format, or "format" in the script or in
+data/<id>/topic.json, names an entry (id, number or name) in templates/formats.json.
+Its "editor" object overrides the layout and timing defaults (DEFAULT_LAYOUT
+below), for example the caption band height, type sizes, hook slam and pacing.
+Without a format, or before the library exists, the defaults are used.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import datetime as dt
+import json
+import math
+import re
+import subprocess
+import sys
+import tempfile
+import wave
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import price_chart as pc  # noqa: E402
+
+REPO = Path(__file__).resolve().parent.parent
+BRAND_PATH = REPO / "templates" / "brand.json"
+FORMATS_PATH = REPO / "templates" / "formats.json"
+MIN_SECONDS, MAX_SECONDS = 25.0, 45.0
+MAX_SCREENSHOTS = 2
+MAX_SCREENSHOT_SECONDS = 3.0
+
+NUM_RE = re.compile(r"[-+−▼▲]?\s?\$?\d[\d,]*(?:\.\d+)?\s?[%BMKTbmkt]?")
+MONTH_RE = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s*$", re.I)
+
+
+class EditError(RuntimeError):
+    """The video cannot be made as asked. No video is written."""
+
+
+# --------------------------------------------------------------------- layout
+
+DEFAULT_LAYOUT = {
+    # Caption band: bottom of the safe zone, its own space. Nothing else enters it.
+    "caption_band_px": 190,
+    "caption_font_px": 68,
+    "caption_min_font_px": 50,
+    "caption_max_words": 3,
+    # Gap kept clear between the content area and the caption band.
+    "band_gap_px": 24,
+    # Card type sizes (px).
+    "kicker_px": 40,
+    "title_px": 96,
+    "title_min_px": 64,
+    "big_px": 220,
+    "big_min_px": 90,
+    "sub_px": 46,
+    "item_label_px": 44,
+    "item_value_px": 150,
+    "headline_px": 48,
+    "source_px": 26,
+    "gap_px": 34,
+    # Where the card stack sits in the free space: 0 top, 0.5 centered.
+    "card_anchor": 0.5,
+    # Accent bar under the title: pops in mid-scene so long cards still change.
+    "accent": True,
+    # Hook (first 3 s): the number slams in from this scale on frame 1.
+    "hook_slam_scale": 1.18,
+    "hook_big_px": 270,
+    "hook_sub_px": 64,
+    "hook_max_words": 10,        # on-screen hook text, so it can be read in ~1.5 s
+    "hook_max_s": 3.0,           # the hook's first sentence should be said by then
+    # Timing (seconds).
+    "transition_s": 0.2,
+    "pop_s": 0.28,
+    "stagger_s": 0.35,
+    "lead_s": 0.08,          # visuals change this long before their words are spoken
+    "chart_first_fill": 0.92,  # first chart scene finishes its animation at this share
+    "chart_replay_from": 0.55,  # later chart scenes replay the event from here
+    "chart_min_px": 320,       # the chart's line area must be at least this tall
+    "overlay_s": 3.0,
+    "tail_s": 0.12,
+    # Audio.
+    "music_lufs": -30,
+    "hit_gain": 0.35,
+    "target_lufs": -14,      # YouTube plays Shorts at about -14 LUFS
+}
+
+
+def format_name(*sources) -> str | None:
+    """The chosen format: the first of --format, the script's "format", and
+    data/<id>/topic.json's "format" that is set (a string, or an object with id/name)."""
+    for src in sources:
+        if isinstance(src, dict):
+            src = src.get("id") or src.get("number") or src.get("name")
+        if src:
+            return str(src)
+    return None
+
+
+def load_layout(name: str | None, formats_path: Path = FORMATS_PATH) -> tuple[dict, dict | None]:
+    """Defaults, with the format's "editor" settings (if any) merged on top.
+    Returns the layout and the format entry that was found."""
+    layout = dict(DEFAULT_LAYOUT)
+    found = None
+    if name and formats_path.exists():
+        data = json.loads(formats_path.read_text())
+        entries = data.get("formats", data) if isinstance(data, dict) else data
+        if isinstance(entries, dict):
+            entries = [{"id": k, **v} for k, v in entries.items()]
+        for f in entries:
+            if str(name) in (str(f.get("id")), str(f.get("name")), str(f.get("number"))):
+                over = f.get("editor") or f.get("layout") or {}
+                layout.update({k: v for k, v in over.items() if k in DEFAULT_LAYOUT})
+                found = dict(f)
+                lay = data.get("layouts", {}) if isinstance(data, dict) else {}
+                found["_boxes"] = f.get("boxes") or lay.get("boxes")
+                break
+    return layout, found
+
+
+@dataclass
+class Frame:
+    W: int
+    H: int
+    safe: tuple[float, float, float, float]   # left, top, right, bottom (px)
+    band: tuple[float, float]                 # caption band top, bottom
+    content: tuple[float, float, float, float]  # where cards may draw
+    boxes: dict | None = None  # the format library's layout boxes, when a format is used
+
+    BOX_KEYS = ("hook_text", "main_visual", "captions", "source_line")
+
+    @classmethod
+    def build(cls, brand: dict, layout: dict, boxes: dict | None = None) -> "Frame":
+        W, H = brand["frame"]["width"], brand["frame"]["height"]
+        sb = pc.SafeBox.from_brand(brand)
+        safe = (sb.left, sb.top, sb.right, sb.bottom)
+        if boxes:
+            missing = [k for k in cls.BOX_KEYS if k not in boxes]
+            if missing:
+                raise EditError(f"the format's layout boxes miss {', '.join(missing)}")
+            for k, b in boxes.items():
+                if not inside(b, safe):
+                    raise EditError(f"layout box {k} {b} leaves the safe zone {tuple(round(v) for v in safe)}")
+            cap = boxes["captions"]
+            mv, ht = boxes["main_visual"], boxes["hook_text"]
+            content = (mv[0], ht[1], mv[2], mv[3])
+            return cls(W, H, safe, (cap[1], cap[3]), content, {k: tuple(v) for k, v in boxes.items()})
+        band_top = sb.bottom - layout["caption_band_px"]
+        content = (sb.left + 6, sb.top + 6, sb.right - 6, band_top - layout["band_gap_px"])
+        return cls(W, H, safe, (band_top, sb.bottom), content)
+
+
+def rgb(hex_color: str) -> tuple[int, int, int]:
+    h = hex_color.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def boxes_overlap(a, b, pad: float = 0.0) -> bool:
+    return a[0] < b[2] + pad and b[0] < a[2] + pad and a[1] < b[3] + pad and b[1] < a[3] + pad
+
+
+def inside(box, area, tol: float = 0.5) -> bool:
+    return (box[0] >= area[0] - tol and box[1] >= area[1] - tol
+            and box[2] <= area[2] + tol and box[3] <= area[3] + tol)
+
+
+# ---------------------------------------------------------------------- fonts
+
+class Fonts:
+    def __init__(self):
+        self.paths = pc.ensure_fonts()
+        self._cache = {}
+
+    def get(self, kind: str, size: int) -> ImageFont.FreeTypeFont:
+        name = {"head": "Montserrat-ExtraBold.ttf", "body": "Inter-Medium.ttf",
+                "bold": "Inter-Bold.ttf"}[kind]
+        key = (name, int(size))
+        if key not in self._cache:
+            self._cache[key] = ImageFont.truetype(str(self.paths[name]), int(size))
+        return self._cache[key]
+
+
+def text_width(text: str, font) -> float:
+    return font.getlength(text)
+
+
+def fit_size(text: str, fonts: Fonts, kind: str, size: int, min_size: int, max_w: float) -> int:
+    while size > min_size and text_width(text, fonts.get(kind, size)) > max_w:
+        size -= 2
+    return size
+
+
+def wrap(text: str, font, max_w: float) -> list[str]:
+    lines, cur = [], ""
+    for word in text.split():
+        trial = f"{cur} {word}".strip()
+        if cur and text_width(trial, font) > max_w:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = trial
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def text_sprite(text: str, font, color, alpha: float = 1.0) -> Image.Image:
+    """Tight RGBA image of one line of text."""
+    x0, y0, x1, y1 = font.getbbox(text)
+    img = Image.new("RGBA", (max(1, x1 - x0 + 4), max(1, y1 - y0 + 4)), (0, 0, 0, 0))
+    ImageDraw.Draw(img).text((2 - x0, 2 - y0), text, font=font,
+                             fill=(*color, int(255 * alpha)))
+    return img
+
+
+# ------------------------------------------------------------------- elements
+
+@dataclass
+class Element:
+    name: str            # for error messages
+    text: str            # what it shows (numbers are checked against the data)
+    img: Image.Image
+    x: float
+    y: float
+    appear: float = 0.0  # seconds after the scene starts
+    pop: bool = True
+    preroll: float = 0.0  # 0..1: how far into its pop the element is on its first frame
+    slam: float = 0.0     # >1: start this much bigger and land at 1.0 (hook number)
+    punch: float | None = None  # a quick bump at this time (when the number is said)
+
+    MAX_SCALE = 1.06     # pop overshoot; layout is checked at this scale
+
+    @property
+    def box(self):
+        return (self.x, self.y, self.x + self.img.width, self.y + self.img.height)
+
+    def max_box(self):
+        w, h = self.img.size
+        cx, cy = self.x + w / 2, self.y + h / 2
+        s = max(self.MAX_SCALE, self.slam) if self.pop else 1.0
+        # elements grow from their left edge (cards are left-aligned)
+        return (self.x, cy - h * s / 2, self.x + w * s, cy + h * s / 2)
+
+    def draw(self, frame: Image.Image, rel: float, pop_s: float):
+        if rel < self.appear:
+            return
+        p = (rel - self.appear) / pop_s + self.preroll
+        if self.punch is not None and p >= 1 and 0 <= rel - self.punch < 0.3:
+            k = math.sin(math.pi * (rel - self.punch) / 0.3)
+            w, h = self.img.size
+            sc = 1 + (self.MAX_SCALE - 1) * k
+            im = self.img.resize((max(1, int(w * sc)), max(1, int(h * sc))), Image.BILINEAR)
+            frame.alpha_composite(im, (int(round(self.x)), int(round(self.y + (h - im.height) / 2))))
+            return
+        if not self.pop or p >= 1:
+            frame.alpha_composite(self.img, (int(round(self.x)), int(round(self.y))))
+            return
+        # ease-out-back from 0.86 to 1.0 with a small overshoot (max MAX_SCALE)
+        if self.slam > 1:
+            # lands hard: big to exact size, fully visible from frame 1
+            scale = self.slam - (self.slam - 1) * (1 - (1 - p) ** 3)
+            alpha = 1.0
+        else:
+            c = 1.6
+            q = p - 1
+            e = 1 + (c + 1) * q ** 3 + c * q ** 2
+            scale = min(self.MAX_SCALE, 0.86 + 0.14 * e)
+            alpha = min(1.0, 0.35 + p * 2.2)
+        w, h = self.img.size
+        sw, sh = max(1, int(w * scale)), max(1, int(h * scale))
+        im = self.img.resize((sw, sh), Image.BILINEAR)
+        if alpha < 1:
+            a = np.asarray(im).copy()
+            a[..., 3] = (a[..., 3] * alpha).astype(np.uint8)
+            im = Image.fromarray(a, "RGBA")
+        x = self.x
+        frame.alpha_composite(im, (int(round(x)), int(round(self.y + (h - sh) / 2))))
+
+
+# ---------------------------------------------------------------- card specs
+
+NUMERIC_ONLY = re.compile(r"^(?:up to |down |about )?[-+−▼▲]?\s?\$?\d[\d,]*(?:\.\d+)?\s?[%BMKT]?$", re.I)
+LABELED = re.compile(r"^(.{1,24}?):\s*([-+−▼▲]?\s?\$?\d[\d,]*(?:\.\d+)?\s?[%BMKT]?)$", re.I)
+
+
+def tone_of(value: str) -> str:
+    v = value.strip().lower()
+    if v.startswith(("-", "−", "▼", "down")):
+        return "down"
+    if v.startswith(("+", "▲")):
+        return "up"
+    return "highlight"
+
+
+def card_spec(scene: dict) -> dict:
+    """The scene's card content: its "card" object, or one derived from
+    on_screen_text ("TITLE / -9.4%" style, " / " or a new line between parts)."""
+    if isinstance(scene.get("card"), dict):
+        spec = copy.deepcopy(scene["card"])
+        if isinstance(spec.get("title"), str):
+            spec["title"] = [p.strip() for p in re.split(r"\s/\s|\n", spec["title"]) if p.strip()]
+        if isinstance(spec.get("big"), str):
+            spec["big"] = {"text": spec["big"]}
+        for it in spec.get("items", []) or []:
+            it.setdefault("tone", tone_of(it.get("value", "")))
+        if spec.get("big"):
+            spec["big"].setdefault("tone", tone_of(spec["big"]["text"]))
+        return spec
+    text = scene.get("on_screen_text") or ""
+    parts = [p.strip() for p in re.split(r"\s/\s|\n", text) if p.strip()]
+    spec: dict = {"title": [], "items": []}
+    for p in parts:
+        m = LABELED.match(p)
+        if m:
+            spec["items"].append({"label": m.group(1), "value": m.group(2), "tone": tone_of(m.group(2))})
+        elif NUMERIC_ONLY.match(p) and "big" not in spec:
+            spec["big"] = {"text": p, "tone": tone_of(p)}
+        elif NUMERIC_ONLY.match(p):
+            spec["items"].append({"label": "", "value": p, "tone": tone_of(p)})
+        else:
+            spec["title"].append(p)
+    if scene.get("headline"):
+        spec["headline"] = {"text": scene["headline"],
+                            "source": scene.get("headline_source") or scene.get("source")}
+    return spec
+
+
+def visual_kind(visual: str) -> str:
+    v = (visual or "").lower()
+    if "chart" in v:
+        return "chart"
+    if "headline" in v:
+        return "headline"
+    if "comparison" in v or "split" in v:
+        return "comparison"
+    if "clip" in v or "photo" in v or "stock" in v or "image" in v:
+        return "media"
+    return "stat"
+
+
+def number_values(text: str) -> list[tuple[float, int]]:
+    """Numbers in a piece of text as (absolute value, decimals), skipping the day
+    in dates such as "Dec 10"."""
+    out = []
+    for m in NUM_RE.finditer(text):
+        if MONTH_RE.search(text[:m.start()]):
+            continue
+        raw = re.sub(r"[^\d.]", "", m.group(0).replace(",", ""))
+        if not raw or raw == ".":
+            continue
+        raw = raw.rstrip(".")
+        dec = len(raw.split(".")[1]) if "." in raw else 0
+        try:
+            out.append((abs(float(raw)), dec))
+        except ValueError:
+            pass
+    return out
+
+
+# ------------------------------------------------------------------- captions
+
+@dataclass
+class Token:
+    text: str
+    start: float
+    end: float
+
+
+def written_tokens(scene_text: str, scene_words: list[dict]) -> list[Token]:
+    """Caption tokens in the script's written form ("$210.15", "-9.4%") with
+    times from the spoken words ("210 dollars and 15 cents"). Falls back to the
+    spoken words if the two can't be lined up."""
+    import narrate
+
+    written = scene_text.split()
+    counts = [len(narrate.spoken(w).split()) for w in written]
+    if sum(counts) != len(scene_words):
+        return [Token(w["word"], w["start"], w["end"]) for w in scene_words]
+    out, k = [], 0
+    for w, n in zip(written, counts):
+        if n == 0:
+            if out:
+                out[-1].text += " " + w
+            continue
+        out.append(Token(w, scene_words[k]["start"], scene_words[k + n - 1]["end"]))
+        k += n
+    return out
+
+
+def display(word: str) -> str:
+    w = word.strip()
+    w = re.sub(r"[,;:]+$", "", w)
+    w = re.sub(r"(?<![\d])\.+$", "", w)          # sentence full stop, not a decimal
+    w = re.sub(r"(?<=\d)\.$", "", w)
+    return w.strip('"“”')
+
+
+@dataclass
+class CaptionGroup:
+    tokens: list[Token]
+    start: float
+    end: float
+
+
+class Captions:
+    def __init__(self, groups: list[CaptionGroup], frame: Frame, fonts: Fonts, brand: dict, layout: dict):
+        self.groups = groups
+        self.frame = frame
+        self.fonts = fonts
+        self.layout = layout
+        self.fg = rgb(brand["colors"]["text"])
+        self.hl = rgb(brand["colors"]["highlight"])
+        self.highlight = brand.get("captions", {}).get("highlight_spoken_word", True)
+        self._cache: dict = {}
+
+    @classmethod
+    def build(cls, narration: dict, scenes: list[dict], frame: Frame, fonts: Fonts,
+              brand: dict, layout: dict) -> "Captions":
+        max_words = min(layout["caption_max_words"],
+                        brand.get("captions", {}).get("max_words_on_screen", 3))
+        max_w = frame.safe[2] - frame.safe[0] - 60
+        groups: list[CaptionGroup] = []
+        for ns, sc in zip(narration["scenes"], scenes):
+            toks = [t for t in written_tokens(sc.get("voiceover") or ns["text"], ns["words"])
+                    if display(t.text)]
+            cur: list[Token] = []
+            for t in toks:
+                trial = cur + [t]
+                words = " ".join(display(x.text) for x in trial)
+                size = fit_size(words, fonts, "head", layout["caption_font_px"],
+                                layout["caption_min_font_px"], max_w)
+                too_wide = text_width(words, fonts.get("head", size)) > max_w
+                if cur and (len(trial) > max_words or too_wide):
+                    groups.append(CaptionGroup(cur, cur[0].start, cur[-1].end))
+                    cur = [t]
+                else:
+                    cur = trial
+                if re.search(r"[.!?,;:]$", t.text):
+                    groups.append(CaptionGroup(cur, cur[0].start, cur[-1].end))
+                    cur = []
+            if cur:
+                groups.append(CaptionGroup(cur, cur[0].start, cur[-1].end))
+        # Each group stays up until the next one, unless there is a long pause.
+        for a, b in zip(groups, groups[1:]):
+            a.end = b.start if b.start - a.end < 0.6 else a.end + 0.25
+        if groups:
+            groups[0].start = 0.0
+            groups[-1].end += 0.3
+        return cls(groups, frame, fonts, brand, layout)
+
+    def active(self, t: float) -> int | None:
+        for i, g in enumerate(self.groups):
+            if g.start <= t < g.end:
+                return i
+        return None
+
+    def sprite(self, gi: int, hi: int | None) -> Image.Image:
+        key = (gi, hi)
+        if key in self._cache:
+            return self._cache[key]
+        g = self.groups[gi]
+        words = [display(t.text) for t in g.tokens]
+        max_w = self.frame.safe[2] - self.frame.safe[0] - 60
+        size = fit_size(" ".join(words), self.fonts, "head", self.layout["caption_font_px"],
+                        self.layout["caption_min_font_px"], max_w)
+        font = self.fonts.get("head", size)
+        space = text_width(" ", font)
+        widths = [text_width(w, font) for w in words]
+        asc, desc = font.getmetrics()
+        pad_x, pad_y = 26, 16
+        w = int(sum(widths) + space * (len(words) - 1) + 2 * pad_x)
+        h = int(asc + desc + 2 * pad_y)
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle((0, 0, w - 1, h - 1), 18, fill=(0, 0, 0, 165))
+        x = pad_x
+        for i, (word, ww) in enumerate(zip(words, widths)):
+            color = self.hl if (self.highlight and i == hi) else self.fg
+            d.text((x, pad_y), word, font=font, fill=(*color, 255))
+            x += ww + space
+        self._cache[key] = img
+        return img
+
+    def box_of(self, img: Image.Image) -> tuple[float, float, float, float]:
+        l, _, r, _ = self.frame.safe
+        bt, bb = self.frame.band
+        x = (l + r) / 2 - img.width / 2
+        y = (bt + bb) / 2 - img.height / 2
+        return (x, y, x + img.width, y + img.height)
+
+    def draw(self, frame: Image.Image, t: float):
+        gi = self.active(t)
+        if gi is None:
+            return
+        g = self.groups[gi]
+        hi = None
+        for i, tok in enumerate(g.tokens):
+            if tok.start - 0.02 <= t:
+                hi = i
+        img = self.sprite(gi, hi)
+        x0, y0, _, _ = self.box_of(img)
+        p = min(1.0, (t - g.start) / 0.09)
+        if p < 1:
+            s = 0.92 + 0.08 * p
+            im = img.resize((max(1, int(img.width * s)), max(1, int(img.height * s))), Image.BILINEAR)
+            frame.alpha_composite(im, (int(x0 + (img.width - im.width) / 2), int(y0 + (img.height - im.height) / 2)))
+        else:
+            frame.alpha_composite(img, (int(x0), int(y0)))
+
+    def check(self) -> list[str]:
+        """Every caption, with any word highlighted, fits inside its band."""
+        bad = []
+        band = (self.frame.safe[0], self.frame.band[0], self.frame.safe[2], self.frame.band[1])
+        for gi, g in enumerate(self.groups):
+            box = self.box_of(self.sprite(gi, 0))
+            if not inside(box, band):
+                bad.append(f"caption {' '.join(t.text for t in g.tokens)!r} leaves the caption band")
+        return bad
+
+
+# --------------------------------------------------------------------- scenes
+
+@dataclass
+class Scene:
+    index: int           # 1-based, as in the script and sources.json
+    kind: str            # stat, headline, comparison, media, chart
+    start: float
+    end: float
+    data: dict
+    elements: list[Element] = field(default_factory=list)
+    overlay: Image.Image | None = None
+    overlay_box: tuple | None = None
+    overlay_window: tuple[float, float] | None = None
+    media: dict | None = None
+    chart_range: tuple[float, float] | None = None
+    tone: str = "highlight"
+
+    @property
+    def length(self) -> float:
+        return self.end - self.start
+
+
+class CardBuilder:
+    """Lays out a scene's card as a stack of elements inside the content area."""
+
+    def __init__(self, frame: Frame, fonts: Fonts, brand: dict, layout: dict):
+        self.f, self.fonts, self.layout = frame, fonts, layout
+        c = brand["colors"]
+        self.colors = {"text": rgb(c["text"]), "up": rgb(c["up"]), "down": rgb(c["down"]),
+                       "highlight": rgb(c["highlight"]), "bg": rgb(c["background"])}
+
+    def color(self, tone: str):
+        return self.colors.get(tone, self.colors["highlight"])
+
+    def build(self, scene: Scene, spec: dict, top: float, tokens: list[Token], hook: bool,
+              bottom_anchor: bool = False, source: str | None = None, credit: str | None = None) -> list[Element]:
+        """Card elements for one scene. `top` is the first free row (below an
+        overlay, if one is showing). With format boxes, the title goes in the
+        hook_text box, everything else in main_visual, and source lines in
+        source_line; without them, one stack fills the content area."""
+        L, f = self.layout, self.f
+        boxes = f.boxes
+        if boxes:
+            head_zone = boxes["hook_text"]
+            body_zone = list(boxes["main_visual"])
+            if top > head_zone[1] + 1:          # an overlay covers hook_text: one stack below it
+                head_zone = None
+                body_zone[1] = max(body_zone[1], top)
+        else:
+            head_zone = None
+            body_zone = [f.content[0], top, f.content[2], f.content[3]]
+        left, right = body_zone[0], body_zone[2]
+        width = (right - left) / Element.MAX_SCALE - 2  # room for the pop overshoot
+
+        def at_number(text: str) -> float | None:
+            vals = number_values(text)
+            if not vals:
+                return None
+            for tok in tokens:
+                tv = number_values(tok.text)
+                if any(abs(a - b) < 1e-9 for a, _ in vals for b, _ in tv):
+                    return max(0.0, tok.start - scene.start - L["lead_s"])
+            return None
+
+        def at_words(text: str) -> float | None:
+            """When the first long word of a line is spoken (for lines that come in on cue)."""
+            words = [w for w in re.findall(r"[a-z']+", text.lower()) if len(w) > 3]
+            for w in words[:2]:
+                for tok in tokens:
+                    if re.sub(r"[^a-z']", "", tok.text.lower()) == w:
+                        return max(0.0, tok.start - scene.start - L["lead_s"])
+            return None
+
+        # source and credit lines
+        foot: list[Element] = []
+        lines = [(n, ln) for n, ln in (("source", f"Source: {source}" if source else None), ("credit", credit)) if ln]
+        if boxes:
+            fz = boxes["source_line"]
+            y = fz[1]
+            for name, line in lines:
+                size = fit_size(line, self.fonts, "body", L["source_px"], 16, fz[2] - fz[0])
+                img = text_sprite(line, self.fonts.get("body", size), self.colors["text"], 0.78)
+                foot.append(Element(name, line, img, fz[0], y, 0.0, pop=False))
+                y += img.height + 8
+        else:
+            y_foot = body_zone[3]
+            for name, line in reversed(lines):
+                size = fit_size(line, self.fonts, "body", L["source_px"], 16, width)
+                img = text_sprite(line, self.fonts.get("body", size), self.colors["text"], 0.78)
+                y_foot -= img.height
+                foot.append(Element(name, line, img, left, y_foot, 0.0, pop=False))
+                y_foot -= 10
+            body_zone[3] = y_foot - 14
+
+        def title_blocks(max_px: int, w: float) -> list:
+            out = []
+            if spec.get("kicker"):
+                k = spec["kicker"].upper()
+                size = fit_size(k, self.fonts, "bold", L["kicker_px"], 22, w)
+                out.append(("kicker", k, text_sprite(k, self.fonts.get("bold", size), self.colors["highlight"]), 0, None))
+            title = spec.get("title") or []
+            if title:
+                # Keep each part of the title on one line if it fits at the minimum size.
+                sizes = [fit_size(part.upper(), self.fonts, "head", max_px, min(L["title_min_px"], max_px), w)
+                         for part in title]
+                fits = all(text_width(part.upper(), self.fonts.get("head", sz)) <= w
+                           for part, sz in zip(title, sizes))
+                size = min(sizes) if fits else max_px  # too long for one line: wrap
+                while True:
+                    font = self.fonts.get("head", size)
+                    tl = [(ln, i) for i, part in enumerate(title) for ln in wrap(part.upper(), font, w)]
+                    if len(tl) <= 4 or size <= 40:
+                        break
+                    size -= 4
+                for j, (ln, part_i) in enumerate(tl):
+                    color = self.colors["highlight"] if (len(title) > 1 and part_i == len(title) - 1) else self.colors["text"]
+                    img = text_sprite(ln, font, color)
+                    out.append((f"title {j + 1}", ln, img, int(img.height * 0.08) + 2 if j or out else 0, None))
+                if L.get("accent") and not hook:
+                    bar = Image.new("RGBA", (150, 12), (0, 0, 0, 0))
+                    ImageDraw.Draw(bar).rounded_rectangle((0, 0, 149, 11), 6, fill=(*self.colors["highlight"], 255))
+                    out.append(("accent", "", bar, L["gap_px"] * 0.6, -1.0))
+            return out
+
+        def height(bl) -> float:
+            return sum((g if i else 0) + (im.height if im is not None else items_h)
+                       for i, (_, _, im, g, _) in enumerate(bl))
+
+        body: list = []
+        if spec.get("headline"):
+            hd = spec["headline"]
+            body.append(("headline", hd["text"], self.headline_panel(hd, width), L["gap_px"], None))
+        big = spec.get("big")
+        if big:
+            room = width / (L["hook_slam_scale"] if hook else Element.MAX_SCALE) - 4
+            size = fit_size(big["text"], self.fonts, "head", L["hook_big_px"] if hook else L["big_px"],
+                            L["big_min_px"], room)
+            img = text_sprite(big["text"], self.fonts.get("head", size), self.color(big.get("tone", "highlight")))
+            grow = img.height * (L["hook_slam_scale"] - 1) / 2 if hook else img.height * 0.03
+            body.append(("big number", big["text"], img, L["gap_px"] * 0.6 + grow,
+                         None if hook else at_number(big["text"])))
+            if grow > 4:  # room below for the slam / pop so nothing touches it
+                body.append(("spacer", "", Image.new("RGBA", (1, int(grow)), (0, 0, 0, 0)), 0, None))
+        items = spec.get("items") or []
+        if items:
+            body.append(("items", " | ".join(f"{i.get('label', '')} {i['value']}" for i in items),
+                         None, L["gap_px"], None))
+        if spec.get("sub"):
+            # On the hook the second line is a headline too: big, bold, in the highlight color.
+            kind, size, color = (("head", L["hook_sub_px"], self.colors["highlight"]) if hook
+                                 else ("bold", L["sub_px"], self.colors["text"]))
+            text = spec["sub"].upper() if hook else spec["sub"]
+            sl = wrap(text, self.fonts.get(kind, size), width)
+            while len(sl) > 2 and size > 28:
+                size -= 2
+                sl = wrap(text, self.fonts.get(kind, size), width)
+            at = at_words(spec["sub"])
+            for j, ln in enumerate(sl[:2]):
+                img = text_sprite(ln, self.fonts.get(kind, size), color, 1.0 if hook else 0.92)
+                body.append((f"sub {j + 1}", ln, img, int(img.height * 0.1) + 4 if j else L["gap_px"] * 0.6, at))
+        if spec.get("note"):
+            size = fit_size(spec["note"], self.fonts, "bold", L["sub_px"] - 4, 24, width)
+            body.append(("note", spec["note"], text_sprite(spec["note"], self.fonts.get("bold", size),
+                                                          self.colors["highlight"]), L["gap_px"] * 0.6, None))
+
+        # items row: label over value, side by side
+        item_cols: list[list[tuple[str, str, Image.Image]]] = []
+        if items:
+            col_w = (width - 40 * (len(items) - 1)) / len(items)
+            vsize = min(fit_size(i["value"], self.fonts, "head", L["item_value_px"], 48, col_w) for i in items)
+            for it in items:
+                col = []
+                if it.get("label"):
+                    lsize = fit_size(it["label"], self.fonts, "bold", L["item_label_px"], 22, col_w)
+                    col.append(("item label", it["label"], text_sprite(it["label"], self.fonts.get("bold", lsize), self.colors["text"], 0.9)))
+                col.append(("item value", it["value"], text_sprite(it["value"], self.fonts.get("head", vsize), self.color(it.get("tone")))))
+                if it.get("note"):
+                    nsize = fit_size(it["note"], self.fonts, "body", 30, 20, col_w)
+                    col.append(("item note", it["note"], text_sprite(it["note"], self.fonts.get("body", nsize), self.colors["text"], 0.75)))
+                item_cols.append(col)
+        items_h = max((sum(im.height for _, _, im in col) + 10 * (len(col) - 1) for col in item_cols), default=0)
+
+        # Place the stacks.
+        stacks = []  # (blocks, top, bottom, anchor)
+        if head_zone:
+            hw = (head_zone[2] - head_zone[0]) / Element.MAX_SCALE - 2
+            hz_h = head_zone[3] - head_zone[1]
+            px = L["title_px"]
+            head = title_blocks(px, hw)
+            while head and height(head) > hz_h and px > 40:
+                px -= 4
+                head = title_blocks(px, hw)
+            if head and height(head) > hz_h:
+                raise EditError(f"scene {scene.index}: the title does not fit the hook_text box; shorten it")
+            stacks.append((head, head_zone[1], head_zone[3], 0.5))
+            stacks.append((body, body_zone[1], body_zone[3], 0.5))
+        else:
+            blocks = title_blocks(L["title_px"], width) + body
+            stacks.append((blocks, body_zone[1], body_zone[3], 1.0 if bottom_anchor else L["card_anchor"]))
+
+        elements: list[Element] = []
+        t_next = 0.0
+        for blocks, s_top, s_bottom, anchor in stacks:
+            total = height(blocks)
+            free = s_bottom - s_top
+            if total > free:
+                raise EditError(f"scene {scene.index}: the card needs {total:.0f} px but only {free:.0f} px are free "
+                                "in its area; shorten its text")
+            y = s_top + (free - total) * anchor
+            for i, (name, text, img, gap, at) in enumerate(blocks):
+                y += gap if i else 0
+                if name == "spacer":
+                    appear = 0.0
+                elif name == "accent":
+                    appear = -1.0  # set below, once the other times are known
+                elif hook and (name.startswith(("title", "kicker", "big")) or at is None):
+                    appear = 0.0
+                elif at is not None:
+                    appear = at
+                else:
+                    appear = t_next
+                    t_next += L["stagger_s"] * (0.4 if name.startswith(("title", "kicker")) else 1)
+                if img is not None:
+                    el = Element(name, text, img, left, y, appear, preroll=0.45 if hook else 0.0)
+                    if hook and name == "big number":
+                        el.slam, el.preroll = L["hook_slam_scale"], 0.0
+                        said = at_number(text)
+                        if said is not None and said > L["pop_s"] + 0.2:
+                            el.punch = said + L["lead_s"]
+                    elements.append(el)
+                    y += img.height
+                    continue
+                # items row
+                col_w = (width - 40 * (len(item_cols) - 1)) / len(item_cols)
+                prev_ap = None
+                for ci, (col, it) in enumerate(zip(item_cols, items)):
+                    x = left + ci * (col_w + 40)
+                    cy = y
+                    at_i = at_number(it["value"])
+                    if hook:
+                        ap = 0.0
+                    elif at_i is not None:
+                        ap = at_i
+                    elif prev_ap is not None:
+                        ap = prev_ap + L["stagger_s"]
+                    else:
+                        ap = appear
+                    if prev_ap is not None:
+                        ap = max(ap, prev_ap + 0.15)  # left to right, always in order
+                    prev_ap = ap
+                    for (nm, tx, im) in col:
+                        elements.append(Element(f"{nm} {ci + 1}", tx, im, x, cy, ap, preroll=0.45 if hook else 0.0))
+                        cy += im.height + 10
+                    if ci:
+                        bar = Image.new("RGBA", (3, int(items_h)), (*self.colors["text"], 60))
+                        elements.append(Element(f"divider {ci}", "", bar, x - 21, y, ap, pop=False))
+                y += items_h
+        # The accent bar comes in where the card would otherwise sit still longest.
+        for el in elements:
+            if el.name == "accent":
+                times = sorted({0.0, scene.length} | {e.appear for e in elements if e.name != "accent"})
+                a, b = max(zip(times, times[1:]), key=lambda ab: ab[1] - ab[0])
+                el.appear = min(a + (b - a) / 2, a + 2.5) if b - a > 2.0 else 0.15
+        return elements + foot
+
+    def headline_panel(self, hd: dict, width: float) -> Image.Image:
+        pad = 26
+        font = self.fonts.get("bold", self.layout["headline_px"])
+        lines = wrap(hd["text"], font, width - 2 * pad)
+        size = self.layout["headline_px"]
+        while len(lines) > 4 and size > 30:
+            size -= 2
+            font = self.fonts.get("bold", size)
+            lines = wrap(hd["text"], font, width - 2 * pad)
+        if len(lines) > 4:
+            raise EditError(f"headline too long for the card: {hd['text'][:60]}...")
+        sfont = self.fonts.get("body", 28)
+        asc, desc = font.getmetrics()
+        lh = asc + desc + 4
+        src = hd.get("source") or ""
+        h = int(pad * 2 + lh * len(lines) + (40 if src else 0))
+        img = Image.new("RGBA", (int(width), h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle((0, 0, int(width) - 1, h - 1), 22, fill=(29, 36, 72, 255))
+        y = pad
+        for ln in lines:
+            d.text((pad, y), ln, font=font, fill=(*self.colors["text"], 255))
+            y += lh
+        if src:
+            d.text((pad, y + 6), src, font=sfont, fill=(*self.colors["text"], 190))
+        return img
+
+
+# --------------------------------------------------------------------- inputs
+
+@dataclass
+class JobPaths:
+    root: Path
+    job_id: str
+
+    @property
+    def job(self): return self.root / "jobs" / f"{self.job_id}.json"
+    @property
+    def script(self): return self.root / "scripts" / f"{self.job_id}.json"
+    @property
+    def topic(self): return self.root / "data" / self.job_id / "topic.json"
+    @property
+    def assets(self): return self.root / "assets" / self.job_id
+    @property
+    def sources(self): return self.assets / "sources.json"
+    @property
+    def narration(self): return self.assets / "narration.json"
+    @property
+    def out(self): return self.root / "output" / f"{self.job_id}.mp4"
+
+
+def script_scenes(script: dict) -> list[dict]:
+    scenes = script.get("scenes")
+    if scenes is None and isinstance(script.get("script"), dict):
+        scenes = script["script"].get("scenes")
+    if scenes is None and isinstance(script.get("script"), list):
+        scenes = script["script"]
+    if not scenes:
+        raise EditError("the script has no scenes")
+    out = []
+    for s in scenes:
+        s = dict(s)
+        s.setdefault("voiceover", next((s[k] for k in ("voiceover_line", "vo", "narration", "line", "text")
+                                        if isinstance(s.get(k), str)), ""))
+        out.append(s)
+    return out
+
+
+def load_sources(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    data = json.loads(path.read_text())
+    return data.get("assets", []) if isinstance(data, dict) else data
+
+
+def resolve_path(root: Path, file: str) -> Path:
+    p = Path(file)
+    return p if p.is_absolute() else root / p
+
+
+def find_music_entry(sources: list[dict], music: Path, root: Path) -> dict | None:
+    for e in sources:
+        f = e.get("file")
+        if f and resolve_path(root, f).resolve() == music.resolve():
+            return e
+    return None
+
+
+def chart_series(topic: dict | None, scene_chart: dict | None, demo: bool, today: dt.date):
+    """Resolve the chart story the same way price_chart.py does: prices from
+    Yahoo Finance (or made-up with --demo), the event day, the timeframe."""
+    fields = {}
+    if topic:
+        fields = dict(topic.get("chart", topic))
+    if scene_chart:
+        fields.update(scene_chart)
+    if not fields.get("ticker"):
+        raise EditError("a price chart scene needs a ticker: add a \"chart\" section to data/<id>/topic.json")
+    story = pc.Story(**{k: fields.get(k) for k in ("kind", "event_time", "headline", "headline_source")
+                        if fields.get(k) is not None})
+    if fields.get("event_date"):
+        story.event_date = dt.date.fromisoformat(fields["event_date"])
+    pc.validate_story(story)
+    start = dt.date.fromisoformat(fields["start"]) if fields.get("start") else None
+    end = dt.date.fromisoformat(fields["end"]) if fields.get("end") else None
+    ticker = fields["ticker"]
+
+    def get(a, b):
+        return pc.demo_prices(ticker, a, b) if demo else pc.fetch_prices(ticker, a, b)
+
+    auto_how = None
+    if story.event_date is None and story.wants_auto_event():
+        ev = pc.find_event(get(start or today - dt.timedelta(days=pc.AUTO_LOOKBACK_DAYS), end or today), story)
+        story.event_date, auto_how = ev.date, ev.how_found
+    if story.event_date is not None and not (start and end):
+        ds, de = pc.default_window(story.event_date, today)
+        start, end = start or ds, end or de
+    if not (start and end):
+        raise EditError("the chart needs start and end dates, or an event")
+    series = get(start, end)
+    event = pc.find_event(series, story)
+    if event and auto_how:
+        event.auto, event.how_found = True, auto_how
+        if pc.find_event(series, pc.Story(kind=story.kind)).index != event.index:
+            event.how_found = ""
+    return series, story, event
+
+
+def data_numbers(obj, out: list[float]) -> None:
+    if isinstance(obj, bool) or obj is None:
+        return
+    if isinstance(obj, (int, float)):
+        out.append(abs(float(obj)))
+    elif isinstance(obj, str):
+        out.extend(v for v, _ in number_values(obj))
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            data_numbers(v, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            data_numbers(v, out)
+
+
+def untraced_numbers(texts: list[str], known: list[float]) -> list[str]:
+    """Numbers shown on screen that match no number in the job's data at the
+    precision shown. Years and small counts are allowed."""
+    bad = []
+    for text in texts:
+        for v, dec in number_values(text):
+            if dec == 0 and (v <= 10 or 1990 <= v <= 2100):
+                continue
+            if not any(round(k, dec) == round(v, dec) for k in known):
+                bad.append(f"{v:.{dec}f} in {text!r}")
+    return sorted(set(bad))
+
+
+# ---------------------------------------------------------------------- audio
+
+def make_hit(path: Path, sr: int = 48000, gain: float = 0.35) -> None:
+    """A short low 'thump' made here from a sine sweep and a click (our own
+    sound, no license needed) for the cut at 0.0 s."""
+    n = int(0.22 * sr)
+    t = np.arange(n) / sr
+    freq = 95 * np.exp(-t * 9) + 42
+    phase = 2 * np.pi * np.cumsum(freq) / sr
+    body = np.sin(phase) * np.exp(-t * 16)
+    rng = np.random.default_rng(7)
+    click = rng.standard_normal(n) * np.exp(-t * 180) * 0.35
+    sig = (body + click)
+    sig = sig / np.max(np.abs(sig)) * gain
+    data = (np.clip(sig, -1, 1) * 32767).astype(np.int16)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(data.tobytes())
+
+
+def audio_filter(duration: float, music: bool, music_lufs: float, target_lufs: float = -14) -> str:
+    d = f"{duration:.3f}"
+    master = f"loudnorm=I={target_lufs}:TP=-1.5:LRA=11,aresample=48000"
+    voice = f"[1:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur={d}[voice]"
+    hit = f"[2:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur={d}[hit]"
+    if not music:
+        return f"{voice};{hit};[voice][hit]amix=inputs=2:normalize=0:duration=first,{master}[aout]"
+    return (f"{voice};{hit};"
+            f"[3:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I={music_lufs}:TP=-6:LRA=11,"
+            f"atrim=0:{d},asetpts=N/SR/TB,apad=whole_dur={d}[music];"
+            "[voice]asplit=2[v][key];"
+            "[music][key]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=350:makeup=1[duck];"
+            f"[v][duck][hit]amix=inputs=3:normalize=0:duration=first,{master}[aout]")
+
+
+# ---------------------------------------------------------------------- media
+
+class MediaSource:
+    """A photo (slow 100% -> 108% zoom) or a video clip, cover-cropped to 9:16."""
+
+    def __init__(self, path: Path, W: int, H: int, fps: int, seconds: float):
+        self.path, self.W, self.H, self.fps, self.seconds = path, W, H, fps, seconds
+        self.video = path.suffix.lower() in (".mp4", ".mov", ".webm", ".mkv", ".m4v")
+        self.proc = None
+        self.last = None
+        if not self.video:
+            im = Image.open(path).convert("RGB")
+            zw, zh = int(W * 1.08), int(H * 1.08)
+            s = max(zw / im.width, zh / im.height)
+            im = im.resize((math.ceil(im.width * s), math.ceil(im.height * s)), Image.LANCZOS)
+            x, y = (im.width - zw) // 2, (im.height - zh) // 2
+            self.still = im.crop((x, y, x + zw, y + zh))
+
+    def frame(self, rel: float) -> Image.Image:
+        if not self.video:
+            z = 1.08 - 0.08 * min(1.0, rel / max(self.seconds, 0.1))  # zoom in: show less over time
+            z = 1.0 + (1.08 - z)
+            w, h = self.W * 1.08 / z, self.H * 1.08 / z
+            x, y = (self.still.width - w) / 2, (self.still.height - h) / 2
+            return self.still.crop((int(x), int(y), int(x + w), int(y + h))).resize((self.W, self.H), Image.BILINEAR)
+        if self.proc is None:
+            vf = (f"scale={self.W}:{self.H}:force_original_aspect_ratio=increase,"
+                  f"crop={self.W}:{self.H},fps={self.fps}")
+            self.proc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-stream_loop", "-1", "-i", str(self.path),
+                                          "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                                         stdout=subprocess.PIPE)
+        want = int(round(rel * self.fps))
+        while self.last is None or self.last[0] < want:
+            buf = self.proc.stdout.read(self.W * self.H * 3)
+            if len(buf) < self.W * self.H * 3:
+                break
+            self.last = ((self.last[0] + 1) if self.last else 0, Image.frombuffer("RGB", (self.W, self.H), buf))
+        return self.last[1].copy()
+
+    def close(self):
+        if self.proc:
+            self.proc.kill()
+            self.proc.wait()
+
+
+# --------------------------------------------------------------------- editor
+
+class Editor:
+    def __init__(self, paths: JobPaths, brand: dict, demo: bool = False, music: Path | None = None,
+                 fps: int = 30, today: dt.date | None = None, formats_path: Path = FORMATS_PATH,
+                 format_id: str | None = None):
+        self.p, self.brand, self.demo, self.music, self.fps = paths, brand, demo, music, fps
+        self.today = today or dt.datetime.now(pc.MARKET_TZ).date()
+        self.fonts = Fonts()
+        self.script = json.loads(paths.script.read_text())
+        self.topic = json.loads(paths.topic.read_text()) if paths.topic.exists() else None
+        self.format = format_name(format_id, self.script.get("format"), (self.topic or {}).get("format"))
+        self.layout, self.format_entry = load_layout(self.format, formats_path)
+        if self.format and self.format_entry is None:
+            self.warnings_early = [f"format {self.format!r} not found in {formats_path.name}; used the default layout"]
+        else:
+            self.warnings_early = []
+        over = (self.format_entry or {}).get("editor") or (self.format_entry or {}).get("layout") or {}
+        if "caption_band_px" not in over and brand.get("captions", {}).get("band_height_px"):
+            self.layout["caption_band_px"] = brand["captions"]["band_height_px"]
+        self.frame = Frame.build(brand, self.layout, (self.format_entry or {}).get("_boxes"))
+        self.scenes_in = script_scenes(self.script)
+        self.narration = json.loads(paths.narration.read_text())
+        if len(self.narration["scenes"]) != len(self.scenes_in):
+            raise EditError("narration.json does not match the script's scenes; run pipeline/narrate.py again")
+        self.sources = load_sources(paths.sources)
+        self.colors = brand["colors"]
+        self.checks: list[dict] = []
+        self.warnings: list[str] = list(self.warnings_early)
+        self.chart = None
+        self.chart_series = None
+        self._bg_cache: dict = {}
+
+    # ------------------------------------------------------------- planning
+    def plan(self) -> list[Scene]:
+        L, f = self.layout, self.frame
+        dur = self.narration["duration"] + L["tail_s"]
+        if not MIN_SECONDS <= dur <= MAX_SECONDS:
+            raise EditError(f"the narration makes a {dur:.1f} s video; it must be "
+                            f"{MIN_SECONDS:.0f}-{MAX_SECONDS:.0f} s. Shorten or lengthen the script")
+        self.duration = dur
+        starts = [0.0] + [max(0.0, s["start"] - L["lead_s"]) for s in self.narration["scenes"][1:]]
+        ends = starts[1:] + [dur]
+        self.captions = Captions.build(self.narration, self.scenes_in, f, self.fonts, self.brand, L)
+        builder = CardBuilder(f, self.fonts, self.brand, L)
+        scenes: list[Scene] = []
+        chart_seen = 0
+        shots = 0
+        for i, (sc, a, b) in enumerate(zip(self.scenes_in, starts, ends)):
+            idx = i + 1
+            kind = visual_kind(sc.get("visual", ""))
+            scene = Scene(idx, kind, a, b, sc)
+            ns = self.narration["scenes"][i]
+            tokens = written_tokens(sc.get("voiceover") or ns["text"], ns["words"])
+            entries = [e for e in self.sources if e.get("scene") == idx]
+            top = f.content[1]
+            # article headline overlay over the running scene
+            shot = next((e for e in entries if e.get("type") == "article screenshot"), None)
+            if shot:
+                ov = resolve_path(self.p.root, shot["file"])
+                ov = ov.with_name(ov.stem + "-overlay.png")
+                if ov.exists() and shots < MAX_SCREENSHOTS:
+                    shots += 1
+                    img = Image.open(ov).convert("RGBA")
+                    if img.size != (f.W, f.H):
+                        raise EditError(f"{ov} is not {f.W}x{f.H}")
+                    alpha = np.asarray(img)[..., 3]
+                    rows = np.where(alpha.max(axis=1) > 40)[0]
+                    cols = np.where(alpha.max(axis=0) > 40)[0]
+                    scene.overlay = img
+                    scene.overlay_box = (float(cols.min()), float(rows.min()), float(cols.max() + 1), float(rows.max() + 1))
+                    on = min(scene.length - 0.15, L["overlay_s"])
+                    scene.overlay_window = (0.0, max(0.5, on))
+                    top = scene.overlay_box[3] + 16
+                elif not ov.exists():
+                    self.warnings.append(f"scene {idx}: article screenshot logged but {ov.name} is missing; "
+                                         "used the text card")
+            if kind == "chart":
+                if self.chart is None:
+                    self._build_chart(sc.get("chart"))
+                if chart_seen == 0:
+                    scene.chart_range = (0.0, 1.0)
+                else:
+                    scene.chart_range = (L["chart_replay_from"], 1.0)
+                chart_seen += 1
+                scenes.append(scene)
+                continue
+            spec = card_spec(sc)
+            credit = None
+            if kind == "media":
+                media = next((e for e in entries if e.get("type") not in ("article screenshot", "voiceover")
+                              and e.get("file") and Path(e["file"]).suffix.lower() in
+                              (".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mov", ".webm", ".m4v")), None)
+                if media and resolve_path(self.p.root, media["file"]).exists():
+                    scene.media = media
+                    if media.get("credit_required"):
+                        credit = media.get("credit_line")
+                        if not credit:
+                            raise EditError(f"scene {idx}: {media['file']} needs a credit but has no credit_line")
+                else:
+                    self.warnings.append(f"scene {idx}: no photo or clip in sources.json; made a stat card")
+                    kind = scene.kind = "stat"
+            if kind == "headline" and scene.overlay is not None:
+                spec.pop("headline", None)  # the real headline is on screen already
+            big = spec.get("big")
+            scene.tone = big.get("tone", "highlight") if big else "highlight"
+            scene.elements = builder.build(scene, spec, top, tokens, hook=(i == 0),
+                                           bottom_anchor=(kind == "media"),
+                                           source=sc.get("source"), credit=credit)
+            scenes.append(scene)
+        self.scenes = scenes
+        return scenes
+
+    def _build_chart(self, scene_chart: dict | None):
+        L, f = self.layout, self.frame
+        series, story, event = chart_series(self.topic, scene_chart, self.demo, self.today)
+        # Give the chart the frame minus the caption band, so its line, labels
+        # and numbers all end above the captions.
+        chart_brand = copy.deepcopy(self.brand)
+        sz = chart_brand["safe_zone"]
+        if f.boxes:  # header in hook_text, chart and its labels in main_visual
+            ht, mv = f.boxes["hook_text"], f.boxes["main_visual"]
+            sz["top_percent"] = 100 * ht[1] / f.H
+            sz["bottom_percent"] = 100 * (f.H - mv[3]) / f.H
+            sz["left_percent"] = 100 * mv[0] / f.W
+            sz["right_percent"] = 100 * (f.W - mv[2]) / f.W
+        else:
+            clear_from = f.band[0] - L["band_gap_px"]
+            sz["bottom_percent"] = 100 * (f.H - clear_from) / f.H
+        try:
+            self.chart = pc.ChartRenderer(series, chart_brand, demo=self.demo, story=story, event=event)
+        except ValueError as e:
+            raise EditError(f"the layout leaves no room for the chart under its header ({e})") from e
+        self.chart_series = series
+        self.chart_story = story
+        self.chart_event = event
+        pc.check_layout(self.chart)  # safe zone and no text on the chart
+
+    # --------------------------------------------------------------- checks
+    def check(self) -> None:
+        f = self.frame
+        problems: list[str] = []
+        safe = f.safe
+        band = (safe[0], f.band[0], safe[2], f.band[1])
+        for sc in self.scenes:
+            boxes = []
+            for el in sc.elements:
+                box = el.max_box()
+                if not inside(box, safe) or boxes_overlap(box, band):
+                    problems.append(f"scene {sc.index}: {el.name} {el.text!r} leaves the safe zone or enters the caption band")
+                boxes.append((el, box))
+            for i, (a, ba) in enumerate(boxes):
+                for b, bb in boxes[i + 1:]:
+                    if a.name.startswith(("divider", "spacer")) or b.name.startswith(("divider", "spacer")):
+                        continue
+                    if boxes_overlap(ba, bb):
+                        problems.append(f"scene {sc.index}: {a.name} {a.text!r} overlaps {b.name} {b.text!r}")
+            if sc.overlay_box:
+                if not inside(sc.overlay_box, safe) and not inside(self._panel_box(sc), safe):
+                    problems.append(f"scene {sc.index}: the headline overlay leaves the safe zone")
+                if boxes_overlap(sc.overlay_box, band):
+                    problems.append(f"scene {sc.index}: the headline overlay reaches the caption band")
+                for el, box in boxes:
+                    if boxes_overlap(box, sc.overlay_box):
+                        problems.append(f"scene {sc.index}: {el.name} {el.text!r} is under the headline overlay")
+            if sc.kind == "chart":
+                cb = self.chart.chart_box
+                if boxes_overlap(cb, band):
+                    problems.append(f"scene {sc.index}: the chart reaches the caption band")
+                if cb[3] - cb[1] < self.layout["chart_min_px"]:
+                    problems.append(f"scene {sc.index}: the chart line area is only {cb[3] - cb[1]:.0f} px tall "
+                                    f"(min {self.layout['chart_min_px']}); the layout leaves too little room under "
+                                    "the chart header")
+        problems += self.captions.check()
+        if problems:
+            self._check("layout: safe zone, caption band, no overlaps", "fail", "; ".join(problems))
+            raise EditError("layout check failed:\n  " + "\n  ".join(problems))
+        self._check("layout: safe zone, caption band, no overlaps", "pass",
+                    f"{len(self.scenes)} scenes, {len(self.captions.groups)} captions; captions in their own band "
+                    f"y {f.band[0]:.0f}-{f.band[1]:.0f}, clear of charts, cards and overlays")
+        self.check_hook()
+        # every number on screen comes from the job's data
+        known: list[float] = []
+        data_numbers(self.topic, known)
+        if self.chart_series is not None:
+            s = self.chart_series
+            known += s.closes
+            known.append(abs(self.chart.change_pct))
+            if self.chart_event:
+                known.append(abs(self.chart_event.move_pct))
+        texts = [el.text for sc in self.scenes for el in sc.elements if el.name not in ("source", "credit")]
+        texts += [sc.get("voiceover", "") for sc in self.scenes_in]
+        bad = untraced_numbers(texts, known)
+        self._check("numbers traced to job data", "warn" if bad else "pass",
+                    ("not found in data/<id>/topic.json or the chart prices: " + ", ".join(bad)) if bad
+                    else "every number on screen and in the voiceover matches the job data")
+        gap = self.max_visual_gap()
+        self._check("visual change at least every 3 s", "warn" if gap > 3.0 else "pass",
+                    f"longest gap {gap:.1f} s, from {self.worst_gap_at:.1f} s")
+        n_shots = sum(1 for s in self.scenes if s.overlay is not None)
+        self._check("article screenshots", "pass", f"{n_shots} (max {MAX_SCREENSHOTS}, {MAX_SCREENSHOT_SECONDS:.0f} s each)")
+        self._check("length", "pass", f"{self.duration:.1f} s")
+        fe = self.format_entry
+        if fe:
+            ln = fe.get("length") or {}
+            lo, hi = ln.get("min_s"), ln.get("max_s")
+            off = (lo is not None and self.duration < lo) or (hi is not None and self.duration > hi)
+            note = []
+            if off:
+                note.append(f"{self.duration:.1f} s is outside format {fe.get('id')}'s {lo}-{hi} s; "
+                            "the script should be cut to fit")
+            style = json.dumps(fe.get("hook", {})).lower()
+            if re.search(r"(?<!never )(?<!not )(?<!no )\bcount(s|ing)?[- ](up|in|from)", style):
+                note.append("the format asks for a count-up; the editor shows the exact number from frame 1 "
+                            "instead (numbers on screen must always be exact)")
+            self._check(f"format {fe.get('id')} ({fe.get('name')})", "warn" if note else "pass",
+                        "; ".join(note) if note else "layout boxes, length and hook rules applied")
+
+    def check_hook(self) -> None:
+        """The first 3 seconds: text on frame 1, voice at 0.0 s, the on-screen
+        hook short enough to read at a glance and the same words as the voice."""
+        L = self.layout
+        hook = self.scenes[0]
+        first = self.narration["scenes"][0]["words"]
+        bad = []
+        if hook.kind == "chart":
+            bad.append("the hook is a chart; open on a hook card with the key number")
+        elif not hook.elements or not any(el.appear == 0 for el in hook.elements):
+            bad.append("no hook text on frame 1")
+        if first and first[0]["start"] > 0.15:
+            bad.append(f"the voice starts at {first[0]['start']:.2f} s, not 0.0 s")
+        shown = " ".join(el.text for el in hook.elements if el.name not in ("source", "credit"))
+        n_words = len(shown.split())
+        if n_words > L["hook_max_words"]:
+            bad.append(f"{n_words} words on the hook card (max {L['hook_max_words']})")
+        said = re.sub(r"[^a-z0-9.%$ ]", " ", (hook.data.get("voiceover") or "").lower())
+        missing = [w for w in re.sub(r"[^a-z0-9.%$ ]", " ", shown.lower()).split()
+                   if len(w) > 3 and w.strip(".") not in said and not re.search(r"\d", w)]
+        if missing:
+            bad.append("hook card words not spoken in the hook: " + ", ".join(missing[:5]))
+        big = next((el for el in hook.elements if el.name == "big number"), None)
+        if big and not any(abs(a - b) < 1e-9 for a, _ in number_values(big.text)
+                           for b, _ in number_values(hook.data.get("voiceover") or "")):
+            bad.append(f"the hook number {big.text!r} is not said in the hook line")
+        end1 = next((w["end"] for w in first if re.search(r"[.!?]$", w["word"])), first[-1]["end"] if first else 0)
+        if end1 > L["hook_max_s"] + 0.05:
+            bad.append(f"the hook's first sentence ends at {end1:.2f} s (aim for {L['hook_max_s']:.1f} s or less)")
+        self._check("hook (first 3 s)", "warn" if bad else "pass",
+                    "; ".join(bad) if bad else "text and number on frame 1 (number lands exact, no count-up), "
+                    "voice at 0.0 s, same words on screen and spoken")
+
+    def _panel_box(self, sc):
+        return sc.overlay_box
+
+    def _check(self, name, result, detail):
+        self.checks.append({"name": name, "stage": "edit", "result": result, "detail": detail})
+
+    def max_visual_gap(self) -> float:
+        """Longest stretch with no scene cut, element pop-in, overlay change or
+        moving chart/clip."""
+        events = [0.0, self.duration]
+        moving: list[tuple[float, float]] = []
+        for sc in self.scenes:
+            events.append(sc.start)
+            events += [sc.start + el.appear for el in sc.elements]
+            events += [sc.start + el.punch for el in sc.elements if el.punch is not None]
+            if sc.overlay_window:
+                events += [sc.start + sc.overlay_window[0], sc.start + sc.overlay_window[1]]
+            if sc.kind == "chart":
+                a, b = sc.chart_range
+                still_from = (0.84 - a) / (b - a) if b > a else 0
+                fill = self.layout["chart_first_fill"] if a == 0 else 1.0
+                moving.append((sc.start, sc.start + sc.length * fill * min(1.0, max(0.0, still_from))))
+            if sc.media:
+                moving.append((sc.start, sc.end))
+        for a, b in moving:
+            t = a
+            while t < b:
+                events.append(t)
+                t += 0.5
+        events = sorted(events)
+        gaps = [(b - a, a) for a, b in zip(events, events[1:])]
+        worst = max(gaps, default=(0.0, 0.0))
+        self.worst_gap_at = worst[1]
+        return worst[0]
+
+    # -------------------------------------------------------------- drawing
+    def background(self, tone: str, t: float) -> Image.Image:
+        """Brand background with a soft glow that drifts, so cards are never frozen."""
+        W, H = self.frame.W, self.frame.H
+        if tone not in self._bg_cache:
+            m = 220
+            bw, bh = W + 2 * m, H + 2 * m
+            yy, xx = np.mgrid[0:bh, 0:bw].astype(np.float32)
+            base = np.array(rgb(self.colors["background"]), np.float32)
+            glow_c = np.array(rgb(self.colors.get(tone, self.colors["highlight"])), np.float32)
+            g1 = np.exp(-(((xx - bw * 0.25) / (bw * 0.45)) ** 2 + ((yy - bh * 0.28) / (bh * 0.30)) ** 2))
+            g2 = np.exp(-(((xx - bw * 0.8) / (bw * 0.40)) ** 2 + ((yy - bh * 0.75) / (bh * 0.28)) ** 2))
+            img = base + (glow_c - base) * (0.07 * g1 + 0.05 * g2)[..., None]
+            img += np.array([16, 20, 44], np.float32) * (0.5 * g2)[..., None]
+            self._bg_cache[tone] = (Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB"), m)
+        img, m = self._bg_cache[tone]
+        ox = m + m * 0.7 * math.sin(2 * math.pi * t / 7.0)
+        oy = m + m * 0.7 * math.cos(2 * math.pi * t / 9.0)
+        return img.crop((int(ox), int(oy), int(ox) + W, int(oy) + H))
+
+    def chart_frame(self, sc: Scene, rel: float) -> Image.Image:
+        a, b = sc.chart_range
+        fill = self.layout["chart_first_fill"] if a == 0 else 1.0
+        p = min(1.0, rel / max(sc.length * fill, 0.1))
+        key = (sc.index, round(a + (b - a) * p, 4))
+        if getattr(self, "_chart_key", None) != key:
+            self.chart.draw_frame(key[1])
+            buf = np.frombuffer(self.chart.render_rgba(), np.uint8).reshape(self.frame.H, self.frame.W, 4)
+            self._chart_img = Image.fromarray(buf[..., :3].copy(), "RGB")
+            self._chart_key = key
+        return self._chart_img
+
+    def scene_frame(self, sc: Scene, t: float) -> Image.Image:
+        rel = max(0.0, t - sc.start)
+        if sc.kind == "chart":
+            return self.chart_frame(sc, min(rel, sc.length)).convert("RGBA")
+        if sc.media:
+            if not hasattr(sc, "_src"):
+                sc._src = MediaSource(resolve_path(self.p.root, sc.media["file"]), self.frame.W, self.frame.H,
+                                      self.fps, sc.length)
+            img = sc._src.frame(min(rel, sc.length)).convert("RGBA")
+            img.alpha_composite(self._media_shade())
+        else:
+            img = self.background(sc.tone, t).convert("RGBA")
+        L = self.layout
+        for el in sc.elements:
+            el.draw(img, rel, L["pop_s"])
+        return img
+
+    def _media_shade(self) -> Image.Image:
+        if not hasattr(self, "_shade"):
+            W, H = self.frame.W, self.frame.H
+            y = np.linspace(0, 1, H, dtype=np.float32)
+            a = np.clip((y - 0.35) / 0.4, 0, 1) * 0.82 + 0.18
+            arr = np.zeros((H, W, 4), np.uint8)
+            arr[..., :3] = rgb(self.colors["background"])
+            arr[..., 3] = (np.repeat(a[:, None], W, axis=1) * 255).astype(np.uint8)
+            self._shade = Image.fromarray(arr, "RGBA")
+        return self._shade
+
+    def sample_label(self) -> Image.Image:
+        if not hasattr(self, "_sample"):
+            self._sample = text_sprite(pc.SAMPLE_LABEL, self.fonts.get("head", 44), rgb(self.colors["down"]))
+        return self._sample
+
+    def render_frame(self, t: float) -> Image.Image:
+        L = self.layout
+        si = max(i for i, s in enumerate(self.scenes) if s.start <= t or i == 0)
+        sc = self.scenes[si]
+        img = self.scene_frame(sc, t)
+        rel = t - sc.start
+        if si > 0 and rel < L["transition_s"]:
+            prev = self.scene_frame(self.scenes[si - 1], t)
+            img = Image.blend(prev, img, max(0.0, min(1.0, rel / L["transition_s"])))
+        if sc.overlay is not None:
+            a, b = sc.overlay_window
+            if a <= rel < b:
+                k = min(1.0, (rel - a) / L["transition_s"], (b - rel) / L["transition_s"])
+                ov = sc.overlay
+                if k < 1:
+                    arr = np.asarray(ov).copy()
+                    arr[..., 3] = (arr[..., 3] * k).astype(np.uint8)
+                    ov = Image.fromarray(arr, "RGBA")
+                img.alpha_composite(ov)
+        self.captions.draw(img, t)
+        if self.demo and sc.kind != "chart":
+            lab = self.sample_label()
+            if self.frame.boxes and "sample_label" in self.frame.boxes:
+                b = self.frame.boxes["sample_label"]
+                img.alpha_composite(lab, (int(b[2] - lab.width), int(b[1] + (b[3] - b[1] - lab.height) / 2)))
+            else:
+                img.alpha_composite(lab, (int(self.frame.safe[2] - 6 - lab.width), int(self.frame.safe[1] + 16)))
+        return img
+
+    # ------------------------------------------------------------ encoding
+    def render(self, out: Path, music_entry: dict | None = None) -> None:
+        f, L = self.frame, self.layout
+        frames = int(math.ceil(self.duration * self.fps))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        tmp = out.with_name(out.stem + ".partial" + out.suffix)
+        with tempfile.TemporaryDirectory() as td:
+            hit = Path(td) / "hit.wav"
+            make_hit(hit, gain=L["hit_gain"])
+            cmd = [pc.require_ffmpeg(), "-y", "-loglevel", "error",
+                   "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{f.W}x{f.H}", "-r", str(self.fps), "-i", "-",
+                   "-i", str(self.narration_wav()), "-i", str(hit)]
+            if self.music:
+                cmd += ["-stream_loop", "-1", "-i", str(self.music)]
+            cmd += ["-filter_complex", audio_filter(self.duration, bool(self.music), L["music_lufs"], L["target_lufs"]),
+                    "-map", "0:v", "-map", "[aout]",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "18",
+                    "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                    "-t", f"{self.duration:.3f}", "-movflags", "+faststart", str(tmp)]
+            proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+            ok = False
+            try:
+                try:
+                    for i in range(frames):
+                        proc.stdin.write(self.render_frame(i / self.fps).convert("RGB").tobytes())
+                finally:
+                    proc.stdin.close()
+                    code = proc.wait()
+                    for sc in self.scenes:
+                        if hasattr(sc, "_src"):
+                            sc._src.close()
+                if code != 0:
+                    raise EditError(f"FFmpeg exited with code {code}")
+                tmp.replace(out)
+                ok = True
+            finally:
+                if not ok:
+                    tmp.unlink(missing_ok=True)
+
+    def narration_wav(self) -> Path:
+        wav = (self.narration.get("files") or {}).get("wav")
+        p = Path(wav) if wav else self.p.assets / "narration.wav"
+        if not p.exists():
+            p = self.p.assets / "narration.wav"
+        if not p.exists():
+            raise EditError(f"narration audio not found: {p}")
+        return p
+
+    def contact_sheet(self, path: Path, cols: int = 5) -> None:
+        """One frame from the middle of each scene, plus frame 1, for a quick look."""
+        times = [0.0] + [min(s.end - 0.05, s.start + max(0.6, s.length * 0.6)) for s in self.scenes]
+        thumbs = [self.render_frame(t).convert("RGB").resize((270, 480)) for t in times]
+        rows = math.ceil(len(thumbs) / cols)
+        sheet = Image.new("RGB", (cols * 270, rows * 480), (0, 0, 0))
+        for i, th in enumerate(thumbs):
+            sheet.paste(th, ((i % cols) * 270, (i // cols) * 480))
+        sheet.save(path)
+
+    def log_sources(self) -> None:
+        """Log what the editor generated: cards, the cut sound."""
+        data = load_sources(self.p.sources)
+        data = [d for d in data if d.get("asset") not in ("editor-cards", "editor-hit")]
+        cards = [{"scene": s.index, "visual": s.kind, "data_source": s.data.get("source")}
+                 for s in self.scenes if s.kind != "chart"]
+        data.append({"asset": "editor-cards", "file": str(self.p.out.relative_to(self.p.root)),
+                     "source": "generated", "license": "own work", "credit_required": False,
+                     "scenes": cards})
+        data.append({"asset": "editor-hit", "file": None, "source": "generated",
+                     "type": "sound effect", "license": "own work (synthesized sine sweep)",
+                     "credit_required": False})
+        self.p.sources.parent.mkdir(parents=True, exist_ok=True)
+        self.p.sources.write_text(json.dumps(data, indent=2) + "\n")
+
+
+# ------------------------------------------------------------------ job record
+
+def now_iso() -> str:
+    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def update_job(path: Path, **kw) -> None:
+    if not path.exists():
+        return
+    job = json.loads(path.read_text())
+    log = kw.pop("log", None)
+    checks = kw.pop("checks", None)
+    outputs = kw.pop("outputs", None)
+    job.update(kw)
+    if log:
+        job.setdefault("logs", []).append({"time": now_iso(), "stage": "edit", "message": log})
+    if checks is not None:
+        job["checks"] = [c for c in job.get("checks", []) if c.get("stage") != "edit"] + checks
+    if outputs:
+        job.setdefault("outputs", {}).update(outputs)
+    job.setdefault("timestamps", {})[f"edit_{job.get('status')}"] = now_iso()
+    path.write_text(json.dumps(job, indent=2) + "\n")
+
+
+# ------------------------------------------------------------------------- cli
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--job", required=True, help="job id, for example job-0001")
+    p.add_argument("--music", type=Path, help="optional music file, already logged in assets/<id>/sources.json; "
+                                              "ducked under the voice")
+    p.add_argument("--format", dest="format_id", help="format id/number/name from templates/formats.json "
+                                                      "(default: the script's or topic.json's \"format\")")
+    p.add_argument("--demo", action="store_true", help="made-up chart prices and a SAMPLE DATA label on every frame")
+    p.add_argument("--out", type=Path, help="default: output/<id>.mp4")
+    p.add_argument("--fps", type=int, default=30)
+    p.add_argument("--sheet", action="store_true", help="also save output/<id>.frames.png (one frame per scene)")
+    p.add_argument("--root", type=Path, default=REPO, help=argparse.SUPPRESS)
+    return p.parse_args(argv)
+
+
+def main(argv=None, today: dt.date | None = None) -> int:
+    a = parse_args(argv)
+    paths = JobPaths(a.root, a.job)
+    out = a.out or paths.out
+    if paths.job.exists():
+        status = json.loads(paths.job.read_text()).get("status")
+        if status == "approved":
+            print("Error: this job is approved; the editor never changes an approved video.", file=sys.stderr)
+            return 2
+    update_job(paths.job, stage="edit", status="running", log="editor started")
+    try:
+        if not paths.script.exists():
+            raise EditError(f"no script at {paths.script}")
+        if not paths.narration.exists():
+            import narrate
+            print("No narration yet: running pipeline/narrate.py")
+            narrate.narrate(paths.script, paths.assets, narrate.Settings())
+        music_entry = None
+        if a.music:
+            if not a.music.exists():
+                raise EditError(f"music file not found: {a.music}")
+            music_entry = find_music_entry(load_sources(paths.sources), a.music, paths.root)
+            if not music_entry or not music_entry.get("license"):
+                raise EditError("log the music file (source, license) in assets/<id>/sources.json before using it")
+        brand = json.loads(BRAND_PATH.read_text())
+        ed = Editor(paths, brand, demo=a.demo, music=a.music, fps=a.fps, today=today, format_id=a.format_id)
+        ed.plan()
+        ed.check()
+        ed.render(out, music_entry)
+        if a.sheet:
+            ed.contact_sheet(out.with_suffix(".frames.png"))
+        ed.log_sources()
+        record = {"video": str(out), "duration": round(ed.duration, 3), "format": ed.format, "format_found": ed.format_entry is not None,
+                  "demo": a.demo, "music": str(a.music) if a.music else None,
+                  "scenes": [{"scene": s.index, "visual": s.kind, "start": round(s.start, 3), "end": round(s.end, 3),
+                              "overlay": s.overlay is not None} for s in ed.scenes],
+                  "captions": [{"text": " ".join(display(t.text) for t in g.tokens), "start": round(g.start, 3),
+                                "end": round(g.end, 3)} for g in ed.captions.groups],
+                  "checks": ed.checks, "warnings": ed.warnings}
+        out.with_suffix(".edit.json").write_text(json.dumps(record, indent=2) + "\n")
+    except (EditError, pc.DataFetchError, pc.StoryError, RuntimeError, OSError, ValueError) as e:
+        update_job(paths.job, stage="edit", status="failed", log=f"editor failed: {e}")
+        print(f"Error: {e}\nNo video was created.", file=sys.stderr)
+        return 1
+    rel = out.relative_to(paths.root) if out.is_relative_to(paths.root) else out
+    update_job(paths.job, stage="edit", status="done", checks=ed.checks, outputs={"video": str(rel)},
+               log=f"rendered {rel} ({ed.duration:.1f} s)" + (f"; warnings: {'; '.join(ed.warnings)}" if ed.warnings else ""))
+    for c in ed.checks:
+        print(f"[{c['result']}] {c['name']}: {c['detail']}")
+    for w in ed.warnings:
+        print(f"[warn] {w}")
+    print(f"Wrote {out} ({ed.duration:.1f} s)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

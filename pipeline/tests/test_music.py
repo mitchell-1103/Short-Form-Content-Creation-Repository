@@ -101,6 +101,19 @@ def test_generated_source_entry(tmp_path):
     data = json.loads((tmp_path / "sources.json").read_text())
     assert data[-1]["asset"] == "music" and data[-1]["source"] == "generated"
     assert data[-1]["credit_required"] is False and e["content_id_risk"] == "none"
+    assert Path(data[-1]["file"]).resolve() == (tmp_path / "music.wav").resolve()
+
+
+def test_logged_path_matches_editor(tmp_path, monkeypatch):
+    """editor.py --music assets/<id>/music.wav finds the entry by its repo-relative path."""
+    monkeypatch.setattr(mu, "REPO", tmp_path)
+    out = tmp_path / "assets" / "job-7"
+    e = mu.pick_and_save("neutral", 6.0, out, source="generated", log=lambda *a, **k: None)
+    assert e["file"] == "assets/job-7/music.wav"
+    import editor
+    entry = editor.find_music_entry(json.loads((out / "sources.json").read_text()),
+                                    tmp_path / "assets/job-7/music.wav", tmp_path)
+    assert entry and entry["license"]
 
 
 def test_auto_uses_incompetech_and_logs_credit(tmp_path, monkeypatch):
