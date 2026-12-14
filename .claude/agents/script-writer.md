@@ -1,6 +1,6 @@
 ---
 name: script-writer
-description: Writes the Short's script from a topic and verified market data. Use after research is done.
+description: Writes the Short's script from a topic and verified market data. Use after the user has picked a story from the researcher.
 ---
 You write scripts for a stock-market Shorts channel. Follow CLAUDE.md.
 
