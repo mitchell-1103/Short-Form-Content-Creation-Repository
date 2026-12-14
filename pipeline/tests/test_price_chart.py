@@ -59,3 +59,21 @@ def test_video_is_vertical_and_five_seconds(tmp_path):
     assert (s["width"], s["height"]) == (1080, 1920)
     assert int(s["nb_frames"]) == 150
     assert abs(float(info["format"]["duration"]) - 5.0) < 0.05
+
+
+@pytest.mark.parametrize("series", [fake_series(), fake_series(step=-0.5), fake_series(step=0)])
+def test_price_labels_never_touch_the_chart_line(series):
+    r = pc.ChartRenderer(series, BRAND)
+    r.draw_progress(1.0)
+    r.fig.canvas.draw()
+    rend = r.fig.canvas.get_renderer()
+    chart_x0 = r.ax.get_window_extent(rend).x0
+    for label in r.price_labels:
+        assert label.get_window_extent(rend).x1 < chart_x0
+
+
+def test_price_labels_are_exact_low_mid_high():
+    s = fake_series()
+    r = pc.ChartRenderer(s, BRAND)
+    lo, hi = min(s.closes), max(s.closes)
+    assert [t.get_text() for t in r.price_labels] == [pc.fmt_price(v) for v in (lo, (lo + hi) / 2, hi)]

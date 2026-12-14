@@ -32,6 +32,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 from matplotlib.backends.backend_agg import FigureCanvasAgg  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
+from matplotlib.transforms import blended_transform_factory  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BRAND_PATH = REPO_ROOT / "templates" / "brand.json"
@@ -217,12 +218,27 @@ class ChartRenderer:
             left, sb.top + 320, fmt_price(s.closes[0]), 54, self.body_font, 700, self.hl, va="top",
         )
 
-        # Chart area.
+        # Price labels sit in their own column left of the chart, so the line
+        # can never cross them. Labels are the exact low, middle and high closes.
+        n = len(s.closes)
+        lo, hi = min(s.closes), max(s.closes)
+        span = (hi - lo) or max(hi * 0.01, 0.01)
+        levels = [lo] if hi == lo else [lo, lo + span / 2, hi]
+        self.price_labels = [
+            self._text(left, 0, fmt_price(v), 24, self.body_font, 500, self.fg,
+                       va="center", ha="left", alpha=0.6)
+            for v in levels
+        ]
+        renderer = self.fig.canvas.get_renderer()
+        label_w = max(t.get_window_extent(renderer).width for t in self.price_labels)
+
+        # Chart area, to the right of the label column.
         chart_top = sb.top + 440
         chart_bottom = sb.bottom - 150
+        chart_left = left + label_w + 18
         self.ax = self.fig.add_axes([
-            self.fx(left), self.fy(chart_bottom),
-            self.fx(right) - self.fx(left), self.fy(chart_top) - self.fy(chart_bottom),
+            self.fx(chart_left), self.fy(chart_bottom),
+            self.fx(right) - self.fx(chart_left), self.fy(chart_top) - self.fy(chart_bottom),
         ])
         ax = self.ax
         ax.set_facecolor(self.bg)
@@ -230,28 +246,25 @@ class ChartRenderer:
             spine.set_visible(False)
         ax.set_xticks([])
         ax.set_yticks([])
-        n = len(s.closes)
-        lo, hi = min(s.closes), max(s.closes)
-        span = (hi - lo) or max(hi * 0.01, 0.01)
         # Side padding so the end dot and round line caps stay inside the box.
         xpad = (n - 1) * 0.03
         ax.set_xlim(-xpad, n - 1 + xpad)
-        # Headroom above and below so the end dot and labels stay in the box.
+        # Headroom above and below so the end dot stays in the box.
         ax.set_ylim(lo - span * 0.12, hi + span * 0.12)
 
-        # Gridlines with price labels drawn inside the chart area.
-        for frac in (0.0, 0.5, 1.0):
-            v = lo + span * frac if hi != lo else lo
+        # Gridlines, with each label pinned to its gridline's height.
+        label_tf = blended_transform_factory(self.fig.transFigure, ax.transData)
+        for v, label in zip(levels, self.price_labels):
             ax.axhline(v, color=self.fg, alpha=0.12, lw=2)
-            ax.text(-xpad, v, fmt_price(v), transform=ax.transData, ha="left", va="bottom",
-                    fontsize=24, family=self.body_font, weight=500, color=self.fg, alpha=0.55)
+            label.set_transform(label_tf)
+            label.set_position((self.fx(left), v))
 
         (self.line,) = ax.plot([], [], color=self.trend_color, lw=7, solid_capstyle="round")
         self.fill = None
         (self.dot,) = ax.plot([], [], "o", ms=22, color=self.hl, mec=self.bg, mew=4)
 
         # Start and end dates under the chart.
-        self._text(left, chart_bottom + 20, f"{s.dates[0]:%b %-d}", 28, self.body_font, 500,
+        self._text(chart_left, chart_bottom + 20, f"{s.dates[0]:%b %-d}", 28, self.body_font, 500,
                    self.fg, va="top", alpha=0.7)
         self._text(right, chart_bottom + 20, f"{s.dates[-1]:%b %-d}", 28, self.body_font, 500,
                    self.fg, va="top", ha="right", alpha=0.7)
