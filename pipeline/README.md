@@ -88,3 +88,26 @@ python pipeline/article_shot.py --job job-0001 --scene 5 --url https://www.cnbc.
 - Logs the file in `assets/<id>/sources.json` with the URL, outlet, date, headline and the credit line for the video description.
 - Never clicks, logs in, closes banners or hides paywalls. If something covers the headline, the headline doesn't match, the site blocks bots, or the cloud proxy blocks the host (the message names the host to allow), it exits with code 2 and no image, and the editor makes a text headline card instead.
 - In cloud sessions it uses the preinstalled Chromium at `/opt/pw-browsers/chromium` (or `CHROMIUM_PATH`). Elsewhere run `python -m playwright install chromium` once.
+
+# pipeline/editor.py
+
+Assembles the finished Short from a job: hook card, chart, cards, photos or clips, article headline overlays, narration, word-timed captions and optional music, into `output/<id>.mp4` (1080x1920, 30 fps, H.264 + AAC).
+
+```
+python pipeline/editor.py --job job-0001 --sheet                    # + output/job-0001.frames.png
+python pipeline/editor.py --job job-0001 --music assets/job-0001/music.mp3
+python pipeline/editor.py --job job-0001 --format <id>               # a format from templates/formats.json
+python pipeline/editor.py --job job-0001 --demo                      # sample prices, SAMPLE DATA label
+```
+
+- **Inputs:** `scripts/<id>.json` (scenes: `voiceover`, `on_screen_text`, `visual`, `source`, optional `card`), `assets/<id>/narration.json` and `.wav` (made by narrate.py, run automatically if missing), `data/<id>/topic.json` (`chart` story, `format`, the verified numbers), `assets/<id>/sources.json` (overlays, photos and clips by `scene`; music by `file`).
+- **Layout boxes:** with a format, `layouts.boxes` in formats.json places everything: titles in `hook_text`, cards and the chart in `main_visual` (the chart header sits above it), captions in `captions`, sources and credits in `source_line`, SAMPLE DATA in `sample_label`. The render fails if a box leaves the safe zone or the chart's line area is under 320 px.
+- **Format:** the chosen format's `editor` settings in `templates/formats.json` override `DEFAULT_LAYOUT` in editor.py (type sizes, caption band, hook slam size, stagger, overlay time, loudness). Unknown keys are ignored; an unknown format falls back to the defaults with a warning.
+- **Card fields** (`card`, all optional): `kicker`, `title` (string with ` / ` between lines, or a list; the last line is in the highlight color), `big` (the key number), `sub`, `items` (`label`, `value`, optional `tone` `up`/`down`/`highlight`/`text`, `note`), `headline` (`text`, `source`), `note`. Without `card`, `on_screen_text` is split on ` / `: number-only parts become the big number, `Label: value` parts become items, the rest is the title. Chart scenes show the chart's own numbers; their `on_screen_text` is not drawn.
+- **Captions** sit in their own band at the bottom of the safe zone (`captions.band_height_px` in brand.json). Charts are rendered with that band removed from their safe zone, so the line, labels and numbers end above it.
+- **Layout check:** before encoding, every element's box at its largest animated size must be inside the safe zone, outside the caption band and clear of every other element and overlay. Any failure stops the run with exit code 1 and no video, and the job is set to failed.
+- **Numbers:** the hook number is exact from frame 1 (no count-up). Numbers on cards and in the voiceover are compared with topic.json and the chart's prices; misses are listed as a warning in the job's checks.
+- **Audio:** narration, a generated cut sound at 0.0 s, and the music if given (must be logged in sources.json with a license; loudness-normalized, looped, sidechain-ducked under the voice). The mix is normalized to about -14 LUFS.
+- **Outputs:** `output/<id>.mp4`, `output/<id>.edit.json` (scene times, captions, checks, warnings), and `editor-cards` / `editor-hit` entries in sources.json. The job record gets stage `edit`, status `done` or `failed`, the video path and the checks.
+
+Tests: `python -m pytest pipeline/tests/test_editor.py` (offline, sample prices, silent narration).
