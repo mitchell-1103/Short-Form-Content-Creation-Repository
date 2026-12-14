@@ -73,3 +73,18 @@ Writes to `assets/<id>/`:
 - **Spoken form:** the voice reads `$210.15` as "210 dollars and 15 cents", `$3.5B` as "3.5 billion dollars", `-9.4%` as "minus 9.4 percent" and `Nov 19` as "November 19th". Captions use these spoken words, so they always match what is heard.
 - **Word timings** come from the model itself: the v1.1 export reports how long each phoneme is spoken, and each word is matched to its phonemes. No Whisper pass is needed. With a model that reports no durations, words are spread over their scene by length (`"word_timing": "estimate"`).
 - `pipeline/examples/script.json` is a voice sample rebuilt from the 2026-12-14 Take-Two test video. It is not a publishable script.
+
+# pipeline/article_shot.py
+
+Captures a tight screenshot of a news article's headline (kicker, headline, byline and date) and can turn it into a transparent overlay that the editor lays over the running scene, with the source credited on screen. The editor uses it through the article-screenshot skill (`.claude/skills/article-screenshot/SKILL.md`), which holds the usage rules.
+
+```
+python pipeline/article_shot.py --job job-0001 --scene 5 --url https://www.cnbc.com/2026/12/11/story.html --overlay
+```
+
+- Only approved outlets: the URL's host (and the page it redirects to) must match a domain in `templates/screenshot-sources.json`, or it refuses before opening anything.
+- Opens the page in headless Chromium at phone width (3x for sharpness), finds the `<h1>`, checks it matches the article's `og:title`, and captures only that block. Photos inside the block are hidden, because article photos are usually agency images.
+- `--overlay` also writes `<name>-overlay.png`: a transparent 1080x1920 layer with only a compact white headline panel at the top of the safe zone, above the middle-third captions, with `Source: <outlet>, <date>` inside it. A solid band of the brand background sits right behind the panel and fades out below it, so text the panel covers (such as a chart header) is hidden instead of cut in half. The rest is clear, so the chart or clip keeps playing underneath.
+- Logs the file in `assets/<id>/sources.json` with the URL, outlet, date, headline and the credit line for the video description.
+- Never clicks, logs in, closes banners or hides paywalls. If something covers the headline, the headline doesn't match, the site blocks bots, or the cloud proxy blocks the host (the message names the host to allow), it exits with code 2 and no image, and the editor makes a text headline card instead.
+- In cloud sessions it uses the preinstalled Chromium at `/opt/pw-browsers/chromium` (or `CHROMIUM_PATH`). Elsewhere run `python -m playwright install chromium` once.

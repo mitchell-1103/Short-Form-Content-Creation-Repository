@@ -26,7 +26,7 @@ Simple and conversational. Explain any jargon in a few words.
 ## Visuals
 - Read templates/brand.json for colors, fonts, safe zones, and caption style.
 - visual_source: free
-- Allowed visuals: our own generated charts and cards, headlines as text with source credit, free stock and photos from the sources listed in .claude/agents/asset-finder.md (Pexels, Pixabay, Unsplash, Wikimedia Commons, Openverse, NASA, official company press kits) under its license rules, very short news clips used for commentary with the source shown.
+- Allowed visuals: our own generated charts and cards, headlines as text with source credit, cropped screenshots of a free-to-read article's headline (headline, outlet and date only, at most 2 per video, 3 seconds each, for commentary, only from the approved outlets in templates/screenshot-sources.json, which only Mitch changes) made with the article-screenshot skill in .claude/skills/article-screenshot/SKILL.md, free stock and photos from the sources listed in .claude/agents/asset-finder.md (Pexels, Pixabay, Unsplash, Wikimedia Commons, Openverse, NASA, official company press kits) under its license rules, very short news clips used for commentary with the source shown.
 - Photos of real people are for news context only: never imply they endorse anything. No news agency photos (Getty, AP, Reuters).
 - When a license requires credit, show it on screen while the asset is visible and add it to the video description.
 - Never use copyrighted music, long clips, or other creators' videos.

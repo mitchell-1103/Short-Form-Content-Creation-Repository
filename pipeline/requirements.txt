@@ -3,3 +3,6 @@ matplotlib>=3.8
 # narrate.py (voiceover): Kokoro-82M neural TTS on CPU, pinned
 kokoro-onnx==0.6.1
 soundfile==0.14.0
+# article_shot.py (headline screenshots): uses the preinstalled Chromium in cloud sessions
+playwright==1.66.0
+pillow>=10
