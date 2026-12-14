@@ -75,5 +75,237 @@ def test_price_labels_never_touch_the_chart_line(series):
 def test_price_labels_are_exact_low_mid_high():
     s = fake_series()
     r = pc.ChartRenderer(s, BRAND)
+    r.draw_progress(1.0)
     lo, hi = min(s.closes), max(s.closes)
     assert [t.get_text() for t in r.price_labels] == [pc.fmt_price(v) for v in (lo, (lo + hi) / 2, hi)]
+
+
+# ------------------------------------------------- real data only / --demo
+
+
+def test_demo_video_shows_sample_label_inside_safe_zone():
+    for ticker in ("AAPL", "GOOGL", "BRK-B"):
+        r = pc.ChartRenderer(fake_series(ticker=ticker), BRAND, demo=True)
+        for p in (0.0, 1.0):
+            r.draw_progress(p)
+            assert r.out_of_safe_zone() == []
+        assert r.sample_label is not None and r.sample_label.get_visible()
+        assert r.sample_label.get_text() == "SAMPLE DATA"
+        r.fig.canvas.draw()
+        rend = r.fig.canvas.get_renderer()
+        label_box = r.sample_label.get_window_extent(rend)
+        for t in r.fig.texts:
+            if t is not r.sample_label:
+                assert not label_box.overlaps(t.get_window_extent(rend)), t.get_text()
+
+
+def test_real_render_has_no_sample_label():
+    r = pc.ChartRenderer(fake_series(), BRAND)
+    assert r.sample_label is None
+    assert "SAMPLE DATA" not in [t.get_text() for t in r.fig.texts]
+
+
+def test_fetch_failure_stops_without_video(tmp_path, monkeypatch, capsys):
+    def boom(*a, **k):
+        raise pc.DataFetchError("simulated network failure")
+
+    monkeypatch.setattr(pc, "fetch_prices", boom)
+    out = tmp_path / "real.mp4"
+    code = pc.main(["AAPL", "--start", "2025-01-01", "--end", "2025-03-31", "--out", str(out)])
+    assert code == 1
+    assert list(tmp_path.iterdir()) == []
+    assert "simulated network failure" in capsys.readouterr().err
+
+
+def test_yfinance_errors_become_fetch_errors(monkeypatch):
+    import yfinance as yf
+
+    class Broken:
+        def __init__(self, *a, **k):
+            pass
+
+        def history(self, *a, **k):
+            raise ConnectionError("proxy said no")
+
+    monkeypatch.setattr(yf, "Ticker", Broken)
+    with pytest.raises(pc.DataFetchError, match="proxy said no"):
+        pc.fetch_prices("AAPL", dt.date(2025, 1, 1), dt.date(2025, 3, 31))
+
+
+def test_csv_prices_need_demo_flag(tmp_path):
+    csv_path = tmp_path / "p.csv"
+    csv_path.write_text("Date,Close\n2025-01-02,100\n2025-01-03,101\n")
+    out = tmp_path / "x.mp4"
+    code = pc.main(["AAPL", "--start", "2025-01-01", "--end", "2025-01-31",
+                    "--prices-csv", str(csv_path), "--out", str(out)])
+    assert code == 2
+    assert not out.exists()
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="FFmpeg not installed")
+def test_demo_run_makes_labelled_video(tmp_path):
+    out = tmp_path / "demo.mp4"
+    code = pc.main(["AAPL", "--start", "2025-01-01", "--end", "2025-03-31", "--demo",
+                    "--seconds", "1", "--out", str(out)])
+    assert code == 0 and out.exists()
+    assert not list(tmp_path.glob("*.partial*"))
+
+
+# ------------------------------------------------------ story-driven charts
+
+
+def weekday_series(n=80, ticker="TEST", jump_at=None, jump=0.0):
+    """Made-up weekday closes; optional one-day jump (in percent) at index jump_at."""
+    d, dates, closes, price = dt.date(2025, 3, 3), [], [], 100.0
+    while len(dates) < n:
+        if d.weekday() < 5:
+            i = len(dates)
+            price = price * (1 + jump / 100) if i == jump_at else price + (0.3 if i % 3 else -0.5)
+            dates.append(d)
+            closes.append(round(price, 2))
+        d += dt.timedelta(days=1)
+    return pc.PriceSeries(ticker, dates, closes, "Test data, not real prices")
+
+
+def test_event_date_on_weekend_moves_to_next_trading_day():
+    s = weekday_series()
+    sat = next(d for d in (s.dates[10] + dt.timedelta(days=k) for k in range(7)) if d.weekday() == 5)
+    ev = pc.find_event(s, pc.Story(kind="news", event_date=sat))
+    assert ev.date.weekday() == 0 and ev.date > sat
+    assert ev.prev_close == s.closes[ev.index - 1] and ev.close == s.closes[ev.index]
+    assert ev.move_pct == pytest.approx((ev.close - ev.prev_close) / ev.prev_close * 100)
+
+
+@pytest.mark.parametrize("kind,jump", [("drop", -12.0), ("climb", 15.0), ("news", -20.0)])
+def test_auto_event_finds_biggest_move(kind, jump):
+    s = weekday_series(jump_at=40, jump=jump)
+    ev = pc.find_event(s, pc.Story(kind=kind))
+    assert ev.index == 40 and ev.auto
+
+
+def test_event_on_first_day_is_refused():
+    s = weekday_series()
+    with pytest.raises(pc.StoryError):
+        pc.find_event(s, pc.Story(kind="drop", event_date=s.dates[0]))
+
+
+def test_auto_event_never_picks_live_intraday_row():
+    s = weekday_series(jump_at=79, jump=-30.0)
+    s.last_is_intraday = True
+    assert pc.find_event(s, pc.Story(kind="drop")).index != 79
+
+
+def test_headline_needs_a_source():
+    with pytest.raises(pc.StoryError):
+        pc.validate_story(pc.Story(kind="news", headline="Something happened"))
+
+
+def test_story_file_fields(tmp_path):
+    p = tmp_path / "topic.json"
+    p.write_text(json.dumps({"topic": "x", "chart": {"ticker": "AMD", "kind": "drop",
+                                                      "event_date": "2025-04-03"}}))
+    fields, story = pc.load_story(p)
+    assert fields["ticker"] == "AMD" and story.kind == "drop"
+    assert story.event_date == dt.date(2025, 4, 3)
+
+
+@pytest.mark.parametrize("days", [12, 30, 65, 130, 260, 520, 1300])
+def test_date_ticks_are_few_inside_and_exact(days):
+    s = weekday_series(n=days)
+    ticks = pc.pick_date_ticks(s.dates, 0, days - 1)
+    assert len(ticks) <= 4
+    idx = [i for i, _ in ticks]
+    assert idx == sorted(set(idx)) and all(0 < i < days - 1 for i in idx)
+    for i, text in ticks:  # each label names its own trading day's date or month/year
+        d = s.dates[i]
+        assert text in (f"{d:%b %-d}", f"{d:%b}", f"{d:%b '%y}", f"{d:%Y}")
+
+
+def all_text_ok(r, t):
+    r.draw_frame(t)
+    return r.out_of_safe_zone() + r.overlapping_texts()
+
+
+@pytest.mark.parametrize("n,jump_at", [(80, 40), (80, 1), (80, 79), (25, 12), (300, 200), (3, 1)])
+def test_event_renders_stay_clean_on_every_sampled_frame(n, jump_at):
+    s = weekday_series(n=n, jump_at=jump_at, jump=-18.0)
+    story = pc.Story(kind="drop")
+    ev = pc.find_event(s, story)
+    r = pc.ChartRenderer(s, BRAND, story=story, event=ev)
+    for i in range(0, 41):
+        assert all_text_ok(r, i / 40) == [], i / 40
+
+
+def test_headline_render_is_clean_and_credited():
+    s = weekday_series(jump_at=40, jump=10.0)
+    story = pc.Story(kind="news", event_date=s.dates[40],
+                     headline="A long made-up test headline about a company that wraps onto two lines",
+                     headline_source="Test Wire")
+    r = pc.ChartRenderer(s, BRAND, story=story, event=pc.find_event(s, story))
+    for t in (0.0, 0.6, 1.0):
+        assert all_text_ok(r, t) == []
+    texts = [t.get_text() for t in r.fig.texts]
+    assert "News: Test Wire" in texts
+
+
+def test_plain_render_is_clean_on_every_sampled_frame():
+    r = pc.ChartRenderer(weekday_series(n=130), BRAND)
+    for i in range(0, 21):
+        assert all_text_ok(r, i / 20) == []
+
+
+def test_header_numbers_are_exact_closes():
+    s = weekday_series(jump_at=40, jump=-15.0)
+    story = pc.Story(kind="drop")
+    r = pc.ChartRenderer(s, BRAND, story=story, event=pc.find_event(s, story))
+    closes = {pc.fmt_price(c) for c in s.closes}
+    for i in range(0, 21):
+        r.draw_frame(i / 20)
+        assert r.price_text.get_text() in closes
+        for label in r.price_labels:
+            if label.get_visible():
+                assert label.get_text().startswith("$")
+
+
+def test_unfinished_day_detection():
+    ny = pc.MARKET_TZ
+    mid = dt.datetime(2026, 12, 14, 15, 0, tzinfo=ny)
+    after = dt.datetime(2026, 12, 14, 16, 5, tzinfo=ny)
+    assert pc.market_day_unfinished(dt.date(2026, 12, 14), mid)
+    assert not pc.market_day_unfinished(dt.date(2026, 12, 14), after)
+    assert not pc.market_day_unfinished(dt.date(2026, 12, 11), mid)
+
+
+def test_fetch_drops_live_row_unless_kept(monkeypatch):
+    import pandas as pd
+    import yfinance as yf
+
+    idx = pd.to_datetime(["2026-12-10", "2026-12-11", "2026-12-14"]).tz_localize(pc.MARKET_TZ)
+
+    class Fake:
+        def __init__(self, *a, **k):
+            pass
+
+        def history(self, *a, **k):
+            return pd.DataFrame({"Close": [10.0, 11.0, 12.0]}, index=idx)
+
+    monkeypatch.setattr(yf, "Ticker", Fake)
+    now = dt.datetime(2026, 12, 14, 15, 0, tzinfo=pc.MARKET_TZ)
+    s = pc.fetch_prices("X", dt.date(2026, 12, 1), dt.date(2026, 12, 14), now=now)
+    assert s.dates[-1] == dt.date(2026, 12, 11) and not s.last_is_intraday
+    s = pc.fetch_prices("X", dt.date(2026, 12, 1), dt.date(2026, 12, 14), keep_today=True, now=now)
+    assert s.dates[-1] == dt.date(2026, 12, 14) and s.last_is_intraday
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="FFmpeg not installed")
+def test_demo_story_run_writes_story_record(tmp_path):
+    out = tmp_path / "story.mp4"
+    code = pc.main(["AAPL", "--demo", "--kind", "drop", "--seconds", "1", "--out", str(out)],
+                   today=dt.date(2025, 6, 30))
+    assert code == 0 and out.exists()
+    rec = json.loads(out.with_suffix(".story.json").read_text())
+    assert rec["demo"] is True and rec["event"]["auto"] is True
+
+
+def test_no_dates_and_no_event_is_refused(capsys):
+    assert pc.main(["AAPL"]) == 2
