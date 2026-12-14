@@ -36,17 +36,21 @@ Simple and conversational. Explain any jargon in a few words.
 ## Secrets
 Read keys from .env. Never print them, never commit them.
 
+## Research and topic selection
+The researcher finds 10 candidates, filters and scores them, summarizes each, and recommends one. The user always makes the final pick. The filters and scoring weights are defined only in .claude/agents/researcher.md. Do not copy them anywhere else.
+
 ## Job records
 Each video is one JSON file in /jobs: id, topic, stage (research, script, assets, edit, review, publish),
 status (queued, running, done, failed, awaiting, approved, rejected), inputs, outputs, logs, checks, timestamps.
 Update the record at every stage. If a stage fails, set status to failed and put the error in logs.
 
 Status flow:
-1. The research, script, assets, and edit stages each move through queued, then running, then done or failed.
-2. The review stage ends in "awaiting" (set by the reviewer) instead of "done".
-3. The user sets "approved" or "rejected" in the dashboard.
-4. The publisher acts only on "approved" jobs. When the upload finishes, it sets stage to publish and status to done. If the upload fails, it sets status to failed and logs the error.
-5. To retry a failed upload, the user clicks Approve again in the dashboard.
+1. The research stage moves through queued, then running, then ends in "awaiting" (the user's pick) instead of "done", or failed. Picking a candidate, in the dashboard or by telling Claude Code, sets the research stage to done.
+2. The script, assets, and edit stages each move through queued, then running, then done or failed.
+3. The review stage ends in "awaiting" (set by the reviewer) instead of "done".
+4. The user sets "approved" or "rejected" in the dashboard.
+5. The publisher acts only on "approved" jobs. When the upload finishes, it sets stage to publish and status to done. If the upload fails, it sets status to failed and logs the error.
+6. To retry a failed upload, the user clicks Approve again in the dashboard.
 
 ## File layout (per job id, for example job-0001)
 - jobs/<id>.json: the job record
@@ -54,6 +58,7 @@ Status flow:
 - scripts/<id>.json: the script
 - assets/<id>/: charts, cards, clips, and sources.json
 - output/<id>.mp4: the rendered video
+- data/research/<date>/candidates.json: the 10 candidates for that day.
 Agent files that mention script.json, topic.json, or sources.json mean these paths.
 jobs/sample-job.json is only an example of the record format.
 

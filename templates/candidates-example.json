@@ -1,0 +1,63 @@
+{
+  "sample": true,
+  "note": "MADE-UP SAMPLE DATA. Fictional companies and numbers, for showing the format only. Never use in a video.",
+  "generated_as_of_et": "2026-01-15T16:00:00-05:00",
+  "candidates": [
+    {
+      "rank": 1,
+      "company": "Example Snack Co (fictional)",
+      "ticker": "EXSN",
+      "move_percent": -12.4,
+      "price": 41.30,
+      "as_of_et": "2026-01-15T16:00:00-05:00",
+      "cause": "Quarterly sales came in below the company's own forecast (fictional).",
+      "cause_confirmed": true,
+      "sources": [
+        { "headline": "Example Snack Co misses its own sales forecast (fictional)", "outlet": "Example Business News (fictional)" }
+      ],
+      "hook_idea": "A snack brand everyone buys just lost 12% in one day.",
+      "visual_idea": "One-day drop chart with the sales miss as a headline card.",
+      "scores": {
+        "hook": 21,
+        "recency": 18,
+        "curiosity": 11,
+        "audience": 9,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 84,
+      "risks": "Price may keep moving after hours; restate the as-of time on screen.",
+      "rejected": false,
+      "rejected_reason": null
+    },
+    {
+      "rank": 2,
+      "company": "Sample Rocket Labs (fictional)",
+      "ticker": "SMPR",
+      "move_percent": 18.7,
+      "price": 9.85,
+      "as_of_et": "2026-01-15T16:00:00-05:00",
+      "cause": "Social media rumor of a takeover offer (fictional).",
+      "cause_confirmed": false,
+      "sources": [],
+      "hook_idea": "A tiny rocket stock jumped 19% on a rumor.",
+      "visual_idea": "Spike chart with an UNCONFIRMED label.",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "risks": "Rumor only; covering it could read as a tip to buy.",
+      "rejected": true,
+      "rejected_reason": "Fails filter a (no reliable source for the cause) and filter c (rumor presented as the story)."
+    }
+  ]
+}
