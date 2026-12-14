@@ -47,7 +47,7 @@ MODEL_FILES = {
     ),
 }
 
-DEFAULT_VOICE = "af_heart"   # top-rated Kokoro voice
+DEFAULT_VOICE = "am_fenrir"  # male voice Mitch picked (2026-12-14)
 DEFAULT_SPEED = 1.2          # Shorts pacing: a little faster than audiobook speed
 DEFAULT_SENTENCE_PAUSE = 0.12  # Kokoro's own default (0.25 s) sounds slow on Shorts
 DEFAULT_CLAUSE_PAUSE = 0.05
