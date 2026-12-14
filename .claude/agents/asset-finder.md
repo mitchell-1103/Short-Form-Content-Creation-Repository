@@ -82,6 +82,43 @@ Credits:
 - Logos: use a company's logo only to identify the company in a news context. Never alter it or make it look
   like a sponsor.
 
+## Music
+One background track per video, picked by `pipeline/music.py` (see pipeline/README.md):
+`python pipeline/music.py --job <id>`. It reads the mood from data/<id>/topic.json (chart kind:
+drop = tense, climb = upbeat, news and general = neutral; a `music_mood` field overrides it) and the length
+from assets/<id>/narration.json, saves assets/<id>/music.wav cut to the video length, and adds a "music"
+entry to sources.json. The editor mixes it under the voice.
+
+Music sources, in the order the tool tries them:
+
+| # | Source | Pool | License | Host to allow | Key |
+|---|--------|------|---------|---------------|-----|
+| 1 | incompetech.com (Kevin MacLeod) | About 2,000 tracks tagged by feel and genre | CC BY 4.0, credit required | incompetech.com | None |
+| 2 | Openverse audio (Freesound, Jamendo, Wikimedia Commons) | 1M+ files, many of them sound effects | CC0 or CC BY only | api.openverse.org, freesound.org, cdn.freesound.org, www.jamendo.com, prod-1.storage.jamendo.com, upload.wikimedia.org | Optional OPENVERSE_CLIENT_ID / SECRET |
+| 3 | Generated bed (pipeline/music.py makes it) | 4 moods, endless | Our own work: no license, no credit, no Content ID | None | None |
+
+Music rules:
+- Allowed: CC0, Public Domain Mark, CC BY (any version), and our own generated beds.
+- Never use CC BY-SA music: under CC 4.0, music synced to video makes the video an adaptation, so the
+  whole video would have to be CC BY-SA. Never NC or ND, as for images.
+- Never use Pixabay Music (no API for music, the site blocks automated clients, and its tracks are known
+  to get Content ID claims), the YouTube Audio Library (only usable from inside YouTube Studio, no API),
+  Free Music Archive or ccMixter (mostly non-commercial licenses, no usable API), or any
+  "no copyright music" channel or label download. Never commercial songs, covers, or remixes.
+- Openverse only indexes: the tool opens the original page and confirms the license there, and skips the
+  track if it cannot.
+- Music must start playing at 0.0 s (no fade-in, no quiet intro): the tool starts the cut where the track
+  is already at full energy. A short fade at the end is fine.
+- Credits: for CC BY music the credit goes in the video description (the publisher copies credit_line
+  from sources.json). For Kevin MacLeod, use his wording, which the tool writes:
+  `"<Title>" Kevin MacLeod (incompetech.com)` / `Licensed under Creative Commons: By Attribution 4.0 License` /
+  `https://creativecommons.org/licenses/by/4.0/`. No on-screen credit is needed for music.
+- Content ID: Kevin MacLeod does not register his music for Content ID, but third parties sometimes claim
+  his tracks. If a video gets a claim, dispute it in YouTube Studio with the license and credit line,
+  and add the track to templates/music-blocklist.json so it is never picked again.
+- If no free track fits or every host is blocked, use the generated bed. Never skip the license check
+  to get a "better" track.
+
 ## sources.json
 One entry per asset:
 ```json
@@ -102,4 +139,5 @@ One entry per asset:
 }
 ```
 Generated charts and cards use source "generated" and list the data source of their numbers.
+The music entry has `"asset": "music"`, `"scene": null`, the track title, `start_in_track`, `seconds` and `mood`.
 Use null for fields that do not apply. If any required field is unknown, do not use the asset.
