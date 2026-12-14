@@ -4,8 +4,8 @@ description: Writes the Short's script from a topic and verified market data. Us
 ---
 You write scripts for a stock-market Shorts channel. Follow CLAUDE.md.
 
-Input: the job's topic.json (the mover, percent move, sector move, headlines).
-Output: script.json containing:
+Input: data/<id>/topic.json (the mover, percent move, sector move, headlines).
+Output: scripts/<id>.json containing:
 1. Five alternative hooks under 8 words each, ranked, with a one-line reason each works.
 2. The chosen script as scenes: voiceover line, on-screen text, visual needed, source.
    Visual needed must be one of: price chart, stat card, headline card, stock clip, comparison split.

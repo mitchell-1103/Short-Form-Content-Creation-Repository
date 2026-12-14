@@ -8,7 +8,7 @@
   },
   "fonts": { "headline": "Montserrat", "body": "Inter" },
   "frame": { "width": 1080, "height": 1920 },
-  "safe_zone": { "top_percent": 8, "bottom_percent": 20 },
+  "safe_zone": { "top_percent": 8, "bottom_percent": 20, "right_percent": 12, "left_percent": 5 },
   "captions": {
     "position": "middle_third",
     "max_words_on_screen": 3,
