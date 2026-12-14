@@ -233,3 +233,9 @@ templates/references/
 node_modules/
 *.mp4
 *.mov
+# Real job data stays local
+jobs/*
+!jobs/sample-job.json
+data/
+# Claude Code personal settings
+.claude/settings.local.json
