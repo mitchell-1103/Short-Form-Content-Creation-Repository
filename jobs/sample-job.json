@@ -1,0 +1,13 @@
+{
+  "id": "job-0001",
+  "topic": "Northwind Chips (NWCH) falls 8.4% on export limit rumor",
+  "stage": "review",
+  "status": "awaiting",
+  "inputs": { "ticker": "NWCH", "move_percent": -8.4, "template": "breaking-mover" },
+  "outputs": { "script": "scripts/job-0001.json", "video": "output/job-0001.mp4" },
+  "logs": [
+    { "time": "07:00:12", "message": "Sample record. All data is made up." }
+  ],
+  "checks": [],
+  "created_at": "2026-12-14T07:00:00-05:00"
+}
