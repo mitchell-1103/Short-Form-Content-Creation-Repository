@@ -10,7 +10,7 @@ Audience: viewers aged 15-30. Format: 9:16 vertical, 1080x1920, 30-45 seconds, o
 
 ## Structure
 Hook, one sentence of context, 2-3 fast beats, payoff that answers the hook.
-A visual change at least every 3 seconds. The last line should flow into the first so the video loops.
+A visual change at least every 3 seconds. The last line should flow into the first so the video loops. No text or important content should ever be generated outside the safe zones of a viewer's phone.
 
 ## Language
 Simple and conversational. Explain any jargon in a few words.
