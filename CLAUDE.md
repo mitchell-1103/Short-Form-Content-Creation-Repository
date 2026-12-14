@@ -11,6 +11,7 @@ Audience: viewers aged 15-30. Format: 9:16 vertical, 1080x1920, 25-45 seconds, o
 ## Structure
 Hook, one sentence of context, 2-3 fast beats, payoff that answers the hook.
 A visual change at least every 3 seconds. The last line should flow into the first so the video loops. No text or important content should ever be generated outside the safe zones of a viewer's phone.
+Safe zone values (top, bottom, left, right) are in templates/brand.json.
 
 ## Language
 Simple and conversational. Explain any jargon in a few words.
@@ -27,6 +28,7 @@ Simple and conversational. Explain any jargon in a few words.
 - Allowed visuals: our own generated charts and cards, headlines as text with source credit, Pexels/Pixabay stock, very short news clips used for commentary with the source shown.
 - Never use copyrighted music, long clips, or other creators' videos.
 - Log the source and license of every asset in sources.json.
+- Fonts: Montserrat and Inter. If they are missing, download them from Google Fonts into assets/fonts/.
 
 ## Secrets
 Read keys from .env. Never print them, never commit them.
@@ -37,12 +39,25 @@ status (queued, running, done, failed, awaiting, approved, rejected), inputs, ou
 Update the record at every stage. If a stage fails, set status to failed and put the error in logs.
 
 Status flow:
-1. Each stage (research, script, assets, edit, review) moves through queued, then running, then done or failed.
-2. When the review stage finishes, the reviewer sets status to "awaiting".
+1. The research, script, assets, and edit stages each move through queued, then running, then done or failed.
+2. The review stage ends in "awaiting" (set by the reviewer) instead of "done".
 3. The user sets "approved" or "rejected" in the dashboard.
-4. The publisher acts only on "approved" jobs. When the upload finishes, it sets stage to publish and status to done.
+4. The publisher acts only on "approved" jobs. When the upload finishes, it sets stage to publish and status to done. If the upload fails, it sets status to failed and logs the error.
+5. To retry a failed upload, the user clicks Approve again in the dashboard.
+
+## File layout (per job id, for example job-0001)
+- jobs/<id>.json: the job record
+- data/<id>/topic.json: research output
+- scripts/<id>.json: the script
+- assets/<id>/: charts, cards, clips, and sources.json
+- output/<id>.mp4: the rendered video
+Agent files that mention script.json, topic.json, or sources.json mean these paths.
+jobs/sample-job.json is only an example of the record format.
 
 ## Manual approval
 Nothing is published unless the job status is "approved".
 Only the dashboard's Approve button may set "approved". No agent, script, or automation may set it.
 Uploads default to private.
+
+## Folder names
+Never put source code in folders named lib, build, dist, downloads, target, var, parts, env, or site, because .gitignore ignores them. Use src/, tools/, dashboard/, and pipeline/ instead.

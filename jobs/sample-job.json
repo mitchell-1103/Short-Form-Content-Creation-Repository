@@ -4,7 +4,7 @@
   "stage": "review",
   "status": "awaiting",
   "inputs": { "ticker": "NWCH", "move_percent": -8.4, "template": "breaking-mover" },
-  "outputs": { "script": "scripts/job-0001.json", "video": "output/job-0001.mp4" },
+  "outputs": { "script": "scripts/job-0001.json", "video": "output/job-0001.mp4", "topic": "data/job-0001/topic.json", "assets": "assets/job-0001/" },
   "logs": [
     { "time": "07:00:12", "message": "Sample record. All data is made up." }
   ],
