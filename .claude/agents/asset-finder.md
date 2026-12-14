@@ -59,7 +59,7 @@ Never use:
 - Any ND (no derivatives) license: we always crop, zoom, and overlay text.
 - GFDL-only files, "all rights reserved", "fair use" or "non-free" files, or anything whose license you cannot find.
 - News agency or photo agency images (Getty, AP, Reuters, Shutterstock, Alamy, and similar), screenshots of
-  news sites or TV, images from Google Images or social media posts. These need paid licenses and risk copyright strikes.
+  news sites (the only exception: headline screenshots the editor makes with the article-screenshot skill) or TV, images from Google Images or social media posts. These need paid licenses and risk copyright strikes.
 - Anything with a visible watermark.
 
 Credits:

@@ -1,0 +1,415 @@
+{
+  "note": "Outlets the editor may screenshot headlines from (article-screenshot skill). Only Mitch adds or removes outlets. A host matches its listed domain and any of its subdomains. Anything not listed is refused. News agencies (AP, Reuters, AFP) are left out on purpose: CLAUDE.md bans agency content. Paywalled outlets are listed, but the tool skips any page where a paywall covers the headline.",
+  "allowed": [
+    {
+      "outlet": "Yahoo Finance",
+      "domain": "finance.yahoo.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "CNBC",
+      "domain": "cnbc.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "MarketWatch",
+      "domain": "marketwatch.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Bloomberg",
+      "domain": "bloomberg.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "The Wall Street Journal",
+      "domain": "wsj.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Barron's",
+      "domain": "barrons.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Financial Times",
+      "domain": "ft.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Forbes",
+      "domain": "forbes.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Fortune",
+      "domain": "fortune.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Business Insider",
+      "domain": "businessinsider.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Markets Insider",
+      "domain": "markets.businessinsider.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Fox Business",
+      "domain": "foxbusiness.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Investor's Business Daily",
+      "domain": "investors.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "The Motley Fool",
+      "domain": "fool.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Investopedia",
+      "domain": "investopedia.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Morningstar",
+      "domain": "morningstar.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Kiplinger",
+      "domain": "kiplinger.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "TheStreet",
+      "domain": "thestreet.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Benzinga",
+      "domain": "benzinga.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Seeking Alpha",
+      "domain": "seekingalpha.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Nasdaq",
+      "domain": "nasdaq.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Zacks",
+      "domain": "zacks.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Axios",
+      "domain": "axios.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Quartz",
+      "domain": "qz.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "CNN Business",
+      "domain": "cnn.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "The Economist",
+      "domain": "economist.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Fast Company",
+      "domain": "fastcompany.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Inc.",
+      "domain": "inc.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "Entrepreneur",
+      "domain": "entrepreneur.com",
+      "group": "Markets and business"
+    },
+    {
+      "outlet": "BBC",
+      "domain": "bbc.com",
+      "group": "General news"
+    },
+    {
+      "outlet": "BBC",
+      "domain": "bbc.co.uk",
+      "group": "General news"
+    },
+    {
+      "outlet": "The New York Times",
+      "domain": "nytimes.com",
+      "group": "General news"
+    },
+    {
+      "outlet": "The Washington Post",
+      "domain": "washingtonpost.com",
+      "group": "General news"
+    },
+    {
+      "outlet": "The Guardian",
+      "domain": "theguardian.com",
+      "group": "General news"
+    },
+    {
+      "outlet": "NBC News",
+      "domain": "nbcnews.com",
+      "group": "General news"
+    },
+    {
+      "outlet": "CBS News",
+      "domain": "cbsnews.com",
+      "group": "General news"
+    },
+    {
+      "outlet": "ABC News",
+      "domain": "abcnews.go.com",
+      "group": "General news"
+    },
+    {
+      "outlet": "NPR",
+      "domain": "npr.org",
+      "group": "General news"
+    },
+    {
+      "outlet": "USA Today",
+      "domain": "usatoday.com",
+      "group": "General news"
+    },
+    {
+      "outlet": "Politico",
+      "domain": "politico.com",
+      "group": "General news"
+    },
+    {
+      "outlet": "The Hill",
+      "domain": "thehill.com",
+      "group": "General news"
+    },
+    {
+      "outlet": "Time",
+      "domain": "time.com",
+      "group": "General news"
+    },
+    {
+      "outlet": "Newsweek",
+      "domain": "newsweek.com",
+      "group": "General news"
+    },
+    {
+      "outlet": "Los Angeles Times",
+      "domain": "latimes.com",
+      "group": "General news"
+    },
+    {
+      "outlet": "CBC News",
+      "domain": "cbc.ca",
+      "group": "Canada"
+    },
+    {
+      "outlet": "The Globe and Mail",
+      "domain": "theglobeandmail.com",
+      "group": "Canada"
+    },
+    {
+      "outlet": "Financial Post",
+      "domain": "financialpost.com",
+      "group": "Canada"
+    },
+    {
+      "outlet": "BNN Bloomberg",
+      "domain": "bnnbloomberg.ca",
+      "group": "Canada"
+    },
+    {
+      "outlet": "CTV News",
+      "domain": "ctvnews.ca",
+      "group": "Canada"
+    },
+    {
+      "outlet": "Toronto Star",
+      "domain": "thestar.com",
+      "group": "Canada"
+    },
+    {
+      "outlet": "The Verge",
+      "domain": "theverge.com",
+      "group": "Tech"
+    },
+    {
+      "outlet": "TechCrunch",
+      "domain": "techcrunch.com",
+      "group": "Tech"
+    },
+    {
+      "outlet": "Wired",
+      "domain": "wired.com",
+      "group": "Tech"
+    },
+    {
+      "outlet": "Ars Technica",
+      "domain": "arstechnica.com",
+      "group": "Tech"
+    },
+    {
+      "outlet": "Engadget",
+      "domain": "engadget.com",
+      "group": "Tech"
+    },
+    {
+      "outlet": "CNET",
+      "domain": "cnet.com",
+      "group": "Tech"
+    },
+    {
+      "outlet": "ZDNET",
+      "domain": "zdnet.com",
+      "group": "Tech"
+    },
+    {
+      "outlet": "Tom's Hardware",
+      "domain": "tomshardware.com",
+      "group": "Tech"
+    },
+    {
+      "outlet": "9to5Mac",
+      "domain": "9to5mac.com",
+      "group": "Tech"
+    },
+    {
+      "outlet": "MacRumors",
+      "domain": "macrumors.com",
+      "group": "Tech"
+    },
+    {
+      "outlet": "Electrek",
+      "domain": "electrek.co",
+      "group": "Tech"
+    },
+    {
+      "outlet": "The Information",
+      "domain": "theinformation.com",
+      "group": "Tech"
+    },
+    {
+      "outlet": "IGN",
+      "domain": "ign.com",
+      "group": "Gaming and entertainment (for hype tie-ins)"
+    },
+    {
+      "outlet": "GameSpot",
+      "domain": "gamespot.com",
+      "group": "Gaming and entertainment (for hype tie-ins)"
+    },
+    {
+      "outlet": "Polygon",
+      "domain": "polygon.com",
+      "group": "Gaming and entertainment (for hype tie-ins)"
+    },
+    {
+      "outlet": "Kotaku",
+      "domain": "kotaku.com",
+      "group": "Gaming and entertainment (for hype tie-ins)"
+    },
+    {
+      "outlet": "Eurogamer",
+      "domain": "eurogamer.net",
+      "group": "Gaming and entertainment (for hype tie-ins)"
+    },
+    {
+      "outlet": "PC Gamer",
+      "domain": "pcgamer.com",
+      "group": "Gaming and entertainment (for hype tie-ins)"
+    },
+    {
+      "outlet": "GamesIndustry.biz",
+      "domain": "gamesindustry.biz",
+      "group": "Gaming and entertainment (for hype tie-ins)"
+    },
+    {
+      "outlet": "Variety",
+      "domain": "variety.com",
+      "group": "Gaming and entertainment (for hype tie-ins)"
+    },
+    {
+      "outlet": "The Hollywood Reporter",
+      "domain": "hollywoodreporter.com",
+      "group": "Gaming and entertainment (for hype tie-ins)"
+    },
+    {
+      "outlet": "Deadline",
+      "domain": "deadline.com",
+      "group": "Gaming and entertainment (for hype tie-ins)"
+    },
+    {
+      "outlet": "Billboard",
+      "domain": "billboard.com",
+      "group": "Gaming and entertainment (for hype tie-ins)"
+    },
+    {
+      "outlet": "CoinDesk",
+      "domain": "coindesk.com",
+      "group": "Crypto"
+    },
+    {
+      "outlet": "The Block",
+      "domain": "theblock.co",
+      "group": "Crypto"
+    },
+    {
+      "outlet": "PR Newswire (company press releases)",
+      "domain": "prnewswire.com",
+      "group": "Company and official sources"
+    },
+    {
+      "outlet": "Business Wire (company press releases)",
+      "domain": "businesswire.com",
+      "group": "Company and official sources"
+    },
+    {
+      "outlet": "GlobeNewswire (company press releases)",
+      "domain": "globenewswire.com",
+      "group": "Company and official sources"
+    },
+    {
+      "outlet": "Accesswire (company press releases)",
+      "domain": "accesswire.com",
+      "group": "Company and official sources"
+    },
+    {
+      "outlet": "U.S. SEC",
+      "domain": "sec.gov",
+      "group": "Company and official sources"
+    },
+    {
+      "outlet": "Federal Reserve",
+      "domain": "federalreserve.gov",
+      "group": "Company and official sources"
+    },
+    {
+      "outlet": "U.S. Bureau of Labor Statistics",
+      "domain": "bls.gov",
+      "group": "Company and official sources"
+    }
+  ]
+}
