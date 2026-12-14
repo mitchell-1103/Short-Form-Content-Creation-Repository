@@ -1,6 +1,6 @@
 ---
 name: article-screenshot
-description: Capture a cropped headline screenshot of a free-to-read news article for a headline-card scene, with the outlet credited on screen. Used by the editor.
+description: Capture a cropped headline screenshot of a free-to-read news article from an approved outlet and lay it over the running scene as a small credited overlay. Used by the editor.
 ---
 # Article headline screenshots
 
@@ -12,8 +12,8 @@ small, credited and clearly part of our commentary. Fair use is a judgment, not 
 - Only when there is a relevant article: it must directly report the fact or event the scene talks about,
   for this company, and be recent (published within a few days of the event). If no approved outlet has one,
   don't use a screenshot at all: make the text headline card. Never use a loosely related article just to have one.
-- Only for a scene whose visual is "headline card" and whose source is one specific article with a URL
-  (from the headlines in data/<id>/topic.json).
+- When the voiceover talks about what one specific article reported, and that article has a URL
+  (from the headlines in data/<id>/topic.json), usually during a "headline card" or "price chart" scene.
 - At most 2 screenshots per video, each on screen for 3 seconds or less.
 - The voiceover must explain or react to the headline, not just read the article out.
 - The article must be free to read in a normal browser: no paywall, login or app wall.
@@ -23,11 +23,16 @@ small, credited and clearly part of our commentary. Fair use is a judgment, not 
 
 ## How
 ```
-python pipeline/article_shot.py --job <id> --scene <n> --url <article URL> --card
+python pipeline/article_shot.py --job <id> --scene <n> --url <article URL> --overlay
 ```
-This saves `assets/<id>/article-<headline>.png` (just the headline block), `...-card.png` (a 1080x1920 frame:
-the headline on a white panel above the captions, with "Source: <outlet>, <date>" on screen) and logs it in
-`assets/<id>/sources.json`. Use the card frame for the scene, with the normal slow zoom (100% to 108%).
+This saves `assets/<id>/article-<headline>.png` (just the headline block, cropped tight) and `...-overlay.png`,
+and logs it in `assets/<id>/sources.json`. The overlay is a transparent 1080x1920 layer: only a compact white
+headline panel at the top of the safe zone, with "Source: <outlet>, <date>" inside it, and a solid band of the
+background color right behind it so any text it covers is hidden, not cut in half. Everything below stays clear.
+
+Lay the overlay over whatever is playing (the price chart, a stock clip) while the voiceover talks about the
+headline. Slide or pop it in with the normal 0.15-0.25 s transition, keep it up 3 s or less, then take it off.
+Never make a separate full-screen scene for it: no filler space.
 
 If it prints `no screenshot: ...` (exit code 2), make the usual text headline card instead and put the reason
 in the job logs. Common reasons:
@@ -43,7 +48,7 @@ in the job logs. Common reasons:
 - Never use a screenshot from social media, TV, or another creator's video.
 
 ## Credit and review
-- The on-screen credit comes from the card. Add the `credit_line` and the article URL from sources.json to the
+- The on-screen credit is inside the overlay panel. Add the `credit_line` and the article URL from sources.json to the
   video description (the publisher reads sources.json).
 - Mitch sees the screenshot when he reviews the whole video in the dashboard. Nothing extra to approve.
 - If an outlet complains or files a claim, remove that outlet's screenshots from future videos and note it in memory.

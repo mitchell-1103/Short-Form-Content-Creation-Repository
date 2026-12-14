@@ -29,7 +29,7 @@ ALLOWED_PATH = REPO / "templates" / "screenshot-sources.json"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 VIEWPORT = {"width": 430, "height": 932}   # a large phone; captured at 3x for sharpness
 SCALE = 3
-PAD = 16                                    # CSS px around the headline block
+PAD = 8                                     # CSS px around the headline block
 MAX_BLOCK_HEIGHT = 520                      # CSS px: headline, outlet line and date only
 TIMEOUT_MS = 30000
 USER_AGENT = ("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 "
@@ -115,18 +115,25 @@ def published_date(meta: dict) -> str | None:
 
 def clip_box(h1: dict, extras: list[dict], viewport_w: int) -> dict:
     """The area to capture: the headline plus nearby byline/date lines, padded,
-    full content width, never taller than MAX_BLOCK_HEIGHT."""
+    only as wide as that text, never taller than MAX_BLOCK_HEIGHT."""
     top = h1["y"]
     bottom = h1["y"] + h1["height"]
+    left, right = h1["x"], h1["x"] + h1["width"]
     for e in extras:
         # only lines just above (kicker/section) or just below (byline/date)
-        if e["y"] + e["height"] <= top and top - (e["y"] + e["height"]) < 60:
+        near_above = e["y"] + e["height"] <= top and top - (e["y"] + e["height"]) < 60
+        near_below = e["y"] >= bottom and e["y"] - bottom < 80
+        if near_above:
             top = e["y"]
-        elif e["y"] >= bottom and e["y"] - bottom < 80:
+        elif near_below:
             bottom = max(bottom, e["y"] + e["height"])
+        if near_above or near_below:
+            left = min(left, e["x"])
+    left = max(left - PAD, 0)
+    right = min(right + PAD, viewport_w)
     top = max(top - PAD, 0)
     bottom = min(bottom + PAD, top + MAX_BLOCK_HEIGHT)
-    return {"x": 0, "y": top, "width": viewport_w, "height": bottom - top}
+    return {"x": left, "y": top, "width": right - left, "height": bottom - top}
 
 
 def credit_line(outlet: str, published: str | None) -> str:
@@ -299,31 +306,44 @@ def capture(url: str, out: Path) -> Shot:
 
 
 # --------------------------------------------------------------------------
-# 1080x1920 frame for the editor
+# Overlay for the editor: just the headline panel, laid over the running scene
 # --------------------------------------------------------------------------
 
-def card_layout(shot_w: int, shot_h: int, brand: dict) -> dict:
-    """Where the screenshot and its credit go: inside the safe zone and above
-    the middle third, where the captions sit."""
+PANEL_PAD = 20       # px of white around the screenshot
+CREDIT_SIZE = 30     # px, Inter Medium, inside the panel under the headline
+CREDIT_GAP = 10
+SCRIM_ALPHA = 255    # brand background behind the panel, so covered text is hidden, not cut
+SCRIM_EXTRA = 80     # px of solid scrim below the panel (covers a cut-off line of text)
+SCRIM_FADE = 120     # px fade to clear
+
+
+def overlay_layout(shot_w: int, shot_h: int, brand: dict) -> dict:
+    """Where the panel goes on the 1080x1920 frame: full safe-zone width at the
+    top of the safe zone, ending above the middle third where captions sit.
+    The panel is only as tall as the headline block plus the credit line."""
     W, H = brand["frame"]["width"], brand["frame"]["height"]
     sz = brand["safe_zone"]
     left, right = W * sz["left_percent"] / 100, W * (1 - sz["right_percent"] / 100)
     top = H * sz["top_percent"] / 100
     caption_top = H / 3
-    pad = 28
-    max_w = right - left - 2 * pad
-    max_h = caption_top - top - 2 * pad - 110      # room for the credit line
+    credit_h = CREDIT_SIZE + CREDIT_GAP + 6
+    max_w = right - left - 2 * PANEL_PAD
+    max_h = caption_top - top - 2 * PANEL_PAD - credit_h - 16
     scale = min(max_w / shot_w, max_h / shot_h)
     w, h = int(shot_w * scale), int(shot_h * scale)
-    x = int(left + (right - left - w) / 2)
-    y = int(top + 24 + pad)
-    return {"img": (x, y, w, h), "panel": (x - pad, y - pad, x + w + pad, y + h + pad),
-            "credit": (x - pad, y + h + pad + 18), "limits": (left, top, right, caption_top)}
+    x0 = int(left + (right - left - w - 2 * PANEL_PAD) / 2)
+    y0 = -int(-top // 1)  # round up: stay inside the safe zone
+    panel = (x0, y0, x0 + w + 2 * PANEL_PAD, y0 + h + 2 * PANEL_PAD + credit_h)
+    return {"img": (x0 + PANEL_PAD, y0 + PANEL_PAD, w, h), "panel": panel,
+            # line the credit up with the headline text inside the screenshot
+            "credit": (x0 + PANEL_PAD + int(PAD * SCALE * scale), y0 + PANEL_PAD + h + CREDIT_GAP),
+            "limits": (left, top, right, caption_top)}
 
 
-def make_card(shot: Shot, out: Path) -> Path:
-    """The screenshot on a white panel in brand style, with the source credit
-    on screen, sized to stay in the safe zone and clear of the captions."""
+def make_overlay(shot: Shot, out: Path) -> Path:
+    """A transparent 1080x1920 PNG holding only the headline panel (with the
+    source credit inside it), for the editor to lay over whatever scene is
+    playing, such as the price chart. Everything outside the panel is clear."""
     from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
     import price_chart  # fonts and brand file live there
@@ -331,23 +351,35 @@ def make_card(shot: Shot, out: Path) -> Path:
     brand = json.loads(price_chart.BRAND_PATH.read_text())
     fonts = price_chart.ensure_fonts()
     W, H = brand["frame"]["width"], brand["frame"]["height"]
-    frame = Image.new("RGB", (W, H), brand["colors"]["background"])
     src = Image.open(shot.file).convert("RGB")
-    lay = card_layout(*src.size, brand)
+    lay = overlay_layout(*src.size, brand)
     x, y, w, h = lay["img"]
     x0, y0, x1, y1 = lay["panel"]
+
+    # A scrim in the brand background color behind the panel, fading out below
+    # it, so text under the panel (a chart header, say) is hidden, not cut in half.
+    import numpy as np
+    bg = tuple(int(brand["colors"]["background"].lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    solid_to, fade = y1 + SCRIM_EXTRA, SCRIM_FADE
+    alpha = np.zeros((H, 1), dtype=np.float32)
+    alpha[:solid_to] = SCRIM_ALPHA
+    alpha[solid_to:solid_to + fade, 0] = SCRIM_ALPHA * np.linspace(1, 0, fade)
+    scrim = np.zeros((H, W, 4), dtype=np.uint8)
+    scrim[..., :3] = bg
+    scrim[..., 3] = np.repeat(alpha, W, axis=1).astype(np.uint8)
+    frame = Image.fromarray(scrim, "RGBA")
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle((x0, y0 + 10, x1, y1 + 10), 26, fill=(0, 0, 0, 150))
-    frame.paste(shadow.filter(ImageFilter.GaussianBlur(18)), (0, 0), shadow.filter(ImageFilter.GaussianBlur(18)))
+    ImageDraw.Draw(shadow).rounded_rectangle((x0, y0 + 8, x1, y1 + 8), 22, fill=(0, 0, 0, 140))
+    frame = Image.alpha_composite(frame, shadow.filter(ImageFilter.GaussianBlur(14)))
     draw = ImageDraw.Draw(frame)
-    draw.rounded_rectangle((x0, y0, x1, y1), 26, fill="#ffffff")
+    draw.rounded_rectangle((x0, y0, x1, y1), 22, fill=(255, 255, 255, 255))
     frame.paste(src.resize((w, h), Image.LANCZOS), (x, y))
     credit = credit_line(shot.outlet, shot.published)
-    font = ImageFont.truetype(str(fonts["Inter-Medium.ttf"]), 34)
+    font = ImageFont.truetype(str(fonts["Inter-Medium.ttf"]), CREDIT_SIZE)
     cx, cy = lay["credit"]
-    while draw.textlength(credit, font=font) > lay["limits"][2] - cx and len(credit) > 10:
+    while draw.textlength(credit, font=font) > x1 - PANEL_PAD - cx and len(credit) > 10:
         credit = credit[:-2].rstrip() + "…"
-    draw.text((cx, cy), credit, font=font, fill=brand["colors"]["text"])
+    draw.text((cx, cy), credit, font=font, fill=(85, 85, 85, 255))
     out.parent.mkdir(parents=True, exist_ok=True)
     frame.save(out)
     return out
@@ -359,8 +391,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--job", help="job id: saves to assets/<id>/ and logs in its sources.json")
     ap.add_argument("--scene", type=int, help="scene number in scripts/<id>.json")
     ap.add_argument("--out", help="PNG path (default assets/<id>/article-<headline>.png)")
-    ap.add_argument("--card", action="store_true",
-                    help="also save a 1080x1920 frame (<name>-card.png) with the screenshot and its credit")
+    ap.add_argument("--overlay", action="store_true",
+                    help="also save <name>-overlay.png: a transparent 1080x1920 layer with just the headline "
+                         "panel and its credit, to lay over the running scene")
     a = ap.parse_args(argv)
     if not a.job and not a.out:
         ap.error("give --job or --out")
@@ -377,8 +410,8 @@ def main(argv: list[str] | None = None) -> int:
         tmp_out.replace(final)
         shot.file = final
     merge_sources(out_dir / "sources.json", source_entry(shot, a.job, a.scene))
-    card = make_card(shot, shot.file.with_name(shot.file.stem + "-card.png")) if a.card else None
-    print(json.dumps({"file": str(shot.file), "card": str(card) if card else None, "outlet": shot.outlet, "headline": shot.headline,
+    overlay = make_overlay(shot, shot.file.with_name(shot.file.stem + "-overlay.png")) if a.overlay else None
+    print(json.dumps({"file": str(shot.file), "overlay": str(overlay) if overlay else None, "outlet": shot.outlet, "headline": shot.headline,
                       "published": shot.published, "size": [shot.width, shot.height]}))
     return 0
 

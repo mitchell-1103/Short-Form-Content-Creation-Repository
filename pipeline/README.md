@@ -76,15 +76,15 @@ Writes to `assets/<id>/`:
 
 # pipeline/article_shot.py
 
-Captures a cropped screenshot of a news article's headline (kicker, headline, byline and date) for a headline-card scene, and can place it on a 1080x1920 frame with the source credited on screen. The editor uses it through the article-screenshot skill (`.claude/skills/article-screenshot/SKILL.md`), which holds the usage rules.
+Captures a tight screenshot of a news article's headline (kicker, headline, byline and date) and can turn it into a transparent overlay that the editor lays over the running scene, with the source credited on screen. The editor uses it through the article-screenshot skill (`.claude/skills/article-screenshot/SKILL.md`), which holds the usage rules.
 
 ```
-python pipeline/article_shot.py --job job-0001 --scene 5 --url https://example.com/news/story --card
+python pipeline/article_shot.py --job job-0001 --scene 5 --url https://www.cnbc.com/2026/12/11/story.html --overlay
 ```
 
 - Only approved outlets: the URL's host (and the page it redirects to) must match a domain in `templates/screenshot-sources.json`, or it refuses before opening anything.
 - Opens the page in headless Chromium at phone width (3x for sharpness), finds the `<h1>`, checks it matches the article's `og:title`, and captures only that block. Photos inside the block are hidden, because article photos are usually agency images.
-- `--card` also writes `<name>-card.png`: the headline on a white panel inside the safe zone and above the middle-third captions, with `Source: <outlet>, <date>` under it.
+- `--overlay` also writes `<name>-overlay.png`: a transparent 1080x1920 layer with only a compact white headline panel at the top of the safe zone, above the middle-third captions, with `Source: <outlet>, <date>` inside it. A solid band of the brand background sits right behind the panel and fades out below it, so text the panel covers (such as a chart header) is hidden instead of cut in half. The rest is clear, so the chart or clip keeps playing underneath.
 - Logs the file in `assets/<id>/sources.json` with the URL, outlet, date, headline and the credit line for the video description.
 - Never clicks, logs in, closes banners or hides paywalls. If something covers the headline, the headline doesn't match, the site blocks bots, or the cloud proxy blocks the host (the message names the host to allow), it exits with code 2 and no image, and the editor makes a text headline card instead.
 - In cloud sessions it uses the preinstalled Chromium at `/opt/pw-browsers/chromium` (or `CHROMIUM_PATH`). Elsewhere run `python -m playwright install chromium` once.

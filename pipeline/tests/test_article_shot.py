@@ -47,7 +47,7 @@ def test_clip_box_keeps_only_nearby_lines():
     box = ash.clip_box(h1, [kicker, byline, footer], 430)
     assert box["y"] == 75 - ash.PAD
     assert box["y"] + box["height"] == 198 + ash.PAD
-    assert box["x"] == 0 and box["width"] == 430
+    assert box["x"] == 18 - ash.PAD and box["x"] + box["width"] == 408 + ash.PAD   # no side filler
 
 
 def test_clip_box_height_is_capped():
@@ -55,13 +55,14 @@ def test_clip_box_height_is_capped():
     assert box["height"] == ash.MAX_BLOCK_HEIGHT
 
 
-def test_card_layout_stays_in_safe_zone_and_above_captions():
+def test_overlay_layout_stays_in_safe_zone_and_above_captions():
     for w, h in [(1290, 444), (1290, 1200), (600, 120)]:
-        lay = ash.card_layout(w, h, BRAND)
+        lay = ash.overlay_layout(w, h, BRAND)
         left, top, right, caption_top = lay["limits"]
         x0, y0, x1, y1 = lay["panel"]
         assert x0 >= left - 0.5 and x1 <= right + 0.5 and y0 >= top
-        assert lay["credit"][1] + 50 <= caption_top    # credit line clears the captions
+        assert y1 + 16 <= caption_top                   # panel and credit clear the captions
+        assert y0 < lay["credit"][1] < y1               # credit sits inside the panel
 
 
 def test_source_entry_and_merge(tmp_path):
@@ -119,11 +120,17 @@ def test_capture_refuses_wrong_headline(tmp_path):
 
 
 @needs_browser
-def test_make_card_frame_size(tmp_path):
+def test_make_overlay_is_transparent_outside_the_top_panel(tmp_path):
     from PIL import Image
     shot = ash.capture((FIXTURES / "article.html").as_uri(), tmp_path / "a.png")
-    card = ash.make_card(shot, tmp_path / "a-card.png")
-    assert Image.open(card).size == (BRAND["frame"]["width"], BRAND["frame"]["height"])
+    img = Image.open(ash.make_overlay(shot, tmp_path / "a-overlay.png"))
+    assert img.mode == "RGBA" and img.size == (BRAND["frame"]["width"], BRAND["frame"]["height"])
+    x0, y0, x1, y1 = ash.overlay_layout(*Image.open(shot.file).size, BRAND)["panel"]
+    alpha = img.getchannel("A")
+    assert alpha.getpixel(((x0 + x1) // 2, (y0 + y1) // 2)) == 255         # panel is solid
+    assert alpha.getpixel((540, y1 + ash.SCRIM_EXTRA // 2)) == 255           # hides text cut by the panel
+    assert alpha.getbbox()[3] <= y1 + ash.SCRIM_EXTRA + ash.SCRIM_FADE + 1   # the rest of the scene shows
+    assert alpha.getpixel((540, 1500)) == 0
 
 
 # --- approved outlets --------------------------------------------------------
