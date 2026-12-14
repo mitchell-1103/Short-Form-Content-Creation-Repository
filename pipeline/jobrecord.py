@@ -1,0 +1,95 @@
+"""Small helpers for reading and writing job records (jobs/<id>.json).
+
+Used by the dashboard and the publisher. The status rules live in CLAUDE.md:
+only the dashboard's Approve button sets "approved".
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import re
+import tempfile
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+
+STAGES = ["research", "script", "assets", "edit", "review", "publish"]
+STATUSES = ["queued", "running", "done", "failed", "awaiting", "approved", "rejected"]
+JOB_ID_RE = re.compile(r"^job-\d{4,}$")
+SAMPLE_FILE = "sample-job.json"
+
+
+def now() -> str:
+    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def valid_id(job_id: str) -> bool:
+    return bool(JOB_ID_RE.match(job_id or ""))
+
+
+def job_path(root: Path, job_id: str) -> Path:
+    if not valid_id(job_id):
+        raise ValueError(f"bad job id: {job_id!r}")
+    return root / "jobs" / f"{job_id}.json"
+
+
+def read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_json(path: Path, data) -> None:
+    """Write atomically, so a reader never sees half a file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
+def load(root: Path, job_id: str) -> dict:
+    return read_json(job_path(root, job_id))
+
+
+def save(root: Path, job: dict) -> None:
+    job["updated_at"] = now()
+    write_json(job_path(root, job["id"]), job)
+
+
+def log(job: dict, message: str, level: str = "info") -> None:
+    job.setdefault("logs", []).append({"time": now(), "level": level, "message": message})
+
+
+def set_state(job: dict, stage: str, status: str, message: str | None = None, level: str = "info") -> None:
+    if stage not in STAGES or status not in STATUSES:
+        raise ValueError(f"bad stage/status: {stage}/{status}")
+    job["stage"], job["status"] = stage, status
+    job.setdefault("timestamps", {})[f"{stage}_{status}"] = now()
+    if message:
+        log(job, message, level)
+
+
+def list_jobs(root: Path) -> list[dict]:
+    """Every real job record (the sample record is skipped), newest id first."""
+    jobs = []
+    for p in sorted((root / "jobs").glob("job-*.json"), reverse=True):
+        if p.name == SAMPLE_FILE or not valid_id(p.stem):
+            continue
+        try:
+            job = read_json(p)
+        except (OSError, json.JSONDecodeError) as e:
+            job = {"id": p.stem, "stage": None, "status": None, "error": f"unreadable record: {e}"}
+        job.setdefault("id", p.stem)
+        jobs.append(job)
+    return jobs
+
+
+def next_id(root: Path) -> str:
+    nums = [int(p.stem.split("-")[1]) for p in (root / "jobs").glob("job-*.json") if valid_id(p.stem)]
+    nums += [int(p.name.split("-")[1]) for p in (root / "data").glob("job-*") if valid_id(p.name)]
+    return f"job-{(max(nums) if nums else 0) + 1:04d}"

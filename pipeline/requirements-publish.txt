@@ -1,0 +1,4 @@
+# publish.py (YouTube upload) and the dashboard's auto-upload after Approve
+google-api-python-client>=2.150
+google-auth-oauthlib>=1.2
+google-auth-httplib2>=0.2
