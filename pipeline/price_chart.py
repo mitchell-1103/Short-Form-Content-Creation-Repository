@@ -1,18 +1,32 @@
-"""Render a 5-second vertical animated stock price chart.
+"""Render a vertical animated stock price chart, optionally driven by a story.
 
 Usage:
+    # Any ticker, any timeframe:
     python pipeline/price_chart.py AAPL --start 2025-01-01 --end 2025-06-30
+
+    # Story-driven: the event day picks the timeframe, the camera move and the
+    # highlight. Without --event-date, the biggest one-day move is found in the data.
+    python pipeline/price_chart.py NVDA --kind climb
+    python pipeline/price_chart.py INTC --event-date 2026-10-30 --kind drop
+    python pipeline/price_chart.py --story data/job-0001/topic.json
+
+    # Sample output with made-up prices and a SAMPLE DATA label:
     python pipeline/price_chart.py AAPL --start 2025-01-01 --end 2025-06-30 --demo
 
 Fetches daily closing prices with yfinance (no API key), draws them in the
 brand style from templates/brand.json, keeps every element inside the safe
 zone, and writes an MP4 (1080x1920) to output/. The prices used are saved
-next to the video as a CSV so every number on screen can be traced.
+next to the video as a CSV, and the resolved story (event day, one-day move,
+timeframe) as a .story.json, so every number on screen can be traced.
 
 Real data only: without --demo the tool uses nothing but prices fetched from
 Yahoo Finance. If the fetch fails for any reason it stops with an error and
 writes no video. Made-up or CSV prices need --demo, and every --demo video
 carries a visible SAMPLE DATA label inside the safe zone.
+
+Unfinished trading day: if the run happens while the US market is open, Yahoo's
+row for today is a live intraday price, not a daily close. That row is dropped
+unless --keep-today is given, in which case it is labelled "intraday" on screen.
 
 Needs: Python packages in pipeline/requirements.txt, and FFmpeg on PATH.
 """
@@ -29,16 +43,20 @@ import shutil
 import subprocess
 import sys
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 from matplotlib.backends.backend_agg import FigureCanvasAgg  # noqa: E402
+from matplotlib.colors import to_rgb  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.transforms import blended_transform_factory  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -56,10 +74,22 @@ GOOGLE_FONTS = {
 DATA_SOURCE_LABEL = "Yahoo Finance via yfinance"
 SAMPLE_LABEL = "SAMPLE DATA"
 DEMO_SOURCE_LABEL = "Sample data, not real prices"
+MARKET_TZ = ZoneInfo("America/New_York")
+
+STORY_KINDS = ("drop", "climb", "news", "general")
+# Default timeframe around an event day, in calendar days (a first guess; tune freely).
+DAYS_BEFORE_EVENT = 75
+DAYS_AFTER_EVENT = 30
+# How far back to look for the biggest move when no event date is given.
+AUTO_LOOKBACK_DAYS = 180
 
 
 class DataFetchError(RuntimeError):
     """Real prices could not be fetched. The run must stop with no video."""
+
+
+class StoryError(ValueError):
+    """The story input is invalid or does not fit the price data."""
 
 
 @dataclass
@@ -68,6 +98,38 @@ class PriceSeries:
     dates: list[dt.date]
     closes: list[float]
     source: str  # shown on screen
+    last_is_intraday: bool = False  # last row is a live price, not a daily close
+
+
+@dataclass
+class Story:
+    """What the chart is about. Everything here is optional.
+
+    kind: drop | climb | news | general.
+    event_date: the trading day the price reacted. A weekend or holiday date
+        moves to the next trading day.
+    headline / headline_source: a real headline from research, shown as text
+        with its source credited on screen. A headline needs a source.
+    """
+
+    kind: str = "general"
+    event_date: dt.date | None = None
+    headline: str | None = None
+    headline_source: str | None = None
+
+    def wants_auto_event(self) -> bool:
+        return self.event_date is None and self.kind in ("drop", "climb", "news")
+
+
+@dataclass
+class Event:
+    index: int  # index into PriceSeries
+    date: dt.date
+    prev_close: float
+    close: float
+    move_pct: float  # close vs previous close
+    auto: bool  # found in the data rather than given
+    how_found: str = ""  # on-screen note for auto events
 
 
 # ---------------------------------------------------------------- fonts
@@ -101,8 +163,18 @@ def ensure_fonts(fonts_dir: Path = FONTS_DIR) -> dict[str, Path]:
 # ----------------------------------------------------------------- data
 
 
-def fetch_prices(ticker: str, start: dt.date, end: dt.date) -> PriceSeries:
+def market_day_unfinished(last: dt.date, now: dt.datetime | None = None) -> bool:
+    """True if `last` is today in New York and the 4 PM ET close hasn't happened."""
+    now = (now or dt.datetime.now(dt.timezone.utc)).astimezone(MARKET_TZ)
+    return last == now.date() and now.time() < dt.time(16, 0)
+
+
+def fetch_prices(ticker: str, start: dt.date, end: dt.date, keep_today: bool = False,
+                 now: dt.datetime | None = None) -> PriceSeries:
     """Daily closes from yfinance. `end` is inclusive.
+
+    If the last row is today and the market hasn't closed, it is a live price:
+    it is dropped, or kept and flagged when keep_today is True.
 
     Raises DataFetchError on any failure. There is no fallback: callers must
     stop rather than render something else."""
@@ -126,20 +198,26 @@ def fetch_prices(ticker: str, start: dt.date, end: dt.date) -> PriceSeries:
             "Check the ticker, the dates, and that finance.yahoo.com is reachable."
         )
     hist = hist.dropna(subset=["Close"])
-    if len(hist) < 2:
+    dates = [ts.date() for ts in hist.index]
+    closes = [float(v) for v in hist["Close"]]
+    intraday = False
+    if dates and market_day_unfinished(dates[-1], now):
+        if keep_today:
+            intraday = True
+        else:
+            print(f"Note: dropped {dates[-1]} because the market is still open "
+                  "(that row is a live price, not a daily close). Use --keep-today to keep it.")
+            dates, closes = dates[:-1], closes[:-1]
+    if len(dates) < 2:
         raise DataFetchError(
-            f"Only {len(hist)} daily close(s) returned for {ticker} between {start} and {end}; "
+            f"Only {len(dates)} daily close(s) returned for {ticker} between {start} and {end}; "
             "need at least 2 to draw a chart."
         )
-    bad = [v for v in hist["Close"] if not math.isfinite(float(v)) or float(v) <= 0]
+    bad = [v for v in closes if not math.isfinite(v) or v <= 0]
     if bad:
         raise DataFetchError(f"Yahoo Finance returned invalid closes for {ticker}: {bad[:5]}")
-    return PriceSeries(
-        ticker=ticker.upper(),
-        dates=[ts.date() for ts in hist.index],
-        closes=[float(v) for v in hist["Close"]],
-        source=DATA_SOURCE_LABEL,
-    )
+    return PriceSeries(ticker=ticker.upper(), dates=dates, closes=closes,
+                       source=DATA_SOURCE_LABEL, last_is_intraday=intraday)
 
 
 def demo_prices(ticker: str, start: dt.date, end: dt.date) -> PriceSeries:
@@ -178,6 +256,85 @@ def save_prices_csv(series: PriceSeries, path: Path) -> None:
             writer.writerow([d.isoformat(), f"{c:.4f}"])
 
 
+# ---------------------------------------------------------------- story
+
+
+def load_story(path: Path) -> tuple[dict, Story]:
+    """Read a story JSON (for example data/<id>/topic.json). Chart fields may sit
+    at the top level or under a "chart" key. Returns (raw fields, Story)."""
+    raw = json.loads(Path(path).read_text())
+    fields = dict(raw.get("chart", {}))
+    for k in ("ticker", "kind", "event_date", "headline", "headline_source", "start", "end"):
+        if k not in fields and k in raw:
+            fields[k] = raw[k]
+    story = Story(
+        kind=fields.get("kind", "general"),
+        event_date=dt.date.fromisoformat(fields["event_date"]) if fields.get("event_date") else None,
+        headline=fields.get("headline"),
+        headline_source=fields.get("headline_source"),
+    )
+    return fields, story
+
+
+def validate_story(story: Story) -> None:
+    if story.kind not in STORY_KINDS:
+        raise StoryError(f"kind must be one of {', '.join(STORY_KINDS)}, not {story.kind!r}")
+    if story.headline and not story.headline_source:
+        raise StoryError("A headline needs headline_source so the source can be shown on screen.")
+    if story.headline_source and not story.headline:
+        raise StoryError("headline_source was given without a headline.")
+
+
+def default_window(event_date: dt.date, today: dt.date) -> tuple[dt.date, dt.date]:
+    """Timeframe around an event: mostly the run-up, then the aftermath so far."""
+    return (event_date - dt.timedelta(days=DAYS_BEFORE_EVENT),
+            min(today, event_date + dt.timedelta(days=DAYS_AFTER_EVENT)))
+
+
+def daily_moves(closes: list[float]) -> list[float | None]:
+    """Percent change of each close vs the previous close (None for the first)."""
+    return [None] + [(b - a) / a * 100 for a, b in zip(closes, closes[1:])]
+
+
+def find_event(series: PriceSeries, story: Story) -> Event | None:
+    """Resolve the story's event day in the price data.
+
+    Given an event_date: the first trading day on or after it.
+    Without one (drop/climb/news): the biggest one-day move in the data, by
+    direction for drop/climb. The live intraday row is never picked.
+    """
+    moves = daily_moves(series.closes)
+    if story.event_date is not None:
+        idx = next((i for i, d in enumerate(series.dates) if d >= story.event_date), None)
+        if idx is None:
+            raise StoryError(f"No trading day on or after {story.event_date} in the price data.")
+        if idx == 0:
+            raise StoryError(f"The event day {series.dates[0]} is the first day in the data; "
+                             "start the timeframe earlier so its one-day move can be measured.")
+        auto, how = False, ""
+    elif story.wants_auto_event():
+        last = len(series.closes) - (1 if series.last_is_intraday else 0)
+        candidates = [(i, moves[i]) for i in range(1, last)]
+        if story.kind == "drop":
+            candidates = [c for c in candidates if c[1] < 0]
+            pick = min(candidates, key=lambda c: c[1], default=None)
+            how = "Biggest one-day drop in this period"
+        elif story.kind == "climb":
+            candidates = [c for c in candidates if c[1] > 0]
+            pick = max(candidates, key=lambda c: c[1], default=None)
+            how = "Biggest one-day climb in this period"
+        else:
+            pick = max(candidates, key=lambda c: abs(c[1]), default=None)
+            how = "Biggest one-day move in this period"
+        if pick is None:
+            raise StoryError(f"No one-day {story.kind} found in the price data.")
+        idx, auto = pick[0], True
+    else:
+        return None
+    return Event(index=idx, date=series.dates[idx], prev_close=series.closes[idx - 1],
+                 close=series.closes[idx], move_pct=moves[idx], auto=auto, how_found=how)
+
+
 # --------------------------------------------------------------- layout
 
 
@@ -206,26 +363,169 @@ def fmt_price(v: float) -> str:
     return f"${v:,.2f}" if v < 1000 else f"${v:,.0f}"
 
 
+def fmt_pct(v: float) -> str:
+    return f"{'▲' if v >= 0 else '▼'} {v:+.1f}%"
+
+
+def clamp(x: float, lo: float = 0.0, hi: float = 1.0) -> float:
+    return max(lo, min(hi, x))
+
+
+def smoothstep(t: float) -> float:
+    t = clamp(t)
+    return t * t * (3 - 2 * t)
+
+
+def ease_in_out(t: float) -> float:
+    t = clamp(t)
+    return 0.5 - 0.5 * math.cos(math.pi * t)
+
+
 def ease_out_cubic(t: float) -> float:
+    t = clamp(t)
     return 1 - (1 - t) ** 3
 
 
+def phase(t: float, a: float, b: float) -> float:
+    """0 before a, 1 after b, linear in between."""
+    return clamp((t - a) / (b - a)) if b > a else float(t >= b)
+
+
+def lerp(a: float, b: float, t: float) -> float:
+    return a + (b - a) * t
+
+
+@dataclass
+class Timeline:
+    """Where the animation is at time t (0..1): how much of the line is drawn,
+    how far the camera has zoomed to the event, and the event effects."""
+
+    n: int
+    event: int | None = None
+
+    def head(self, t: float) -> float:
+        """Drawn up to this (fractional) trading-day index."""
+        last = self.n - 1
+        h0 = min(1.0, last)
+        if self.event is None:
+            return lerp(h0, last, ease_in_out(t / 0.80))
+        e = self.event
+        pre = max(h0, e - 1)
+        if t < 0.40:  # run-up to the day before the event
+            return lerp(h0, pre, ease_in_out(t / 0.40))
+        if t < 0.54:  # the event day itself, drawn slowly with a fast finish
+            return lerp(pre, max(pre, e), ease_out_cubic(phase(t, 0.42, 0.54)))
+        return lerp(e, last, ease_in_out(phase(t, 0.62, 0.86)))  # aftermath
+
+    def zoom(self, t: float) -> float:
+        """0 = whole timeframe in view, 1 = close-up on the event."""
+        if self.event is None:
+            return 0.0
+        return smoothstep(phase(t, 0.28, 0.46)) * (1 - smoothstep(phase(t, 0.64, 0.84)))
+
+    def event_age(self, t: float) -> float | None:
+        """Seconds-agnostic time since the event day was drawn, or None."""
+        if self.event is None or t < 0.54:
+            return None
+        return t - 0.54
+
+
+# How many plain date labels to aim for between the two ends of the axis.
+DATE_STEPS = [  # (name, approx days) from fine to coarse
+    ("week", 7), ("2weeks", 14), ("month", 30), ("2months", 61), ("quarter", 91),
+    ("6months", 182), ("year", 365), ("2years", 730), ("5years", 1826),
+]
+
+
+def _boundaries(step: str, d0: dt.date, d1: dt.date) -> list[dt.date]:
+    out = []
+    if step in ("week", "2weeks"):
+        d = d0 + dt.timedelta(days=(7 - d0.weekday()) % 7 or 7)  # next Monday
+        k = 0
+        while d < d1:
+            if step == "week" or k % 2 == 0:
+                out.append(d)
+            d += dt.timedelta(days=7)
+            k += 1
+        return out
+    months = {"month": 1, "2months": 2, "quarter": 3, "6months": 6,
+              "year": 12, "2years": 24, "5years": 60}[step]
+    y, m = d0.year, d0.month
+    while True:
+        m += 1
+        if m > 12:
+            y, m = y + 1, 1
+        d = dt.date(y, m, 1)
+        if d >= d1:
+            return out
+        if ((y * 12 + m - 1) % months) == 0:
+            out.append(d)
+
+
+def pick_date_ticks(dates: list[dt.date], i0: int, i1: int, target: int = 3) -> list[tuple[int, str]]:
+    """A few evenly meaningful date labels strictly between trading-day indices
+    i0 and i1: weekly, monthly, quarterly... chosen by the span so that about
+    `target` (at most target+1) fit. Each label sits on the first trading day
+    on or after its boundary and shows that day's real date (or month)."""
+    if i1 - i0 < 3:
+        return []
+    d0, d1 = dates[i0], dates[i1]
+    span = (d1 - d0).days
+    multi_year = d0.year != d1.year
+    for step, days in DATE_STEPS:
+        if span / days <= target + 1:
+            break
+    ticks = []
+    for b in _boundaries(step, d0, d1):
+        idx = next((i for i in range(i0 + 1, i1) if dates[i] >= b), None)
+        if idx is None or (ticks and ticks[-1][0] == idx):
+            continue
+        if step in ("week", "2weeks"):
+            text = f"{dates[idx]:%b %-d}"
+        elif step in ("year", "2years", "5years"):
+            text = f"{b:%Y}"
+        else:
+            text = f"{b:%b '%y}" if multi_year else f"{b:%b}"
+        ticks.append((idx, text))
+    # Keep a margin from the two ends, where the start/end labels live.
+    margin = max(1, (i1 - i0) // 12)
+    return [(i, s) for i, s in ticks if i0 + margin <= i <= i1 - margin]
+
+
+@dataclass
+class DateLabel:
+    index: int
+    text: str
+    role: str  # "edge" | "event" | "full" | "zoom"
+    artist: object = None
+    tick: object = None
+    align: str = "center"
+    priority: int = 0
+    base_alpha: float = 0.6
+
+
 class ChartRenderer:
-    def __init__(self, series: PriceSeries, brand: dict, demo: bool = False):
+    def __init__(self, series: PriceSeries, brand: dict, demo: bool = False,
+                 story: Story | None = None, event: Event | None = None):
         self.s = series
         self.demo = demo
+        self.story = story or Story()
+        self.event = event
         self.sample_label = None
         self.brand = brand
         self.W = brand["frame"]["width"]
         self.H = brand["frame"]["height"]
         self.safe = SafeBox.from_brand(brand)
         c = brand["colors"]
+        self.colors = c
         self.bg, self.fg, self.hl = c["background"], c["text"], c["highlight"]
         first, last = series.closes[0], series.closes[-1]
         self.change_pct = (last - first) / first * 100
         self.trend_color = c["up"] if last >= first else c["down"]
         self.head_font = brand["fonts"]["headline"]
         self.body_font = brand["fonts"]["body"]
+        self.timeline = Timeline(len(series.closes), event.index if event else None)
+        self.full_span = max(series.closes) - min(series.closes)
 
         self.fig = Figure(figsize=(self.W / 100, self.H / 100), dpi=100, facecolor=self.bg)
         FigureCanvasAgg(self.fig)
@@ -244,14 +544,35 @@ class ChartRenderer:
             weight=weight, color=color, **kw,
         )
 
+    def _renderer(self):
+        return self.fig.canvas.get_renderer()
+
+    def _wrap(self, text: str, size: float, font: str, weight, max_px: float) -> list[str]:
+        """Greedy word wrap by measured pixel width."""
+        probe = self._text(0, 0, "", size, font, weight, self.fg)
+        lines, cur = [], ""
+        for word in text.split():
+            trial = f"{cur} {word}".strip()
+            probe.set_text(trial)
+            if cur and probe.get_window_extent(self._renderer()).width > max_px:
+                lines.append(cur)
+                cur = word
+            else:
+                cur = trial
+        if cur:
+            lines.append(cur)
+        probe.remove()
+        return lines
+
     def _build_static(self):
         sb = self.safe
         pad = 6  # small inner margin so anti-aliasing never touches the edge
         left = sb.left + pad
         right = sb.right - pad
+        self.left, self.right = left, right
         s = self.s
 
-        # Headline: ticker, then the move over the period.
+        # Headline: ticker, then the live move from the first day to the drawn day.
         ticker_text = self._text(left, sb.top + pad, s.ticker, 86, self.head_font, 800, self.fg,
                                  va="top")
         if self.demo:
@@ -259,45 +580,92 @@ class ChartRenderer:
             # Shrink it if a long ticker would collide with it.
             self.sample_label = self._text(
                 right, sb.top + pad + 10, SAMPLE_LABEL, 44, self.head_font, 800,
-                self.brand["colors"]["down"], va="top", ha="right",
+                self.colors["down"], va="top", ha="right",
             )
-            renderer = self.fig.canvas.get_renderer()
             gap = 24
             while (self.sample_label.get_fontsize() > 20
-                   and self.sample_label.get_window_extent(renderer).x0
-                   < ticker_text.get_window_extent(renderer).x1 + gap):
+                   and self.sample_label.get_window_extent(self._renderer()).x0
+                   < ticker_text.get_window_extent(self._renderer()).x1 + gap):
                 self.sample_label.set_fontsize(self.sample_label.get_fontsize() - 1)
-        arrow = "▲" if self.change_pct >= 0 else "▼"
+        def below(text, gap):
+            """Pixel y just under a text's box (top-left origin), plus a gap."""
+            return self.H - text.get_window_extent(self._renderer()).y0 + gap
+
         self.change_text = self._text(
-            left, sb.top + 150, f"{arrow} {self.change_pct:+.1f}%", 64, self.head_font, 800,
+            left, below(ticker_text, 4), fmt_pct(self.change_pct), 64, self.head_font, 800,
             self.trend_color, va="top",
         )
         period = f"{s.dates[0]:%b %-d, %Y} – {s.dates[-1]:%b %-d, %Y}"
-        self._text(left, sb.top + 255, period, 30, self.body_font, 500, self.fg, va="top", alpha=0.8)
+        period_text = self._text(left, below(self.change_text, 14), period, 30, self.body_font,
+                                 500, self.fg, va="top", alpha=0.8)
 
-        # Price readout that follows the animation.
+        # Price readout that follows the animation: the exact close of the last
+        # fully drawn day, with that day's date on the same baseline.
         self.price_text = self._text(
-            left, sb.top + 320, fmt_price(s.closes[0]), 54, self.body_font, 700, self.hl, va="top",
+            left, below(period_text, 18), fmt_price(s.closes[0]), 54, self.body_font, 700,
+            self.hl, va="top",
+        )
+        # Switch the readout to baseline alignment without moving it, so the
+        # date can share its baseline.
+        rend = self._renderer()
+        top_box = self.price_text.get_window_extent(rend)
+        self.price_text.set_verticalalignment("baseline")
+        base_box = self.price_text.get_window_extent(rend)
+        shift = base_box.y1 - top_box.y1  # px it moved up
+        self.price_baseline = (1 - self.price_text.get_position()[1]) * self.H + shift
+        self.price_text.set_y(self.fy(self.price_baseline))
+        self.price_date_text = self._text(
+            left, self.price_baseline, "", 28, self.body_font, 500, self.fg, va="baseline",
+            alpha=0.7,
         )
 
+        # Event callout band, between the header and the chart.
+        y = below(self.price_text, 26)
+        self.callout = []
+        if self.event:
+            e = self.event
+            color = self.colors["up"] if e.move_pct >= 0 else self.colors["down"]
+            line1 = f"{e.date:%b %-d}: {fmt_pct(e.move_pct)} in one day"
+            t1 = self._text(left, y, line1, 40, self.head_font, 800, color, va="top")
+            self._fit_width(t1, right - left, min_size=24)
+            self.callout.append((t1, 1.0))
+            y = below(t1, 12)
+            note = self.story.headline or (e.how_found if e.auto else None)
+            if note:
+                size = 30
+                lines = self._wrap(note, size, self.body_font, 500, right - left)
+                while len(lines) > 2 and size > 22:
+                    size -= 1
+                    lines = self._wrap(note, size, self.body_font, 500, right - left)
+                if len(lines) > 2:
+                    raise StoryError("The headline is too long for two lines on screen; "
+                                     "shorten it (about 90 characters at most).")
+                for ln in lines:
+                    t = self._text(left, y, ln, size, self.body_font, 500, self.fg, va="top")
+                    self.callout.append((t, 0.9))
+                    y = below(t, 6)
+            y += 20
+
         # Price labels sit in their own column left of the chart, so the line
-        # can never cross them. Labels are the exact low, middle and high closes.
-        n = len(s.closes)
-        lo, hi = min(s.closes), max(s.closes)
-        span = (hi - lo) or max(hi * 0.01, 0.01)
-        levels = [lo] if hi == lo else [lo, lo + span / 2, hi]
+        # can never cross them. Labels are exact closes: the low, the high and
+        # their midpoint of what is drawn and in view.
         self.price_labels = [
-            self._text(left, 0, fmt_price(v), 24, self.body_font, 500, self.fg,
+            self._text(left, 0, "", 24, self.body_font, 500, self.fg,
                        va="center", ha="left", alpha=0.6)
-            for v in levels
+            for _ in range(3)
         ]
-        renderer = self.fig.canvas.get_renderer()
-        label_w = max(t.get_window_extent(renderer).width for t in self.price_labels)
+        widest = max((fmt_price(v) for v in (min(s.closes), max(s.closes))), key=len) + "0"
+        probe = self._text(0, 0, widest, 24, self.body_font, 500, self.fg)
+        label_w = probe.get_window_extent(self._renderer()).width
+        probe.remove()
 
         # Chart area, to the right of the label column.
-        chart_top = sb.top + 440
-        chart_bottom = sb.bottom - 150
+        chart_top = y + 20
+        source_lines = 2 if self.story.headline else 1
+        self.date_y = sb.bottom - 105 - 46 * (source_lines - 1)
+        chart_bottom = self.date_y - 22
         chart_left = left + label_w + 18
+        self.chart_box = (chart_left, chart_top, right, chart_bottom)
         self.ax = self.fig.add_axes([
             self.fx(chart_left), self.fy(chart_bottom),
             self.fx(right) - self.fx(chart_left), self.fy(chart_top) - self.fy(chart_bottom),
@@ -308,68 +676,309 @@ class ChartRenderer:
             spine.set_visible(False)
         ax.set_xticks([])
         ax.set_yticks([])
-        # Side padding so the end dot and round line caps stay inside the box.
-        xpad = (n - 1) * 0.03
-        ax.set_xlim(-xpad, n - 1 + xpad)
-        # Headroom above and below so the end dot stays in the box.
-        ax.set_ylim(lo - span * 0.12, hi + span * 0.12)
 
-        # Gridlines, with each label pinned to its gridline's height.
         label_tf = blended_transform_factory(self.fig.transFigure, ax.transData)
-        for v, label in zip(levels, self.price_labels):
-            ax.axhline(v, color=self.fg, alpha=0.12, lw=2)
+        self.gridlines = []
+        for label in self.price_labels:
             label.set_transform(label_tf)
-            label.set_position((self.fx(left), v))
+            self.gridlines.append(ax.axhline(0, color=self.fg, alpha=0.10, lw=2))
 
-        (self.line,) = ax.plot([], [], color=self.trend_color, lw=7, solid_capstyle="round")
-        self.fill = None
-        (self.dot,) = ax.plot([], [], "o", ms=22, color=self.hl, mec=self.bg, mew=4)
+        # Gradient fill under the line: an image clipped to the area below it.
+        rgb = to_rgb(self.trend_color)
+        grad = np.zeros((256, 2, 4))
+        grad[..., :3] = rgb
+        grad[..., 3] = np.linspace(0.38, 0.0, 256)[:, None]
+        self.fill_img = ax.imshow(grad, aspect="auto", origin="upper", interpolation="bicubic",
+                                  extent=(0, 1, 0, 1), zorder=1)
+        self.fill_poly = None
 
-        # Start and end dates under the chart.
-        self._text(chart_left, chart_bottom + 20, f"{s.dates[0]:%b %-d}", 28, self.body_font, 500,
-                   self.fg, va="top", alpha=0.7)
-        self._text(right, chart_bottom + 20, f"{s.dates[-1]:%b %-d}", 28, self.body_font, 500,
-                   self.fg, va="top", ha="right", alpha=0.7)
+        # The event day's segment is drawn in the highlight color so it stands
+        # out whichever way the rest of the line is going.
+        ev_color = self.hl
+        (self.ev_vline,) = ax.plot([], [], color=self.hl, lw=2.5, ls=(0, (4, 4)), alpha=0, zorder=2)
+        (self.glow,) = ax.plot([], [], color=self.trend_color, lw=22, alpha=0.12,
+                               solid_capstyle="round", zorder=3)
+        (self.line,) = ax.plot([], [], color=self.trend_color, lw=7, solid_capstyle="round",
+                               solid_joinstyle="round", zorder=4)
+        (self.ev_glow,) = ax.plot([], [], color=ev_color, lw=24, alpha=0.25,
+                                  solid_capstyle="round", zorder=4)
+        (self.ev_seg,) = ax.plot([], [], color=ev_color, lw=9, solid_capstyle="round", zorder=5)
+        (self.ev_ring,) = ax.plot([], [], "o", mfc="none", mec=self.hl, mew=4, zorder=6)
+        (self.ev_dot,) = ax.plot([], [], "o", ms=16, color=self.hl, mec=self.bg, mew=3, zorder=6)
+        (self.dot,) = ax.plot([], [], "o", ms=22, color=self.hl, mec=self.bg, mew=4, zorder=7)
 
-        # Source line, always on screen. Shrink it until it fits the safe width.
-        src = self._text(left, sb.bottom - pad, f"Source: {s.source} · daily close", 24,
-                         self.body_font, 500, self.fg, va="bottom", alpha=0.75)
-        self._fit_width(src, right - left, min_size=14)
+        self._build_date_labels()
+
+        # Source lines, always on screen. Shrink each until it fits the safe width.
+        day_kind = "daily close"
+        if s.last_is_intraday:
+            day_kind += f"; {s.dates[-1]:%b %-d} is intraday"
+        lines = [f"Prices: {s.source} · {day_kind}"]
+        if self.story.headline:
+            lines.append(f"News: {self.story.headline_source}")
+        yb = sb.bottom - pad
+        for ln in reversed(lines):
+            t = self._text(left, yb, ln, 24, self.body_font, 500, self.fg, va="bottom", alpha=0.75)
+            self._fit_width(t, right - left, min_size=14)
+            yb = self.H - t.get_window_extent(self._renderer()).y1 - 6
+
+    def _build_date_labels(self):
+        s, n = self.s, len(self.s.dates)
+        labels: list[DateLabel] = [
+            DateLabel(0, f"{s.dates[0]:%b %-d}", "edge", align="left", priority=3, base_alpha=0.85),
+            DateLabel(n - 1, f"{s.dates[-1]:%b %-d}", "edge", align="right", priority=3,
+                      base_alpha=0.85),
+        ]
+        if self.event:
+            labels.append(DateLabel(self.event.index, f"{self.event.date:%b %-d}", "event",
+                                    priority=4, base_alpha=1.0))
+        for i, txt in pick_date_ticks(s.dates, 0, n - 1):
+            labels.append(DateLabel(i, txt, "full", priority=1))
+        if self.event:
+            z0, z1 = self.zoom_window()
+            for i, txt in pick_date_ticks(s.dates, max(0, math.ceil(z0)), min(n - 1, int(z1))):
+                labels.append(DateLabel(i, txt, "zoom", priority=2))
+        for lb in labels:
+            is_event = lb.role == "event"
+            lb.artist = self._text(
+                0, self.date_y, lb.text, {"edge": 22, "event": 24}.get(lb.role, 20),
+                self.body_font, 700 if is_event else 500, self.hl if is_event else self.fg,
+                va="top", ha=lb.align, alpha=0,
+            )
+            lb.tick = Line2D([0, 0], [0, 0], transform=self.fig.transFigure, lw=2,
+                             color=self.hl if is_event else self.fg, alpha=0)
+            self.fig.add_artist(lb.tick)
+        self.date_labels = labels
 
     def _fit_width(self, text, max_px: float, min_size: float):
-        renderer = self.fig.canvas.get_renderer()
-        while text.get_fontsize() > min_size and text.get_window_extent(renderer).width > max_px:
+        while (text.get_fontsize() > min_size
+               and text.get_window_extent(self._renderer()).width > max_px):
             text.set_fontsize(text.get_fontsize() - 1)
 
-    def draw_progress(self, progress: float):
-        """Draw the chart with the line revealed up to `progress` (0..1)."""
+    # ------------------------------------------------------------ camera
+
+    def full_window(self) -> tuple[float, float]:
         n = len(self.s.closes)
-        # Always show at least the first two points so frame 0 has a visible line.
-        upto = max(2, int(round(1 + progress * (n - 1))))
-        xs = list(range(upto))
-        ys = self.s.closes[:upto]
+        pad = max(0.5, (n - 1) * 0.03)  # room for the end dot and round caps
+        return -pad, n - 1 + pad
+
+    def zoom_window(self) -> tuple[float, float]:
+        n = len(self.s.closes)
+        f0, f1 = self.full_window()
+        if not self.event:
+            return f0, f1
+        e = self.event.index
+        w = min(f1 - f0, max(14.0, 0.32 * (n - 1)))
+        x0 = e - 0.62 * w
+        x0 = clamp(x0, f0, f1 - w)
+        return x0, x0 + w
+
+    def view(self, t: float, head: float) -> tuple[float, float]:
+        z = self.timeline.zoom(t)
+        (f0, f1), (z0, z1) = self.full_window(), self.zoom_window()
+        # Wide shot that grows with the line, so the drawing always fills the
+        # chart: it starts as a close-up on the first days and ends on the whole range.
+        min_w = max(8.0, 0.18 * (f1 - f0))
+        reach = head + 0.06 * min_w + (f1 - (len(self.s.closes) - 1))
+        w0, w1 = f0, clamp(reach, f0 + min_w, f1)
+        x0, x1 = lerp(w0, z0, z), lerp(w1, z1, z)
+        # The camera always keeps the drawing head in view.
+        margin = min(0.06 * (x1 - x0), f1 - head)
+        if head + margin > x1:
+            x0, x1 = x0 + head + margin - x1, head + margin
+        return x0, x1
+
+    def value_at(self, x: float) -> float:
+        c = self.s.closes
+        k = int(math.floor(clamp(x, 0, len(c) - 1)))
+        if k >= len(c) - 1:
+            return c[-1]
+        return lerp(c[k], c[k + 1], x - k)
+
+    def y_limits(self, x0: float, head: float) -> tuple[float, float]:
+        """Fit the drawn, in-view part of the line. Uses the line's value at the
+        view edge too, so the limits move smoothly as points scroll out."""
+        a = max(0.0, x0)
+        vals = [self.value_at(a), self.value_at(head)]
+        vals += self.s.closes[math.ceil(a): int(math.floor(head)) + 1]
+        lo, hi = min(vals), max(vals)
+        mid = (lo + hi) / 2
+        span = max(hi - lo, abs(mid) * 0.03, self.full_span * 0.4, 0.01)
+        if hi - lo < span:
+            lo, hi = mid - span / 2, mid + span / 2
+        return lo - span * 0.10, hi + span * 0.16
+
+    def x_to_px(self, x: float, view: tuple[float, float]) -> float:
+        cl, _, cr, _ = self.chart_box
+        return cl + (x - view[0]) / (view[1] - view[0]) * (cr - cl)
+
+    # ------------------------------------------------------------- frame
+
+    def draw_progress(self, progress: float):
+        """Draw the frame at animation time `progress` (0 = start, 1 = end)."""
+        self.draw_frame(progress)
+
+    def draw_frame(self, t: float):
+        s, n = self.s, len(self.s.closes)
+        t = clamp(t)
+        head = self.timeline.head(t)
+        k = int(math.floor(head + 1e-9))
+        xs = list(range(k + 1))
+        ys = s.closes[: k + 1]
+        if head > k + 1e-9:
+            xs.append(head)
+            ys.append(self.value_at(head))
+        x0, x1 = self.view(t, head)
+        ylo, yhi = self.y_limits(x0, head)
+        ax = self.ax
+        ax.set_xlim(x0, x1)
+        ax.set_ylim(ylo, yhi)
+
         self.line.set_data(xs, ys)
+        self.glow.set_data(xs, ys)
         self.dot.set_data([xs[-1]], [ys[-1]])
-        if self.fill is not None:
-            self.fill.remove()
-        floor = self.ax.get_ylim()[0]
-        self.fill = self.ax.fill_between(xs, ys, floor, color=self.trend_color, alpha=0.12, lw=0)
-        self.price_text.set_text(fmt_price(ys[-1]))
+        if self.fill_poly is not None:
+            self.fill_poly.remove()
+        self.fill_poly = ax.fill_between(xs, ys, ylo, color="none", lw=0)
+        self.fill_img.set_extent((x0, x1, ylo, yhi))
+        self.fill_img.set_clip_path(self.fill_poly.get_paths()[0], transform=ax.transData)
+
+        # Header readouts: exact close of the last fully drawn day.
+        cur = s.closes[k]
+        chg = (cur - s.closes[0]) / s.closes[0] * 100
+        self.change_text.set_text(fmt_pct(chg))
+        self.change_text.set_color(self.colors["up"] if chg >= 0 else self.colors["down"])
+        self.price_text.set_text(fmt_price(cur))
+        rend = self._renderer()
+        pb = self.price_text.get_window_extent(rend)
+        intraday = " (intraday)" if s.last_is_intraday and k == n - 1 else ""
+        self.price_date_text.set_text(f"{s.dates[k]:%b %-d, %Y}{intraday}")
+        self.price_date_text.set_position((self.fx(pb.x1 + 16), self.fy(self.price_baseline)))
+
+        # Price labels: exact closes of the drawn days in view.
+        in_view = [s.closes[i] for i in range(max(0, math.ceil(x0)), k + 1)] or [cur]
+        lo, hi = min(in_view), max(in_view)
+        levels = [lo, (lo + hi) / 2, hi]
+        px_per_unit = (self.chart_box[3] - self.chart_box[1]) / (yhi - ylo)
+        min_gap = 50 / px_per_unit  # label boxes are about 40 px tall
+        shown = [True, hi - lo >= 2 * min_gap, hi - lo >= min_gap]
+        for label, grid, v, on in zip(self.price_labels, self.gridlines, levels, shown):
+            label.set_visible(on)
+            grid.set_visible(on)
+            label.set_text(fmt_price(v))
+            label.set_position((self.fx(self.left), v))
+            grid.set_ydata([v, v])
+
+        self._draw_event(t, head, ylo)
+        self._draw_date_labels(t, head, (x0, x1))
+
+    def _draw_event(self, t: float, head: float, ylo: float):
+        ev = self.event
+        if not ev:
+            return
+        e = ev.index
+        # Event segment: the day-before close to the event close, drawn as the head passes.
+        if head > e - 1:
+            hx = min(head, e)
+            seg = ([e - 1, hx], [ev.prev_close, self.value_at(hx)])
+        else:
+            seg = ([], [])
+        self.ev_seg.set_data(*seg)
+        self.ev_glow.set_data(*seg)
+        age = self.timeline.event_age(t)
+        if age is None:
+            for a in (self.ev_vline, self.ev_ring, self.ev_dot):
+                a.set_data([], [])
+            for txt, _ in self.callout:
+                txt.set_alpha(0)
+            return
+        self.ev_dot.set_data([e], [ev.close])
+        self.ev_vline.set_data([e, e], [ylo, ev.close])
+        self.ev_vline.set_alpha(0.55 * smoothstep(age / 0.05))
+        # Two expanding rings, then rest.
+        ring_t = (age % 0.09) / 0.09 if age < 0.18 else None
+        if ring_t is None:
+            self.ev_ring.set_data([], [])
+        else:
+            self.ev_ring.set_data([e], [ev.close])
+            self.ev_ring.set_markersize(20 + 70 * ease_out_cubic(ring_t))
+            self.ev_ring.set_alpha(0.9 * (1 - ring_t))
+        # Callout: fade in and rise a little.
+        a = smoothstep(age / 0.06)
+        for txt, base in self.callout:
+            txt.set_alpha(base * a)
+            if not hasattr(txt, "_home"):
+                txt._home = txt.get_position()
+            hx, hy = txt._home
+            txt.set_position((hx, hy - (1 - a) * 0.008))
+
+    def _draw_date_labels(self, t: float, head: float, view: tuple[float, float]):
+        z = self.timeline.zoom(t)
+        rend = self._renderer()
+        cl, _, cr, cb = self.chart_box
+        age = self.timeline.event_age(t)
+        cands = []
+        for lb in self.date_labels:
+            x = lb.index
+            if not (view[0] - 1e-6 <= x <= view[1] + 1e-6):
+                alpha = 0.0
+            elif lb.role == "edge":
+                alpha = 1.0
+            elif lb.role == "event":
+                alpha = 0.0 if age is None else smoothstep(age / 0.05)
+            else:
+                weight = (1 - z) if lb.role == "full" else z
+                reveal = clamp((head - x) / 1.5)  # fade in as the line passes it
+                alpha = weight * reveal
+            px = self.x_to_px(x, view)
+            if lb.align == "left":
+                px = max(px, cl)
+            elif lb.align == "right":
+                px = min(px, cr)
+            lb.artist.set_x(self.fx(px))
+            lb.tick.set_data([self.fx(self.x_to_px(x, view))] * 2,
+                             [self.fy(cb + 4), self.fy(cb + 14)])
+            if alpha > 0.02:
+                cands.append((lb, alpha))
+            else:
+                lb.artist.set_visible(False)
+                lb.tick.set_visible(False)
+        # Higher-priority labels claim space first; anything that would touch a
+        # kept label or leave the chart's width is hidden.
+        cands.sort(key=lambda c: (-c[0].priority, -c[1]))
+        kept = []
+        for lb, alpha in cands:
+            lb.artist.set_visible(True)
+            bb = lb.artist.get_window_extent(rend)
+            fits = bb.x0 >= cl - 0.5 and bb.x1 <= cr + 0.5
+            clash = any(bb.x0 < k.x1 + 12 and bb.x1 > k.x0 - 12 for k in kept)
+            if fits and not clash:
+                kept.append(bb)
+                lb.artist.set_alpha(lb.base_alpha * alpha)
+                lb.tick.set_visible(True)
+                lb.tick.set_alpha(0.35 * alpha if lb.role != "event" else 0.9 * alpha)
+            else:
+                lb.artist.set_visible(False)
+                lb.tick.set_visible(False)
 
     def render_rgba(self) -> bytes:
         self.fig.canvas.draw()
         return bytes(self.fig.canvas.buffer_rgba())
 
+    def visible_texts(self):
+        return [tx for tx in self.fig.texts if tx.get_visible() and tx.get_text()
+                and tx.get_alpha() != 0]
+
     def out_of_safe_zone(self) -> list[str]:
-        """Names of drawn elements whose pixel box leaves the safe zone."""
+        """Names of drawn elements whose pixel box leaves the safe zone. Lines and
+        markers are clipped to the chart axes, so the axes box covers them."""
         self.fig.canvas.draw()
-        renderer = self.fig.canvas.get_renderer()
+        renderer = self._renderer()
         sb = self.safe
         problems = []
-        artists = list(self.fig.texts) + [self.ax] + list(self.ax.texts) + [self.line, self.dot]
+        artists = self.visible_texts() + [self.ax]
+        artists += [lb.tick for lb in self.date_labels if lb.tick.get_visible()]
         for a in artists:
-            if not a.get_visible():
-                continue
             bb = a.get_window_extent(renderer)
             # Matplotlib boxes use a bottom-left origin; convert to top-left.
             x0, x1 = bb.x0, bb.x1
@@ -378,6 +987,22 @@ class ChartRenderer:
                 label = a.get_text() if hasattr(a, "get_text") else type(a).__name__
                 problems.append(f"{label!r} at x {x0:.0f}-{x1:.0f}, y {y0:.0f}-{y1:.0f}")
         return problems
+
+    def overlapping_texts(self) -> list[str]:
+        """Pairs of visible texts whose boxes touch, plus texts inside the chart."""
+        self.fig.canvas.draw()
+        rend = self._renderer()
+        texts = self.visible_texts()
+        boxes = [(tx, tx.get_window_extent(rend)) for tx in texts]
+        chart = self.ax.get_window_extent(rend)
+        out = []
+        for i, (a, ba) in enumerate(boxes):
+            if ba.overlaps(chart):
+                out.append(f"{a.get_text()!r} overlaps the chart")
+            for b, bb in boxes[i + 1:]:
+                if ba.overlaps(bb):
+                    out.append(f"{a.get_text()!r} overlaps {b.get_text()!r}")
+        return out
 
 
 # ---------------------------------------------------------------- video
@@ -393,19 +1018,25 @@ def require_ffmpeg() -> str:
     return path
 
 
+def check_layout(renderer: ChartRenderer, times=(0.0, 0.35, 0.5, 0.6, 0.75, 1.0)):
+    """Check sample frames before spending time on the encode: everything inside
+    the safe zone and no text touching other text or the chart."""
+    for t in times:
+        renderer.draw_frame(t)
+        bad = renderer.out_of_safe_zone()
+        if bad:
+            raise RuntimeError(f"Elements outside the safe zone at t={t}:\n  " + "\n  ".join(bad))
+        clash = renderer.overlapping_texts()
+        if clash:
+            raise RuntimeError(f"Overlapping text at t={t}:\n  " + "\n  ".join(clash))
+
+
 def render_video(renderer: ChartRenderer, out_path: Path, seconds: float = 5.0, fps: int = 30):
     """Encode to a temporary file and move it into place only on success, so a
     failed run never leaves a video behind."""
     ffmpeg = require_ffmpeg()
     frames = int(round(seconds * fps))
-    reveal_frames = int(frames * 0.8)  # line draws for 4 s, then holds on the final value
-
-    # Check the first and last frame layout before spending time on the encode.
-    for p in (0.0, 1.0):
-        renderer.draw_progress(p)
-        bad = renderer.out_of_safe_zone()
-        if bad:
-            raise RuntimeError("Elements outside the safe zone:\n  " + "\n  ".join(bad))
+    check_layout(renderer)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = out_path.with_name(out_path.stem + ".partial" + out_path.suffix)
@@ -421,8 +1052,7 @@ def render_video(renderer: ChartRenderer, out_path: Path, seconds: float = 5.0, 
     try:
         try:
             for i in range(frames):
-                t = min(1.0, i / max(1, reveal_frames - 1))
-                renderer.draw_progress(ease_out_cubic(t))
+                renderer.draw_frame(i / max(1, frames - 1))
                 proc.stdin.write(renderer.render_rgba())
         finally:
             proc.stdin.close()
@@ -441,11 +1071,25 @@ def render_video(renderer: ChartRenderer, out_path: Path, seconds: float = 5.0, 
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("ticker", help="Stock ticker, for example AAPL")
-    p.add_argument("--start", required=True, type=dt.date.fromisoformat, help="YYYY-MM-DD")
-    p.add_argument("--end", required=True, type=dt.date.fromisoformat, help="YYYY-MM-DD (inclusive)")
+    p.add_argument("ticker", nargs="?", help="Stock ticker, for example AAPL (or set it in --story)")
+    p.add_argument("--start", type=dt.date.fromisoformat,
+                   help="YYYY-MM-DD. Default: picked around the event day")
+    p.add_argument("--end", type=dt.date.fromisoformat,
+                   help="YYYY-MM-DD (inclusive). Default: picked around the event day")
+    p.add_argument("--story", type=Path,
+                   help="Story JSON, for example data/<id>/topic.json (see pipeline/README.md)")
+    p.add_argument("--kind", choices=STORY_KINDS,
+                   help="drop, climb, news or general. Without --event-date, drop/climb/news "
+                        "find the biggest one-day move in the data")
+    p.add_argument("--event-date", type=dt.date.fromisoformat,
+                   help="YYYY-MM-DD: the trading day the price reacted to the story")
+    p.add_argument("--headline", help="Real headline from research, shown on screen")
+    p.add_argument("--headline-source", help="Who published the headline (shown on screen)")
+    p.add_argument("--keep-today", action="store_true",
+                   help="Keep today's row while the market is open, labelled intraday")
     p.add_argument("--out", type=Path, help="Output .mp4 (default: output/<TICKER>_<start>_<end>.mp4)")
-    p.add_argument("--seconds", type=float, default=5.0)
+    p.add_argument("--seconds", type=float,
+                   help="Length in seconds. Default: 5, or 8 when there is an event")
     p.add_argument("--fps", type=int, default=30)
     p.add_argument("--demo", action="store_true",
                    help="Use made-up sample prices (or --prices-csv) and show a SAMPLE DATA label. "
@@ -457,33 +1101,108 @@ def parse_args(argv=None):
     return p.parse_args(argv)
 
 
-def main(argv=None) -> int:
+def resolve_inputs(args) -> tuple[str, Story, dt.date | None, dt.date | None]:
+    """Merge --story with CLI flags (flags win)."""
+    fields, story = ({}, Story())
+    if args.story:
+        fields, story = load_story(args.story)
+    ticker = args.ticker or fields.get("ticker")
+    if not ticker:
+        raise StoryError("Give a ticker, either as the first argument or in the story file.")
+    if args.kind:
+        story.kind = args.kind
+    if args.event_date:
+        story.event_date = args.event_date
+    if args.headline:
+        story.headline = args.headline
+    if args.headline_source:
+        story.headline_source = args.headline_source
+    start = args.start or (dt.date.fromisoformat(fields["start"]) if fields.get("start") else None)
+    end = args.end or (dt.date.fromisoformat(fields["end"]) if fields.get("end") else None)
+    validate_story(story)
+    return ticker, story, start, end
+
+
+def main(argv=None, today: dt.date | None = None) -> int:
     args = parse_args(argv)
-    if args.end <= args.start:
-        print("--end must be after --start", file=sys.stderr)
+    today = today or dt.datetime.now(MARKET_TZ).date()
+    try:
+        ticker, story, start, end = resolve_inputs(args)
+    except (StoryError, ValueError, OSError) as e:
+        print(f"Error: {e}", file=sys.stderr)
         return 2
     if not args.demo and (args.prices_csv or args.source_label):
         print("Error: --prices-csv and --source-label are only allowed with --demo. "
               "Without --demo the tool uses real prices from Yahoo Finance only.", file=sys.stderr)
         return 2
+    if story.event_date is None and not story.wants_auto_event() and not (start and end):
+        print("Error: give --start and --end, or a story event (--event-date, or --kind "
+              "drop/climb/news to find the biggest move).", file=sys.stderr)
+        return 2
+    if start and end and end <= start:
+        print("--end must be after --start", file=sys.stderr)
+        return 2
     brand = json.loads(BRAND_PATH.read_text())
+
+    def get_prices(a: dt.date, b: dt.date) -> PriceSeries:
+        if args.demo:
+            if args.prices_csv:
+                return load_prices_csv(args.prices_csv, ticker,
+                                       args.source_label or args.prices_csv.name)
+            return demo_prices(ticker, a, b)
+        return fetch_prices(ticker, a, b, keep_today=args.keep_today)
+
     try:
         require_ffmpeg()
         ensure_fonts()
-        if args.demo:
-            if args.prices_csv:
-                series = load_prices_csv(args.prices_csv, args.ticker,
-                                         args.source_label or args.prices_csv.name)
-            else:
-                series = demo_prices(args.ticker, args.start, args.end)
-            default_name = f"{series.ticker}_{args.start}_{args.end}_SAMPLE.mp4"
+        # 1. Find the event day if the story didn't give one.
+        if story.event_date is None and story.wants_auto_event():
+            a = start or today - dt.timedelta(days=AUTO_LOOKBACK_DAYS)
+            b = end or today
+            ev = find_event(get_prices(a, b), story)
+            story.event_date = ev.date
+            auto_how = ev.how_found
+            if not (start and end):
+                print(f"Biggest one-day {story.kind if story.kind != 'news' else 'move'}: "
+                      f"{ev.date} ({ev.move_pct:+.2f}%)")
         else:
-            series = fetch_prices(args.ticker, args.start, args.end)
-            default_name = f"{series.ticker}_{args.start}_{args.end}.mp4"
+            auto_how = None
+        # 2. Timeframe: given, or framed around the event day.
+        if story.event_date is not None and not (start and end):
+            ds, de = default_window(story.event_date, today)
+            start, end = start or ds, end or de
+        series = get_prices(start, end)
+        event = find_event(series, story)
+        if event and auto_how:
+            event.auto, event.how_found = True, auto_how
+        if event and event.auto and (start and end) and auto_how and not args.start:
+            # The window was re-framed, so the "biggest in this period" note
+            # must still hold for the frame shown. Check it against this data.
+            again = find_event(series, Story(kind=story.kind))
+            if again.index != event.index:
+                event.how_found = ""
+        tag = "_SAMPLE" if args.demo else ""
+        default_name = f"{series.ticker}_{series.dates[0]}_{series.dates[-1]}{tag}.mp4"
         out = args.out or OUTPUT_DIR / default_name
-        renderer = ChartRenderer(series, brand, demo=args.demo)
-        render_video(renderer, out, args.seconds, args.fps)
+        seconds = args.seconds or (8.0 if event else 5.0)
+        renderer = ChartRenderer(series, brand, demo=args.demo, story=story, event=event)
+        render_video(renderer, out, seconds, args.fps)
         save_prices_csv(series, out.with_suffix(".prices.csv"))
+        record = {
+            "ticker": series.ticker,
+            "start": series.dates[0].isoformat(),
+            "end": series.dates[-1].isoformat(),
+            "price_source": series.source,
+            "last_day_intraday": series.last_is_intraday,
+            "demo": args.demo,
+            "story": {k: (v.isoformat() if isinstance(v, dt.date) else v)
+                      for k, v in asdict(story).items()},
+            "event": None if not event else {
+                **{k: (v.isoformat() if isinstance(v, dt.date) else v)
+                   for k, v in asdict(event).items()},
+            },
+        }
+        out.with_suffix(".story.json").write_text(json.dumps(record, indent=2) + "\n")
     except DataFetchError as e:
         print(f"Error: {e}\nNo video was created. Real prices are required; "
               "use --demo only for sample output.", file=sys.stderr)
@@ -493,8 +1212,9 @@ def main(argv=None) -> int:
         return 1
     plt.close("all")
     kind = "SAMPLE DATA" if args.demo else series.source
+    ev_txt = f", event {event.date} {event.move_pct:+.2f}%" if event else ""
     print(f"Wrote {out} [{kind}] ({len(series.closes)} trading days, "
-          f"{series.closes[0]:.2f} -> {series.closes[-1]:.2f}, {renderer.change_pct:+.1f}%)")
+          f"{series.closes[0]:.2f} -> {series.closes[-1]:.2f}, {renderer.change_pct:+.1f}%{ev_txt})")
     return 0
 
 
