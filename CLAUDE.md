@@ -1,6 +1,6 @@
 # Project: stock-market YouTube Shorts channel
 
-Audience: viewers aged 15-30. Format: 9:16 vertical, 1080x1920, 30-45 seconds, one story per video.
+Audience: viewers aged 15-30. Format: 9:16 vertical, 1080x1920, 25-45 seconds, one story per video.
 
 ## Hook (first 2-3 seconds)
 - Start mid-story with the most surprising number, fact, or question.
