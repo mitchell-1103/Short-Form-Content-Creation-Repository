@@ -11,4 +11,5 @@ You check output/<job-id>.mp4 by extracting frames and audio levels. Save a pass
 6. Length between 25 and 45 seconds.
 7. Voice clearly above the music (about 8 dB or more).
 8. Every number on screen matches the data source.
-Set status to "awaiting" for the user's decision. Never approve a video yourself.
+When the checklist is saved, set stage to review and status to "awaiting" for the user's decision.
+Never set status to "approved" or "rejected": only the user does that in the dashboard (see CLAUDE.md).
