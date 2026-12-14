@@ -21,7 +21,9 @@ It refuses an approved job. Read its [warn] lines and fix the script or assets w
 
 ## What it does
 - Format: `--format`, or "format" in the script or topic.json, names an entry in templates/formats.json. Its "editor"
-  object overrides the layout and timing defaults (type sizes, caption band, hook slam, pacing). No format: defaults.
+  object overrides the layout and timing defaults (type sizes, caption band, hook slam, pacing), and the library's
+  layout boxes place every element (titles in hook_text, cards and chart in main_visual, captions, source_line).
+  A format's length range and hook style are checked; a count-up hook is never done (numbers are always exact).
 - Scenes follow the narration: each scene's visual starts just before its words. Visual types: stat card, headline
   card, comparison split, stock clip (photo or clip from sources.json for that scene, slow zoom, credit shown),
   price chart (pipeline/price_chart.py, story from topic.json "chart"; a second chart scene replays the event).

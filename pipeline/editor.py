@@ -104,6 +104,7 @@ DEFAULT_LAYOUT = {
     "lead_s": 0.08,          # visuals change this long before their words are spoken
     "chart_first_fill": 0.92,  # first chart scene finishes its animation at this share
     "chart_replay_from": 0.55,  # later chart scenes replay the event from here
+    "chart_min_px": 320,       # the chart's line area must be at least this tall
     "overlay_s": 3.0,
     "tail_s": 0.12,
     # Audio.
@@ -138,7 +139,9 @@ def load_layout(name: str | None, formats_path: Path = FORMATS_PATH) -> tuple[di
             if str(name) in (str(f.get("id")), str(f.get("name")), str(f.get("number"))):
                 over = f.get("editor") or f.get("layout") or {}
                 layout.update({k: v for k, v in over.items() if k in DEFAULT_LAYOUT})
-                found = f
+                found = dict(f)
+                lay = data.get("layouts", {}) if isinstance(data, dict) else {}
+                found["_boxes"] = f.get("boxes") or lay.get("boxes")
                 break
     return layout, found
 
@@ -150,14 +153,29 @@ class Frame:
     safe: tuple[float, float, float, float]   # left, top, right, bottom (px)
     band: tuple[float, float]                 # caption band top, bottom
     content: tuple[float, float, float, float]  # where cards may draw
+    boxes: dict | None = None  # the format library's layout boxes, when a format is used
+
+    BOX_KEYS = ("hook_text", "main_visual", "captions", "source_line")
 
     @classmethod
-    def build(cls, brand: dict, layout: dict) -> "Frame":
+    def build(cls, brand: dict, layout: dict, boxes: dict | None = None) -> "Frame":
         W, H = brand["frame"]["width"], brand["frame"]["height"]
         sb = pc.SafeBox.from_brand(brand)
+        safe = (sb.left, sb.top, sb.right, sb.bottom)
+        if boxes:
+            missing = [k for k in cls.BOX_KEYS if k not in boxes]
+            if missing:
+                raise EditError(f"the format's layout boxes miss {', '.join(missing)}")
+            for k, b in boxes.items():
+                if not inside(b, safe):
+                    raise EditError(f"layout box {k} {b} leaves the safe zone {tuple(round(v) for v in safe)}")
+            cap = boxes["captions"]
+            mv, ht = boxes["main_visual"], boxes["hook_text"]
+            content = (mv[0], ht[1], mv[2], mv[3])
+            return cls(W, H, safe, (cap[1], cap[3]), content, {k: tuple(v) for k, v in boxes.items()})
         band_top = sb.bottom - layout["caption_band_px"]
         content = (sb.left + 6, sb.top + 6, sb.right - 6, band_top - layout["band_gap_px"])
-        return cls(W, H, (sb.left, sb.top, sb.right, sb.bottom), (band_top, sb.bottom), content)
+        return cls(W, H, safe, (band_top, sb.bottom), content)
 
 
 def rgb(hex_color: str) -> tuple[int, int, int]:
@@ -564,10 +582,23 @@ class CardBuilder:
 
     def build(self, scene: Scene, spec: dict, top: float, tokens: list[Token], hook: bool,
               bottom_anchor: bool = False, source: str | None = None, credit: str | None = None) -> list[Element]:
-        L = self.layout
-        left, _, right, bottom = self.f.content
+        """Card elements for one scene. `top` is the first free row (below an
+        overlay, if one is showing). With format boxes, the title goes in the
+        hook_text box, everything else in main_visual, and source lines in
+        source_line; without them, one stack fills the content area."""
+        L, f = self.layout, self.f
+        boxes = f.boxes
+        if boxes:
+            head_zone = boxes["hook_text"]
+            body_zone = list(boxes["main_visual"])
+            if top > head_zone[1] + 1:          # an overlay covers hook_text: one stack below it
+                head_zone = None
+                body_zone[1] = max(body_zone[1], top)
+        else:
+            head_zone = None
+            body_zone = [f.content[0], top, f.content[2], f.content[3]]
+        left, right = body_zone[0], body_zone[2]
         width = (right - left) / Element.MAX_SCALE - 2  # room for the pop overshoot
-        blocks: list[tuple[str, str, Image.Image, float, float | None]] = []  # name, text, img, gap, at
 
         def at_number(text: str) -> float | None:
             vals = number_values(text)
@@ -588,48 +619,65 @@ class CardBuilder:
                         return max(0.0, tok.start - scene.start - L["lead_s"])
             return None
 
-        # bottom lines: source, then credit above it
+        # source and credit lines
         foot: list[Element] = []
-        y_foot = bottom
-        for name, line in (("source", f"Source: {source}" if source else None), ("credit", credit)):
-            if not line:
-                continue
-            size = fit_size(line, self.fonts, "body", L["source_px"], 16, width)
-            img = text_sprite(line, self.fonts.get("body", size), self.colors["text"], 0.78)
-            y_foot -= img.height
-            foot.append(Element(name, line, img, left, y_foot, 0.0, pop=False))
-            y_foot -= 10
-        bottom = y_foot - 14
+        lines = [(n, ln) for n, ln in (("source", f"Source: {source}" if source else None), ("credit", credit)) if ln]
+        if boxes:
+            fz = boxes["source_line"]
+            y = fz[1]
+            for name, line in lines:
+                size = fit_size(line, self.fonts, "body", L["source_px"], 16, fz[2] - fz[0])
+                img = text_sprite(line, self.fonts.get("body", size), self.colors["text"], 0.78)
+                foot.append(Element(name, line, img, fz[0], y, 0.0, pop=False))
+                y += img.height + 8
+        else:
+            y_foot = body_zone[3]
+            for name, line in reversed(lines):
+                size = fit_size(line, self.fonts, "body", L["source_px"], 16, width)
+                img = text_sprite(line, self.fonts.get("body", size), self.colors["text"], 0.78)
+                y_foot -= img.height
+                foot.append(Element(name, line, img, left, y_foot, 0.0, pop=False))
+                y_foot -= 10
+            body_zone[3] = y_foot - 14
 
-        if spec.get("kicker"):
-            k = spec["kicker"].upper()
-            size = fit_size(k, self.fonts, "bold", L["kicker_px"], 22, width)
-            blocks.append(("kicker", k, text_sprite(k, self.fonts.get("bold", size), self.colors["highlight"]), 0, None))
-        title = spec.get("title") or []
-        if title:
-            # Keep each part of the title on one line if it fits at the minimum size.
-            sizes = [fit_size(part.upper(), self.fonts, "head", L["title_px"], L["title_min_px"], width)
-                     for part in title]
-            fits = all(text_width(part.upper(), self.fonts.get("head", sz)) <= width
-                       for part, sz in zip(title, sizes))
-            size = min(sizes) if fits else L["title_px"]  # too long for one line: wrap at full size
-            while True:
-                font = self.fonts.get("head", size)
-                lines = [(ln, i) for i, part in enumerate(title) for ln in wrap(part.upper(), font, width)]
-                if len(lines) <= 4 or size <= 40:
-                    break
-                size -= 4
-            for j, (ln, part_i) in enumerate(lines):
-                color = self.colors["highlight"] if (len(title) > 1 and part_i == len(title) - 1) else self.colors["text"]
-                img = text_sprite(ln, font, color)
-                blocks.append((f"title {j + 1}", ln, img, int(img.height * 0.08) + 2 if j else 0, None))
-            if L.get("accent") and not hook:
-                bar = Image.new("RGBA", (150, 12), (0, 0, 0, 0))
-                ImageDraw.Draw(bar).rounded_rectangle((0, 0, 149, 11), 6, fill=(*self.colors["highlight"], 255))
-                blocks.append(("accent", "", bar, L["gap_px"] * 0.6, -1.0))
+        def title_blocks(max_px: int, w: float) -> list:
+            out = []
+            if spec.get("kicker"):
+                k = spec["kicker"].upper()
+                size = fit_size(k, self.fonts, "bold", L["kicker_px"], 22, w)
+                out.append(("kicker", k, text_sprite(k, self.fonts.get("bold", size), self.colors["highlight"]), 0, None))
+            title = spec.get("title") or []
+            if title:
+                # Keep each part of the title on one line if it fits at the minimum size.
+                sizes = [fit_size(part.upper(), self.fonts, "head", max_px, min(L["title_min_px"], max_px), w)
+                         for part in title]
+                fits = all(text_width(part.upper(), self.fonts.get("head", sz)) <= w
+                           for part, sz in zip(title, sizes))
+                size = min(sizes) if fits else max_px  # too long for one line: wrap
+                while True:
+                    font = self.fonts.get("head", size)
+                    tl = [(ln, i) for i, part in enumerate(title) for ln in wrap(part.upper(), font, w)]
+                    if len(tl) <= 4 or size <= 40:
+                        break
+                    size -= 4
+                for j, (ln, part_i) in enumerate(tl):
+                    color = self.colors["highlight"] if (len(title) > 1 and part_i == len(title) - 1) else self.colors["text"]
+                    img = text_sprite(ln, font, color)
+                    out.append((f"title {j + 1}", ln, img, int(img.height * 0.08) + 2 if j or out else 0, None))
+                if L.get("accent") and not hook:
+                    bar = Image.new("RGBA", (150, 12), (0, 0, 0, 0))
+                    ImageDraw.Draw(bar).rounded_rectangle((0, 0, 149, 11), 6, fill=(*self.colors["highlight"], 255))
+                    out.append(("accent", "", bar, L["gap_px"] * 0.6, -1.0))
+            return out
+
+        def height(bl) -> float:
+            return sum((g if i else 0) + (im.height if im is not None else items_h)
+                       for i, (_, _, im, g, _) in enumerate(bl))
+
+        body: list = []
         if spec.get("headline"):
             hd = spec["headline"]
-            blocks.append(("headline", hd["text"], self.headline_panel(hd, width), L["gap_px"], None))
+            body.append(("headline", hd["text"], self.headline_panel(hd, width), L["gap_px"], None))
         big = spec.get("big")
         if big:
             room = width / (L["hook_slam_scale"] if hook else Element.MAX_SCALE) - 4
@@ -637,31 +685,31 @@ class CardBuilder:
                             L["big_min_px"], room)
             img = text_sprite(big["text"], self.fonts.get("head", size), self.color(big.get("tone", "highlight")))
             grow = img.height * (L["hook_slam_scale"] - 1) / 2 if hook else img.height * 0.03
-            blocks.append(("big number", big["text"], img, L["gap_px"] * 0.6 + grow,
-                           None if hook else at_number(big["text"])))
+            body.append(("big number", big["text"], img, L["gap_px"] * 0.6 + grow,
+                         None if hook else at_number(big["text"])))
             if grow > 4:  # room below for the slam / pop so nothing touches it
-                blocks.append(("spacer", "", Image.new("RGBA", (1, int(grow)), (0, 0, 0, 0)), 0, None))
+                body.append(("spacer", "", Image.new("RGBA", (1, int(grow)), (0, 0, 0, 0)), 0, None))
         items = spec.get("items") or []
         if items:
-            blocks.append(("items", " | ".join(f"{i.get('label', '')} {i['value']}" for i in items),
-                           None, L["gap_px"], None))
+            body.append(("items", " | ".join(f"{i.get('label', '')} {i['value']}" for i in items),
+                         None, L["gap_px"], None))
         if spec.get("sub"):
             # On the hook the second line is a headline too: big, bold, in the highlight color.
             kind, size, color = (("head", L["hook_sub_px"], self.colors["highlight"]) if hook
                                  else ("bold", L["sub_px"], self.colors["text"]))
             text = spec["sub"].upper() if hook else spec["sub"]
-            lines = wrap(text, self.fonts.get(kind, size), width)
-            while len(lines) > 2 and size > 28:
+            sl = wrap(text, self.fonts.get(kind, size), width)
+            while len(sl) > 2 and size > 28:
                 size -= 2
-                lines = wrap(text, self.fonts.get(kind, size), width)
+                sl = wrap(text, self.fonts.get(kind, size), width)
             at = at_words(spec["sub"])
-            for j, ln in enumerate(lines[:2]):
+            for j, ln in enumerate(sl[:2]):
                 img = text_sprite(ln, self.fonts.get(kind, size), color, 1.0 if hook else 0.92)
-                blocks.append((f"sub {j + 1}", ln, img, int(img.height * 0.1) + 4 if j else L["gap_px"] * 0.6, at))
+                body.append((f"sub {j + 1}", ln, img, int(img.height * 0.1) + 4 if j else L["gap_px"] * 0.6, at))
         if spec.get("note"):
             size = fit_size(spec["note"], self.fonts, "bold", L["sub_px"] - 4, 24, width)
-            blocks.append(("note", spec["note"], text_sprite(spec["note"], self.fonts.get("bold", size),
-                                                            self.colors["highlight"]), L["gap_px"] * 0.6, None))
+            body.append(("note", spec["note"], text_sprite(spec["note"], self.fonts.get("bold", size),
+                                                          self.colors["highlight"]), L["gap_px"] * 0.6, None))
 
         # items row: label over value, side by side
         item_cols: list[list[tuple[str, str, Image.Image]]] = []
@@ -680,65 +728,81 @@ class CardBuilder:
                 item_cols.append(col)
         items_h = max((sum(im.height for _, _, im in col) + 10 * (len(col) - 1) for col in item_cols), default=0)
 
-        total = 0.0
-        for i, (_, _, img, gap, _) in enumerate(blocks):
-            total += (gap if i else 0) + (img.height if img is not None else items_h)
-        free = bottom - top
-        if total > free:
-            raise EditError(f"scene {scene.index}: the card needs {total:.0f} px but only {free:.0f} px are free "
-                            "above the caption band; shorten its text")
-        anchor = 1.0 if bottom_anchor else L["card_anchor"]
-        y = top + (free - total) * anchor
+        # Place the stacks.
+        stacks = []  # (blocks, top, bottom, anchor)
+        if head_zone:
+            hw = (head_zone[2] - head_zone[0]) / Element.MAX_SCALE - 2
+            hz_h = head_zone[3] - head_zone[1]
+            px = L["title_px"]
+            head = title_blocks(px, hw)
+            while head and height(head) > hz_h and px > 40:
+                px -= 4
+                head = title_blocks(px, hw)
+            if head and height(head) > hz_h:
+                raise EditError(f"scene {scene.index}: the title does not fit the hook_text box; shorten it")
+            stacks.append((head, head_zone[1], head_zone[3], 0.5))
+            stacks.append((body, body_zone[1], body_zone[3], 0.5))
+        else:
+            blocks = title_blocks(L["title_px"], width) + body
+            stacks.append((blocks, body_zone[1], body_zone[3], 1.0 if bottom_anchor else L["card_anchor"]))
+
         elements: list[Element] = []
-        t_next = 0.0 if hook else 0.0
-        for i, (name, text, img, gap, at) in enumerate(blocks):
-            y += gap if i else 0
-            if name == "spacer":
-                appear = 0.0
-            elif name == "accent":
-                appear = -1.0  # set below, once the other times are known
-            elif hook and (name.startswith(("title", "kicker", "big")) or at is None):
-                appear = 0.0
-            elif at is not None:
-                appear = at
-            else:
-                appear = t_next
-                t_next += L["stagger_s"] * (0.4 if name.startswith(("title", "kicker")) else 1)
-            if img is not None:
-                el = Element(name, text, img, left, y, appear, preroll=0.45 if hook else 0.0)
-                if hook and name == "big number":
-                    el.slam, el.preroll = L["hook_slam_scale"], 0.0
-                    said = at_number(text)
-                    if said is not None and said > L["pop_s"] + 0.2:
-                        el.punch = said + L["lead_s"]
-                elements.append(el)
-                y += img.height
-                continue
-            # items row
-            col_w = (width - 40 * (len(item_cols) - 1)) / len(item_cols)
-            prev_ap = None
-            for ci, (col, it) in enumerate(zip(item_cols, items)):
-                x = left + ci * (col_w + 40)
-                cy = y
-                at_i = at_number(it["value"])
-                if hook:
-                    ap = 0.0
-                elif at_i is not None:
-                    ap = at_i
-                elif prev_ap is not None:
-                    ap = prev_ap + L["stagger_s"]
+        t_next = 0.0
+        for blocks, s_top, s_bottom, anchor in stacks:
+            total = height(blocks)
+            free = s_bottom - s_top
+            if total > free:
+                raise EditError(f"scene {scene.index}: the card needs {total:.0f} px but only {free:.0f} px are free "
+                                "in its area; shorten its text")
+            y = s_top + (free - total) * anchor
+            for i, (name, text, img, gap, at) in enumerate(blocks):
+                y += gap if i else 0
+                if name == "spacer":
+                    appear = 0.0
+                elif name == "accent":
+                    appear = -1.0  # set below, once the other times are known
+                elif hook and (name.startswith(("title", "kicker", "big")) or at is None):
+                    appear = 0.0
+                elif at is not None:
+                    appear = at
                 else:
-                    ap = appear
-                if prev_ap is not None:
-                    ap = max(ap, prev_ap + 0.15)  # left to right, always in order
-                prev_ap = ap
-                for (nm, tx, im) in col:
-                    elements.append(Element(f"{nm} {ci + 1}", tx, im, x, cy, ap, preroll=0.45 if hook else 0.0))
-                    cy += im.height + 10
-                if ci:
-                    bar = Image.new("RGBA", (3, int(items_h)), (*self.colors["text"], 60))
-                    elements.append(Element(f"divider {ci}", "", bar, x - 21, y, ap, pop=False))
-            y += items_h
+                    appear = t_next
+                    t_next += L["stagger_s"] * (0.4 if name.startswith(("title", "kicker")) else 1)
+                if img is not None:
+                    el = Element(name, text, img, left, y, appear, preroll=0.45 if hook else 0.0)
+                    if hook and name == "big number":
+                        el.slam, el.preroll = L["hook_slam_scale"], 0.0
+                        said = at_number(text)
+                        if said is not None and said > L["pop_s"] + 0.2:
+                            el.punch = said + L["lead_s"]
+                    elements.append(el)
+                    y += img.height
+                    continue
+                # items row
+                col_w = (width - 40 * (len(item_cols) - 1)) / len(item_cols)
+                prev_ap = None
+                for ci, (col, it) in enumerate(zip(item_cols, items)):
+                    x = left + ci * (col_w + 40)
+                    cy = y
+                    at_i = at_number(it["value"])
+                    if hook:
+                        ap = 0.0
+                    elif at_i is not None:
+                        ap = at_i
+                    elif prev_ap is not None:
+                        ap = prev_ap + L["stagger_s"]
+                    else:
+                        ap = appear
+                    if prev_ap is not None:
+                        ap = max(ap, prev_ap + 0.15)  # left to right, always in order
+                    prev_ap = ap
+                    for (nm, tx, im) in col:
+                        elements.append(Element(f"{nm} {ci + 1}", tx, im, x, cy, ap, preroll=0.45 if hook else 0.0))
+                        cy += im.height + 10
+                    if ci:
+                        bar = Image.new("RGBA", (3, int(items_h)), (*self.colors["text"], 60))
+                        elements.append(Element(f"divider {ci}", "", bar, x - 21, y, ap, pop=False))
+                y += items_h
         # The accent bar comes in where the card would otherwise sit still longest.
         for el in elements:
             if el.name == "accent":
@@ -1005,7 +1069,7 @@ class Editor:
         over = (self.format_entry or {}).get("editor") or (self.format_entry or {}).get("layout") or {}
         if "caption_band_px" not in over and brand.get("captions", {}).get("band_height_px"):
             self.layout["caption_band_px"] = brand["captions"]["band_height_px"]
-        self.frame = Frame.build(brand, self.layout)
+        self.frame = Frame.build(brand, self.layout, (self.format_entry or {}).get("_boxes"))
         self.scenes_in = script_scenes(self.script)
         self.narration = json.loads(paths.narration.read_text())
         if len(self.narration["scenes"]) != len(self.scenes_in):
@@ -1104,9 +1168,20 @@ class Editor:
         # Give the chart the frame minus the caption band, so its line, labels
         # and numbers all end above the captions.
         chart_brand = copy.deepcopy(self.brand)
-        clear_from = f.band[0] - L["band_gap_px"]
-        chart_brand["safe_zone"]["bottom_percent"] = 100 * (f.H - clear_from) / f.H
-        self.chart = pc.ChartRenderer(series, chart_brand, demo=self.demo, story=story, event=event)
+        sz = chart_brand["safe_zone"]
+        if f.boxes:  # header in hook_text, chart and its labels in main_visual
+            ht, mv = f.boxes["hook_text"], f.boxes["main_visual"]
+            sz["top_percent"] = 100 * ht[1] / f.H
+            sz["bottom_percent"] = 100 * (f.H - mv[3]) / f.H
+            sz["left_percent"] = 100 * mv[0] / f.W
+            sz["right_percent"] = 100 * (f.W - mv[2]) / f.W
+        else:
+            clear_from = f.band[0] - L["band_gap_px"]
+            sz["bottom_percent"] = 100 * (f.H - clear_from) / f.H
+        try:
+            self.chart = pc.ChartRenderer(series, chart_brand, demo=self.demo, story=story, event=event)
+        except ValueError as e:
+            raise EditError(f"the layout leaves no room for the chart under its header ({e})") from e
         self.chart_series = series
         self.chart_story = story
         self.chart_event = event
@@ -1118,12 +1193,11 @@ class Editor:
         problems: list[str] = []
         safe = f.safe
         band = (safe[0], f.band[0], safe[2], f.band[1])
-        content = (safe[0], safe[1], safe[2], f.band[0] - 1)
         for sc in self.scenes:
             boxes = []
             for el in sc.elements:
                 box = el.max_box()
-                if not inside(box, content):
+                if not inside(box, safe) or boxes_overlap(box, band):
                     problems.append(f"scene {sc.index}: {el.name} {el.text!r} leaves the safe zone or enters the caption band")
                 boxes.append((el, box))
             for i, (a, ba) in enumerate(boxes):
@@ -1144,6 +1218,10 @@ class Editor:
                 cb = self.chart.chart_box
                 if boxes_overlap(cb, band):
                     problems.append(f"scene {sc.index}: the chart reaches the caption band")
+                if cb[3] - cb[1] < self.layout["chart_min_px"]:
+                    problems.append(f"scene {sc.index}: the chart line area is only {cb[3] - cb[1]:.0f} px tall "
+                                    f"(min {self.layout['chart_min_px']}); the layout leaves too little room under "
+                                    "the chart header")
         problems += self.captions.check()
         if problems:
             self._check("layout: safe zone, caption band, no overlaps", "fail", "; ".join(problems))
@@ -1173,6 +1251,21 @@ class Editor:
         n_shots = sum(1 for s in self.scenes if s.overlay is not None)
         self._check("article screenshots", "pass", f"{n_shots} (max {MAX_SCREENSHOTS}, {MAX_SCREENSHOT_SECONDS:.0f} s each)")
         self._check("length", "pass", f"{self.duration:.1f} s")
+        fe = self.format_entry
+        if fe:
+            ln = fe.get("length") or {}
+            lo, hi = ln.get("min_s"), ln.get("max_s")
+            off = (lo is not None and self.duration < lo) or (hi is not None and self.duration > hi)
+            note = []
+            if off:
+                note.append(f"{self.duration:.1f} s is outside format {fe.get('id')}'s {lo}-{hi} s; "
+                            "the script should be cut to fit")
+            style = json.dumps(fe.get("hook", {})).lower()
+            if "count" in style:
+                note.append("the format asks for a count-up; the editor shows the exact number from frame 1 "
+                            "instead (numbers on screen must always be exact)")
+            self._check(f"format {fe.get('id')} ({fe.get('name')})", "warn" if note else "pass",
+                        "; ".join(note) if note else "layout boxes, length and hook rules applied")
 
     def check_hook(self) -> None:
         """The first 3 seconds: text on frame 1, voice at 0.0 s, the on-screen
@@ -1329,7 +1422,11 @@ class Editor:
         self.captions.draw(img, t)
         if self.demo and sc.kind != "chart":
             lab = self.sample_label()
-            img.alpha_composite(lab, (int(self.frame.safe[2] - 6 - lab.width), int(self.frame.safe[1] + 16)))
+            if self.frame.boxes and "sample_label" in self.frame.boxes:
+                b = self.frame.boxes["sample_label"]
+                img.alpha_composite(lab, (int(b[2] - lab.width), int(b[1] + (b[3] - b[1] - lab.height) / 2)))
+            else:
+                img.alpha_composite(lab, (int(self.frame.safe[2] - 6 - lab.width), int(self.frame.safe[1] + 16)))
         return img
 
     # ------------------------------------------------------------ encoding

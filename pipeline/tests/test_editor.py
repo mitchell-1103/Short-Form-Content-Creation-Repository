@@ -241,3 +241,41 @@ def test_render_end_to_end(tmp_path):
     rec = json.loads(out.with_suffix(".edit.json").read_text())
     assert rec["scenes"][1]["overlay"] is True and rec["demo"] is True
     assert any(c["name"].startswith("layout") and c["result"] == "pass" for c in rec["checks"])
+
+
+def test_format_layout_boxes(tmp_path):
+    boxes = {"sample_label": [54, 158, 950, 218], "hook_text": [54, 230, 950, 450],
+             "main_visual": [54, 470, 950, 1290], "source_line": [54, 1296, 950, 1340],
+             "captions": [54, 1346, 950, 1536]}
+    fmt = tmp_path / "formats.json"
+    fmt.write_text(json.dumps({"layouts": {"boxes": boxes},
+                               "formats": [{"id": "F01", "name": "Shock number", "length": {"min_s": 20, "max_s": 45},
+                                            "hook": {"on_screen_style": "giant number"}}]}))
+    jid = make_job(tmp_path)
+    e = editor_for(tmp_path, jid, formats_path=fmt, format_id="F01")
+    e.plan()
+    e.check()
+    assert e.frame.band == (1346, 1536)
+    for sc in e.scenes:
+        for el in sc.elements:
+            b = el.max_box()
+            if el.name == "source":
+                assert ed.inside(b, boxes["source_line"])
+            elif el.name.startswith(("title", "kicker")):
+                assert ed.inside(b, boxes["hook_text"]), (sc.index, el.name)
+            elif el.text:
+                assert ed.inside(b, boxes["main_visual"]), (sc.index, el.name)
+    assert ed.inside(e.chart.chart_box, boxes["main_visual"])
+    assert {c["name"]: c["result"] for c in e.checks}["format F01 (Shock number)"] == "pass"
+
+
+def test_format_boxes_that_squash_the_chart_fail(tmp_path):
+    boxes = {"hook_text": [54, 230, 950, 450], "main_visual": [54, 470, 950, 760],
+             "source_line": [54, 1300, 950, 1400], "captions": [54, 1040, 950, 1270]}
+    fmt = tmp_path / "formats.json"
+    fmt.write_text(json.dumps({"layouts": {"boxes": boxes}, "formats": [{"id": "F09"}]}))
+    jid = make_job(tmp_path)
+    e = editor_for(tmp_path, jid, formats_path=fmt, format_id="F09")
+    with pytest.raises(ed.EditError, match="chart"):
+        e.plan()
+        e.check()
