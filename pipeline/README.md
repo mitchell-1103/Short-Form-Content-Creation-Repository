@@ -88,3 +88,26 @@ python pipeline/article_shot.py --job job-0001 --scene 5 --url https://www.cnbc.
 - Logs the file in `assets/<id>/sources.json` with the URL, outlet, date, headline and the credit line for the video description.
 - Never clicks, logs in, closes banners or hides paywalls. If something covers the headline, the headline doesn't match, the site blocks bots, or the cloud proxy blocks the host (the message names the host to allow), it exits with code 2 and no image, and the editor makes a text headline card instead.
 - In cloud sessions it uses the preinstalled Chromium at `/opt/pw-browsers/chromium` (or `CHROMIUM_PATH`). Elsewhere run `python -m playwright install chromium` once.
+
+# pipeline/music.py
+
+Picks a free background track by mood and video length, cuts it to fit, and logs its license and credit. The editor mixes it under the voice (ducking happens there, not here).
+
+```
+python pipeline/music.py --job job-0001                    # mood from topic.json, length from narration.json
+python pipeline/music.py --job job-0001 --mood upbeat       # tense, upbeat, neutral or dramatic
+python pipeline/music.py --kind drop --length 32 --out /tmp/music
+python pipeline/music.py --job job-0001 --source generated  # skip downloads
+```
+
+Writes `assets/<id>/music.wav` (44.1 kHz stereo, exactly the video length, peak -1 dBFS) and a `music` entry in `assets/<id>/sources.json` with source, author, license, license URL, credit line, start point in the track, mood and length.
+
+- **Sources, tried in order:** incompetech.com (Kevin MacLeod, ~2,000 tracks, CC BY 4.0, public JSON catalog, no key), then Openverse audio (CC0 and CC BY only; Freesound, Jamendo, Wikimedia Commons), then a generated bed. Rules and banned sources are in `.claude/agents/asset-finder.md`, "Music".
+- **Mood:** `drop` stories get `tense`, `climb` gets `upbeat`, `news` and `general` get `neutral`. A `music_mood` field in `topic.json` or `--mood` overrides it. Tracks are matched on incompetech's feel tags (for example Dark, Intense, Driving for tense) and comedy, holiday, polka and horror tracks are skipped.
+- **Length:** a track must be at least the video length plus 8 s. The cut starts where the track is already at full energy, so music plays from 0.0 s with no fade-in, and fades out over the last 0.6 s.
+- **Variety:** ties between equally good tracks are broken per job id, and tracks used by other recent jobs are ranked last.
+- **Blocklist:** `templates/music-blocklist.json` lists tracks never to use (for example one that got a Content ID claim).
+- **Generated bed:** pad chords, bass and light drums made from code, one style per mood. Our own work: no license, no credit, no Content ID claim. Used when every download source fails, with the reasons printed.
+- **Network:** incompetech needs `incompetech.com` allowed. Openverse needs `api.openverse.org` plus the hosts the files live on (`freesound.org`, `cdn.freesound.org`, `www.jamendo.com`, `prod-1.storage.jamendo.com`, `upload.wikimedia.org`). Downloads are cached in `models/music-cache/` (gitignored). Wikimedia and Openverse rate-limit shared cloud IPs; the tool backs off and retries, then moves on.
+
+Tests (offline): `python -m pytest pipeline/tests/test_music.py`
