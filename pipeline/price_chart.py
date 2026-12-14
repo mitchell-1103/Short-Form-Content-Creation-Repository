@@ -8,14 +8,19 @@ Usage:
     # highlight. Without --event-date, the biggest one-day move is found in the data.
     python pipeline/price_chart.py NVDA --kind climb
     python pipeline/price_chart.py INTC --event-date 2026-10-30 --kind drop
-    python pipeline/price_chart.py --story data/job-0001/topic.json
+    python pipeline/price_chart.py --story data/job-0001/topic.json --job job-0001
+
+    # A second, quieter date (for example a launch day) next to the main event:
+    python pipeline/price_chart.py TTWO --event-date 2026-12-14 --kind drop \
+        --mark-date 2026-11-19 --mark-label Launch
 
     # Sample output with made-up prices and a SAMPLE DATA label:
     python pipeline/price_chart.py AAPL --start 2025-01-01 --end 2025-06-30 --demo
 
 Fetches daily closing prices with yfinance (no API key), draws them in the
 brand style from templates/brand.json, keeps every element inside the safe
-zone, and writes an MP4 (1080x1920) to output/. The prices used are saved
+zone, and writes an MP4 (1080x1920) to assets/<id>/ when given --job (and
+logs it in that job's sources.json), otherwise to output/. The prices used are saved
 next to the video as a CSV, and the resolved story (event day, one-day move,
 timeframe) as a .story.json, so every number on screen can be traced.
 
@@ -63,6 +68,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 BRAND_PATH = REPO_ROOT / "templates" / "brand.json"
 FONTS_DIR = REPO_ROOT / "assets" / "fonts"
 OUTPUT_DIR = REPO_ROOT / "output"
+ASSETS_DIR = REPO_ROOT / "assets"
+JOB_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 
 # Static font files from the Google Fonts CSS API, saved under these names.
 GOOGLE_FONTS = {
@@ -72,6 +79,7 @@ GOOGLE_FONTS = {
 }
 
 DATA_SOURCE_LABEL = "Yahoo Finance via yfinance"
+MARK_COLOR = "#9aa0b4"  # muted gray, the same as the faded aftermath line
 SAMPLE_LABEL = "SAMPLE DATA"
 DEMO_SOURCE_LABEL = "Sample data, not real prices"
 MARKET_TZ = ZoneInfo("America/New_York")
@@ -112,6 +120,9 @@ class Story:
         the 4 PM close moves the reaction to the next trading day.
     headline / headline_source: a real headline from research, shown as text
         with its source credited on screen. A headline needs a source.
+    mark_date / mark_label: optional second date to point out (for example a
+        product launch day). It gets a subtle marker and a small label in the
+        date row; the event stays the highlight.
     """
 
     kind: str = "general"
@@ -119,6 +130,8 @@ class Story:
     headline: str | None = None
     headline_source: str | None = None
     event_time: str | None = None  # "HH:MM" New York time, for a timed news hook
+    mark_date: dt.date | None = None
+    mark_label: str | None = None
 
     def wants_auto_event(self) -> bool:
         return self.event_date is None and self.kind in ("drop", "climb", "news")
@@ -133,6 +146,15 @@ class Event:
     move_pct: float  # close vs previous close
     auto: bool  # found in the data rather than given
     how_found: str = ""  # on-screen note for auto events
+
+
+@dataclass
+class Mark:
+    """A second, quieter date on the chart (for example a launch day)."""
+    index: int
+    date: dt.date
+    close: float
+    label: str | None = None
 
 
 # ---------------------------------------------------------------- fonts
@@ -268,7 +290,7 @@ def load_story(path: Path) -> tuple[dict, Story]:
     raw = json.loads(Path(path).read_text())
     fields = dict(raw.get("chart", {}))
     for k in ("ticker", "kind", "event_date", "event_time", "headline", "headline_source",
-              "start", "end"):
+              "start", "end", "mark_date", "mark_label"):
         if k not in fields and k in raw:
             fields[k] = raw[k]
     story = Story(
@@ -277,6 +299,8 @@ def load_story(path: Path) -> tuple[dict, Story]:
         headline=fields.get("headline"),
         headline_source=fields.get("headline_source"),
         event_time=fields.get("event_time"),
+        mark_date=dt.date.fromisoformat(fields["mark_date"]) if fields.get("mark_date") else None,
+        mark_label=fields.get("mark_label"),
     )
     return fields, story
 
@@ -292,6 +316,30 @@ def validate_story(story: Story) -> None:
         parse_event_time(story.event_time)
     if story.headline_source and not story.headline:
         raise StoryError("headline_source was given without a headline.")
+    if story.mark_label is not None:
+        if story.mark_date is None:
+            raise StoryError("mark_label needs mark_date.")
+        if not story.mark_label.strip() or len(story.mark_label) > MARK_LABEL_MAX:
+            raise StoryError(f"mark_label must be 1-{MARK_LABEL_MAX} characters, "
+                             f"for example 'Launch'; got {story.mark_label!r}")
+
+
+MARK_LABEL_MAX = 16  # it shares the small date row with the other labels
+
+
+def find_mark(series: PriceSeries, story: Story, event: Event | None) -> Mark | None:
+    """Resolve the optional second date to the first trading day on or after it."""
+    if story.mark_date is None:
+        return None
+    idx = next((i for i, d in enumerate(series.dates) if d >= story.mark_date), None)
+    if idx is None or (idx == 0 and series.dates[0] != story.mark_date):
+        raise StoryError(f"mark_date {story.mark_date} is outside the timeframe "
+                         f"{series.dates[0]} to {series.dates[-1]}; widen --start/--end.")
+    if event is not None and idx == event.index:
+        raise StoryError(f"mark_date {story.mark_date} falls on the event day; "
+                         "the event is already highlighted, so drop the mark.")
+    return Mark(idx, series.dates[idx], series.closes[idx],
+                story.mark_label.strip() if story.mark_label else None)
 
 
 def default_window(event_date: dt.date, today: dt.date) -> tuple[dt.date, dt.date]:
@@ -532,11 +580,13 @@ class DateLabel:
 
 class ChartRenderer:
     def __init__(self, series: PriceSeries, brand: dict, demo: bool = False,
-                 story: Story | None = None, event: Event | None = None):
+                 story: Story | None = None, event: Event | None = None,
+                 mark: Mark | None = None):
         self.s = series
         self.demo = demo
         self.story = story or Story()
         self.event = event
+        self.mark = mark
         self.sample_label = None
         self.brand = brand
         self.W = brand["frame"]["width"]
@@ -742,6 +792,13 @@ class ChartRenderer:
         (self.ev_ring,) = ax.plot([], [], "o", mfc="none", mec=self.hl, mew=4, zorder=6)
         (self.ev_dot,) = ax.plot([], [], "o", ms=16, color=self.hl, mec=self.bg, mew=3, zorder=6)
         (self.dot,) = ax.plot([], [], "o", ms=22, color=self.hl, mec=self.bg, mew=4, zorder=7)
+        # Second date (for example launch day): a thin dotted drop line and a
+        # small hollow ring in muted gray, under the main line, so it never
+        # competes with the event.
+        (self.mark_vline,) = ax.plot([], [], color=MARK_COLOR, lw=2, ls=(0, (1.5, 4)), alpha=0,
+                                     zorder=2)
+        (self.mark_dot,) = ax.plot([], [], "o", ms=12, mfc=self.bg, mec=MARK_COLOR, mew=3,
+                                   alpha=0, zorder=3.5)
 
         self._build_date_labels()
 
@@ -768,6 +825,10 @@ class ChartRenderer:
         if self.event:
             labels.append(DateLabel(self.event.index, f"{self.event.date:%b %-d}", "event",
                                     priority=4, base_alpha=1.0))
+        if self.mark:
+            m = self.mark
+            text = f"{m.label} {m.date:%b %-d}" if m.label else f"{m.date:%b %-d}"
+            labels.append(DateLabel(m.index, text, "mark", priority=2.5, base_alpha=0.8))
         for i, txt in pick_date_ticks(s.dates, 0, n - 1):
             labels.append(DateLabel(i, txt, "full", priority=1))
         if self.event:
@@ -776,13 +837,14 @@ class ChartRenderer:
                 labels.append(DateLabel(i, txt, "zoom", priority=2))
         for lb in labels:
             is_event = lb.role == "event"
+            color = self.hl if is_event else MARK_COLOR if lb.role == "mark" else self.fg
             lb.artist = self._text(
                 0, self.date_y, lb.text, {"edge": 22, "event": 24}.get(lb.role, 20),
-                self.body_font, 700 if is_event else 500, self.hl if is_event else self.fg,
+                self.body_font, 700 if is_event else 500, color,
                 va="top", ha=lb.align, alpha=0,
             )
             lb.tick = Line2D([0, 0], [0, 0], transform=self.fig.transFigure, lw=2,
-                             color=self.hl if is_event else self.fg, alpha=0)
+                             color=color, alpha=0)
             self.fig.add_artist(lb.tick)
         self.date_labels = labels
 
@@ -918,8 +980,23 @@ class ChartRenderer:
             label.set_position((self.fx(self.left), v))
             grid.set_ydata([v, v])
 
+        self._draw_mark(head, ylo)
         self._draw_event(t, head, ylo)
         self._draw_date_labels(t, head, (x0, x1))
+
+    def _draw_mark(self, head: float, ylo: float):
+        m = self.mark
+        if not m:
+            return
+        a = clamp((head - m.index) / 1.5)  # fades in as the line passes it
+        if a <= 0:
+            self.mark_vline.set_data([], [])
+            self.mark_dot.set_data([], [])
+            return
+        self.mark_vline.set_data([m.index, m.index], [ylo, m.close])
+        self.mark_vline.set_alpha(0.45 * a)
+        self.mark_dot.set_data([m.index], [m.close])
+        self.mark_dot.set_alpha(0.9 * a)
 
     def _draw_event(self, t: float, head: float, ylo: float):
         ev = self.event
@@ -979,6 +1056,8 @@ class ChartRenderer:
                 alpha = 1.0
             elif lb.role == "event":
                 alpha = 0.0 if age is None else smoothstep(age / 0.05)
+            elif lb.role == "mark":
+                alpha = clamp((head - x) / 1.5)
             else:
                 # Crossfade the wide-shot and close-up label sets around z=0.25,
                 # so the two sets are never shown mixed for long.
@@ -1012,7 +1091,7 @@ class ChartRenderer:
                 kept.append(bb)
                 lb.artist.set_alpha(lb.base_alpha * alpha)
                 lb.tick.set_visible(True)
-                lb.tick.set_alpha(0.35 * alpha if lb.role != "event" else 0.9 * alpha)
+                lb.tick.set_alpha({"event": 0.9, "mark": 0.6}.get(lb.role, 0.35) * alpha)
             else:
                 lb.artist.set_visible(False)
                 lb.tick.set_visible(False)
@@ -1059,6 +1138,39 @@ class ChartRenderer:
                 if ba.overlaps(bb):
                     out.append(f"{a.get_text()!r} overlaps {b.get_text()!r}")
         return out
+
+
+# ------------------------------------------------------------ sources
+
+
+def log_chart_source(out: Path, job: str, series: PriceSeries, demo: bool) -> None:
+    """Add (or replace) this chart's entry in assets/<id>/sources.json."""
+    path = ASSETS_DIR / job / "sources.json"
+    try:
+        rel = out.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        rel = str(out)
+    entry = {
+        "file": rel,
+        "asset": f"chart:{out.name}",
+        "type": "price chart",
+        "source": "generated",
+        "data_source": series.source,
+        "data_file": out.with_suffix(".prices.csv").name,
+        "sample_data": demo,
+        "license": "own work",
+        "credit_required": False,
+        "created_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+    }
+    data = []
+    if path.exists():
+        data = json.loads(path.read_text())
+        if isinstance(data, dict):
+            data = data.get("assets", [])
+    data = [d for d in data if d.get("file") != rel]
+    data.append(entry)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n")
 
 
 # ---------------------------------------------------------------- video
@@ -1144,9 +1256,19 @@ def parse_args(argv=None):
                         "day is the next trading day")
     p.add_argument("--headline", help="Real headline from research, shown on screen")
     p.add_argument("--headline-source", help="Who published the headline (shown on screen)")
+    p.add_argument("--mark-date", type=dt.date.fromisoformat,
+                   help="YYYY-MM-DD: a second date to point out quietly, for example a launch day")
+    p.add_argument("--mark-label",
+                   help=f"Short label for --mark-date (at most {MARK_LABEL_MAX} characters), "
+                        "for example Launch")
+    p.add_argument("--job",
+                   help="Job id, for example job-0001: write to assets/<id>/ and log the chart "
+                        "in assets/<id>/sources.json")
     p.add_argument("--keep-today", action="store_true",
                    help="Keep today's row while the market is open, labelled intraday")
-    p.add_argument("--out", type=Path, help="Output .mp4 (default: output/<TICKER>_<start>_<end>.mp4)")
+    p.add_argument("--out", type=Path,
+                   help="Output .mp4 (default: assets/<id>/chart_<TICKER>_<start>_<end>.mp4 with "
+                        "--job, else output/<TICKER>_<start>_<end>.mp4)")
     p.add_argument("--seconds", type=float,
                    help="Length in seconds. Default: 5, or 8 when there is an event")
     p.add_argument("--fps", type=int, default=30)
@@ -1178,6 +1300,10 @@ def resolve_inputs(args) -> tuple[str, Story, dt.date | None, dt.date | None]:
         story.headline = args.headline
     if args.headline_source:
         story.headline_source = args.headline_source
+    if args.mark_date:
+        story.mark_date = args.mark_date
+    if args.mark_label:
+        story.mark_label = args.mark_label
     start = args.start or (dt.date.fromisoformat(fields["start"]) if fields.get("start") else None)
     end = args.end or (dt.date.fromisoformat(fields["end"]) if fields.get("end") else None)
     validate_story(story)
@@ -1199,6 +1325,10 @@ def main(argv=None, today: dt.date | None = None) -> int:
     if story.event_date is None and not story.wants_auto_event() and not (start and end):
         print("Error: give --start and --end, or a story event (--event-date, or --kind "
               "drop/climb/news to find the biggest move).", file=sys.stderr)
+        return 2
+    if args.job and not JOB_ID_RE.match(args.job):
+        print(f"Error: --job {args.job!r} is not a valid job id (for example job-0001).",
+              file=sys.stderr)
         return 2
     if start and end and end <= start:
         print("--end must be after --start", file=sys.stderr)
@@ -1242,11 +1372,14 @@ def main(argv=None, today: dt.date | None = None) -> int:
             again = find_event(series, Story(kind=story.kind))
             if again.index != event.index:
                 event.how_found = ""
+        mark = find_mark(series, story, event)
         tag = "_SAMPLE" if args.demo else ""
         default_name = f"{series.ticker}_{series.dates[0]}_{series.dates[-1]}{tag}.mp4"
-        out = args.out or OUTPUT_DIR / default_name
+        out = args.out or (ASSETS_DIR / args.job / f"chart_{default_name}" if args.job
+                           else OUTPUT_DIR / default_name)
         seconds = args.seconds or (8.0 if event else 5.0)
-        renderer = ChartRenderer(series, brand, demo=args.demo, story=story, event=event)
+        renderer = ChartRenderer(series, brand, demo=args.demo, story=story, event=event,
+                                 mark=mark)
         render_video(renderer, out, seconds, args.fps)
         save_prices_csv(series, out.with_suffix(".prices.csv"))
         record = {
@@ -1262,8 +1395,12 @@ def main(argv=None, today: dt.date | None = None) -> int:
                 **{k: (v.isoformat() if isinstance(v, dt.date) else v)
                    for k, v in asdict(event).items()},
             },
+            "mark": None if not mark else {
+                k: (v.isoformat() if isinstance(v, dt.date) else v) for k, v in asdict(mark).items()},
         }
         out.with_suffix(".story.json").write_text(json.dumps(record, indent=2) + "\n")
+        if args.job:
+            log_chart_source(out, args.job, series, args.demo)
     except DataFetchError as e:
         print(f"Error: {e}\nNo video was created. Real prices are required; "
               "use --demo only for sample output.", file=sys.stderr)

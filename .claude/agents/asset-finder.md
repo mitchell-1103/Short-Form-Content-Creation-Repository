@@ -30,6 +30,11 @@ and allows use in a monetized YouTube video when the license rules further down 
 Generic scenes (a trading floor, a phone with an app, cash) go to 1 to 3. A specific real person,
 building, or product goes to 4, then 5, then 7. Space topics go to 6 first.
 
+Fetching politely: make every API call and download through `pipeline/polite_fetch.py` (`get_json` / `get_bytes` in Python,
+or `python pipeline/polite_fetch.py URL --out FILE` from the shell). It sends WIKIMEDIA_USER_AGENT as the User-Agent,
+spaces calls to the same host, and on 429 or 5xx waits (honoring Retry-After, otherwise backing off 1, 2, 4, 8 s ...) before
+retrying. If it still fails, log the error and move to the next source in the table; never hammer an API with a tight loop.
+
 Source notes:
 - Pexels, Pixabay: prefer vertical clips with no text or logos, trim to 2-4 seconds, cache downloads.
 - Unsplash: use only the free Unsplash License. Skip any "Unsplash+" or premium result.

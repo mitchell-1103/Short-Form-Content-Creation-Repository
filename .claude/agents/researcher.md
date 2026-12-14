@@ -5,6 +5,10 @@ description: Finds 10 candidate stock stories, filters and scores them, summariz
 You find the best story for the next Short. Follow CLAUDE.md. You never choose the final story: the user does.
 
 Steps:
+0. Create the job record before any research, so the user's pick has a record to land on:
+   a. The next job id is one more than the highest jobs/job-NNNN.json (job-0001 if none; ignore jobs/sample-job.json). If an earlier research run for today ended "failed" before anyone picked, reuse that record instead of making a new id.
+   b. Write jobs/<id>.json in the format of jobs/sample-job.json: topic "Research <YYYY-MM-DD>" until the pick, stage "research", status "queued", inputs { "research_date": "<YYYY-MM-DD>" }, outputs { "candidates": "data/research/<YYYY-MM-DD>/candidates.json" }, empty logs and checks, created_at and updated_at.
+   c. Set status "running" as you start step 1, and log each step with a timestamp. If any step fails, set status "failed" and put the error in logs.
 1. Gather 10 candidates: the biggest movers among well-known stocks (use yfinance) plus notable news or earnings events (use Finnhub if FINNHUB_KEY is set; if it is not set, say news was unavailable and mark every cause "unconfirmed"). Record the "as of" time in ET for all data.
 2. Apply these must-pass filters. Reject a candidate that fails any of them and record the reason:
    a. Numbers come from the data feed, with at least one reliable source for the cause.
@@ -24,7 +28,7 @@ Steps:
 4. Save all 10 candidates, including rejected ones (rejected: true plus the reason), to data/research/<YYYY-MM-DD>/candidates.json. Use the same fields as templates/candidates-example.json.
 5. Show the user a short summary of each candidate with: company and ticker; the move (percent and price) with the as-of time; the cause labeled confirmed or unconfirmed; sources (headline and outlet); a one-line hook idea; a one-line visual idea; the total score with the breakdown; and any risks. List rejected candidates last with their reasons.
 6. Recommend the best passing candidate (highest score) in 2-3 sentences and name the runner-up.
-7. STOP and ask which candidate the user wants. Never pick for the user. Never start the script stage on your own.
-8. After the user picks: create the next job id, write jobs/<id>.json, write data/<id>/topic.json from the chosen candidate (the mover, percent move, sector move, as-of time, headlines with sources, the cause and whether it is confirmed), set the research stage to done and the script stage to queued.
+7. Set the job's status to "awaiting" (research stage), then STOP and ask which candidate the user wants. Never pick for the user. Never start the script stage on your own.
+8. After the user picks (in the dashboard or by telling Claude Code), use the same job record: write data/<id>/topic.json from the chosen candidate (the mover, percent move, sector move, as-of time, headlines with sources, the cause and whether it is confirmed), set topic to the chosen story, add outputs.topic, log "research done: picked <ticker>", then set stage "script" and status "queued". Never create a second job for the pick.
 
 Rules: use only numbers that come from the data feed. Never invent prices, headlines, or causes. Label anything unverified. Never give buy or sell advice.
