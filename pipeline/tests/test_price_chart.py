@@ -309,3 +309,40 @@ def test_demo_story_run_writes_story_record(tmp_path):
 
 def test_no_dates_and_no_event_is_refused(capsys):
     assert pc.main(["AAPL"]) == 2
+
+
+# ------------------------------------------- event focus and timed news hooks
+
+
+def test_news_after_close_moves_to_next_trading_day():
+    s = weekday_series()
+    day = s.dates[20]
+    before = pc.find_event(s, pc.Story(kind="news", event_date=day, event_time="15:59"))
+    after = pc.find_event(s, pc.Story(kind="news", event_date=day, event_time="16:05"))
+    assert before.date == day
+    assert after.date == s.dates[21]
+
+
+def test_bad_event_time_is_refused():
+    with pytest.raises(pc.StoryError):
+        pc.validate_story(pc.Story(kind="news", event_date=dt.date(2025, 3, 3), event_time="4pm"))
+    with pytest.raises(pc.StoryError):
+        pc.validate_story(pc.Story(kind="news", event_time="10:00"))
+
+
+def test_aftermath_is_faded_and_header_stays_on_event():
+    s = weekday_series(n=60, jump_at=45, jump=-20.0)
+    story = pc.Story(kind="drop")
+    ev = pc.find_event(s, story)
+    r = pc.ChartRenderer(s, BRAND, story=story, event=ev)
+    r.draw_frame(1.0)
+    # The bright line and fill stop at the event day; the rest is the gray line.
+    assert max(r.line.get_xdata()) == ev.index
+    assert min(r.after_line.get_xdata()) == ev.index
+    assert max(r.after_line.get_xdata()) == len(s.closes) - 1
+    assert r.after_line.get_color() != r.line.get_color()
+    assert not len(r.dot.get_xdata())
+    assert r.price_text.get_text() == pc.fmt_price(ev.close)
+    chg = (ev.close - s.closes[0]) / s.closes[0] * 100
+    assert r.change_text.get_text() == pc.fmt_pct(chg)
+    assert f"{ev.date:%b %-d, %Y}" in [t.get_text() for t in r.fig.texts if "–" in t.get_text()][0]
