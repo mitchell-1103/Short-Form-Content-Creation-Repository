@@ -1261,7 +1261,7 @@ class Editor:
                 note.append(f"{self.duration:.1f} s is outside format {fe.get('id')}'s {lo}-{hi} s; "
                             "the script should be cut to fit")
             style = json.dumps(fe.get("hook", {})).lower()
-            if "count" in style:
+            if re.search(r"(?<!never )(?<!not )(?<!no )\bcount(s|ing)?[- ](up|in|from)", style):
                 note.append("the format asks for a count-up; the editor shows the exact number from frame 1 "
                             "instead (numbers on screen must always be exact)")
             self._check(f"format {fe.get('id')} ({fe.get('name')})", "warn" if note else "pass",
