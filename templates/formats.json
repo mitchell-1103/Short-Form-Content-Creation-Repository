@@ -1,0 +1,1019 @@
+{
+  "version": 1,
+  "updated": "2026-12-14",
+  "about": "Format library for the stock Shorts channel. Researcher suggests a format_id per candidate; script-writer follows its beats, length and word budgets; editor follows its layouts and timings; reviewer checks against it. Validate with: python pipeline/formats.py check",
+  "honesty": "No public dataset ranks finance Shorts formats by views. Evidence below is YouTube's own statements (reported second-hand), creator-tool guides and observed finance-media patterns. Every format starts 'unvalidated'; it becomes 'proven' only from this channel's own YouTube Studio numbers in 'performance'. Never claim a format 'wins' without that.",
+  "words_per_second": 2.7,
+  "words_per_second_note": "Estimate for am_fenrir at speed 1.0. Calibrate from narrate.py word timings and update.",
+  "rules": {
+    "length_bounds_s": [
+      25,
+      45
+    ],
+    "max_seconds_per_visual": 3,
+    "no_same_visual_twice_in_a_row": true,
+    "hook": [
+      "Voice and the same words on screen at 0.0 s. Motion on frame 1. Sound hit at 0.0 s. No logo, greeting, fade or black frame.",
+      "The hook's key number or word is fully readable by 1.5 s.",
+      "Hook line at most 8 words; the spoken hook ends by 3.0 s.",
+      "Hook text lives in the hook_text box only, max 2 lines, Montserrat ExtraBold, at least 96 px.",
+      "Rotate hook types: do not use the same hook_type as the channel's previous video (check jobs/)."
+    ],
+    "loop": "The payoff's last words run straight into the hook's first words (the last line stops mid-thought), and the last frame matches the first frame's layout.",
+    "scaling": "Beat times are for target_s. If narration runs longer or shorter, scale every beat by the same factor; stay within min_s..max_s and keep every visual under 3 s by adding visual_changes_inside (zoom step, highlight, number pop, new chart annotation).",
+    "consistency": "Same format = same beat order, same voice and on-screen templates. Before writing, read the most recent scripts/<id>.json with the same format_id and keep its rhythm and phrasing pattern (never copy its facts)."
+  },
+  "layouts": {
+    "note": "Pixel boxes [x0, y0, x1, y1] on 1080x1920, all inside the brand.json safe zone (x 54-950, y 154-1536). Each element type has exactly one box and boxes never overlap, so text can never be covered. Background (full-frame clip or color) is the only thing allowed outside the boxes, and it never carries text.",
+    "boxes": {
+      "sample_label": [
+        54,
+        158,
+        950,
+        218
+      ],
+      "hook_text": [
+        54,
+        230,
+        950,
+        450
+      ],
+      "main_visual": [
+        54,
+        470,
+        950,
+        1010
+      ],
+      "split_left": [
+        54,
+        470,
+        492,
+        1010
+      ],
+      "split_right": [
+        512,
+        470,
+        950,
+        1010
+      ],
+      "captions": [
+        54,
+        1040,
+        950,
+        1270
+      ],
+      "source_line": [
+        54,
+        1300,
+        950,
+        1400
+      ]
+    },
+    "kinds": {
+      "chart": {
+        "uses": [
+          "hook_text",
+          "main_visual",
+          "captions",
+          "source_line"
+        ],
+        "note": "Chart, its price labels and date labels all stay inside main_visual. Big number or title in hook_text."
+      },
+      "card": {
+        "uses": [
+          "hook_text",
+          "main_visual",
+          "captions",
+          "source_line"
+        ],
+        "note": "Stat card or headline card centered in main_visual."
+      },
+      "split": {
+        "uses": [
+          "hook_text",
+          "split_left",
+          "split_right",
+          "captions",
+          "source_line"
+        ],
+        "note": "Each side's label and number inside its own half."
+      },
+      "clip": {
+        "uses": [
+          "hook_text",
+          "captions",
+          "source_line"
+        ],
+        "note": "Clip or photo fills the background; slow 100-108% zoom; license credit goes in source_line."
+      }
+    },
+    "article_overlay": "The article-screenshot overlay sits at the top of the safe zone: while it shows, hook_text is left empty and the overlay must not reach main_visual content that has text (fit it inside hook_text, or hide main_visual labels for those 3 s).",
+    "captions": "Captions only in the captions box, max 3 words, spoken word highlighted (brand.json). Never over the chart.",
+    "sample_label": "SAMPLE DATA label only in --demo renders."
+  },
+  "sources": [
+    {
+      "id": "yt-seed",
+      "url": "https://www.searchenginejournal.com/youtube-explains-how-shorts-algorithm-works/494953/",
+      "quality": "secondary report of YouTube (Creator Insider, Todd Sherman)",
+      "claim": "A Short is first shown to a small seed audience in the feed; if it engages, it is shown wider. Viewers choose in the feed, so 'Viewed vs. swiped away' shows how the opening performs. YouTube advised prioritizing storytelling over a target duration."
+    },
+    {
+      "id": "yt-views-2025",
+      "url": "https://techcrunch.com/2025/03/26/youtube-is-changing-how-youtube-shorts-views-are-counted",
+      "quality": "news report of a YouTube change",
+      "claim": "Since 2025-03-31 a Shorts view counts every start or replay; the stricter metric is now 'engaged views'. So replays from a clean loop add views, and avg % viewed can pass 100%."
+    },
+    {
+      "id": "loop-guide",
+      "url": "https://vidiq.com/blog/post/double-youtube-watch-time-looping-shorts/",
+      "quality": "creator-tool guide (vidIQ)",
+      "claim": "Seamless loops (last line/frame flows into the first) raise watch time; match first and last frames and audio."
+    },
+    {
+      "id": "hook-guides",
+      "url": "https://www.vidiq.com/blog/post/viral-video-hooks-youtube-shorts",
+      "quality": "creator-tool guide (vidIQ)",
+      "claim": "The swipe decision happens in the first 1-3 seconds; open with the most interesting thing, no intro."
+    },
+    {
+      "id": "buffer-analytics",
+      "url": "https://buffer.com/resources/the-creators-guide-to-youtube-shorts-analytics",
+      "quality": "creator-tool guide (Buffer)",
+      "claim": "Viewed vs. swiped away is one of the most important Shorts metrics; study your high performers."
+    },
+    {
+      "id": "length-survey",
+      "url": "https://www.adobe.com/express/learn/blog/youtube-shorts-length-study",
+      "quality": "creator survey (opinion, not measured performance)",
+      "claim": "46% of surveyed creators said under 30 seconds is ideal for Shorts."
+    },
+    {
+      "id": "length-50-60",
+      "url": "https://piktochart.com/blog/how-long-youtube-shorts/",
+      "quality": "blog citing an Inflow Network study of 5,400 Shorts we could not check",
+      "claim": "50-60 s Shorts got far more views than under-10 s ones; tutorials/explainers sit at 30-60 s. UNVERIFIED."
+    },
+    {
+      "id": "structure-guide",
+      "url": "https://www.opus.pro/blog/ideal-youtube-shorts-length-format-retention",
+      "quality": "vendor blog (OpusClip)",
+      "claim": "Hook 0-1.5 s, setup to ~5 s, then core content and payoff; cut every 2-4 s."
+    },
+    {
+      "id": "finance-charts",
+      "url": "https://ghostshorts.com/blog/how-to-make-faceless-finance-youtube-shorts-2026",
+      "quality": "creator guide",
+      "claim": "In faceless finance Shorts the chart is the main visual: on-screen data with a voiceover walking through it."
+    },
+    {
+      "id": "one-chart",
+      "url": "https://fun-videos.com/the-one-chart-one-joke-one-takeaway-formula-for-finance-shor",
+      "quality": "creator guide",
+      "claim": "One chart can carry the whole story; label the catalyst on the chart; one takeaway."
+    },
+    {
+      "id": "finance-hooks",
+      "url": "https://www.influencers-time.com/youtube-hook-architecture-for-shorts-and-long-form-wins/",
+      "quality": "marketing blog",
+      "claim": "Common finance hooks: surprising number, question, contrarian claim; the contrast makes viewers stay for the resolution."
+    },
+    {
+      "id": "invested-1000",
+      "url": "https://www.gobankingrates.com/?p=2955061",
+      "quality": "observed pattern in finance media (articles, not Shorts)",
+      "claim": "'If you had invested $1,000 ... here is what you'd have' with crash and recovery checkpoints is a long-running finance-media format."
+    },
+    {
+      "id": "claude-md",
+      "url": "CLAUDE.md",
+      "quality": "channel rulebook (Mitch)",
+      "claim": "Hook types to rotate: shocking number, contradiction, direct question, bold claim. Hook, one sentence of context, 2-3 fast beats, payoff that loops into the hook."
+    }
+  ],
+  "formats": [
+    {
+      "id": "F01",
+      "slug": "shock-number",
+      "name": "Shock number",
+      "hook_type": "shocking number",
+      "use_when": [
+        "One stock made a big one-day move (roughly 7% or more) that our data shows exactly",
+        "The cause is confirmed or can be clearly labeled unconfirmed",
+        "The company is one young viewers know"
+      ],
+      "avoid_when": [
+        "The move is small or the same as the whole market",
+        "We have no chart-worthy price data"
+      ],
+      "length": {
+        "target_s": 30,
+        "min_s": 27,
+        "max_s": 34
+      },
+      "hook": {
+        "template": "{company} just {lost|gained} {pct} in one day.",
+        "on_screen": "{pct}",
+        "on_screen_style": "giant number, up/down color, counts up from 0 to the exact value by 1.2 s",
+        "first_frame": "the number already moving on frame 1, company logo-free name above it",
+        "max_words": 8,
+        "sample": "{Company} just lost {pct} in one day."
+      },
+      "beats": [
+        {
+          "id": "hook",
+          "role": "hook",
+          "start": 0.0,
+          "end": 3.0,
+          "visual": "stat card",
+          "layout": "card",
+          "visual_changes_inside": 0,
+          "words_max": 8,
+          "voice_template": "{company} just {lost|gained} {pct} in one day.",
+          "on_screen_template": "{pct}"
+        },
+        {
+          "id": "context",
+          "role": "context",
+          "start": 3.0,
+          "end": 6.0,
+          "visual": "stock clip",
+          "layout": "clip",
+          "visual_changes_inside": 0,
+          "words_max": 8,
+          "voice_template": "They make {product viewers know}.",
+          "on_screen_template": "{COMPANY} ({TICKER})"
+        },
+        {
+          "id": "chart",
+          "role": "beat",
+          "start": 6.0,
+          "end": 12.0,
+          "visual": "price chart",
+          "layout": "chart",
+          "visual_changes_inside": 1,
+          "words_max": 16,
+          "voice_template": "It closed at {close}, from {prev_close} the day before.",
+          "on_screen_template": "{close}"
+        },
+        {
+          "id": "cause",
+          "role": "beat",
+          "start": 12.0,
+          "end": 18.0,
+          "visual": "headline card",
+          "layout": "card",
+          "visual_changes_inside": 1,
+          "words_max": 16,
+          "voice_template": "{the cause in one sentence, with outlet}.",
+          "on_screen_template": "{CAUSE IN 3-5 WORDS}"
+        },
+        {
+          "id": "scale",
+          "role": "beat",
+          "start": 18.0,
+          "end": 24.0,
+          "visual": "stat card",
+          "layout": "card",
+          "visual_changes_inside": 1,
+          "words_max": 16,
+          "voice_template": "{one more sourced number that shows scale}.",
+          "on_screen_template": "{number}"
+        },
+        {
+          "id": "payoff",
+          "role": "payoff",
+          "start": 24.0,
+          "end": 30.0,
+          "visual": "price chart",
+          "layout": "chart",
+          "visual_changes_inside": 1,
+          "words_max": 16,
+          "voice_template": "{what it means, no advice}, and that's how {company} {lost|gained}",
+          "on_screen_template": "{pct} / {date}"
+        }
+      ],
+      "script_pattern": "Number first, then who, then the chart, then why, then scale, then a payoff whose last words lead back into the hook line.",
+      "music_mood": "tense, low pulse, 90-110 BPM, hit on frame 1",
+      "evidence": [
+        "yt-seed",
+        "yt-views-2025",
+        "hook-guides",
+        "claude-md",
+        "finance-charts",
+        "one-chart",
+        "finance-hooks"
+      ],
+      "confidence": "medium",
+      "confidence_note": "Opening on the single most surprising number is the most consistent advice across sources and fits how the seed audience swipe test works; no public dataset shows this format's view counts for finance Shorts.",
+      "status": "unvalidated",
+      "performance": {
+        "videos": [],
+        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
+      }
+    },
+    {
+      "id": "F02",
+      "slug": "why-did-it-move",
+      "name": "Why did it move?",
+      "hook_type": "direct question",
+      "use_when": [
+        "A move with a confirmed, explainable cause (earnings, guidance, deal, lawsuit, product news)",
+        "The headline itself is interesting"
+      ],
+      "avoid_when": [
+        "The cause is unconfirmed (use F01 and label it, or skip)"
+      ],
+      "length": {
+        "target_s": 32,
+        "min_s": 28,
+        "max_s": 36
+      },
+      "hook": {
+        "template": "Why did {company} just {crash|jump} {pct}?",
+        "on_screen": "WHY {pct}?",
+        "on_screen_style": "question in two lines, number in up/down color, chart line already moving behind it",
+        "first_frame": "price chart mid-move with the question over it",
+        "max_words": 7,
+        "sample": "Why did {Company} just drop {pct}?"
+      },
+      "beats": [
+        {
+          "id": "hook",
+          "role": "hook",
+          "start": 0.0,
+          "end": 3.0,
+          "visual": "price chart",
+          "layout": "chart",
+          "visual_changes_inside": 0,
+          "words_max": 8,
+          "voice_template": "Why did {company} just {crash|jump} {pct}?",
+          "on_screen_template": "WHY {pct}?"
+        },
+        {
+          "id": "context",
+          "role": "context",
+          "start": 3.0,
+          "end": 6.0,
+          "visual": "stat card",
+          "layout": "card",
+          "visual_changes_inside": 0,
+          "words_max": 8,
+          "voice_template": "{company} is {who they are, 6-8 words}.",
+          "on_screen_template": "{close}"
+        },
+        {
+          "id": "reason1",
+          "role": "beat",
+          "start": 6.0,
+          "end": 13.0,
+          "visual": "headline card",
+          "layout": "card",
+          "visual_changes_inside": 2,
+          "words_max": 18,
+          "voice_template": "{reason, as reported by outlet}.",
+          "on_screen_template": "{REASON IN 3-5 WORDS}"
+        },
+        {
+          "id": "number",
+          "role": "beat",
+          "start": 13.0,
+          "end": 19.0,
+          "visual": "stat card",
+          "layout": "card",
+          "visual_changes_inside": 1,
+          "words_max": 16,
+          "voice_template": "{the key sourced number behind the reason, with jargon explained}.",
+          "on_screen_template": "{number}"
+        },
+        {
+          "id": "reaction",
+          "role": "beat",
+          "start": 19.0,
+          "end": 25.0,
+          "visual": "price chart",
+          "layout": "chart",
+          "visual_changes_inside": 1,
+          "words_max": 16,
+          "voice_template": "{how the price reacted, exact closes}.",
+          "on_screen_template": "{prev_close} > {close}"
+        },
+        {
+          "id": "payoff",
+          "role": "payoff",
+          "start": 25.0,
+          "end": 32.0,
+          "visual": "headline card",
+          "layout": "card",
+          "visual_changes_inside": 2,
+          "words_max": 18,
+          "voice_template": "So that's why {company} {crashed|jumped}. {the one-line answer}. Why did",
+          "on_screen_template": "{ANSWER IN 3-5 WORDS}"
+        }
+      ],
+      "script_pattern": "Ask the question, answer it in one clear reason, back it with one number, show the reaction, restate the answer and loop back to the question.",
+      "music_mood": "curious, light pulse, 100-115 BPM",
+      "evidence": [
+        "yt-seed",
+        "yt-views-2025",
+        "hook-guides",
+        "claude-md",
+        "finance-hooks",
+        "structure-guide",
+        "one-chart"
+      ],
+      "confidence": "medium",
+      "confidence_note": "Question hooks are one of the hook types every guide lists; answering in the payoff matches the rulebook. No source measures question vs number hooks for finance Shorts.",
+      "status": "unvalidated",
+      "performance": {
+        "videos": [],
+        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
+      }
+    },
+    {
+      "id": "F03",
+      "slug": "good-news-bad-stock",
+      "name": "Good news, stock fell (or bad news, stock rose)",
+      "hook_type": "contradiction",
+      "use_when": [
+        "Headline sentiment and the price move disagree (record sales but the stock fell, layoffs but it rose)",
+        "Both the news and the move are sourced"
+      ],
+      "avoid_when": [
+        "We cannot source the 'good' or 'bad' part"
+      ],
+      "length": {
+        "target_s": 35,
+        "min_s": 30,
+        "max_s": 40
+      },
+      "hook": {
+        "template": "{good thing}. So why did {company} fall {pct}?",
+        "on_screen": "{GOOD THING} / {pct}",
+        "on_screen_style": "good news line in white, the opposite move in down/up color slamming in at 1.0 s",
+        "first_frame": "headline text already on screen with a slow push-in",
+        "max_words": 8,
+        "sample": "{Game} just won big. Stock fell {pct}?"
+      },
+      "beats": [
+        {
+          "id": "hook",
+          "role": "hook",
+          "start": 0.0,
+          "end": 3.0,
+          "visual": "stat card",
+          "layout": "card",
+          "visual_changes_inside": 0,
+          "words_max": 8,
+          "voice_template": "{good thing}. So why did {company} fall {pct}?",
+          "on_screen_template": "{GOOD THING} / {pct}"
+        },
+        {
+          "id": "context",
+          "role": "context",
+          "start": 3.0,
+          "end": 6.5,
+          "visual": "price chart",
+          "layout": "chart",
+          "visual_changes_inside": 1,
+          "words_max": 9,
+          "voice_template": "{company} makes {product}. It closed at {close}, down from {prev_close}.",
+          "on_screen_template": "{close}"
+        },
+        {
+          "id": "the_good",
+          "role": "beat",
+          "start": 6.5,
+          "end": 13.0,
+          "visual": "headline card",
+          "layout": "card",
+          "visual_changes_inside": 2,
+          "words_max": 17,
+          "voice_template": "{the good news, exact sourced number}.",
+          "on_screen_template": "{GOOD NUMBER}"
+        },
+        {
+          "id": "the_twist",
+          "role": "beat",
+          "start": 13.0,
+          "end": 20.0,
+          "visual": "stat card",
+          "layout": "card",
+          "visual_changes_inside": 2,
+          "words_max": 18,
+          "voice_template": "Here's the twist: {sourced fact that explains the gap, jargon explained}.",
+          "on_screen_template": "{TWIST IN 3-5 WORDS}"
+        },
+        {
+          "id": "evidence",
+          "role": "beat",
+          "start": 20.0,
+          "end": 27.0,
+          "visual": "comparison split",
+          "layout": "split",
+          "visual_changes_inside": 2,
+          "words_max": 18,
+          "voice_template": "{before vs after, or expectation vs result}.",
+          "on_screen_template": "{A} vs {B}"
+        },
+        {
+          "id": "payoff",
+          "role": "payoff",
+          "start": 27.0,
+          "end": 35.0,
+          "visual": "price chart",
+          "layout": "chart",
+          "visual_changes_inside": 2,
+          "words_max": 21,
+          "voice_template": "{the resolution}, which is how {good thing}",
+          "on_screen_template": "{RESOLUTION}"
+        }
+      ],
+      "script_pattern": "State the good news and the opposite move in one breath, give the price, prove the good news, reveal the twist, show it side by side, resolve and loop.",
+      "music_mood": "playful-tense, plucky, 100-120 BPM",
+      "evidence": [
+        "yt-seed",
+        "yt-views-2025",
+        "hook-guides",
+        "claude-md",
+        "finance-hooks"
+      ],
+      "confidence": "medium",
+      "confidence_note": "Contrarian or contradiction hooks are widely recommended because the viewer wants the gap resolved; our own TTWO test (job-0001) used this shape. Not measured.",
+      "status": "unvalidated",
+      "performance": {
+        "videos": [],
+        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
+      }
+    },
+    {
+      "id": "F04",
+      "slug": "hype-tie-in",
+      "name": "Hype tie-in",
+      "hook_type": "bold claim",
+      "use_when": [
+        "A stock is linked to a massive current hype wave or cultural moment (game launch, movie, viral product, big event)",
+        "The link is sourced, or shown on screen as unconfirmed"
+      ],
+      "avoid_when": [
+        "The link is only our guess and cannot be labeled honestly"
+      ],
+      "length": {
+        "target_s": 35,
+        "min_s": 30,
+        "max_s": 40
+      },
+      "hook": {
+        "template": "{hype thing} just moved {company} stock {pct}.",
+        "on_screen": "{HYPE THING} > {pct}",
+        "on_screen_style": "hype name huge, arrow to the move in up/down color",
+        "first_frame": "free photo or clip of the hype subject (licensed) with the text already on",
+        "max_words": 8,
+        "sample": "{Hype thing} just moved this stock {pct}."
+      },
+      "beats": [
+        {
+          "id": "hook",
+          "role": "hook",
+          "start": 0.0,
+          "end": 3.0,
+          "visual": "stock clip",
+          "layout": "clip",
+          "visual_changes_inside": 0,
+          "words_max": 8,
+          "voice_template": "{hype thing} just moved {company} stock {pct}.",
+          "on_screen_template": "{HYPE THING} > {pct}"
+        },
+        {
+          "id": "context",
+          "role": "context",
+          "start": 3.0,
+          "end": 6.0,
+          "visual": "stat card",
+          "layout": "card",
+          "visual_changes_inside": 0,
+          "words_max": 8,
+          "voice_template": "{company} is {its link to the hype}.",
+          "on_screen_template": "{COMPANY} ({TICKER})"
+        },
+        {
+          "id": "hype_size",
+          "role": "beat",
+          "start": 6.0,
+          "end": 13.0,
+          "visual": "headline card",
+          "layout": "card",
+          "visual_changes_inside": 2,
+          "words_max": 18,
+          "voice_template": "{sourced fact on how big the hype is}.",
+          "on_screen_template": "{HYPE NUMBER}"
+        },
+        {
+          "id": "move",
+          "role": "beat",
+          "start": 13.0,
+          "end": 20.0,
+          "visual": "price chart",
+          "layout": "chart",
+          "visual_changes_inside": 2,
+          "words_max": 18,
+          "voice_template": "{exact move and closes, date of the hype event marked}.",
+          "on_screen_template": "{prev_close} > {close}"
+        },
+        {
+          "id": "caveat",
+          "role": "beat",
+          "start": 20.0,
+          "end": 27.0,
+          "visual": "stat card",
+          "layout": "card",
+          "visual_changes_inside": 2,
+          "words_max": 18,
+          "voice_template": "{the other side or what is not confirmed}.",
+          "on_screen_template": "{CONFIRMED|NOT CONFIRMED}"
+        },
+        {
+          "id": "payoff",
+          "role": "payoff",
+          "start": 27.0,
+          "end": 35.0,
+          "visual": "price chart",
+          "layout": "chart",
+          "visual_changes_inside": 2,
+          "words_max": 21,
+          "voice_template": "{what the hype did and did not do}, because {hype thing}",
+          "on_screen_template": "{TAKEAWAY}"
+        }
+      ],
+      "script_pattern": "Lead with the hype name viewers already care about, connect it to the company in one line, size the hype, show the exact move, be honest about what is confirmed, loop back to the hype name.",
+      "music_mood": "energetic, 115-130 BPM, matches the hype subject's mood without copying its music",
+      "evidence": [
+        "yt-seed",
+        "yt-views-2025",
+        "hook-guides",
+        "claude-md",
+        "finance-hooks"
+      ],
+      "confidence": "low",
+      "confidence_note": "Built from Mitch's standing preference for hype stories and the general advice to open with what viewers already care about. No external data on this format for finance Shorts.",
+      "status": "unvalidated",
+      "performance": {
+        "videos": [],
+        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
+      }
+    },
+    {
+      "id": "F05",
+      "slug": "versus-split",
+      "name": "Same day, opposite moves",
+      "hook_type": "contradiction",
+      "use_when": [
+        "Two well-known companies moved in opposite directions on the same news or day",
+        "Rivals (two chip makers, two game companies) with sourced moves"
+      ],
+      "avoid_when": [
+        "Only one side has a sourced cause"
+      ],
+      "length": {
+        "target_s": 32,
+        "min_s": 28,
+        "max_s": 36
+      },
+      "hook": {
+        "template": "{A} up {pct_a}. {B} down {pct_b}. Same day.",
+        "on_screen": "{A} {pct_a} | {B} {pct_b}",
+        "on_screen_style": "split screen, each side's number in its own color, both counting in by 1.5 s",
+        "first_frame": "split already on screen, both numbers moving",
+        "max_words": 8,
+        "sample": "{A} up {pct_a}. {B} down {pct_b}."
+      },
+      "beats": [
+        {
+          "id": "hook",
+          "role": "hook",
+          "start": 0.0,
+          "end": 3.0,
+          "visual": "comparison split",
+          "layout": "split",
+          "visual_changes_inside": 0,
+          "words_max": 8,
+          "voice_template": "{A} up {pct_a}. {B} down {pct_b}. Same day.",
+          "on_screen_template": "{A} {pct_a} | {B} {pct_b}"
+        },
+        {
+          "id": "context",
+          "role": "context",
+          "start": 3.0,
+          "end": 6.0,
+          "visual": "stat card",
+          "layout": "card",
+          "visual_changes_inside": 0,
+          "words_max": 8,
+          "voice_template": "They're rivals in {market, simple words}.",
+          "on_screen_template": "{A} vs {B}"
+        },
+        {
+          "id": "side_a",
+          "role": "beat",
+          "start": 6.0,
+          "end": 12.0,
+          "visual": "headline card",
+          "layout": "card",
+          "visual_changes_inside": 1,
+          "words_max": 16,
+          "voice_template": "{A}: {sourced reason}.",
+          "on_screen_template": "{A}: {REASON}"
+        },
+        {
+          "id": "side_b",
+          "role": "beat",
+          "start": 12.0,
+          "end": 18.0,
+          "visual": "price chart",
+          "layout": "chart",
+          "visual_changes_inside": 1,
+          "words_max": 16,
+          "voice_template": "{B}: {sourced reason, exact closes}.",
+          "on_screen_template": "{B}: {REASON}"
+        },
+        {
+          "id": "gap",
+          "role": "beat",
+          "start": 18.0,
+          "end": 25.0,
+          "visual": "comparison split",
+          "layout": "split",
+          "visual_changes_inside": 2,
+          "words_max": 18,
+          "voice_template": "{one sourced number that shows the gap}.",
+          "on_screen_template": "{GAP NUMBER}"
+        },
+        {
+          "id": "payoff",
+          "role": "payoff",
+          "start": 25.0,
+          "end": 32.0,
+          "visual": "stat card",
+          "layout": "card",
+          "visual_changes_inside": 2,
+          "words_max": 18,
+          "voice_template": "{what split them}. Same day, and {A} up",
+          "on_screen_template": "{TAKEAWAY}"
+        }
+      ],
+      "script_pattern": "Two numbers, one day; who they are; A's reason; B's reason; the gap; the takeaway loops into the two numbers.",
+      "music_mood": "driving, two-part feel, 105-120 BPM",
+      "evidence": [
+        "yt-seed",
+        "yt-views-2025",
+        "hook-guides",
+        "claude-md",
+        "finance-hooks",
+        "invested-1000"
+      ],
+      "confidence": "low",
+      "confidence_note": "Comparison ('vs') framing is common in finance media and fits our 'comparison split' visual; no Shorts performance data found.",
+      "status": "unvalidated",
+      "performance": {
+        "videos": [],
+        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
+      }
+    },
+    {
+      "id": "F06",
+      "slug": "back-where-it-started",
+      "name": "Then vs now timeline",
+      "hook_type": "shocking number",
+      "use_when": [
+        "A stock has round-tripped (back to a launch day, IPO, or a famous date) or a hypothetical $1,000 shows a striking result from exact closes",
+        "There are 2-3 clear dated checkpoints in our price data"
+      ],
+      "avoid_when": [
+        "It would read as 'you should have bought' advice; always past tense, no 'you should'",
+        "Dividends or splits make the math unclear and we cannot state the method"
+      ],
+      "length": {
+        "target_s": 40,
+        "min_s": 35,
+        "max_s": 45
+      },
+      "hook": {
+        "template": "{company} is back where it was on {date}.",
+        "on_screen": "BACK TO {DATE}",
+        "on_screen_style": "date huge, chart line racing to it",
+        "first_frame": "chart line already drawing",
+        "max_words": 8,
+        "sample": "{Company} is back to {date} prices."
+      },
+      "beats": [
+        {
+          "id": "hook",
+          "role": "hook",
+          "start": 0.0,
+          "end": 3.0,
+          "visual": "price chart",
+          "layout": "chart",
+          "visual_changes_inside": 0,
+          "words_max": 8,
+          "voice_template": "{company} is back where it was on {date}.",
+          "on_screen_template": "BACK TO {DATE}"
+        },
+        {
+          "id": "context",
+          "role": "context",
+          "start": 3.0,
+          "end": 6.5,
+          "visual": "stat card",
+          "layout": "card",
+          "visual_changes_inside": 1,
+          "words_max": 9,
+          "voice_template": "{why that date matters, one sentence}.",
+          "on_screen_template": "{date}: {close_then}"
+        },
+        {
+          "id": "checkpoint1",
+          "role": "beat",
+          "start": 6.5,
+          "end": 14.0,
+          "visual": "headline card",
+          "layout": "card",
+          "visual_changes_inside": 2,
+          "words_max": 20,
+          "voice_template": "{first dated checkpoint and what happened}.",
+          "on_screen_template": "{DATE 1}: {price}"
+        },
+        {
+          "id": "checkpoint2",
+          "role": "beat",
+          "start": 14.0,
+          "end": 22.0,
+          "visual": "price chart",
+          "layout": "chart",
+          "visual_changes_inside": 2,
+          "words_max": 21,
+          "voice_template": "{the peak or crash, exact close}.",
+          "on_screen_template": "{DATE 2}: {price}"
+        },
+        {
+          "id": "now",
+          "role": "beat",
+          "start": 22.0,
+          "end": 30.0,
+          "visual": "comparison split",
+          "layout": "split",
+          "visual_changes_inside": 2,
+          "words_max": 21,
+          "voice_template": "Then {close_then}. Now {close_now}.",
+          "on_screen_template": "{close_then} | {close_now}"
+        },
+        {
+          "id": "payoff",
+          "role": "payoff",
+          "start": 30.0,
+          "end": 40.0,
+          "visual": "stat card",
+          "layout": "card",
+          "visual_changes_inside": 3,
+          "words_max": 27,
+          "voice_template": "{the takeaway, no advice}, and somehow {company} is back where it was",
+          "on_screen_template": "{TAKEAWAY}"
+        }
+      ],
+      "script_pattern": "State the round trip, why the start date matters, walk 2-3 dated checkpoints with exact closes, put then and now side by side, loop back.",
+      "music_mood": "reflective build, 85-100 BPM, rise into the peak beat",
+      "evidence": [
+        "yt-seed",
+        "yt-views-2025",
+        "hook-guides",
+        "claude-md",
+        "invested-1000",
+        "length-50-60"
+      ],
+      "confidence": "low",
+      "confidence_note": "'What $1,000 became' and timeline checkpoints are long-running finance media formats (articles); one unverified blog claims longer explainers (50-60 s) get more views. Kept inside 45 s per the rulebook.",
+      "flag_for_mitch": "Sources suggest timeline/explainer formats may work better at 45-55 s. Not applied: CLAUDE.md caps videos at 45 s.",
+      "status": "unvalidated",
+      "performance": {
+        "videos": [],
+        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
+      }
+    },
+    {
+      "id": "F07",
+      "slug": "one-word-explainer",
+      "name": "One word explains the move",
+      "hook_type": "bold claim",
+      "use_when": [
+        "The move turns on one piece of jargon young viewers may not know (guidance, short squeeze, dilution, stock split, buyback)",
+        "The jargon and its effect are sourced"
+      ],
+      "avoid_when": [
+        "Explaining it needs more than 2 short sentences"
+      ],
+      "length": {
+        "target_s": 38,
+        "min_s": 33,
+        "max_s": 43
+      },
+      "hook": {
+        "template": "One word just cost {company} {pct}: {word}.",
+        "on_screen": "\"{WORD}\" = {pct}",
+        "on_screen_style": "the word in quotes, highlight color, the move beneath it",
+        "first_frame": "the word typing on with the price chart behind",
+        "max_words": 8,
+        "sample": "One word cost {Company} {pct}."
+      },
+      "beats": [
+        {
+          "id": "hook",
+          "role": "hook",
+          "start": 0.0,
+          "end": 3.0,
+          "visual": "stat card",
+          "layout": "card",
+          "visual_changes_inside": 0,
+          "words_max": 8,
+          "voice_template": "One word just cost {company} {pct}: {word}.",
+          "on_screen_template": "\"{WORD}\" = {pct}"
+        },
+        {
+          "id": "context",
+          "role": "context",
+          "start": 3.0,
+          "end": 7.0,
+          "visual": "price chart",
+          "layout": "chart",
+          "visual_changes_inside": 1,
+          "words_max": 10,
+          "voice_template": "{company} closed at {close}, from {prev_close}.",
+          "on_screen_template": "{close}"
+        },
+        {
+          "id": "define",
+          "role": "beat",
+          "start": 7.0,
+          "end": 15.0,
+          "visual": "stat card",
+          "layout": "card",
+          "visual_changes_inside": 2,
+          "words_max": 21,
+          "voice_template": "{word} means {plain 8-12 word definition}.",
+          "on_screen_template": "{WORD} = {SHORT DEFINITION}"
+        },
+        {
+          "id": "what_happened",
+          "role": "beat",
+          "start": 15.0,
+          "end": 23.0,
+          "visual": "headline card",
+          "layout": "card",
+          "visual_changes_inside": 2,
+          "words_max": 21,
+          "voice_template": "{what the company said or did, sourced}.",
+          "on_screen_template": "{WHAT HAPPENED}"
+        },
+        {
+          "id": "why_it_hurts",
+          "role": "beat",
+          "start": 23.0,
+          "end": 30.0,
+          "visual": "comparison split",
+          "layout": "split",
+          "visual_changes_inside": 2,
+          "words_max": 18,
+          "voice_template": "{expected vs actual, or before vs after}.",
+          "on_screen_template": "{A} vs {B}"
+        },
+        {
+          "id": "payoff",
+          "role": "payoff",
+          "start": 30.0,
+          "end": 38.0,
+          "visual": "price chart",
+          "layout": "chart",
+          "visual_changes_inside": 2,
+          "words_max": 21,
+          "voice_template": "{what to remember about the word}, and that's how one word",
+          "on_screen_template": "{TAKEAWAY}"
+        }
+      ],
+      "script_pattern": "Name the word and the cost, show the price, define it in plain words, what happened, expected vs actual, loop back to 'one word'.",
+      "music_mood": "clean, minimal, 95-110 BPM",
+      "evidence": [
+        "yt-seed",
+        "yt-views-2025",
+        "hook-guides",
+        "claude-md",
+        "structure-guide",
+        "finance-charts"
+      ],
+      "confidence": "low",
+      "confidence_note": "Rests on the rulebook's 'explain jargon' rule and general advice that finance Shorts that simplify a concept do well. Unmeasured.",
+      "status": "unvalidated",
+      "performance": {
+        "videos": [],
+        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
+      }
+    }
+  ]
+}

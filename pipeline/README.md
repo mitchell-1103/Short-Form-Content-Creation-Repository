@@ -88,3 +88,16 @@ python pipeline/article_shot.py --job job-0001 --scene 5 --url https://www.cnbc.
 - Logs the file in `assets/<id>/sources.json` with the URL, outlet, date, headline and the credit line for the video description.
 - Never clicks, logs in, closes banners or hides paywalls. If something covers the headline, the headline doesn't match, the site blocks bots, or the cloud proxy blocks the host (the message names the host to allow), it exits with code 2 and no image, and the editor makes a text headline card instead.
 - In cloud sessions it uses the preinstalled Chromium at `/opt/pw-browsers/chromium` (or `CHROMIUM_PATH`). Elsewhere run `python -m playwright install chromium` once.
+
+# pipeline/formats.py
+
+Checks the Shorts format library in `templates/formats.json` (F01-shock-number ... F07-one-word-explainer) and
+checks a script against its format. See `.claude/skills/format-library/SKILL.md`.
+
+```
+python pipeline/formats.py list
+python pipeline/formats.py show F03
+python pipeline/formats.py check                          # lengths, 3 s visual rule, layout boxes inside the safe zone and not overlapping
+python pipeline/formats.py script scripts/job-0002.json   # scene per beat, visual types, word budgets, length
+```
+Tests: `python -m pytest pipeline/tests/test_formats.py` (no extra packages).

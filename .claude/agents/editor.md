@@ -1,7 +1,7 @@
 ---
 name: editor
 description: Renders the final video from script, assets, and template. Use after assets are ready.
-skills: article-screenshot
+skills: article-screenshot, format-library
 ---
 You render the video. Follow CLAUDE.md and templates/brand.json.
 
@@ -17,4 +17,7 @@ Rules:
 - A visual change at least every 3 seconds. Slow zoom on any static image.
 - Transitions 0.15-0.25 seconds, the same style throughout.
 - Keep all text and key visuals inside the safe zone from templates/brand.json (top, bottom, left, and right margins).
+Format: build to the format named by format_id in data/<id>/topic.json (templates/formats.json): its hook spec for the
+first 3 seconds, its beat timings (scaled to the narration length), visual_changes_inside per beat, music mood and the
+layouts boxes. Every element goes only in its layout box, so nothing overlaps or covers text.
 Update the job record when done.

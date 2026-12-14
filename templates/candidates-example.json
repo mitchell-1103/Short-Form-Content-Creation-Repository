@@ -17,6 +17,8 @@
       ],
       "hook_idea": "A snack brand everyone buys just lost 12% in one day.",
       "visual_idea": "One-day drop chart with the sales miss as a headline card.",
+      "format_id": "F01-shock-number",
+      "format_reason": "Big exact one-day drop of a brand viewers know (fictional example).",
       "scores": {
         "hook": 21,
         "recency": 18,
@@ -44,6 +46,8 @@
       "sources": [],
       "hook_idea": "A tiny rocket stock jumped 19% on a rumor.",
       "visual_idea": "Spike chart with an UNCONFIRMED label.",
+      "format_id": null,
+      "format_reason": null,
       "scores": {
         "hook": 0,
         "recency": 0,
