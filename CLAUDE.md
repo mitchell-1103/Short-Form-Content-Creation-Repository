@@ -33,9 +33,16 @@ Read keys from .env. Never print them, never commit them.
 
 ## Job records
 Each video is one JSON file in /jobs: id, topic, stage (research, script, assets, edit, review, publish),
-status (queued, running, done, failed, awaiting, rejected), inputs, outputs, logs, checks, timestamps.
+status (queued, running, done, failed, awaiting, approved, rejected), inputs, outputs, logs, checks, timestamps.
 Update the record at every stage. If a stage fails, set status to failed and put the error in logs.
 
+Status flow:
+1. Each stage (research, script, assets, edit, review) moves through queued, then running, then done or failed.
+2. When the review stage finishes, the reviewer sets status to "awaiting".
+3. The user sets "approved" or "rejected" in the dashboard.
+4. The publisher acts only on "approved" jobs. When the upload finishes, it sets stage to publish and status to done.
+
 ## Manual approval
-Nothing is published unless the job status is approved by the user in the dashboard.
+Nothing is published unless the job status is "approved".
+Only the dashboard's Approve button may set "approved". No agent, script, or automation may set it.
 Uploads default to private.
