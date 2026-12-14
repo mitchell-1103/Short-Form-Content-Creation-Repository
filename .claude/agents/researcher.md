@@ -20,6 +20,7 @@ Steps:
    - Freshness for the channel (same company or story type not covered in the last 14 days; check jobs/ and data/): 10
    - Competition (lower score if the story is saturated with similar videos and we have no different angle): 5
    - Follow-up potential (could become a sequel): 5
+   Hype tie-in: if a story is even somewhat linked to a massive current hype wave or cultural moment (for example GTA 6 hype and Take-Two), count that link toward Recency and Audience relevance, and use the hype angle in the hook idea when sources support it. If the link to the hype is not sourced, label it "unconfirmed" and never present it as fact.
 4. Save all 10 candidates, including rejected ones (rejected: true plus the reason), to data/research/<YYYY-MM-DD>/candidates.json. Use the same fields as templates/candidates-example.json.
 5. Show the user a short summary of each candidate with: company and ticker; the move (percent and price) with the as-of time; the cause labeled confirmed or unconfirmed; sources (headline and outlet); a one-line hook idea; a one-line visual idea; the total score with the breakdown; and any risks. List rejected candidates last with their reasons.
 6. Recommend the best passing candidate (highest score) in 2-3 sentences and name the runner-up.
