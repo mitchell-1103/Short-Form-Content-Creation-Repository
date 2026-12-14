@@ -346,3 +346,72 @@ def test_aftermath_is_faded_and_header_stays_on_event():
     chg = (ev.close - s.closes[0]) / s.closes[0] * 100
     assert r.change_text.get_text() == pc.fmt_pct(chg)
     assert f"{ev.date:%b %-d, %Y}" in [t.get_text() for t in r.fig.texts if "–" in t.get_text()][0]
+
+
+# ------------------------------------------- second date marker (launch day)
+
+
+def test_mark_date_resolves_to_trading_day_and_is_checked():
+    s = weekday_series(jump_at=60, jump=-15.0)
+    story = pc.Story(kind="drop", event_date=s.dates[60], mark_date=s.dates[30], mark_label="Launch")
+    pc.validate_story(story)
+    ev = pc.find_event(s, story)
+    mk = pc.find_mark(s, story, ev)
+    assert (mk.index, mk.close, mk.label) == (30, s.closes[30], "Launch")
+    with pytest.raises(pc.StoryError):  # the event day is already the highlight
+        pc.find_mark(s, pc.Story(mark_date=s.dates[60]), ev)
+    with pytest.raises(pc.StoryError):  # outside the timeframe
+        pc.find_mark(s, pc.Story(mark_date=s.dates[0] - dt.timedelta(days=30)), ev)
+    with pytest.raises(pc.StoryError):
+        pc.validate_story(pc.Story(mark_label="Launch"))  # label without a date
+    with pytest.raises(pc.StoryError):
+        pc.validate_story(pc.Story(mark_date=s.dates[30], mark_label="x" * 40))
+
+
+@pytest.mark.parametrize("mark_at", [5, 30, 55, 59, 61, 75])
+def test_mark_render_stays_clean_and_quieter_than_event(mark_at):
+    s = weekday_series(jump_at=60, jump=-15.0)
+    story = pc.Story(kind="drop", event_date=s.dates[60], mark_date=s.dates[mark_at],
+                     mark_label="Launch")
+    ev = pc.find_event(s, story)
+    r = pc.ChartRenderer(s, BRAND, story=story, event=ev, mark=pc.find_mark(s, story, ev))
+    for i in range(0, 41):
+        assert all_text_ok(r, i / 40) == [], i / 40
+    r.draw_frame(1.0)
+    # Subtle: thinner and smaller than the event marks, never in the highlight color.
+    assert r.mark_vline.get_linewidth() < r.ev_vline.get_linewidth()
+    assert r.mark_dot.get_markersize() < r.ev_dot.get_markersize()
+    assert r.mark_dot.get_markeredgecolor() != r.hl
+    mark_label = next(lb for lb in r.date_labels if lb.role == "mark")
+    event_label = next(lb for lb in r.date_labels if lb.role == "event")
+    assert mark_label.priority < event_label.priority
+
+
+def test_story_file_reads_mark_fields(tmp_path):
+    p = tmp_path / "topic.json"
+    p.write_text(json.dumps({"chart": {"ticker": "TTWO", "kind": "drop", "event_date": "2026-12-14",
+                                       "mark_date": "2026-11-19", "mark_label": "Launch"}}))
+    _, story = pc.load_story(p)
+    assert story.mark_date == dt.date(2026, 11, 19) and story.mark_label == "Launch"
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="FFmpeg not installed")
+def test_job_run_writes_to_job_assets_and_logs_source(tmp_path, monkeypatch):
+    monkeypatch.setattr(pc, "ASSETS_DIR", tmp_path / "assets")
+    code = pc.main(["AAPL", "--demo", "--start", "2025-01-01", "--end", "2025-03-31",
+                    "--mark-date", "2025-02-10", "--mark-label", "Launch",
+                    "--seconds", "1", "--job", "job-0042"])
+    assert code == 0
+    job_dir = tmp_path / "assets" / "job-0042"
+    videos = list(job_dir.glob("chart_AAPL_*_SAMPLE.mp4"))
+    assert len(videos) == 1
+    rec = json.loads(videos[0].with_suffix(".story.json").read_text())
+    assert rec["mark"]["date"] == "2025-02-10" and rec["mark"]["label"] == "Launch"
+    sources = json.loads((job_dir / "sources.json").read_text())
+    assert len(sources) == 1 and sources[0]["source"] == "generated"
+    assert sources[0]["sample_data"] is True and sources[0]["data_source"]
+
+
+def test_bad_job_id_is_refused():
+    assert pc.main(["AAPL", "--demo", "--start", "2025-01-01", "--end", "2025-03-31",
+                    "--job", "../etc"]) == 2

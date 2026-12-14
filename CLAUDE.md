@@ -45,7 +45,7 @@ status (queued, running, done, failed, awaiting, approved, rejected), inputs, ou
 Update the record at every stage. If a stage fails, set status to failed and put the error in logs.
 
 Status flow:
-1. The research stage moves through queued, then running, then ends in "awaiting" (the user's pick) instead of "done", or failed. Picking a candidate, in the dashboard or by telling Claude Code, sets the research stage to done.
+1. The researcher creates the job record (jobs/<id>.json) when research starts, so the record exists before the user picks. The research stage moves through queued, then running, then ends in "awaiting" (the user's pick) instead of "done", or failed. Picking a candidate, in the dashboard or by telling Claude Code, writes data/<id>/topic.json, sets the research stage to done and queues the script stage.
 2. The script, assets, and edit stages each move through queued, then running, then done or failed.
 3. The review stage ends in "awaiting" (set by the reviewer) instead of "done".
 4. The user sets "approved" or "rejected" in the dashboard.

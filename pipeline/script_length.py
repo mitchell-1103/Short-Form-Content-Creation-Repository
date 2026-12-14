@@ -1,0 +1,169 @@
+"""Estimate how long a Short's script takes to speak, and reject it if it falls
+outside 25-45 seconds.
+
+Run it on every draft before saving the script (the script writer must), and
+again after any edit:
+
+    python pipeline/script_length.py --job job-0001          # reads scripts/<id>.json
+    python pipeline/script_length.py path/to/script.json
+    python pipeline/script_length.py --job job-0001 --json   # machine-readable result
+
+Exit code 0: inside 25-45 s. Exit code 1: too short or too long (the message
+says by how much and roughly how many words to cut or add). Exit code 2: the
+file could not be read.
+
+How the estimate works: each voiceover line is rewritten the way narrate.py
+speaks it ("$210.15" -> "210 dollars and 15 cents", "-9.4%" -> "minus 9.4
+percent"), then syllables are counted (numbers by how they are said). Time =
+syllables x 0.197 s + 0.40 s per sentence end, plus narrate.py's pauses
+between scenes (0.30 s after the hook, 0.18 s after the others), scaled by the
+voice speed. The rates were fitted scene by scene to the 2026-12-14 Take-Two
+narration at speed 1.2 (af_heart, 43.7 s) and scaled to the default voice
+am_fenrir, which read the same script in 44.8 s. It is an estimate: narrate.py
+measures the real length and warns again if the audio ends up outside 25-45 s.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import narrate  # noqa: E402  (spoken-text rules and pacing defaults)
+
+REPO = narrate.REPO
+MIN_SECONDS, MAX_SECONDS = narrate.MIN_SECONDS, narrate.MAX_SECONDS
+SECONDS_PER_SYLLABLE = 0.197  # am_fenrir at speed 1.2
+SECONDS_PER_SENTENCE = 0.396  # the pause at a full stop, question or exclamation mark
+REFERENCE_SPEED = 1.2
+SYLLABLES_PER_WORD = 1.45     # for the "about N words" hint only
+NEAR_LIMIT = 1.5              # seconds: warn when this close to a limit
+
+_ONES = [2, 1, 1, 1, 1, 1, 1, 2, 1, 1]  # zero, one ... nine
+_TEENS = {10: 1, 11: 3, 12: 1, 13: 2, 14: 2, 15: 2, 16: 2, 17: 3, 18: 2, 19: 2}
+
+
+def _under_1000(v: int) -> int:
+    n = 0
+    if v >= 100:
+        n += _ONES[v // 100] + 2  # "two hundred"
+        v %= 100
+    if 10 <= v < 20:
+        return n + _TEENS[v]
+    if v >= 20:
+        n += 2  # "twenty", "forty" ...
+        v %= 10
+    if v:
+        n += _ONES[v]
+    return n
+
+
+def number_syllables(token: str) -> int:
+    """Syllables in a number as spoken: 210 -> "two hundred ten", 9.4 -> "nine point four"."""
+    whole, _, dec = token.replace(",", "").partition(".")
+    v = int(whole) if whole.isdigit() else 0
+    n = 0
+    for size, word_syl in ((10**9, 2), (10**6, 2), (1000, 2)):  # billion, million, thousand
+        if v >= size:
+            n += _under_1000(v // size) + word_syl
+            v %= size
+    if v or n == 0:
+        n += _under_1000(v) if v else 2  # "zero"
+    if dec.isdigit():
+        n += 1 + sum(_ONES[int(c)] for c in dec)  # "point" + each digit
+    return n
+
+
+def word_syllables(word: str) -> int:
+    w = re.sub(r"[^A-Za-z0-9.,']", "", word).strip(".,'")
+    if not w:
+        return 0
+    if re.fullmatch(r"[\d][\d.,]*", w):
+        return number_syllables(w)
+    if re.search(r"\d", w):  # mixed, like "GTA6" or "Q3"
+        return sum(word_syllables(p) for p in re.findall(r"[A-Za-z']+|\d[\d.,]*", w))
+    if w.isupper() and 1 < len(w) <= 4 and not re.search(r"[AEIOU]", w[1:-1] or "x"):
+        return len(w) + (2 * w.count("W"))  # spelled out: "GTA", "AMD"
+    w = w.lower()
+    n = len(re.findall(r"[aeiouy]+", w))
+    if n > 1 and w.endswith("e") and not w.endswith(("le", "ee")):
+        n -= 1
+    if n > 1 and w.endswith("ed") and not w.endswith(("ted", "ded")):
+        n -= 1
+    return max(n, 1)
+
+
+def scene_seconds(line: str, speed: float = narrate.DEFAULT_SPEED) -> tuple[float, int, int]:
+    """(seconds, syllables, sentence ends) for one voiceover line."""
+    text = narrate.spoken(line)
+    syl = sum(word_syllables(w) for w in text.split())
+    ends = len(re.findall(r"[.!?]+(?=\s|$)", text))
+    secs = (syl * SECONDS_PER_SYLLABLE + ends * SECONDS_PER_SENTENCE) * REFERENCE_SPEED / speed
+    return secs, syl, ends
+
+
+def estimate(script: dict, speed: float = narrate.DEFAULT_SPEED) -> dict:
+    lines = narrate.scene_lines(script)
+    scenes, total = [], 0.0
+    for i, line in enumerate(lines):
+        secs, syl, ends = scene_seconds(line, speed)
+        scenes.append({"scene": i + 1, "seconds": round(secs, 2), "syllables": syl,
+                       "words": len(line.split())})
+        total += secs
+    if len(lines) > 1:
+        total += narrate.DEFAULT_HOOK_PAUSE + narrate.DEFAULT_SCENE_PAUSE * (len(lines) - 2)
+    total = round(total, 1)
+    words = sum(s["words"] for s in scenes)
+    result = {"seconds": total, "words": words, "speed": speed, "scenes": scenes,
+              "min_seconds": MIN_SECONDS, "max_seconds": MAX_SECONDS, "ok": True, "message": ""}
+    per_word = SYLLABLES_PER_WORD * SECONDS_PER_SYLLABLE * REFERENCE_SPEED / speed
+    if total > MAX_SECONDS:
+        over = total - MAX_SECONDS
+        result.update(ok=False, message=(
+            f"too long: about {total:.1f} s, {over:.1f} s over the {MAX_SECONDS:.0f} s limit. "
+            f"Cut about {max(1, round(over / per_word))} words or more."))
+    elif total < MIN_SECONDS:
+        under = MIN_SECONDS - total
+        result.update(ok=False, message=(
+            f"too short: about {total:.1f} s, {under:.1f} s under the {MIN_SECONDS:.0f} s minimum. "
+            f"Add about {max(1, round(under / per_word))} words or more."))
+    else:
+        result["message"] = f"ok: about {total:.1f} s ({words} words)"
+        if total > MAX_SECONDS - NEAR_LIMIT or total < MIN_SECONDS + NEAR_LIMIT:
+            result["message"] += "; close to a limit, so check the narration length after narrate.py"
+    return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("script", nargs="?", help="script JSON (scripts/<id>.json)")
+    p.add_argument("--job", help="job id; reads scripts/<id>.json")
+    p.add_argument("--speed", type=float, default=narrate.DEFAULT_SPEED,
+                   help=f"voice speed narrate.py will use (default {narrate.DEFAULT_SPEED})")
+    p.add_argument("--json", action="store_true", help="print the result as JSON")
+    a = p.parse_args(argv)
+    if a.job:
+        path = REPO / "scripts" / f"{a.job}.json"
+    elif a.script:
+        path = Path(a.script)
+    else:
+        p.error("give a script path or --job")
+    try:
+        result = estimate(json.loads(path.read_text()), a.speed)
+    except (OSError, ValueError) as e:
+        print(f"error: {path}: {e}", file=sys.stderr)
+        return 2
+    if a.json:
+        print(json.dumps(result, indent=2))
+    else:
+        for s in result["scenes"]:
+            print(f"scene {s['scene']}: {s['seconds']:.1f} s ({s['words']} words)")
+        print(("" if result["ok"] else "REJECTED, ") + result["message"])
+    return 0 if result["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
