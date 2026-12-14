@@ -10,7 +10,9 @@
   "frame": { "width": 1080, "height": 1920 },
   "safe_zone": { "top_percent": 8, "bottom_percent": 20, "right_percent": 12, "left_percent": 5 },
   "captions": {
-    "position": "middle_third",
+    "position": "bottom_band",
+    "band_height_px": 190,
+    "note": "Captions have their own band at the bottom of the safe zone. Charts, cards, numbers and overlays end above it, so captions never cover them.",
     "max_words_on_screen": 3,
     "highlight_spoken_word": true
   },
