@@ -20,10 +20,10 @@ python pipeline/formats.py script scripts/<id>.json   # check a script against i
 
 ## Picking a format (researcher)
 1. For each candidate, choose the format whose `use_when` fits best and whose `avoid_when` does not apply.
-2. Do not pick the same `hook_type` as the channel's previous video (look at the latest jobs/ record's format_id).
+2. Do not pick the same `hook_type` as the channel's previous video (look at the latest topic.json's "format").
 3. Prefer higher `confidence`, and once formats have `performance` data, the better `viewed_pct` and
    `avg_pct_viewed`, when two formats fit equally well. Fit to the story always wins over confidence.
-4. Record `format_id` (full id, for example "F03-good-news-bad-stock") and a one-line `format_reason`.
+4. Record `format_id` in candidates.json and `"format"` in topic.json and the script (full id, for example "F03-good-news-bad-stock") and a one-line `format_reason`.
 
 ## Adding or changing a format
 - Only from evidence you can cite: YouTube's own statements, a public breakdown, or the channel's own YouTube

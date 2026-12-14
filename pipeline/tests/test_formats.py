@@ -60,7 +60,7 @@ def _script_for(f, words_per_scene=None):
         n = words_per_scene or max(3, b["words_max"] - 1)
         scenes.append({"beat": b["id"], "visual": b["visual"],
                        "voiceover": " ".join(["word"] * n), "on_screen_text": "X", "source": "s"})
-    return {"format_id": fm.full_id(f), "scenes": scenes}
+    return {"format": fm.full_id(f), "scenes": scenes}
 
 
 def test_matching_script_passes(lib):
@@ -80,4 +80,4 @@ def test_script_wrong_visual_and_length_fail(lib):
 
 
 def test_script_without_format_fails(lib):
-    assert fm.check_script({"scenes": []}, lib) == ["script has no format_id"]
+    assert fm.check_script({"scenes": []}, lib) == ["script has no format"]

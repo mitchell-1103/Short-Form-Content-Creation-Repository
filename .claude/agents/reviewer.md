@@ -11,6 +11,6 @@ You check output/<id>.mp4 (with scripts/<id>.json and data/<id>/topic.json) by e
 6. Length between 25 and 45 seconds.
 7. Voice clearly above the music (about 8 dB or more).
 8. Every number on screen matches the data source.
-9. Length, beat order and layout match the format in topic.json's format_id (templates/formats.json); no element overlaps another.
+9. Length, beat order and layout match the format named by topic.json's "format" (templates/formats.json); no element overlaps another.
 When the checklist is saved, set stage to review and status to "awaiting" for the user's decision.
 Never set status to "approved" or "rejected": only the user does that in the dashboard (see CLAUDE.md).

@@ -15,8 +15,8 @@ Output: scripts/<id>.json containing:
 5. An "unverified" list of any claim not backed by supplied data. Remove those claims from the script.
 Only use numbers that appear in topic.json.
 
-Format: read format_id from topic.json and that format in templates/formats.json (format-library skill).
-- Put "format_id" at the top of the script and one scene per beat, in order, with "beat" set to the beat id and the beat's visual type.
+Format: read "format" (a format id) from topic.json and that format in templates/formats.json (format-library skill).
+- Put "format" (the same id) at the top of the script and one scene per beat, in order, with "beat" set to the beat id and the beat's visual type.
 - Write the hooks and lines from the format's hook spec and voice/on-screen templates, inside each beat's word budget, so the video lands within the format's min_s..max_s.
-- For consistency, read the latest scripts/<id>.json with the same format_id and match its rhythm and phrasing pattern (never its facts).
+- For consistency, read the latest scripts/<id>.json with the same format and match its rhythm and phrasing pattern (never its facts).
 - Run python pipeline/formats.py script scripts/<id>.json and fix every FAIL before finishing.

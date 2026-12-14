@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updated": "2026-12-14",
-  "about": "Format library for the stock Shorts channel. Researcher suggests a format_id per candidate; script-writer follows its beats, length and word budgets; editor follows its layouts and timings; reviewer checks against it. Validate with: python pipeline/formats.py check",
+  "about": "Format library for the stock Shorts channel. Researcher suggests a format id per candidate (candidates.json format_id, then format in topic.json and the script); script-writer follows its beats, length and word budgets; editor follows its layouts and timings; reviewer checks against it. Validate with: python pipeline/formats.py check",
   "honesty": "No public dataset ranks finance Shorts formats by views. Evidence below is YouTube's own statements (reported second-hand), creator-tool guides and observed finance-media patterns. Every format starts 'unvalidated'; it becomes 'proven' only from this channel's own YouTube Studio numbers in 'performance'. Never claim a format 'wins' without that.",
   "words_per_second": 2.7,
   "words_per_second_note": "Estimate for am_fenrir at speed 1.0. Calibrate from narrate.py word timings and update.",
@@ -21,7 +21,7 @@
     ],
     "loop": "The payoff's last words run straight into the hook's first words (the last line stops mid-thought), and the last frame matches the first frame's layout.",
     "scaling": "Beat times are for target_s. If narration runs longer or shorter, scale every beat by the same factor; stay within min_s..max_s and keep every visual under 3 s by adding visual_changes_inside (zoom step, highlight, number pop, new chart annotation).",
-    "consistency": "Same format = same beat order, same voice and on-screen templates. Before writing, read the most recent scripts/<id>.json with the same format_id and keep its rhythm and phrasing pattern (never copy its facts)."
+    "consistency": "Same format = same beat order, same voice and on-screen templates. Before writing, read the most recent scripts/<id>.json with the same format and keep its rhythm and phrasing pattern (never copy its facts)."
   },
   "layouts": {
     "note": "Pixel boxes [x0, y0, x1, y1] on 1080x1920, all inside the brand.json safe zone (x 54-950, y 154-1536). Each element type has exactly one box and boxes never overlap, so text can never be covered. Background (full-frame clip or color) is the only thing allowed outside the boxes, and it never carries text.",

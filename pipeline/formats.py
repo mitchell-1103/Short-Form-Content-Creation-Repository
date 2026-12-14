@@ -152,9 +152,9 @@ def check_script(script: dict, lib: dict) -> list[str]:
     """Check scripts/<id>.json against its format. The script needs a top-level
     format_id and a 'scenes' list; each scene may carry 'beat' (the beat id)."""
     errs = []
-    fid = script.get("format_id")
+    fid = script.get("format") or script.get("format_id")
     if not fid:
-        return ["script has no format_id"]
+        return ["script has no format"]
     try:
         f = get_format(lib, fid)
     except KeyError as e:
