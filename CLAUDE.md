@@ -21,6 +21,7 @@ Simple and conversational. Explain any jargon in a few words.
 - Show sources on screen.
 - This is information, not financial advice. Never tell viewers to buy or sell.
 - Anything not backed by data goes in an "unverified" list and is removed from the script.
+- Never generate made-up prices or numbers. Demo or test data is allowed only with an explicit --demo flag and a visible SAMPLE DATA label on the video.
 
 ## Visuals
 - Read templates/brand.json for colors, fonts, safe zones, and caption style.

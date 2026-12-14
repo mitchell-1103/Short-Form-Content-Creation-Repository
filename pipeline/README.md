@@ -12,6 +12,7 @@ python pipeline/price_chart.py AAPL --start 2025-01-01 --end 2025-06-30
 - Fonts: Montserrat and Inter are downloaded from Google Fonts into `assets/fonts/` if missing.
 - Safe zone: the first and last frames are measured before encoding; the run fails if any element leaves the safe zone.
 - Output: `output/<TICKER>_<start>_<end>.mp4` plus `.prices.csv` with every price used. Both are gitignored.
-- Offline: `--prices-csv file.csv --source-label "..."` renders from a `Date,Close` CSV instead of fetching.
+- Real data only: without `--demo`, prices come only from Yahoo Finance. If the fetch fails for any reason, the tool prints the error, exits with code 1, and writes no video.
+- Demo: `--demo` renders made-up sample prices (or a `Date,Close` CSV via `--prices-csv file.csv --source-label "..."`) and shows a red SAMPLE DATA label at the top right of the safe zone on every frame. Default output name ends in `_SAMPLE.mp4`. `--prices-csv` and `--source-label` are refused without `--demo`.
 
 Tests (offline, made-up prices, layout and encoding only): `python -m pytest pipeline/tests`

@@ -2,11 +2,17 @@
 
 Usage:
     python pipeline/price_chart.py AAPL --start 2025-01-01 --end 2025-06-30
+    python pipeline/price_chart.py AAPL --start 2025-01-01 --end 2025-06-30 --demo
 
 Fetches daily closing prices with yfinance (no API key), draws them in the
 brand style from templates/brand.json, keeps every element inside the safe
 zone, and writes an MP4 (1080x1920) to output/. The prices used are saved
 next to the video as a CSV so every number on screen can be traced.
+
+Real data only: without --demo the tool uses nothing but prices fetched from
+Yahoo Finance. If the fetch fails for any reason it stops with an error and
+writes no video. Made-up or CSV prices need --demo, and every --demo video
+carries a visible SAMPLE DATA label inside the safe zone.
 
 Needs: Python packages in pipeline/requirements.txt, and FFmpeg on PATH.
 """
@@ -17,6 +23,7 @@ import argparse
 import csv
 import datetime as dt
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -47,6 +54,12 @@ GOOGLE_FONTS = {
 }
 
 DATA_SOURCE_LABEL = "Yahoo Finance via yfinance"
+SAMPLE_LABEL = "SAMPLE DATA"
+DEMO_SOURCE_LABEL = "Sample data, not real prices"
+
+
+class DataFetchError(RuntimeError):
+    """Real prices could not be fetched. The run must stop with no video."""
 
 
 @dataclass
@@ -89,21 +102,38 @@ def ensure_fonts(fonts_dir: Path = FONTS_DIR) -> dict[str, Path]:
 
 
 def fetch_prices(ticker: str, start: dt.date, end: dt.date) -> PriceSeries:
-    """Daily closes from yfinance. `end` is inclusive."""
-    import yfinance as yf
+    """Daily closes from yfinance. `end` is inclusive.
 
-    hist = yf.Ticker(ticker).history(
-        start=start.isoformat(),
-        end=(end + dt.timedelta(days=1)).isoformat(),  # yfinance's end is exclusive
-        interval="1d",
-        auto_adjust=False,
-    )
-    if hist.empty or "Close" not in hist:
-        raise RuntimeError(
+    Raises DataFetchError on any failure. There is no fallback: callers must
+    stop rather than render something else."""
+    try:
+        import yfinance as yf
+
+        hist = yf.Ticker(ticker).history(
+            start=start.isoformat(),
+            end=(end + dt.timedelta(days=1)).isoformat(),  # yfinance's end is exclusive
+            interval="1d",
+            auto_adjust=False,
+            raise_errors=True,
+        )
+    except Exception as e:  # noqa: BLE001 - any fetch problem stops the run
+        raise DataFetchError(
+            f"Fetching {ticker} prices from Yahoo Finance failed: {type(e).__name__}: {e}"
+        ) from e
+    if hist is None or hist.empty or "Close" not in hist:
+        raise DataFetchError(
             f"No prices returned for {ticker} between {start} and {end}. "
             "Check the ticker, the dates, and that finance.yahoo.com is reachable."
         )
     hist = hist.dropna(subset=["Close"])
+    if len(hist) < 2:
+        raise DataFetchError(
+            f"Only {len(hist)} daily close(s) returned for {ticker} between {start} and {end}; "
+            "need at least 2 to draw a chart."
+        )
+    bad = [v for v in hist["Close"] if not math.isfinite(float(v)) or float(v) <= 0]
+    if bad:
+        raise DataFetchError(f"Yahoo Finance returned invalid closes for {ticker}: {bad[:5]}")
     return PriceSeries(
         ticker=ticker.upper(),
         dates=[ts.date() for ts in hist.index],
@@ -112,8 +142,24 @@ def fetch_prices(ticker: str, start: dt.date, end: dt.date) -> PriceSeries:
     )
 
 
+def demo_prices(ticker: str, start: dt.date, end: dt.date) -> PriceSeries:
+    """Made-up weekday prices for --demo runs only. Never real market data."""
+    dates, closes = [], []
+    d, price, i = start, 100.0, 0
+    while d <= end:
+        if d.weekday() < 5:
+            price = 100.0 + 0.15 * i + 4.0 * math.sin(i / 6)
+            dates.append(d)
+            closes.append(round(price, 2))
+            i += 1
+        d += dt.timedelta(days=1)
+    if len(dates) < 2:
+        raise RuntimeError("--demo needs a date range with at least two weekdays")
+    return PriceSeries(ticker=ticker.upper(), dates=dates, closes=closes, source=DEMO_SOURCE_LABEL)
+
+
 def load_prices_csv(path: Path, ticker: str, source: str) -> PriceSeries:
-    """Read a Date,Close CSV (for offline runs and tests)."""
+    """Read a Date,Close CSV (only allowed with --demo)."""
     dates, closes = [], []
     with open(path, newline="") as f:
         for row in csv.DictReader(f):
@@ -165,8 +211,10 @@ def ease_out_cubic(t: float) -> float:
 
 
 class ChartRenderer:
-    def __init__(self, series: PriceSeries, brand: dict):
+    def __init__(self, series: PriceSeries, brand: dict, demo: bool = False):
         self.s = series
+        self.demo = demo
+        self.sample_label = None
         self.brand = brand
         self.W = brand["frame"]["width"]
         self.H = brand["frame"]["height"]
@@ -204,7 +252,21 @@ class ChartRenderer:
         s = self.s
 
         # Headline: ticker, then the move over the period.
-        self._text(left, sb.top + pad, s.ticker, 86, self.head_font, 800, self.fg, va="top")
+        ticker_text = self._text(left, sb.top + pad, s.ticker, 86, self.head_font, 800, self.fg,
+                                 va="top")
+        if self.demo:
+            # SAMPLE DATA label, top-right of the safe zone on every frame.
+            # Shrink it if a long ticker would collide with it.
+            self.sample_label = self._text(
+                right, sb.top + pad + 10, SAMPLE_LABEL, 44, self.head_font, 800,
+                self.brand["colors"]["down"], va="top", ha="right",
+            )
+            renderer = self.fig.canvas.get_renderer()
+            gap = 24
+            while (self.sample_label.get_fontsize() > 20
+                   and self.sample_label.get_window_extent(renderer).x0
+                   < ticker_text.get_window_extent(renderer).x1 + gap):
+                self.sample_label.set_fontsize(self.sample_label.get_fontsize() - 1)
         arrow = "▲" if self.change_pct >= 0 else "▼"
         self.change_text = self._text(
             left, sb.top + 150, f"{arrow} {self.change_pct:+.1f}%", 64, self.head_font, 800,
@@ -332,6 +394,8 @@ def require_ffmpeg() -> str:
 
 
 def render_video(renderer: ChartRenderer, out_path: Path, seconds: float = 5.0, fps: int = 30):
+    """Encode to a temporary file and move it into place only on success, so a
+    failed run never leaves a video behind."""
     ffmpeg = require_ffmpeg()
     frames = int(round(seconds * fps))
     reveal_frames = int(frames * 0.8)  # line draws for 4 s, then holds on the final value
@@ -344,24 +408,32 @@ def render_video(renderer: ChartRenderer, out_path: Path, seconds: float = 5.0, 
             raise RuntimeError("Elements outside the safe zone:\n  " + "\n  ".join(bad))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = out_path.with_name(out_path.stem + ".partial" + out_path.suffix)
     cmd = [
         ffmpeg, "-y", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{renderer.W}x{renderer.H}",
         "-r", str(fps), "-i", "-",
         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "18",
-        "-movflags", "+faststart", str(out_path),
+        "-movflags", "+faststart", str(tmp_path),
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    ok = False
     try:
-        for i in range(frames):
-            t = min(1.0, i / max(1, reveal_frames - 1))
-            renderer.draw_progress(ease_out_cubic(t))
-            proc.stdin.write(renderer.render_rgba())
+        try:
+            for i in range(frames):
+                t = min(1.0, i / max(1, reveal_frames - 1))
+                renderer.draw_progress(ease_out_cubic(t))
+                proc.stdin.write(renderer.render_rgba())
+        finally:
+            proc.stdin.close()
+            code = proc.wait()
+        if code != 0:
+            raise RuntimeError(f"FFmpeg exited with code {code}")
+        tmp_path.replace(out_path)
+        ok = True
     finally:
-        proc.stdin.close()
-        code = proc.wait()
-    if code != 0:
-        raise RuntimeError(f"FFmpeg exited with code {code}")
+        if not ok:
+            tmp_path.unlink(missing_ok=True)
 
 
 # ------------------------------------------------------------------ cli
@@ -375,10 +447,13 @@ def parse_args(argv=None):
     p.add_argument("--out", type=Path, help="Output .mp4 (default: output/<TICKER>_<start>_<end>.mp4)")
     p.add_argument("--seconds", type=float, default=5.0)
     p.add_argument("--fps", type=int, default=30)
+    p.add_argument("--demo", action="store_true",
+                   help="Use made-up sample prices (or --prices-csv) and show a SAMPLE DATA label. "
+                        "Without it, only real prices fetched from Yahoo Finance are used.")
     p.add_argument("--prices-csv", type=Path,
-                   help="Use a Date,Close CSV instead of fetching (offline runs and tests)")
+                   help="With --demo only: use a Date,Close CSV instead of generated sample prices")
     p.add_argument("--source-label", default=None,
-                   help="On-screen source text when using --prices-csv")
+                   help="With --demo only: on-screen source text for --prices-csv")
     return p.parse_args(argv)
 
 
@@ -387,24 +462,38 @@ def main(argv=None) -> int:
     if args.end <= args.start:
         print("--end must be after --start", file=sys.stderr)
         return 2
+    if not args.demo and (args.prices_csv or args.source_label):
+        print("Error: --prices-csv and --source-label are only allowed with --demo. "
+              "Without --demo the tool uses real prices from Yahoo Finance only.", file=sys.stderr)
+        return 2
     brand = json.loads(BRAND_PATH.read_text())
     try:
         require_ffmpeg()
         ensure_fonts()
-        if args.prices_csv:
-            series = load_prices_csv(args.prices_csv, args.ticker,
-                                     args.source_label or args.prices_csv.name)
+        if args.demo:
+            if args.prices_csv:
+                series = load_prices_csv(args.prices_csv, args.ticker,
+                                         args.source_label or args.prices_csv.name)
+            else:
+                series = demo_prices(args.ticker, args.start, args.end)
+            default_name = f"{series.ticker}_{args.start}_{args.end}_SAMPLE.mp4"
         else:
             series = fetch_prices(args.ticker, args.start, args.end)
-        out = args.out or OUTPUT_DIR / f"{series.ticker}_{args.start}_{args.end}.mp4"
-        renderer = ChartRenderer(series, brand)
+            default_name = f"{series.ticker}_{args.start}_{args.end}.mp4"
+        out = args.out or OUTPUT_DIR / default_name
+        renderer = ChartRenderer(series, brand, demo=args.demo)
         render_video(renderer, out, args.seconds, args.fps)
         save_prices_csv(series, out.with_suffix(".prices.csv"))
+    except DataFetchError as e:
+        print(f"Error: {e}\nNo video was created. Real prices are required; "
+              "use --demo only for sample output.", file=sys.stderr)
+        return 1
     except Exception as e:  # noqa: BLE001 - report any failure plainly
-        print(f"Error: {e}", file=sys.stderr)
+        print(f"Error: {e}\nNo video was created.", file=sys.stderr)
         return 1
     plt.close("all")
-    print(f"Wrote {out} ({len(series.closes)} trading days, "
+    kind = "SAMPLE DATA" if args.demo else series.source
+    print(f"Wrote {out} [{kind}] ({len(series.closes)} trading days, "
           f"{series.closes[0]:.2f} -> {series.closes[-1]:.2f}, {renderer.change_pct:+.1f}%)")
     return 0
 

@@ -77,3 +77,74 @@ def test_price_labels_are_exact_low_mid_high():
     r = pc.ChartRenderer(s, BRAND)
     lo, hi = min(s.closes), max(s.closes)
     assert [t.get_text() for t in r.price_labels] == [pc.fmt_price(v) for v in (lo, (lo + hi) / 2, hi)]
+
+
+# ------------------------------------------------- real data only / --demo
+
+
+def test_demo_video_shows_sample_label_inside_safe_zone():
+    for ticker in ("AAPL", "GOOGL", "BRK-B"):
+        r = pc.ChartRenderer(fake_series(ticker=ticker), BRAND, demo=True)
+        for p in (0.0, 1.0):
+            r.draw_progress(p)
+            assert r.out_of_safe_zone() == []
+        assert r.sample_label is not None and r.sample_label.get_visible()
+        assert r.sample_label.get_text() == "SAMPLE DATA"
+        r.fig.canvas.draw()
+        rend = r.fig.canvas.get_renderer()
+        label_box = r.sample_label.get_window_extent(rend)
+        for t in r.fig.texts:
+            if t is not r.sample_label:
+                assert not label_box.overlaps(t.get_window_extent(rend)), t.get_text()
+
+
+def test_real_render_has_no_sample_label():
+    r = pc.ChartRenderer(fake_series(), BRAND)
+    assert r.sample_label is None
+    assert "SAMPLE DATA" not in [t.get_text() for t in r.fig.texts]
+
+
+def test_fetch_failure_stops_without_video(tmp_path, monkeypatch, capsys):
+    def boom(*a, **k):
+        raise pc.DataFetchError("simulated network failure")
+
+    monkeypatch.setattr(pc, "fetch_prices", boom)
+    out = tmp_path / "real.mp4"
+    code = pc.main(["AAPL", "--start", "2025-01-01", "--end", "2025-03-31", "--out", str(out)])
+    assert code == 1
+    assert list(tmp_path.iterdir()) == []
+    assert "simulated network failure" in capsys.readouterr().err
+
+
+def test_yfinance_errors_become_fetch_errors(monkeypatch):
+    import yfinance as yf
+
+    class Broken:
+        def __init__(self, *a, **k):
+            pass
+
+        def history(self, *a, **k):
+            raise ConnectionError("proxy said no")
+
+    monkeypatch.setattr(yf, "Ticker", Broken)
+    with pytest.raises(pc.DataFetchError, match="proxy said no"):
+        pc.fetch_prices("AAPL", dt.date(2025, 1, 1), dt.date(2025, 3, 31))
+
+
+def test_csv_prices_need_demo_flag(tmp_path):
+    csv_path = tmp_path / "p.csv"
+    csv_path.write_text("Date,Close\n2025-01-02,100\n2025-01-03,101\n")
+    out = tmp_path / "x.mp4"
+    code = pc.main(["AAPL", "--start", "2025-01-01", "--end", "2025-01-31",
+                    "--prices-csv", str(csv_path), "--out", str(out)])
+    assert code == 2
+    assert not out.exists()
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="FFmpeg not installed")
+def test_demo_run_makes_labelled_video(tmp_path):
+    out = tmp_path / "demo.mp4"
+    code = pc.main(["AAPL", "--start", "2025-01-01", "--end", "2025-03-31", "--demo",
+                    "--seconds", "1", "--out", str(out)])
+    assert code == 0 and out.exists()
+    assert not list(tmp_path.glob("*.partial*"))
