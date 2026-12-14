@@ -45,3 +45,31 @@ What the story changes:
 - Demo: `--demo` renders made-up sample prices (or a `Date,Close` CSV via `--prices-csv file.csv --source-label "..."`) and shows a red SAMPLE DATA label at the top right of the safe zone on every frame. Default output name ends in `_SAMPLE.mp4`. `--prices-csv` and `--source-label` are refused without `--demo`.
 
 Tests (offline, made-up prices, layout and encoding only): `python -m pytest pipeline/tests`
+
+# pipeline/narrate.py
+
+Turns a script (`scripts/<id>.json`) into a natural-sounding voiceover, with exact word timings for captions. Free, runs on CPU, no API key.
+
+```
+pip install -r pipeline/requirements.txt          # FFmpeg on PATH for the MP3 copy
+python pipeline/narrate.py --job job-0001 --download-models   # first run fetches the model (~350 MB)
+python pipeline/narrate.py --job job-0001 --voice am_fenrir --speed 1.25
+python pipeline/narrate.py pipeline/examples/script.json --out /tmp/narration
+```
+
+Writes to `assets/<id>/`:
+
+| File | What |
+|---|---|
+| `narration.wav` | 24 kHz mono master track, peak about -1 dBFS |
+| `narration.mp3` | Same audio for quick listening |
+| `narration.json` | Total length, each scene's start/end, every spoken word's start/end, warnings |
+| `sources.json` | A `narration` entry is added: model, voice, license |
+
+- **Voice:** [Kokoro-82M](https://github.com/hexgrad/kokoro) v1.0, Apache 2.0 for the model and all voices, so monetized use is allowed and no credit is required. The ONNX runtime wrapper `kokoro-onnx` is MIT; its text-to-phoneme step uses espeak-ng/phonemizer (GPL-3.0 tools; the audio you make is not covered by their license). The narration is a synthetic voice: tick YouTube's "altered or synthetic content" box only if a video makes a real person appear to say something.
+- **Model files** are downloaded from the `model-files-v1.1` release on github.com (allowed in the cloud environment), checked against pinned SHA-256 sums, and kept in `models/kokoro/`, which git ignores.
+- **Voices:** `am_fenrir` (default, male), `am_michael`, `am_puck`, and female voices `af_heart` (the top-rated Kokoro voice) and `af_bella`; a wrong name lists them all.
+- **Pacing:** each scene is spoken on its own. The hook starts at 0.0 s, there is a 0.3 s beat after it, 0.18 s between other scenes, and short pauses at full stops and commas. `--speed` (default 1.2), `--hook-pause`, `--scene-pause`, `--sentence-pause` and `--clause-pause` tune it. A warning is printed when the total falls outside 25-45 s.
+- **Spoken form:** the voice reads `$210.15` as "210 dollars and 15 cents", `$3.5B` as "3.5 billion dollars", `-9.4%` as "minus 9.4 percent" and `Nov 19` as "November 19th". Captions use these spoken words, so they always match what is heard.
+- **Word timings** come from the model itself: the v1.1 export reports how long each phoneme is spoken, and each word is matched to its phonemes. No Whisper pass is needed. With a model that reports no durations, words are spread over their scene by length (`"word_timing": "estimate"`).
+- `pipeline/examples/script.json` is a voice sample rebuilt from the 2026-12-14 Take-Two test video. It is not a publishable script.
