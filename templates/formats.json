@@ -14,7 +14,7 @@
     "no_same_visual_twice_in_a_row": true,
     "hook": [
       "Voice and the same words on screen at 0.0 s. Motion on frame 1. Sound hit at 0.0 s. No logo, greeting, fade or black frame.",
-      "The hook's key number or word is fully readable by 1.5 s.",
+      "The hook's key number or word is fully readable by 1.5 s. Numbers always show their exact value: animate scale or position, never count up through other values.",
       "Hook line at most 8 words; the spoken hook ends by 3.0 s.",
       "Hook text lives in the hook_text box only, max 2 lines, Montserrat ExtraBold, at least 96 px.",
       "Rotate hook types: do not use the same hook_type as the channel's previous video (check jobs/)."
@@ -42,31 +42,31 @@
         54,
         470,
         950,
-        1010
+        1280
       ],
       "split_left": [
         54,
         470,
         492,
-        1010
+        1280
       ],
       "split_right": [
         512,
         470,
         950,
-        1010
-      ],
-      "captions": [
-        54,
-        1040,
-        950,
-        1270
+        1280
       ],
       "source_line": [
         54,
-        1300,
+        1296,
         950,
-        1400
+        1340
+      ],
+      "captions": [
+        54,
+        1346,
+        950,
+        1536
       ]
     },
     "kinds": {
@@ -108,7 +108,7 @@
       }
     },
     "article_overlay": "The article-screenshot overlay sits at the top of the safe zone: while it shows, hook_text is left empty and the overlay must not reach main_visual content that has text (fit it inside hook_text, or hide main_visual labels for those 3 s).",
-    "captions": "Captions only in the captions box, max 3 words, spoken word highlighted (brand.json). Never over the chart.",
+    "captions": "Captions only in the captions box at the bottom of the safe zone, max 3 words, spoken word highlighted (brand.json). Never over the chart.",
     "sample_label": "SAMPLE DATA label only in --demo renders."
   },
   "sources": [
@@ -214,7 +214,7 @@
       "hook": {
         "template": "{company} just {lost|gained} {pct} in one day.",
         "on_screen": "{pct}",
-        "on_screen_style": "giant number, up/down color, counts up from 0 to the exact value by 1.2 s",
+        "on_screen_style": "giant number, up/down color, slams in at the exact value on frame 1 (scale pop, never counts up through other values)",
         "first_frame": "the number already moving on frame 1, company logo-free name above it",
         "max_words": 8,
         "sample": "{Company} just lost {pct} in one day."
@@ -682,8 +682,8 @@
       "hook": {
         "template": "{A} up {pct_a}. {B} down {pct_b}. Same day.",
         "on_screen": "{A} {pct_a} | {B} {pct_b}",
-        "on_screen_style": "split screen, each side's number in its own color, both counting in by 1.5 s",
-        "first_frame": "split already on screen, both numbers moving",
+        "on_screen_style": "split screen, each side's number in its own color, both slam in at their exact values on frame 1",
+        "first_frame": "split already on screen, both numbers popping in",
         "max_words": 8,
         "sample": "{A} up {pct_a}. {B} down {pct_b}."
       },
