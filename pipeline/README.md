@@ -21,13 +21,15 @@ Flags or a JSON file (`--story`). In a file the fields can sit at the top level 
 | `ticker` | Any Yahoo Finance ticker |
 | `kind` | `drop`, `climb`, `news` or `general` |
 | `event_date` | The trading day the price reacted. A weekend or holiday moves to the next trading day. Without it, `drop`/`climb`/`news` pick the biggest one-day drop/climb/move in the last 180 days of real closes |
+| `event_time` | Optional `HH:MM` New York time of the news, for a timed news hook. At or after 16:00 the market can only react the next trading day, so that day becomes the event day |
 | `headline`, `headline_source` | Optional one- or two-line news text from research, shown under the event line. A headline needs a source, which is shown on screen as `News: <source>` |
-| `start`, `end` | Optional. Default: 75 days before the event to 30 days after it (or today) |
+| `start`, `end` | Optional. Default: 75 days before the event to 10 days after it (or today) |
 
 What the story changes:
 
-- Timeframe framed around the event day: mostly the run-up, then the aftermath.
-- Camera: the chart grows with the line, zooms in on the days around the event as the line reaches it, draws the event day slowly with a pulse, then pulls back to the full timeframe. Default length 8 s with an event, 5 s without.
+- Timeframe framed around the event day: mostly the run-up, then a short aftermath.
+- Focus: the event is always the highlight. After the event day the price continues only as a thin, semi-transparent gray line, with no fill, glow or moving dot, and the header (price, date, change, period) stays on the event day.
+- Camera: the chart grows with the line, zooms in on the days around the event as the line reaches it, draws the event day slowly with a pulse, then pulls back part way so the event stays large with some run-up for context. Default length 8 s with an event, 5 s without.
 - Highlight: the event day's segment in the highlight color, a dashed marker, the event date on the axis, and a callout such as `Oct 30: ▼ -28.6% in one day` (close vs previous close, from the data). Auto-found events add `Biggest one-day drop in this period` only when it is still true for the timeframe shown.
 - Date labels: small labels between the start and end (weekly, monthly, quarterly or yearly, chosen from the visible span). Each sits on a real trading day. The event date and the two ends win any clash; a label that would touch another is hidden.
 - Header numbers follow the line and are always exact closes: the price and date of the last fully drawn day, and the change from the first day to that day. Price labels are the exact low, high and their midpoint of what is drawn and in view.

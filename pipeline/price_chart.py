@@ -79,7 +79,7 @@ MARKET_TZ = ZoneInfo("America/New_York")
 STORY_KINDS = ("drop", "climb", "news", "general")
 # Default timeframe around an event day, in calendar days (a first guess; tune freely).
 DAYS_BEFORE_EVENT = 75
-DAYS_AFTER_EVENT = 30
+DAYS_AFTER_EVENT = 10  # a short, faded aftermath keeps the focus on the event
 # How far back to look for the biggest move when no event date is given.
 AUTO_LOOKBACK_DAYS = 180
 
@@ -106,8 +106,10 @@ class Story:
     """What the chart is about. Everything here is optional.
 
     kind: drop | climb | news | general.
-    event_date: the trading day the price reacted. A weekend or holiday date
-        moves to the next trading day.
+    event_date: the day of the story. A weekend or holiday date moves to the
+        next trading day.
+    event_time: optional "HH:MM" New York time of the news. News at or after
+        the 4 PM close moves the reaction to the next trading day.
     headline / headline_source: a real headline from research, shown as text
         with its source credited on screen. A headline needs a source.
     """
@@ -116,6 +118,7 @@ class Story:
     event_date: dt.date | None = None
     headline: str | None = None
     headline_source: str | None = None
+    event_time: str | None = None  # "HH:MM" New York time, for a timed news hook
 
     def wants_auto_event(self) -> bool:
         return self.event_date is None and self.kind in ("drop", "climb", "news")
@@ -264,7 +267,8 @@ def load_story(path: Path) -> tuple[dict, Story]:
     at the top level or under a "chart" key. Returns (raw fields, Story)."""
     raw = json.loads(Path(path).read_text())
     fields = dict(raw.get("chart", {}))
-    for k in ("ticker", "kind", "event_date", "headline", "headline_source", "start", "end"):
+    for k in ("ticker", "kind", "event_date", "event_time", "headline", "headline_source",
+              "start", "end"):
         if k not in fields and k in raw:
             fields[k] = raw[k]
     story = Story(
@@ -272,6 +276,7 @@ def load_story(path: Path) -> tuple[dict, Story]:
         event_date=dt.date.fromisoformat(fields["event_date"]) if fields.get("event_date") else None,
         headline=fields.get("headline"),
         headline_source=fields.get("headline_source"),
+        event_time=fields.get("event_time"),
     )
     return fields, story
 
@@ -281,6 +286,10 @@ def validate_story(story: Story) -> None:
         raise StoryError(f"kind must be one of {', '.join(STORY_KINDS)}, not {story.kind!r}")
     if story.headline and not story.headline_source:
         raise StoryError("A headline needs headline_source so the source can be shown on screen.")
+    if story.event_time is not None:
+        if story.event_date is None:
+            raise StoryError("event_time needs event_date.")
+        parse_event_time(story.event_time)
     if story.headline_source and not story.headline:
         raise StoryError("headline_source was given without a headline.")
 
@@ -289,6 +298,17 @@ def default_window(event_date: dt.date, today: dt.date) -> tuple[dt.date, dt.dat
     """Timeframe around an event: mostly the run-up, then the aftermath so far."""
     return (event_date - dt.timedelta(days=DAYS_BEFORE_EVENT),
             min(today, event_date + dt.timedelta(days=DAYS_AFTER_EVENT)))
+
+
+MARKET_CLOSE = dt.time(16, 0)
+
+
+def parse_event_time(text: str) -> dt.time:
+    """'HH:MM' (24-hour, New York time)."""
+    try:
+        return dt.time.fromisoformat(text.strip())
+    except ValueError as e:
+        raise StoryError(f"event_time must be HH:MM in New York time, not {text!r}") from e
 
 
 def daily_moves(closes: list[float]) -> list[float | None]:
@@ -305,7 +325,11 @@ def find_event(series: PriceSeries, story: Story) -> Event | None:
     """
     moves = daily_moves(series.closes)
     if story.event_date is not None:
-        idx = next((i for i, d in enumerate(series.dates) if d >= story.event_date), None)
+        after_close = story.event_time is not None and parse_event_time(story.event_time) >= MARKET_CLOSE
+        if after_close:  # the market can only react on the next trading day
+            idx = next((i for i, d in enumerate(series.dates) if d > story.event_date), None)
+        else:
+            idx = next((i for i, d in enumerate(series.dates) if d >= story.event_date), None)
         if idx is None:
             raise StoryError(f"No trading day on or after {story.event_date} in the price data.")
         if idx == 0:
@@ -415,13 +439,15 @@ class Timeline:
             return lerp(h0, pre, ease_in_out(t / 0.40))
         if t < 0.54:  # the event day itself, drawn slowly with a fast finish
             return lerp(pre, max(pre, e), ease_out_cubic(phase(t, 0.42, 0.54)))
-        return lerp(e, last, ease_in_out(phase(t, 0.62, 0.86)))  # aftermath
+        return lerp(e, last, ease_in_out(phase(t, 0.62, 0.80)))  # short faded aftermath
 
     def zoom(self, t: float) -> float:
         """0 = whole timeframe in view, 1 = close-up on the event."""
         if self.event is None:
             return 0.0
-        return smoothstep(phase(t, 0.28, 0.46)) * (1 - smoothstep(phase(t, 0.64, 0.84)))
+        # Pull back only part way at the end, so the event stays big on screen
+        # with some of the run-up for context.
+        return smoothstep(phase(t, 0.28, 0.46)) * (1 - 0.6 * smoothstep(phase(t, 0.64, 0.84)))
 
     def event_age(self, t: float) -> float | None:
         """Seconds-agnostic time since the event day was drawn, or None."""
@@ -519,7 +545,10 @@ class ChartRenderer:
         c = brand["colors"]
         self.colors = c
         self.bg, self.fg, self.hl = c["background"], c["text"], c["highlight"]
-        first, last = series.closes[0], series.closes[-1]
+        # With an event, the story ends on the event day: color and headline
+        # numbers come from it, not from the faded aftermath.
+        first = series.closes[0]
+        last = series.closes[event.index] if event else series.closes[-1]
         self.change_pct = (last - first) / first * 100
         self.trend_color = c["up"] if last >= first else c["down"]
         self.head_font = brand["fonts"]["headline"]
@@ -595,7 +624,10 @@ class ChartRenderer:
             left, below(ticker_text, 4), fmt_pct(self.change_pct), 64, self.head_font, 800,
             self.trend_color, va="top",
         )
-        period = f"{s.dates[0]:%b %-d, %Y} – {s.dates[-1]:%b %-d, %Y}"
+        # The header change runs from the first day to the event day (or the
+        # last day without an event), and the period shown matches it.
+        period_end = s.dates[self.event.index] if self.event else s.dates[-1]
+        period = f"{s.dates[0]:%b %-d, %Y} – {period_end:%b %-d, %Y}"
         period_text = self._text(left, below(self.change_text, 14), period, 30, self.body_font,
                                  500, self.fg, va="top", alpha=0.8)
 
@@ -700,6 +732,10 @@ class ChartRenderer:
                                solid_capstyle="round", zorder=3)
         (self.line,) = ax.plot([], [], color=self.trend_color, lw=7, solid_capstyle="round",
                                solid_joinstyle="round", zorder=4)
+        # After the event the price keeps going only as a faint gray line, so
+        # the event stays the focus.
+        (self.after_line,) = ax.plot([], [], color="#9aa0b4", lw=5, alpha=0.45,
+                                     solid_capstyle="round", solid_joinstyle="round", zorder=3)
         (self.ev_glow,) = ax.plot([], [], color=ev_color, lw=24, alpha=0.25,
                                   solid_capstyle="round", zorder=4)
         (self.ev_seg,) = ax.plot([], [], color=ev_color, lw=9, solid_capstyle="round", zorder=5)
@@ -834,16 +870,29 @@ class ChartRenderer:
         ax.set_xlim(x0, x1)
         ax.set_ylim(ylo, yhi)
 
-        self.line.set_data(xs, ys)
-        self.glow.set_data(xs, ys)
-        self.dot.set_data([xs[-1]], [ys[-1]])
+        # Split the line at the event: everything after it is the faded aftermath.
+        e = self.event.index if self.event else None
+        if e is not None and head > e:
+            cut = e + 1
+            main_xs, main_ys = xs[:cut], ys[:cut]
+            self.after_line.set_data(xs[e:], ys[e:])
+            self.dot.set_data([], [])
+        else:
+            main_xs, main_ys = xs, ys
+            self.after_line.set_data([], [])
+            self.dot.set_data([xs[-1]], [ys[-1]])
+        self.line.set_data(main_xs, main_ys)
+        self.glow.set_data(main_xs, main_ys)
         if self.fill_poly is not None:
             self.fill_poly.remove()
-        self.fill_poly = ax.fill_between(xs, ys, ylo, color="none", lw=0)
+        self.fill_poly = ax.fill_between(main_xs, main_ys, ylo, color="none", lw=0)
         self.fill_img.set_extent((x0, x1, ylo, yhi))
         self.fill_img.set_clip_path(self.fill_poly.get_paths()[0], transform=ax.transData)
 
-        # Header readouts: exact close of the last fully drawn day.
+        # Header readouts: exact close of the last fully drawn day, stopping at
+        # the event day so the aftermath never takes the focus.
+        if e is not None:
+            k = min(k, e)
         cur = s.closes[k]
         chg = (cur - s.closes[0]) / s.closes[0] * 100
         self.change_text.set_text(fmt_pct(chg))
@@ -896,13 +945,17 @@ class ChartRenderer:
         self.ev_vline.set_data([e, e], [ylo, ev.close])
         self.ev_vline.set_alpha(0.55 * smoothstep(age / 0.05))
         # Two expanding rings, then rest.
-        ring_t = (age % 0.09) / 0.09 if age < 0.18 else None
+        # Two quick rings, then a slow gentle pulse that keeps the eye on the event.
+        if age < 0.18:
+            ring_t = (age % 0.09) / 0.09
+        else:
+            ring_t = ((age - 0.18) % 0.16) / 0.16
         if ring_t is None:
             self.ev_ring.set_data([], [])
         else:
             self.ev_ring.set_data([e], [ev.close])
             self.ev_ring.set_markersize(20 + 70 * ease_out_cubic(ring_t))
-            self.ev_ring.set_alpha(0.9 * (1 - ring_t))
+            self.ev_ring.set_alpha((0.9 if age < 0.18 else 0.45) * (1 - ring_t))
         # Callout: fade in and rise a little.
         a = smoothstep(age / 0.06)
         for txt, base in self.callout:
@@ -927,7 +980,10 @@ class ChartRenderer:
             elif lb.role == "event":
                 alpha = 0.0 if age is None else smoothstep(age / 0.05)
             else:
-                weight = (1 - z) if lb.role == "full" else z
+                # Crossfade the wide-shot and close-up label sets around z=0.25,
+                # so the two sets are never shown mixed for long.
+                w_full = smoothstep((0.25 - z) / 0.15 + 0.5)
+                weight = w_full if lb.role == "full" else 1 - w_full
                 reveal = clamp((head - x) / 1.5)  # fade in as the line passes it
                 alpha = weight * reveal
             px = self.x_to_px(x, view)
@@ -1083,6 +1139,9 @@ def parse_args(argv=None):
                         "find the biggest one-day move in the data")
     p.add_argument("--event-date", type=dt.date.fromisoformat,
                    help="YYYY-MM-DD: the trading day the price reacted to the story")
+    p.add_argument("--event-time",
+                   help="HH:MM New York time of the news; at or after 16:00 the reaction "
+                        "day is the next trading day")
     p.add_argument("--headline", help="Real headline from research, shown on screen")
     p.add_argument("--headline-source", help="Who published the headline (shown on screen)")
     p.add_argument("--keep-today", action="store_true",
@@ -1113,6 +1172,8 @@ def resolve_inputs(args) -> tuple[str, Story, dt.date | None, dt.date | None]:
         story.kind = args.kind
     if args.event_date:
         story.event_date = args.event_date
+    if args.event_time:
+        story.event_time = args.event_time
     if args.headline:
         story.headline = args.headline
     if args.headline_source:
