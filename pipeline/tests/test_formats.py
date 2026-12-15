@@ -90,24 +90,41 @@ def test_script_without_format_fails(lib):
 
 # ---- proposals and fit check (researcher format refresh)
 
-def test_proposals_are_valid_and_not_in_the_library(lib, brand):
-    props = fm.load_proposals()
+SAMPLE = Path(__file__).parent / "fixtures" / "format-proposals-sample.json"
+
+
+@pytest.fixture
+def base_lib(lib):
+    """The library as it was before F08+ were approved, so proposals can be tested."""
+    out = copy.deepcopy(lib)
+    out["formats"] = [f for f in out["formats"] if int(f["id"][1:]) <= 7]
+    return out
+
+
+def test_live_proposals_file_is_valid(lib, brand):
+    assert fm.check_proposals(fm.load_proposals(), lib, brand) == []
+
+
+def test_proposals_are_valid_and_not_in_the_library(base_lib, brand):
+    lib = base_lib
+    props = fm.load_proposals(SAMPLE)
     assert fm.check_proposals(props, lib, brand) == []
     assert {f["id"] for f in props["proposals"]}.isdisjoint({f["id"] for f in lib["formats"]})
     assert all(f["status"] == "proposed" and f["confidence"] != "proven" for f in props["proposals"])
 
 
-def test_proposal_cannot_claim_proven_or_skip_source(lib, brand):
-    props = copy.deepcopy(fm.load_proposals())
+def test_proposal_cannot_claim_proven_or_skip_source(base_lib, brand):
+    lib = base_lib
+    props = copy.deepcopy(fm.load_proposals(SAMPLE))
     props["proposals"][0]["confidence"] = "high"
     props["proposals"][1]["evidence"] = ["made-up"]
     errs = fm.check_proposals(props, lib, brand)
     assert any("above medium" in e for e in errs) and any("not in sources" in e for e in errs)
 
 
-def test_approve_moves_proposal_into_library(tmp_path, lib, brand):
+def test_approve_moves_proposal_into_library(tmp_path, base_lib, brand):
     pp, lp = tmp_path / "p.json", tmp_path / "l.json"
-    pp.write_text(fm.PROPOSALS.read_text()); lp.write_text(fm.FORMATS.read_text())
+    pp.write_text(SAMPLE.read_text()); lp.write_text(json.dumps(base_lib))
     assert fm.decide("F08", "approved", pp, lp, today="2026-12-16") == "F08"
     new = fm.load(lp)
     assert [f["id"] for f in new["formats"]][-1] == "F08"

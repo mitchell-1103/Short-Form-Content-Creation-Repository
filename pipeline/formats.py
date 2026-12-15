@@ -336,15 +336,15 @@ def fit_format(c: dict, f: dict, lib: dict, previous_hook_type: str | None = Non
 
 def choose_format(c: dict, lib: dict, previous_hook_type: str | None = None) -> dict:
     """Best fitting format for a candidate. Order: format fits (no issues), then
-    story_type match, then a different hook type than last time, then higher
-    confidence, then fewer warnings. Returns {format_id, format_reason, format_fit,
+    story_type match, then a different hook type than last time, then Mitch's
+    preference_rank (F08 > F09 > F10; fit always wins), then higher confidence, then fewer warnings. Returns {format_id, format_reason, format_fit,
     alternatives}. If nothing fits, format_id is None and the reasons say why."""
     st = c.get("story_type")
     rows = []
     for f in lib["formats"]:
         r = fit_format(c, f, lib, previous_hook_type)
         key = (r["ok"], bool(st and st in f.get("story_types", [])),
-               f["hook_type"] != previous_hook_type, CONF_RANK.get(f["confidence"], 0), -len(r["warnings"]))
+               f["hook_type"] != previous_hook_type, -f.get("preference_rank", 99), CONF_RANK.get(f["confidence"], 0), -len(r["warnings"]))
         rows.append((key, f, r))
     rows.sort(key=lambda x: x[0], reverse=True)
     best_key, best, fit = rows[0]
