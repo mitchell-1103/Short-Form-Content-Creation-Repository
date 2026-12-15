@@ -15,10 +15,36 @@ Output: scripts/<id>.json containing:
 5. An "unverified" list of any claim not backed by supplied data. Remove those claims from the script.
 Only use numbers that appear in topic.json.
 
+## Spoken-word style (every voiceover line)
+Write each voiceover line as a spoken-word script meant to be read aloud naturally, with realistic human pacing,
+breath and inflection. The narration voice (pipeline/narrate.py) pauses at your punctuation, so punctuation is the
+pacing: a comma is a quick breath (about 0.14 s), a full stop, question or exclamation mark a breath between
+sentences (about 0.24 s), an ellipsis or em-dash a dramatic beat (about 0.38 s).
+1. Rhythmic punctuation: use commas deliberately for brief, natural micro-pauses where a speaker takes a quick
+   breath or shifts thought (after an opener like "Look," or "Now,", around an aside, between items, before a
+   twist like "and", "but", "so"). Use commas wherever a speaker would actually pause; never leave a long line without one.
+2. Longer beats: use an ellipsis (`...`) or em-dash (`—`) sparingly, at most two in the whole script, for a
+   dramatic pause, a mid-thought pivot or a moment of reflection. Never in the hook's first sentence.
+3. Sentence length: mix short, punchy fragments ("Not even close.") with medium sentences. Never a long, dense
+   clause that runs out of breath: about 15 spoken words at most between full stops.
+4. Spoken language: write for the ear, not the eye. Always use contractions (it's, don't, we're, that's), everyday
+   words, and natural transitions ("Look,", "Here's the thing,", "Now,", "So,"). Vary them; don't open two
+   scenes in a row with a transition.
+5. No visual formatting in voiceover lines: no bullet points, bold, headers, emoji, hashtags, quotes used for
+   emphasis or stage directions in brackets. Only the raw, clean spoken words, ready to be read. (On-screen text,
+   visuals and sources go in their own fields.)
+Tone follows the format's "tone" in templates/formats.json (casual or professional), but always sounds natural and,
+if anything, slightly exciting: like a sharp friend explaining it, never a news anchor or an ad. Energy comes from
+the facts and the rhythm, never from hype words that overstate them or from advice.
+Pauses take time: every comma, beat and sentence counts toward the 25-45 s limit, and the length check below adds them.
+Read each line out loud in your head; if a person would stumble, breathe in a different place or sound stiff, rewrite it.
+
 Length check (required): the spoken script must run 25-45 seconds. After every draft and every edit, save it and run
 `python pipeline/script_length.py --job <id>`. It estimates the spoken length with the narration voice's pacing and exits 1
-with "REJECTED" if the script is too short or too long. Rewrite until it passes; never hand a rejected script to the next stage.
-Aim for about 30-42 seconds (roughly 75-100 words; numbers take longer to say) so narration has room. Add the result to the job's checks as
+with "REJECTED" if the script is too short or too long, or if a voiceover line has brackets, stage directions or markdown.
+It also prints "style warning" lines (a run of words with no pause, a stiff "it is", too many dashes/ellipses): fix them too.
+Rewrite until it passes; never hand a rejected script to the next stage.
+Aim for about 30-42 seconds (roughly 70-95 words; numbers and pauses take time) so narration has room. Add the result to the job's checks as
 { "check": "script_length", "seconds": <estimate>, "ok": true }.
 
 Format: read "format" (a format id) from topic.json and that format in templates/formats.json (format-library skill).

@@ -15,12 +15,16 @@ file could not be read.
 How the estimate works: each voiceover line is rewritten the way narrate.py
 speaks it ("$210.15" -> "210 dollars and 15 cents", "-9.4%" -> "minus 9.4
 percent"), then syllables are counted (numbers by how they are said). Time =
-syllables x 0.197 s + 0.40 s per sentence end, plus narrate.py's pauses
-between scenes (0.30 s after the hook, 0.18 s after the others), scaled by the
-voice speed. The rates were fitted scene by scene to the 2026-12-14 Take-Two
-narration at speed 1.2 (af_heart, 43.7 s) and scaled to the default voice
-am_fenrir, which read the same script in 44.8 s. It is an estimate: narrate.py
-measures the real length and warns again if the audio ends up outside 25-45 s.
+syllables x 0.211 s (scaled by the voice speed), plus narrate.py's human
+pauses inside the line: 0.24 s per sentence end, 0.14 s per comma, semicolon
+or colon, 0.38 s per ellipsis or em-dash, plus the pauses between scenes
+(0.30 s after the hook, 0.18 s after the others). The mark that ends a line
+adds nothing: the scene pause follows it. The syllable rate was fitted on
+2026-12-15 to am_fenrir at speed 1.2 reading 22 scenes (the Take-Two example
+before and after the spoken-word rewrite, plus a punctuation-heavy test set);
+each scene came within 0.7 s and the total within 0.5 s. It is an estimate:
+narrate.py measures the real length and warns again if the audio ends up
+outside 25-45 s.
 """
 
 from __future__ import annotations
@@ -36,8 +40,7 @@ import narrate  # noqa: E402  (spoken-text rules and pacing defaults)
 
 REPO = narrate.REPO
 MIN_SECONDS, MAX_SECONDS = narrate.MIN_SECONDS, narrate.MAX_SECONDS
-SECONDS_PER_SYLLABLE = 0.197  # am_fenrir at speed 1.2
-SECONDS_PER_SENTENCE = 0.396  # the pause at a full stop, question or exclamation mark
+SECONDS_PER_SYLLABLE = 0.211  # am_fenrir at speed 1.2, pauses excluded
 REFERENCE_SPEED = 1.2
 SYLLABLES_PER_WORD = 1.45     # for the "about N words" hint only
 NEAR_LIMIT = 1.5              # seconds: warn when this close to a limit
@@ -96,13 +99,58 @@ def word_syllables(word: str) -> int:
     return max(n, 1)
 
 
+def pause_counts(text: str) -> tuple[int, int, int]:
+    """(sentence ends, commas/semicolons/colons, ellipses/dashes) inside a spoken
+    line, the marks narrate.py pauses at. The mark that ends the line is left out."""
+    body = text.rstrip(" .!?,;:…—")
+    beats = len(re.findall(r"(?:\.\.\.|…|—)(?=\s)", body))
+    ends = len(re.findall(r"(?<!\.)[.!?](?!\.)(?=\s)", body))
+    clauses = len(re.findall(r"[,;:](?=\s)", body))
+    return ends, clauses, beats
+
+
 def scene_seconds(line: str, speed: float = narrate.DEFAULT_SPEED) -> tuple[float, int, int]:
     """(seconds, syllables, sentence ends) for one voiceover line."""
     text = narrate.spoken(line)
     syl = sum(word_syllables(w) for w in text.split())
-    ends = len(re.findall(r"[.!?]+(?=\s|$)", text))
-    secs = (syl * SECONDS_PER_SYLLABLE + ends * SECONDS_PER_SENTENCE) * REFERENCE_SPEED / speed
-    return secs, syl, ends
+    ends, clauses, beats = pause_counts(text)
+    secs = (syl * SECONDS_PER_SYLLABLE * REFERENCE_SPEED / speed
+            + ends * narrate.DEFAULT_SENTENCE_PAUSE
+            + clauses * narrate.DEFAULT_CLAUSE_PAUSE
+            + beats * narrate.DEFAULT_BEAT_PAUSE)
+    return secs, syl, ends + 1
+
+
+MAX_BEATS = 2            # ellipses / em-dashes per script
+MAX_WORDS_WITHOUT_PAUSE = 15  # spoken words in a row with no comma, dash or full stop
+FORMATTING_RE = re.compile(r"[\[\]{}()*#_<>|]|^\s*[-•]\s|\*\*")
+CONTRACTABLE_RE = re.compile(r"\b(it is|do not|does not|did not|we are|they are|that is|here is|"
+                             r"you are|is not|are not|was not|can not|cannot|will not|there is|what is)\b", re.I)
+
+
+def style_check(lines: list[str]) -> tuple[list[str], list[str]]:
+    """Spoken-word rules from .claude/agents/script-writer.md.
+
+    Returns (errors, warnings). Errors are things the voice would read out or
+    stumble on: brackets, stage directions, markdown. Warnings are style.
+    """
+    errors, warnings, beats = [], [], 0
+    for i, line in enumerate(lines, 1):
+        if FORMATTING_RE.search(line):
+            errors.append(f"scene {i}: visual formatting or a stage direction in the voiceover "
+                          f"(brackets, *, #, bullets); write only the spoken words")
+        beats += len(re.findall(r"\.\.\.|…|—|–|\s-\s", line))
+        for run in re.split(r"[,;:.!?…—–]|\s-\s", narrate.spoken(line)):
+            if len(run.split()) > MAX_WORDS_WITHOUT_PAUSE:
+                warnings.append(f"scene {i}: {len(run.split())} words without a pause; add a comma "
+                                f"where a speaker would breathe, or split the sentence")
+                break
+        m = CONTRACTABLE_RE.search(line)
+        if m:
+            warnings.append(f"scene {i}: \"{m.group(0)}\" reads stiff; use the contraction")
+    if beats > MAX_BEATS:
+        warnings.append(f"{beats} ellipses/dashes; use at most {MAX_BEATS} per script, for real dramatic beats")
+    return errors, warnings
 
 
 def estimate(script: dict, speed: float = narrate.DEFAULT_SPEED) -> dict:
@@ -117,8 +165,10 @@ def estimate(script: dict, speed: float = narrate.DEFAULT_SPEED) -> dict:
         total += narrate.DEFAULT_HOOK_PAUSE + narrate.DEFAULT_SCENE_PAUSE * (len(lines) - 2)
     total = round(total, 1)
     words = sum(s["words"] for s in scenes)
+    style_errors, style_warnings = style_check(lines)
     result = {"seconds": total, "words": words, "speed": speed, "scenes": scenes,
-              "min_seconds": MIN_SECONDS, "max_seconds": MAX_SECONDS, "ok": True, "message": ""}
+              "min_seconds": MIN_SECONDS, "max_seconds": MAX_SECONDS, "ok": True, "message": "",
+              "style_errors": style_errors, "style_warnings": style_warnings}
     per_word = SYLLABLES_PER_WORD * SECONDS_PER_SYLLABLE * REFERENCE_SPEED / speed
     if total > MAX_SECONDS:
         over = total - MAX_SECONDS
@@ -134,6 +184,10 @@ def estimate(script: dict, speed: float = narrate.DEFAULT_SPEED) -> dict:
         result["message"] = f"ok: about {total:.1f} s ({words} words)"
         if total > MAX_SECONDS - NEAR_LIMIT or total < MIN_SECONDS + NEAR_LIMIT:
             result["message"] += "; close to a limit, so check the narration length after narrate.py"
+    if style_errors:
+        length_msg = result["message"]
+        result["ok"] = False
+        result["message"] = "style: " + "; ".join(style_errors) + f" (length {length_msg})"
     return result
 
 
@@ -161,6 +215,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         for s in result["scenes"]:
             print(f"scene {s['scene']}: {s['seconds']:.1f} s ({s['words']} words)")
+        for w in result["style_warnings"]:
+            print(f"style warning: {w}")
         print(("" if result["ok"] else "REJECTED, ") + result["message"])
     return 0 if result["ok"] else 1
 

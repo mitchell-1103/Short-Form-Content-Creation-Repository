@@ -1,9 +1,9 @@
 {
   "id": "example-ttwo",
-  "note": "Voice sample only. Lines rebuilt from the on-screen text of the 2026-12-14 test video (job-0001); numbers are the ones that run pulled from Yahoo Finance. Not a publishable script.",
+  "note": "Voice sample only. Lines rebuilt from the on-screen text of the 2026-12-14 test video (job-0001), rewritten 2026-12-15 in the spoken-word style (contractions, commas where a speaker breathes, one dash and one ellipsis for beats). Numbers are the ones that run pulled from Yahoo Finance. Not a publishable script.",
   "scenes": [
     {
-      "voiceover": "GTA 6 just won Game of the Year. So why did Take-Two stock fall 9.4%?",
+      "voiceover": "GTA 6 just won Game of the Year. So why'd Take-Two fall 9.4%?",
       "on_screen_text": "GTA 6 WON GAME OF THE YEAR / -9.4%",
       "visual": "stat card",
       "source": "Yahoo Finance, close Dec 14, 2026"
@@ -15,31 +15,31 @@
       "source": "Yahoo Finance daily closes"
     },
     {
-      "voiceover": "The company expects up to $3.5 billion in net bookings, basically player spending, for the GTA 6 quarter.",
+      "voiceover": "Now, it expects up to $3.5 billion in net bookings, basically player spending, for the GTA 6 quarter.",
       "on_screen_text": "Up to $3.5B",
       "visual": "headline card",
       "source": "Yahoo Finance, Dec 11, 2026"
     },
     {
-      "voiceover": "Here's the wild part. On launch day, Nov 19, it closed at $208.65. So it's almost exactly back there.",
+      "voiceover": "The wild part? On launch day, Nov 19, it closed at $208.65. Almost the same.",
       "on_screen_text": "BACK TO LAUNCH DAY",
       "visual": "stat card",
       "source": "Yahoo Finance daily closes"
     },
     {
-      "voiceover": "Why the drop? One article blames OpenAI's new video model. That's not confirmed.",
+      "voiceover": "Why the drop? One article blames OpenAI's new video model — that's not confirmed.",
       "on_screen_text": "WHY? NOT CONFIRMED",
       "visual": "headline card",
       "source": "Yahoo Finance, Dec 14, 2026"
     },
     {
-      "voiceover": "And it's the second big drop in a week, after a 6.12% fall on December 10.",
+      "voiceover": "Look, it's the second big drop in a week, after a 6.12% fall on December 10.",
       "on_screen_text": "TWO BIG DROPS IN UNDER A WEEK",
       "visual": "comparison split",
       "source": "Yahoo Finance daily closes"
     },
     {
-      "voiceover": "The biggest game of the year, and the stock is back where it started, even though",
+      "voiceover": "Biggest game of the year, and the stock's back where it started... even though",
       "on_screen_text": "",
       "visual": "price chart",
       "source": "Yahoo Finance daily closes"

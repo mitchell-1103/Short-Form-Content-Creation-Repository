@@ -21,7 +21,8 @@
     ],
     "loop": "The payoff's last words run straight into the hook's first words (the last line stops mid-thought), and the last frame matches the first frame's layout.",
     "scaling": "Beat times are for target_s. If narration runs longer or shorter, scale every beat by the same factor; stay within min_s..max_s and keep every visual under 3 s by adding visual_changes_inside (zoom step, highlight, number pop, new chart annotation).",
-    "consistency": "Same format = same beat order, same voice and on-screen templates. Before writing, read the most recent scripts/<id>.json with the same format and keep its rhythm and phrasing pattern (never copy its facts)."
+    "consistency": "Same format = same beat order, same voice and on-screen templates. Before writing, read the most recent scripts/<id>.json with the same format and keep its rhythm and phrasing pattern (never copy its facts).",
+    "spoken_style": "Voiceover lines follow the spoken-word rules in .claude/agents/script-writer.md: commas where a speaker breathes, at most two ellipses or em-dashes per script for beats, short fragments mixed with medium sentences, contractions and everyday words, no visual formatting. narrate.py pauses at that punctuation. Tone is the format's 'tone' (casual or professional), always natural and slightly exciting."
   },
   "layouts": {
     "note": "Pixel boxes [x0, y0, x1, y1] on 1080x1920, all inside the brand.json safe zone (x 54-950, y 154-1536). Each element type has exactly one box and boxes never overlap, so text can never be covered. Background (full-frame clip or color) is the only thing allowed outside the boxes, and it never carries text.",
@@ -294,6 +295,8 @@
         }
       ],
       "script_pattern": "Number first, then who, then the chart, then why, then scale, then a payoff whose last words lead back into the hook line.",
+      "tone": "casual",
+      "tone_note": "Punchy and quick, like breaking news to a friend: short fragments, one beat before the reveal.",
       "music_mood": "tense, low pulse, 90-110 BPM, hit on frame 1",
       "evidence": [
         "yt-seed",
@@ -412,6 +415,8 @@
         }
       ],
       "script_pattern": "Ask the question, answer it in one clear reason, back it with one number, show the reaction, restate the answer and loop back to the question.",
+      "tone": "casual",
+      "tone_note": "Curious and conversational: ask it like you really want to know, answer it plainly.",
       "music_mood": "curious, light pulse, 100-115 BPM",
       "evidence": [
         "yt-seed",
@@ -530,6 +535,8 @@
         }
       ],
       "script_pattern": "State the good news and the opposite move in one breath, give the price, prove the good news, reveal the twist, show it side by side, resolve and loop.",
+      "tone": "casual",
+      "tone_note": "Surprised and a little playful about the twist, then clear about the facts.",
       "music_mood": "playful-tense, plucky, 100-120 BPM",
       "evidence": [
         "yt-seed",
@@ -646,6 +653,8 @@
         }
       ],
       "script_pattern": "Lead with the hype name viewers already care about, connect it to the company in one line, size the hype, show the exact move, be honest about what is confirmed, loop back to the hype name.",
+      "tone": "casual",
+      "tone_note": "Excited about the hype, careful about what's confirmed: let the energy come from the hype name, not from claims.",
       "music_mood": "energetic, 115-130 BPM, matches the hype subject's mood without copying its music",
       "evidence": [
         "yt-seed",
@@ -762,6 +771,8 @@
         }
       ],
       "script_pattern": "Two numbers, one day; who they are; A's reason; B's reason; the gap; the takeaway loops into the two numbers.",
+      "tone": "casual",
+      "tone_note": "Fast back-and-forth: two short, matched halves, a beat between them.",
       "music_mood": "driving, two-part feel, 105-120 BPM",
       "evidence": [
         "yt-seed",
@@ -880,6 +891,8 @@
         }
       ],
       "script_pattern": "State the round trip, why the start date matters, walk 2-3 dated checkpoints with exact closes, put then and now side by side, loop back.",
+      "tone": "professional",
+      "tone_note": "Calm storyteller walking a timeline: medium sentences, dated checkpoints, a beat before 'back where it started'.",
       "music_mood": "reflective build, 85-100 BPM, rise into the peak beat",
       "evidence": [
         "yt-seed",
@@ -998,6 +1011,8 @@
         }
       ],
       "script_pattern": "Name the word and the cost, show the price, define it in plain words, what happened, expected vs actual, loop back to 'one word'.",
+      "tone": "professional",
+      "tone_note": "Friendly teacher: define the word in plain language, short sentences, no jargon left unexplained.",
       "music_mood": "clean, minimal, 95-110 BPM",
       "evidence": [
         "yt-seed",

@@ -49,8 +49,12 @@ MODEL_FILES = {
 
 DEFAULT_VOICE = "am_fenrir"  # male voice Mitch picked (2026-12-14)
 DEFAULT_SPEED = 1.2          # Shorts pacing: a little faster than audiobook speed
-DEFAULT_SENTENCE_PAUSE = 0.12  # Kokoro's own default (0.25 s) sounds slow on Shorts
-DEFAULT_CLAUSE_PAUSE = 0.05
+# Human pauses at punctuation (seconds of silence after the mark, at any speed).
+# The voice model barely stops at a comma (about 0.03 s) and runs straight
+# through a dash, so add_pauses() puts these in after synthesis.
+DEFAULT_SENTENCE_PAUSE = 0.24  # . ! ?  a breath between sentences
+DEFAULT_CLAUSE_PAUSE = 0.14    # , ; :  a quick breath or shift of thought
+DEFAULT_BEAT_PAUSE = 0.38      # ... … —  a dramatic beat or mid-thought pivot
 DEFAULT_SCENE_PAUSE = 0.18   # seconds of silence between scenes
 DEFAULT_HOOK_PAUSE = 0.30    # a beat after the hook lands
 MIN_SECONDS, MAX_SECONDS = 25.0, 45.0
@@ -145,7 +149,13 @@ def spoken(text: str) -> str:
     t = re.sub(rf"\b({FULL_MONTHS})\s+(\d{{1,2}})\b(?!st|nd|rd|th)",
                lambda m: f"{m.group(1)} {ordinal(int(m.group(2)))}", t)
     t = t.replace("&", " and ")
-    t = re.sub(r"\s*(—|–| - )\s*", ", ", t)  # dashes read better as a short pause
+    # Dashes and ellipses are dramatic beats: keep them (add_pauses gives them a
+    # longer pause than a comma) and attach them to the word before, so each
+    # spoken word stays one caption token. A dash with no word before is dropped.
+    t = re.sub(r"(\S)\s*(?:—|–|\s-\s|(?<=\s)--\s)\s*", r"\1— ", t)
+    t = re.sub(r"(?:^|\s)[—–]+(?=\s|$)", " ", t)
+    t = re.sub(r"(\S)\s+(\.\.\.|…)", r"\1\2", t)
+    t = re.sub(r"(?:^|(?<=\s))(\.\.\.|…)(?=\s|$)", " ", t)
     return " ".join(t.split())
 
 
@@ -243,6 +253,138 @@ def timed_word_times(words: list[str], word_phonemes: list[str], timings, offset
 
 
 # ---------------------------------------------------------------------------
+# Human pauses at punctuation
+# ---------------------------------------------------------------------------
+
+SENTENCE_MARKS = set(".!?")
+CLAUSE_MARKS = set(",;:")
+BEAT_MARKS = set("…—")
+_FRAME = 0.01        # seconds per loudness frame
+_QUIET_DB = -40      # a frame this far below the loudest frame is silence
+_BEFORE = 0.12       # look this far before a mark for the gap after its word,
+_BEFORE_WORD_END = 0.01  # but no earlier than this before the word's last phoneme ends
+_AFTER = 0.06        # and this far after it (never into the next word)
+_FADE = 0.006        # fade around a pause cut into sound, so it never clicks
+
+
+def pause_marks(timings) -> list[tuple[int, str]]:
+    """(index of the mark's last timing, kind) for every pause mark in a line.
+
+    kind is "sentence", "clause" or "beat". Three full stops in a row ("...")
+    are one beat. A mark at the very end of the line gets no pause here: the
+    gap between scenes follows it.
+    """
+    marks, i, n = [], 0, len(timings)
+    while i < n:
+        ph = timings[i].phoneme
+        if ph == ".":
+            j = i
+            while j + 1 < n and timings[j + 1].phoneme == ".":
+                j += 1
+            marks.append((j, "beat" if j > i else "sentence"))
+            i = j + 1
+            continue
+        if ph in SENTENCE_MARKS:
+            marks.append((i, "sentence"))
+        elif ph in CLAUSE_MARKS:
+            marks.append((i, "clause"))
+        elif ph in BEAT_MARKS:
+            marks.append((i, "beat"))
+        i += 1
+    last_sound = max((k for k, t in enumerate(timings) if t.phoneme.strip() and t.phoneme not in SKIP),
+                     default=-1)
+    return [(k, kind) for k, kind in marks if k < last_sound]
+
+
+def add_pauses(audio, timings, settings: "Settings", sr: int = SAMPLE_RATE):
+    """Make every comma, full stop, dash and ellipsis pause like a person would.
+
+    Where the model already left a gap at the mark, it is topped up to the
+    wanted length (never shortened). Where it ran straight through (it always
+    does at a dash), silence is cut in at the quietest point between the word
+    and the mark, with a tiny fade. Every later phoneme timing moves along, so
+    word timings for captions stay exact. Returns (audio, timings).
+    """
+    import numpy as np
+    want = {"sentence": settings.sentence_pause, "clause": settings.clause_pause,
+            "beat": settings.beat_pause}
+    if not timings or len(audio) == 0:
+        return audio, list(timings)
+    frame = max(1, int(_FRAME * sr))
+    usable = len(audio) // frame * frame
+    if usable == 0:
+        return audio, list(timings)
+    loud = np.sqrt((np.asarray(audio[:usable], dtype=np.float64).reshape(-1, frame) ** 2).mean(1))
+    quiet = loud <= float(loud.max()) * 10 ** (_QUIET_DB / 20)
+    nf = len(quiet)
+
+    # sample index where silence goes, and how much, for each mark
+    cuts: list[tuple[int, float, int, bool]] = []  # (sample, seconds, after timing k, in sound)
+    floor = 0
+    for k, kind in pause_marks(timings):
+        target = want[kind]
+        if target <= 0:
+            continue
+        mark = timings[k]
+        nxt = next((t.start for t in timings[k + 1:] if t.phoneme.strip() and t.phoneme not in SKIP), None)
+        # never inside the word before the mark (a stop consonant's closure is
+        # quiet too, and a pause there splits the word): start at its last phoneme's end
+        prev = next((t for t in reversed(timings[:k]) if t.phoneme.strip() and t.phoneme not in SKIP), None)
+        lo_t = max(prev.end - _BEFORE_WORD_END, mark.start - _BEFORE) if prev else mark.start - _BEFORE
+        lo = max(int(round(lo_t / _FRAME)), floor)
+        hi = int((mark.end + _AFTER) / _FRAME)
+        if nxt is not None:
+            hi = min(hi, max(int(nxt / _FRAME), lo))
+        hi = min(hi, nf - 1)
+        if lo > hi:
+            continue
+        window = range(lo, hi + 1)
+        quiet_frames = [f for f in window if quiet[f]]
+        if quiet_frames:
+            # the gap the model left: the quiet run nearest the mark's end
+            at = min(quiet_frames, key=lambda f: abs(f - mark.end / _FRAME))
+            s = at
+            while s > floor and quiet[s - 1]:
+                s -= 1
+            e = at
+            while e + 1 < nf and quiet[e + 1]:
+                e += 1
+            missing = target - (e - s + 1) * _FRAME
+            if missing <= 0.005:
+                floor = e + 1
+                continue
+            cuts.append((((s + e + 1) // 2) * frame, missing, k, False))
+            floor = e + 1
+        else:
+            at = min(window, key=lambda f: loud[f])
+            cuts.append((at * frame, target, k, True))
+            floor = at + 1
+    if not cuts:
+        return audio, list(timings)
+
+    audio = np.asarray(audio, dtype=np.float32).copy()
+    fade_n = max(1, int(_FADE * sr))
+    parts, prev = [], 0
+    for sample, secs, _, in_sound in cuts:
+        if in_sound:
+            a = max(sample - fade_n, prev)
+            audio[a:sample] *= np.linspace(1.0, 0.0, sample - a, dtype=np.float32)
+            b = min(sample + fade_n, len(audio))
+            audio[sample:b] *= np.linspace(0.0, 1.0, b - sample, dtype=np.float32)
+        parts += [audio[prev:sample], np.zeros(int(round(secs * sr)), dtype=np.float32)]
+        prev = sample
+    parts.append(audio[prev:])
+
+    moved, shift, ci = [], 0.0, 0
+    for k, t in enumerate(timings):
+        moved.append(type(t)(t.phoneme, t.start + shift, t.end + shift))
+        while ci < len(cuts) and cuts[ci][2] == k:
+            shift += round(cuts[ci][1] * sr) / sr
+            ci += 1
+    return np.concatenate(parts), moved
+
+
+# ---------------------------------------------------------------------------
 # Synthesis
 # ---------------------------------------------------------------------------
 
@@ -254,6 +396,7 @@ class Settings:
     hook_pause: float = DEFAULT_HOOK_PAUSE
     sentence_pause: float = DEFAULT_SENTENCE_PAUSE
     clause_pause: float = DEFAULT_CLAUSE_PAUSE
+    beat_pause: float = DEFAULT_BEAT_PAUSE
     lang: str = "en-us"
     extras: dict = field(default_factory=dict)
 
@@ -326,10 +469,13 @@ def synthesize(lines: list[str], settings: Settings, model_path: Path, voices_pa
     out = []
     for line in lines:
         text = spoken(line)
+        # the model's own pause handling is off: add_pauses() does it per mark
         audio, sr, timings = kokoro.create_timed(
             text, voice=settings.voice, speed=settings.speed, lang=settings.lang,
-            sentence_pause=settings.sentence_pause, clause_pause=settings.clause_pause)
+            sentence_pause=0.0, clause_pause=0.0)
         assert sr == SAMPLE_RATE
+        if timings:
+            audio, timings = add_pauses(audio, timings, settings)
         words = WORD_RE.findall(text)
         word_phonemes = [kokoro.tokenizer.phonemize(w, settings.lang) for w in words]
         out.append((audio, words, word_phonemes, timings))
@@ -384,6 +530,8 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         "sample_rate": SAMPLE_RATE,
         "voice": settings.voice,
         "speed": settings.speed,
+        "pauses": {"sentence": settings.sentence_pause, "clause": settings.clause_pause,
+                   "beat": settings.beat_pause},
         "word_timing": method,
         "scenes": scenes,
         "files": {"wav": str(wav), "mp3": str(out_dir / "narration.mp3") if mp3_ok else None},
@@ -408,7 +556,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--scene-pause", type=float, default=DEFAULT_SCENE_PAUSE)
     p.add_argument("--hook-pause", type=float, default=DEFAULT_HOOK_PAUSE)
     p.add_argument("--sentence-pause", type=float, default=DEFAULT_SENTENCE_PAUSE)
-    p.add_argument("--clause-pause", type=float, default=DEFAULT_CLAUSE_PAUSE)
+    p.add_argument("--clause-pause", type=float, default=DEFAULT_CLAUSE_PAUSE,
+                   help="pause at a comma, semicolon or colon")
+    p.add_argument("--beat-pause", type=float, default=DEFAULT_BEAT_PAUSE,
+                   help="pause at an ellipsis or em-dash (dramatic beat)")
     p.add_argument("--download-models", action="store_true",
                    help="fetch the Kokoro model files into models/kokoro/ if missing")
     a = p.parse_args(argv)
@@ -425,7 +576,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {script_path} not found", file=sys.stderr)
         return 1
     settings = Settings(voice=a.voice, speed=a.speed, scene_pause=a.scene_pause, hook_pause=a.hook_pause,
-                        sentence_pause=a.sentence_pause, clause_pause=a.clause_pause)
+                        sentence_pause=a.sentence_pause, clause_pause=a.clause_pause,
+                        beat_pause=a.beat_pause)
     result = narrate(script_path, out_dir, settings, a.download_models)
     print(f"{result['files']['wav']}: {result['duration']:.1f} s, voice {result['voice']}, "
           f"word timing {result['word_timing']}")

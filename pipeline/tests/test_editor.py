@@ -33,7 +33,7 @@ def test_written_tokens_fall_back_to_spoken_words():
 
 
 @pytest.mark.parametrize("raw, shown", [
-    ("today,", "today"), ("9.4%.", "9.4%"), ("$210.15.", "$210.15"), ("why?", "why?"), ("10th.", "10th"),
+    ("today,", "today"), ("9.4%.", "9.4%"), ("model —", "model"), ("fell—", "fell"), ("So…", "So"), ("$210.15.", "$210.15"), ("why?", "why?"), ("10th.", "10th"),
 ])
 def test_display(raw, shown):
     assert ed.display(raw) == shown

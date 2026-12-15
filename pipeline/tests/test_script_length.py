@@ -19,9 +19,10 @@ def test_number_syllables(token, syl):
 
 
 def test_example_matches_measured_narration():
-    # pipeline/examples/script.json was narrated with am_fenrir at speed 1.2 in 44.8 s.
+    # pipeline/examples/script.json (spoken-word version, 2026-12-15) was narrated with
+    # am_fenrir at speed 1.2, with human pauses at punctuation, in 44.1 s.
     est = sl.estimate(json.loads(EXAMPLE.read_text()))
-    assert est["seconds"] == pytest.approx(44.8, abs=1.0)
+    assert est["seconds"] == pytest.approx(44.1, abs=1.0)
     assert est["ok"]
 
 
@@ -53,3 +54,28 @@ def test_slower_voice_takes_longer():
 
 def test_missing_file_exits_2(tmp_path):
     assert sl.main([str(tmp_path / "nope.json")]) == 2
+
+
+def test_pauses_add_time():
+    plain = sl.scene_seconds("Take-Two fell today and nobody knows why yet")[0]
+    commas = sl.scene_seconds("Take-Two fell today, and nobody knows why, yet")[0]
+    beat = sl.scene_seconds("Take-Two fell today... and nobody knows why yet")[0]
+    assert commas - plain == pytest.approx(2 * 0.14, abs=0.01)
+    assert beat - plain == pytest.approx(0.38, abs=0.01)
+    # the mark that ends a line adds nothing: the scene pause follows it
+    assert sl.scene_seconds("It fell.")[0] == pytest.approx(sl.scene_seconds("It fell")[0])
+
+
+def test_style_errors_reject_and_warnings_print(tmp_path, capsys):
+    script = json.loads(EXAMPLE.read_text())
+    assert sl.estimate(script)["style_errors"] == []
+    script["scenes"][2]["voiceover"] = "[excited] " + script["scenes"][2]["voiceover"]
+    est = sl.estimate(script)
+    assert not est["ok"] and est["message"].startswith("style:")
+    errs, warns = sl.style_check([
+        "It is a big day because the company reported revenue that beat every single estimate analysts made",
+        "Wait... what... really — yes."])
+    assert errs == []
+    assert any("without a pause" in w for w in warns)
+    assert any("contraction" in w for w in warns)
+    assert any("ellipses/dashes" in w for w in warns)
