@@ -1,0 +1,81 @@
+{
+  "company": "Nvidia",
+  "ticker": "NVDA",
+  "move_percent": -3.56,
+  "price": 119.22,
+  "five_day_percent": -8.19,
+  "as_of_et": "2026-12-15T16:00:00-05:00",
+  "cause": "Reuters reportedly said Nvidia halted shipments of China-compliant AI chips (relayed by Yahoo); not confirmed by Nvidia in the feed. Yahoo also says the stock hit its lowest level since May 2025.",
+  "cause_confirmed": false,
+  "sources": [
+    {
+      "headline": "Nvidia Stocks Fall 2.69% After Reuters Reports Halt to China-Compliant AI Chip Shipments",
+      "outlet": "Yahoo (via Finnhub)"
+    },
+    {
+      "headline": "Nvidia stock hits lowest level since May 2025",
+      "outlet": "Yahoo (via Finnhub)"
+    },
+    {
+      "headline": "Stock Market Today: Dow Wipes Out 2026 Gains As Nvidia Shares Drop On More China Chip News",
+      "outlet": "Yahoo (via Finnhub)"
+    }
+  ],
+  "hook_idea": "The world's biggest AI chip maker just hit its lowest price since May 2025.",
+  "visual_idea": "Nvidia 10-day line sliding to 119.22 with a 'Reported, unconfirmed' tag on the China-shipments headline card.",
+  "story_type": "unexplained_move",
+  "scores": {
+    "hook": 22,
+    "recency": 20,
+    "curiosity": 13,
+    "audience": 9,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 2,
+    "followup": 5
+  },
+  "total_score": 89,
+  "score_reasons": {
+    "hook": "Record-low framing plus a brand every viewer knows; exact 3.56% drop from the feed.",
+    "recency": "Today's close and the lead story in the Dec 15 market wraps.",
+    "curiosity": "Why does a company that powers AI keep sliding?",
+    "audience": "Nvidia is known to gamers and AI users.",
+    "visual": "Clear falling chart, 5-day -8.19%.",
+    "freshness": "No earlier Nvidia video.",
+    "competition": "Heavily covered, our angle is a plain 'what the report says vs what is confirmed'.",
+    "followup": "Sequel when Nvidia comments or the report is confirmed or denied."
+  },
+  "risks": "Cause is a single reported claim: label UNCONFIRMED on screen, never as fact. Intraday percent in headlines (2.69%) differs from the feed close (-3.56%): use the feed only. Do not imply what viewers should do with the stock.",
+  "returning_viewer_angle": "Series 'Nvidia watch': follow up when the shipment report is confirmed or denied.",
+  "search_keyword": "why is nvidia stock falling",
+  "format_id": "F02-why-did-it-move",
+  "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+  },
+  "alternatives": [
+    {
+      "format_id": "F09-what-if-you-held",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F01-shock-number",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F08-myth-buster",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "job": "job-0002",
+  "research_date": "2026-12-15",
+  "picked_from": "data/research/2026-12-15/candidates.json"
+}

@@ -1,14 +1,19 @@
 {
   "id": "job-0002",
-  "topic": "Research 2026-12-15",
-  "stage": "research",
-  "status": "awaiting",
+  "topic": "Nvidia (NVDA) -3.56%",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
-    "research_date": "2026-12-15"
+    "research_date": "2026-12-15",
+    "candidates_file": "data/research/2026-12-15/candidates.json",
+    "picked_rank": 1,
+    "ticker": "NVDA",
+    "move_percent": -3.56
   },
   "outputs": {
     "candidates": "data/research/2026-12-15/candidates.json",
-    "github_issue": 59
+    "github_issue": 59,
+    "topic": "data/job-0002/topic.json"
   },
   "logs": [
     {
@@ -31,9 +36,23 @@
       "time": "2026-12-15T23:49:29Z",
       "level": "info",
       "message": "Pick requested on GitHub issue #59"
+    },
+    {
+      "time": "2026-12-15T23:53:36Z",
+      "level": "info",
+      "message": "Picked #1 NVDA by @mitchell-1103 on GitHub issue #59"
+    },
+    {
+      "time": "2026-12-15T23:53:36Z",
+      "level": "info",
+      "message": "Script stage queued"
     }
   ],
   "checks": [],
   "created_at": "2026-12-15T23:47:52Z",
-  "updated_at": "2026-12-15T23:49:29Z"
+  "updated_at": "2026-12-15T23:53:36Z",
+  "timestamps": {
+    "research_done": "2026-12-15T23:53:36Z",
+    "script_queued": "2026-12-15T23:53:36Z"
+  }
 }
