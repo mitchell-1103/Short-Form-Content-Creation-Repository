@@ -1,0 +1,52 @@
+# The status lights page (dashboard/status/index.html), rebuilt with fresh direct checks.
+#   every 10 minutes (GitHub's timer can be late; the page marks the snapshot STALE after 45 min and
+#   also checks live from your browser), after every Daily Shorts run, and by hand.
+# One-time setup: repo Settings > Pages > Source: "GitHub Actions". Then open
+#   https://mitchell-1103.github.io/Short-Form-Content-Creation-Repository/
+# Read-only: it never changes a job or a video. The page is public, so it shows only job ids, topics,
+# states and public links. Approving still happens on the GitHub issue.
+name: Status lights
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Daily Shorts"]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency: { group: status-pages, cancel-in-progress: true }
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with: { full: "false" }
+      - name: Secrets (prints only set / not set)
+        run: tools/write_secrets.sh
+        env:
+          YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+      - run: tools/state.sh restore
+      - name: Run the checks
+        run: |
+          mkdir -p _site
+          cp dashboard/status/index.html _site/index.html
+          python pipeline/status_check.py --out _site/status.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: deploy
+        uses: actions/deploy-pages@v4

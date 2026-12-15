@@ -695,6 +695,7 @@ def publish_job(root: Path, job_id: str, youtube=None, dry_run: bool = False, sa
     if when:
         outputs["youtube_publish_at"] = when
     outputs["youtube_preview"] = False
+    outputs["youtube_uploaded_at"] = outputs.get("youtube_uploaded_at") or jobrecord.now()
     try:
         script = jobrecord.read_json(root / "scripts" / f"{job_id}.json")
         outputs["packaging"] = packaging_record(script, body)
@@ -747,7 +748,7 @@ def preview_job(root: Path, job_id: str, youtube=None, say=print, again: bool = 
     out = job.setdefault("outputs", {})
     out.update({"youtube_video_id": video_id, "youtube_url": f"https://www.youtube.com/shorts/{video_id}",
                 "youtube_studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
-                "youtube_privacy": "private", "youtube_preview": True, "youtube_cover_set": False,
+                "youtube_privacy": "private", "youtube_preview": True, "youtube_uploaded_at": jobrecord.now(), "youtube_cover_set": False,
                 "youtube_channel_id": channel.get("id"), "youtube_channel": channel.get("handle")})
     jobrecord.log(job, f"Preview uploaded private as {video_id} to {channel.get('handle') or channel.get('title')} "
                        "(not public; Approve adds the publish time)")
