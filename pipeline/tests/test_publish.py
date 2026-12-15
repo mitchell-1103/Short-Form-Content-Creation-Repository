@@ -442,3 +442,18 @@ def test_whoami_prints_the_channel(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(publish, "youtube_client", lambda cfg: wrong_channel_yt([]))
     assert publish.main(["--whoami", "--root", str(tmp_path)]) == 1
     assert "WRONG CHANNEL" in capsys.readouterr().err
+
+
+def test_description_never_lists_definition_sources(tmp_path):
+    setup_job(tmp_path, script={
+        "title": "t", "description": "d", "hashtags": ["#shorts"],
+        "scenes": [{"source": "Yahoo Finance daily closes, Dec 14, 2026"},
+                   {"source": "Plain-language definition"}, {"source": "General knowledge"}]})
+    d = publish.build_metadata(tmp_path, "job-0001", publish.settings(tmp_path))["snippet"]["description"]
+    assert "Yahoo Finance daily closes" in d
+    assert "definition" not in d.lower() and "general knowledge" not in d.lower()
+
+
+def test_not_a_source_matches_the_editor():
+    import editor
+    assert publish.NOT_A_SOURCE.pattern == editor.NOT_A_SOURCE.pattern

@@ -284,10 +284,17 @@ def check_metadata(script: dict, rules: dict, demo: bool = False) -> tuple[list,
     return errors, warnings
 
 
+# A script "source" that is only a definition is never shown (Mitch, 2026-12-15): same pattern as
+# editor.NOT_A_SOURCE (a test keeps them equal).
+NOT_A_SOURCE = re.compile(r"plain[- ]?(language|english|words)|definition|general knowledge|our own|explainer", re.I)
+
+
 def scene_sources(script: dict) -> list[str]:
     out, seen = [], set()
     for sc in script.get("scenes") or []:
         src = _clean((sc or {}).get("source") or "") if isinstance(sc, dict) else ""
+        if src and NOT_A_SOURCE.search(src):
+            continue
         if src and src.lower() not in seen:
             seen.add(src.lower())
             out.append(src)
