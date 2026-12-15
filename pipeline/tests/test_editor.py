@@ -645,3 +645,25 @@ def test_caption_check_compare():
     r = cc.compare(exp, heard, tolerance=0.35)
     assert r["matched"] == 3 and r["not_heard"] == []
     assert len(r["off_by_more_than_tolerance"]) == 2 and cc.verdict(r)
+
+
+# --- collage photos and the continuous camera ----------------------------------
+
+def test_collage_sprite_fits_budget_and_has_alpha():
+    from PIL import Image
+    im = Image.new("RGB", (500, 300), (200, 80, 80))
+    sp = ed.collage_sprite(im, "#ffd84d", 1, 420, 300)
+    assert sp.mode == "RGBA" and sp.width <= 420 and sp.height <= 300
+    assert sp.getchannel("A").getbbox() is not None
+
+
+def test_continuous_camera_matches_across_a_cut(tmp_path):
+    from PIL import Image
+    p = tmp_path / "a.jpg"
+    Image.new("RGB", (800, 1400), (90, 90, 160)).save(p)
+    cam = {"ken_burns_zoom": 1.1, "ken_burns_pan_px": 36, "punch_in_scale": 1.0, "punch_in_every_s": 0,
+           "punch_settle_s": 0.16, "continuous": True}
+    odd = ed.MediaSource(p, 270, 480, 30, 3.0, cam, None, direction=1)
+    even = ed.MediaSource(p, 270, 480, 30, 3.0, cam, None, direction=-1)
+    assert abs(odd.zoom_at(3.0) - even.zoom_at(0.0)) < 1e-6
+    assert odd.reverse is False and even.reverse is True
