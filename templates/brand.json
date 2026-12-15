@@ -6,9 +6,21 @@
     "down": "#ff7b7b",
     "highlight": "#ffd84d"
   },
-  "fonts": { "headline": "Montserrat", "body": "Inter" },
-  "frame": { "width": 1080, "height": 1920 },
-  "safe_zone": { "top_percent": 8, "bottom_percent": 20, "right_percent": 12, "left_percent": 5 },
+  "fonts": {
+    "headline": "Montserrat",
+    "body": "Inter"
+  },
+  "frame": {
+    "width": 1080,
+    "height": 1920
+  },
+  "safe_zone": {
+    "top_percent": 13,
+    "bottom_percent": 28,
+    "right_percent": 14,
+    "left_percent": 6,
+    "note": "Middle safe zone for YouTube Shorts, Instagram Reels and TikTok on 1080x1920 (Mitch, 2026-12-15, permanent). No platform publishes a zone for normal posts; the numbers are estimates from their ad templates: Meta ad guidance 14% top, 35% bottom, 6% sides; TikTok in-feed ad template about 240 px top, 660 px bottom, 120 px sides; Google vertical video ad template about 288 px top, 672 px bottom, 48 px left, 192 px right. Mitch chose a middle value: top 13% (250 px), bottom 28% (538 px), left 6% (65 px), right 14% (151 px). It clears YouTube and TikTok's usual overlays and most of Reels'. Re-check against the platforms' current specs from time to time."
+  },
   "composition": {
     "note": "Everything that lines up vertically (title, number, card text, chart, photo, headline cutout, captions) is centered on one vertical axis, shifted left of the true center by this share of the frame width, because viewers' thumbs and YouTube's like/comment/share buttons are on the right. Keep it between 2 and 4. The safe zone above is unchanged.",
     "center_shift_left_percent": 3,
@@ -17,7 +29,7 @@
   },
   "captions": {
     "position": "bottom_band",
-    "band_height_px": 190,
+    "band_height_px": 150,
     "note": "Captions have their own band at the bottom of the safe zone. Charts, cards, numbers and overlays end above it, so captions never cover them.",
     "max_words_on_screen": 3,
     "highlight_spoken_word": true

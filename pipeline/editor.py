@@ -71,8 +71,8 @@ class EditError(RuntimeError):
 
 DEFAULT_LAYOUT = {
     # Caption band: bottom of the safe zone, its own space. Nothing else enters it.
-    "caption_band_px": 190,
-    "caption_font_px": 68,
+    "caption_band_px": 150,
+    "caption_font_px": 60,
     "caption_min_font_px": 50,
     "caption_max_words": 3,
     # Gap kept clear between the content area and the caption band.
@@ -104,9 +104,10 @@ DEFAULT_LAYOUT = {
     "pop_s": 0.28,
     "stagger_s": 0.35,
     "lead_s": 0.08,          # visuals change this long before their words are spoken
+    "chart_header_scale": 0.72,   # chart header type size in format layouts (the safe zone leaves less height)
     "chart_first_fill": 0.92,  # first chart scene finishes its animation at this share
     "chart_replay_from": 0.55,  # later chart scenes replay the event from here
-    "chart_min_px": 320,       # the chart's line area must be at least this tall
+    "chart_min_px": 240,       # the chart's line area must be at least this tall
     "overlay_s": 3.0,
     # "end": the headline cutout joins for the scene's last overlay_s seconds, so it
     # shares the screen with the card that is already up (no swap of half-screens).
@@ -1484,6 +1485,8 @@ class Editor:
                         if spot:
                             spot.until = scene.overlay_window[0] + L["transition_s"]
                     if spot:
+                        if i == 0:
+                            spot.appear = 0.0  # the hook's card is there on frame 1
                         els = els + [spot]
                 return els
 
@@ -1685,7 +1688,7 @@ class Editor:
         sz["right_percent"] = 100 * (f.W - f.col[1]) / f.W
         try:
             self.chart = pc.ChartRenderer(series, chart_brand, demo=self.demo, story=story, event=event,
-                                            compact=bool(f.boxes))
+                                            compact=bool(f.boxes), header_scale=L.get('chart_header_scale', 1.0) if f.boxes else 1.0)
         except ValueError as e:
             raise EditError(f"the layout leaves no room for the chart under its header ({e})") from e
         self.chart_series = series

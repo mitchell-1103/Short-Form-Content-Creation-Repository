@@ -233,8 +233,8 @@ def test_render_end_to_end(tmp_path):
     from PIL import Image
     assets = tmp_path / "assets" / jid
     ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
-    ov.paste((15, 19, 40, 255), (0, 0, 1080, 600))      # full-width scrim, as article_shot.py makes
-    ov.paste((255, 255, 255, 255), (68, 160, 948, 520))   # centered on the 3 percent-left axis (x 508)
+    ov.paste((15, 19, 40, 255), (0, 0, 1080, 700))      # full-width scrim, as article_shot.py makes
+    ov.paste((255, 255, 255, 255), (92, 256, 924, 620))   # centered on the 3 percent-left axis (x 508)
     ov.save(assets / "article-test-overlay.png")
     Image.new("RGB", (64, 64)).save(assets / "article-test.png")
     (assets / "sources.json").write_text(json.dumps([
@@ -252,9 +252,9 @@ def test_render_end_to_end(tmp_path):
 
 
 def test_format_layout_boxes(tmp_path):
-    boxes = {"sample_label": [54, 158, 950, 218], "hook_text": [54, 230, 950, 450],
-             "main_visual": [54, 470, 950, 1290], "source_line": [54, 1296, 950, 1340],
-             "captions": [54, 1346, 950, 1536]}
+    boxes = {"sample_label": [65, 254, 928, 294], "hook_text": [65, 298, 928, 490],
+             "main_visual": [65, 498, 928, 1182], "source_line": [65, 1190, 928, 1228],
+             "captions": [65, 1232, 928, 1382]}
     fmt = tmp_path / "formats.json"
     fmt.write_text(json.dumps({"layouts": {"boxes": boxes},
                                "formats": [{"id": "F01", "name": "Shock number", "length": {"min_s": 20, "max_s": 45},
@@ -263,7 +263,7 @@ def test_format_layout_boxes(tmp_path):
     e = editor_for(tmp_path, jid, formats_path=fmt, format_id="F01")
     e.plan()
     e.check()
-    assert e.frame.band == (1346, 1536)
+    assert e.frame.band == (1232, 1382)
     for sc in e.scenes:
         for el in sc.elements:
             b = el.max_box()
@@ -279,8 +279,8 @@ def test_format_layout_boxes(tmp_path):
 
 
 def test_format_boxes_that_squash_the_chart_fail(tmp_path):
-    boxes = {"hook_text": [54, 230, 950, 450], "main_visual": [54, 470, 950, 760],
-             "source_line": [54, 1300, 950, 1400], "captions": [54, 1040, 950, 1270]}
+    boxes = {"hook_text": [65, 298, 928, 490], "main_visual": [65, 498, 928, 760],
+             "source_line": [65, 1300, 928, 1370], "captions": [65, 1040, 928, 1270]}
     fmt = tmp_path / "formats.json"
     fmt.write_text(json.dumps({"layouts": {"boxes": boxes}, "formats": [{"id": "F09"}]}))
     jid = make_job(tmp_path)
@@ -419,9 +419,9 @@ def test_spoken_price_counts_as_traced():
 
 def test_photo_credit_shares_the_one_line_source_box(tmp_path):
     from PIL import Image
-    boxes = {"sample_label": [54, 158, 950, 218], "hook_text": [54, 230, 950, 450],
-             "main_visual": [54, 470, 950, 1280], "source_line": [54, 1296, 950, 1340],
-             "captions": [54, 1346, 950, 1536]}
+    boxes = {"sample_label": [65, 254, 928, 294], "hook_text": [65, 298, 928, 490],
+             "main_visual": [65, 498, 928, 1182], "source_line": [65, 1190, 928, 1228],
+             "captions": [65, 1232, 928, 1382]}
     fmt = tmp_path / "formats.json"
     fmt.write_text(json.dumps({"layouts": {"boxes": boxes},
                                "formats": [{"id": "F01", "name": "Shock number", "length": {"min_s": 20, "max_s": 45},
@@ -461,11 +461,11 @@ def test_card_photo_also_shows_sharp_in_the_empty_space(tmp_path):
     assert not any(el.name == "spotlight photo" for el in off.plan()[0].elements)
 
 
-def _overlay(assets, name="article-test", scrim_h=600):
+def _overlay(assets, name="article-test", scrim_h=700):
     from PIL import Image
     ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     ov.paste((15, 19, 40, 255), (0, 0, 1080, scrim_h))
-    ov.paste((255, 255, 255, 255), (68, 160, 948, scrim_h - 80))
+    ov.paste((255, 255, 255, 255), (92, 256, 924, scrim_h - 80))
     ov.save(assets / f"{name}-overlay.png")
     Image.new("RGB", (64, 64)).save(assets / f"{name}.png")
 
@@ -509,7 +509,7 @@ def test_photo_holds_the_cutout_spot_until_the_cutout_arrives(tmp_path):
     from PIL import Image
     jid = make_job(tmp_path)
     assets = tmp_path / "assets" / jid
-    _overlay(assets, scrim_h=820)  # tall cutout: no room for the photo under the card
+    _overlay(assets, scrim_h=860)  # tall cutout: no room for the photo under the card
     Image.new("RGB", (1200, 800), (90, 40, 40)).save(assets / "photo.jpg")
     (assets / "sources.json").write_text(json.dumps([
         {"file": f"assets/{jid}/article-test.png", "scene": 3, "type": "article screenshot"},
@@ -576,7 +576,7 @@ def test_off_axis_headline_cutout_fails_the_centering_check(tmp_path):
     jid = make_job(tmp_path)
     assets = tmp_path / "assets" / jid
     ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
-    ov.paste((255, 255, 255, 255), (60, 160, 760, 520))   # hugs the left edge
+    ov.paste((255, 255, 255, 255), (66, 256, 666, 620))   # hugs the left edge
     ov.save(assets / "article-test-overlay.png")
     Image.new("RGB", (64, 64)).save(assets / "article-test.png")
     (assets / "sources.json").write_text(json.dumps([

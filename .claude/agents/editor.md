@@ -53,7 +53,7 @@ It refuses an approved job. Read its [warn] lines and fix the script or assets w
 ## Centering and empty space (Mitch, 2026-12-15)
 - All cards, the chart, photos, the headline cutout and captions are centered on one axis, shifted left of true
   center by templates/brand.json composition.center_shift_left_percent (3; keep 2-4). pipeline/composition.py holds
-  the math; the centered column (x 66-950 at 3 percent) is inside the safe zone. Elements pop from their center.
+  the math; the centered column (x about 130-928 at 3 percent, inside the platform safe zone) is inside the safe zone. Elements pop from their center.
 - Empty space: a scene's tallest empty vertical band may not pass composition.max_empty_band_percent (20) of the
   content area. The editor grows card text (up to composition.max_text_scale, 1.5x, no overlaps, inside the safe
   zone) until it fits; what is still over becomes the warning "empty space (max empty band)" that tells the asset
@@ -73,3 +73,8 @@ Rules:
 - A visual change at least every 3 seconds. Slow zoom on any static image.
 - Transitions: the edit style's, the same throughout (hard cut + short flash in E01-E03).
 - Never pick music yourself: use the file the music step logged.
+
+## Platform safe zones and format layouts (Mitch, 2026-12-15, permanent)
+- templates/brand.json safe_zone (top 13, bottom 28, left 6, right 14 percent) is the middle of the YouTube Shorts, Instagram Reels and TikTok overlay areas. No text, number, credit or key picture may leave it; the render fails if one does. Do not widen it.
+- When a format is used, keep its layout boxes (templates/formats.json layouts.boxes) and beats faithfully. Centering, the empty-space limit and the safe zone fit inside the boxes. The chart header shrinks (layout chart_header_scale) before any box moves.
+- Never describe a format as proven or winning: all formats are "unvalidated" until our own YouTube Studio numbers say otherwise.

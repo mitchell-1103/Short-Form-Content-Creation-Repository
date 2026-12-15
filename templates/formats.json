@@ -26,52 +26,53 @@
     "media": "Most videos should show several real pictures. Each beat's \"media\" says what a licensed photo or clip from sources.json (logged with that scene and role) does there: \"main\" fills a stock-clip beat, \"backdrop\" sits dimmed and blurred behind a card, The asset finder looks for one per beat that has \"media\"; a beat without one falls back to the brand background.",
     "composition": "Everything stacked vertically is centered on one axis, shifted left of true center by templates/brand.json composition.center_shift_left_percent (3; keep 2-4) because the like/comment/share buttons are on the right; no vertical empty band over composition.max_empty_band_percent (20) of the content area: text grows first, then a themed visual fills it (role spotlight). The boxes below give each element's vertical place; the editor narrows their x range to the centered column.",
     "engagement": "Likes and watch-through are the top priority. Strong hook by 1 s, loopable ending, visual change at least every 3 s, and where natural ONE short opinion question in the payoff that flows into the hook (never about buying or selling, no begging for likes). UNVALIDATED: creator-guide advice only, no data for this channel; judge it with our YouTube Studio numbers (performance.videos).",
-    "edit_style": "\"edit_style\" names an entry in templates/edit-styles.json: captions, cut rate, zooms, transitions, sound hits and loop ending."
+    "edit_style": "\"edit_style\" names an entry in templates/edit-styles.json: captions, cut rate, zooms, transitions, sound hits and loop ending.",
+    "layout_fidelity": "A format's layout boxes, hook placement and beats are kept exactly by the editor (Mitch, 2026-12-15, permanent). Centering, the empty-space limit and the platform safe zone (brand.json safe_zone: YouTube Shorts + Reels + TikTok, middle value) work inside the boxes. All formats are 'unvalidated' today; none may be called proven until performance.videos holds this channel's own YouTube Studio numbers."
   },
   "layouts": {
-    "note": "Pixel boxes [x0, y0, x1, y1] on 1080x1920, all inside the brand.json safe zone (x 54-950, y 154-1536). Each element type has exactly one box and boxes never overlap, so text can never be covered. Background (full-frame clip or color) is the only thing allowed outside the boxes, and it never carries text.",
+    "note": "Pixel boxes [x0, y0, x1, y1] on 1080x1920, all inside the brand.json safe zone (x 65-886, y 288-1248: the union of the YouTube Shorts, Instagram Reels and TikTok overlays). Each element type has exactly one box and boxes never overlap, so text can never be covered. Background (full-frame clip or color) is the only thing allowed outside the boxes, and it never carries text.",
     "boxes": {
       "sample_label": [
-        54,
-        158,
-        950,
-        218
+        65,
+        254,
+        928,
+        294
       ],
       "hook_text": [
-        54,
-        230,
-        950,
-        450
+        65,
+        298,
+        928,
+        490
       ],
       "main_visual": [
-        54,
-        470,
-        950,
-        1280
+        65,
+        498,
+        928,
+        1182
       ],
       "split_left": [
-        54,
-        470,
-        492,
-        1280
+        65,
+        498,
+        487,
+        1182
       ],
       "split_right": [
-        512,
-        470,
-        950,
-        1280
+        507,
+        498,
+        928,
+        1182
       ],
       "source_line": [
-        54,
-        1296,
-        950,
-        1340
+        65,
+        1190,
+        928,
+        1228
       ],
       "captions": [
-        54,
-        1346,
-        950,
-        1536
+        65,
+        1232,
+        928,
+        1382
       ]
     },
     "kinds": {

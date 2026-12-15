@@ -30,7 +30,7 @@ def fonts():
 
 def test_safe_box_matches_brand():
     sb = pc.SafeBox.from_brand(BRAND)
-    assert (round(sb.left), round(sb.top), round(sb.right), round(sb.bottom)) == (54, 154, 950, 1536)
+    assert (round(sb.left), round(sb.top), round(sb.right), round(sb.bottom)) == (65, 250, 929, 1382)
 
 
 @pytest.mark.parametrize("series", [

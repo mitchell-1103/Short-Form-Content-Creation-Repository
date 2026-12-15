@@ -48,6 +48,7 @@ column axis (composition.center_shift_left_percent), so design images with their
 - Stat cards and headline cards: generate in brand style. Headlines show the source name.
 - If no suitable free photo or clip exists, make a stat card instead. Never fall back to an asset with an unclear license.
 - Keep all text and key numbers inside the safe zone from templates/brand.json.
+- That safe zone is the middle of the YouTube Shorts, Instagram Reels and TikTok overlay areas (top 13, bottom 28, left 6, right 14 percent; Mitch, 2026-12-15, permanent). Put the subject of every card, logo and photo you make in the middle, away from the top 13 percent, the bottom 28 percent and the right-hand button column.
 
 ## Free sources, in priority order
 Search in this order and stop at the first source that has a good fit. Every source below is free
