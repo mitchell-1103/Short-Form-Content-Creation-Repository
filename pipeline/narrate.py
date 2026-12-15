@@ -809,6 +809,37 @@ def build_track(clips: list, settings: Settings, sr: int = SAMPLE_RATE):
     return track.astype(np.float32), spans
 
 
+# Kokoro under-articulates the very first sound it says: with nothing before it,
+# the first consonant of a line comes out half there ("Take" loses its t burst,
+# "Shares" its sh, measured 2026-12-15: the first 40 ms are 2-3x quieter than
+# when something comes before). Mitch heard it as the start of every line being
+# cut off. So each line is spoken after a full stop, as if mid-speech, and the
+# audio before the line's first sound is cut away.
+LEAD_IN = ". "
+START_MARGIN = 0.015  # seconds kept before the first sound's timing, for its onset
+
+
+def clean_start(audio, timings, sr: int = SAMPLE_RATE):
+    """Cut the LEAD_IN off the front: keep from just before the first real
+    sound, with a short fade in, and move every timing back to match."""
+    import numpy as np
+    first = next((k for k, t in enumerate(timings) if t.phoneme.strip() and t.phoneme not in SKIP), None)
+    if first is None:
+        return audio, list(timings)
+    cut = max(0, int(round((timings[first].start - START_MARGIN) * sr)))
+    out = np.asarray(audio[cut:], dtype=np.float32).copy()
+    n = min(int(0.005 * sr), len(out))
+    if n:
+        out[:n] *= np.linspace(0.0, 1.0, n, dtype=np.float32)
+    # stress marks just before the first sound belong to it: keep them
+    keep = first
+    while keep > 0 and timings[keep - 1].phoneme in "ˈˌ":
+        keep -= 1
+    shift = cut / sr
+    moved = [type(t)(t.phoneme, max(0.0, t.start - shift), max(0.0, t.end - shift)) for t in timings[keep:]]
+    return out, moved
+
+
 def synthesize(lines: list[str], settings: Settings, model_path: Path, voices_path: Path,
                deliveries: list[str] | None = None):
     """Speak each line; return [(audio, spoken words, each word's phonemes, timings)]."""
@@ -822,11 +853,14 @@ def synthesize(lines: list[str], settings: Settings, model_path: Path, voices_pa
         text = spoken(line)
         excited = settings.excited and delivery == "excited"
         speed = settings.speed * (settings.excited_speed if excited else 1.0)
-        # the model's own pause handling is off: add_pauses() does it per mark
+        # the model's own pause handling is off: add_pauses() does it per mark.
+        # LEAD_IN in front, cut off again below: see clean_start()
+        phonemes = " ".join(kokoro.tokenizer.phonemize(text, settings.lang).split())
         audio, sr, timings = kokoro.create_timed(
-            text, voice=settings.voice, speed=speed, lang=settings.lang,
-            sentence_pause=0.0, clause_pause=0.0)
+            LEAD_IN + phonemes, voice=settings.voice, speed=speed, lang=settings.lang,
+            is_phonemes=True, sentence_pause=0.0, clause_pause=0.0)
         assert sr == SAMPLE_RATE
+        audio, timings = clean_start(audio, timings)
         words = WORD_RE.findall(text)
         word_phonemes = [kokoro.tokenizer.phonemize(w, settings.lang) for w in words]
         if timings:

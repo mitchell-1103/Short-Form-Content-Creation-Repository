@@ -304,6 +304,18 @@ def test_add_intonation_raises_a_falling_question_and_keeps_length():
     assert np.allclose(off, audio, atol=1e-5)
 
 
+def test_clean_start_cuts_the_lead_in_and_moves_timings():
+    sr = nr.SAMPLE_RATE
+    audio = np.arange(sr, dtype=np.float32) / sr          # 1 s ramp, so the cut point is visible
+    tl = [T(".", 0.0, 0.1), T(" ", 0.1, 0.3), T("ˈ", 0.3, 0.3), T("o", 0.3, 0.5), T("?", 0.5, 0.6)]
+    out, moved = nr.clean_start(audio, tl)
+    cut = int(round((0.3 - nr.START_MARGIN) * sr))
+    assert len(out) == sr - cut and out[0] == 0.0         # short fade in, no click
+    assert out[200] == pytest.approx(audio[cut + 200])
+    assert [t.phoneme for t in moved] == ["ˈ", "o", "?"]  # lead-in gone, stress mark kept
+    assert moved[1].start == pytest.approx(nr.START_MARGIN, abs=1e-4)
+
+
 def test_limit_only_turns_down_peaks():
     sr = nr.SAMPLE_RATE
     x = tone([120, 120], secs=1.0) * 1.5   # peaks at 1.05
