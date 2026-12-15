@@ -63,3 +63,13 @@ Good to know:
 - On success the job gets `outputs.youtube_video_id`, `youtube_url`, `youtube_privacy` and `youtube_publish_at`, and becomes publish / done.
 
 Tests (offline, no Google account needed): `python -m pytest dashboard/tests pipeline/tests/test_publish.py pipeline/tests/test_cover.py`
+
+## Status lights page (phone-friendly, hosted free on GitHub Pages)
+
+`dashboard/status/index.html`, rebuilt every 10 minutes by `.github/workflows/status.yml` with `pipeline/status_check.py`. Read-only; approving stays on the GitHub issue.
+
+One-time setup: repo **Settings > Pages > Source: GitHub Actions**, then run the "Status lights" workflow once. The page is at `https://mitchell-1103.github.io/Short-Form-Content-Creation-Repository/`. It is public, so it shows only job ids, topics, states and public links, never keys or tokens.
+
+Lights (each says when it asked and whom): daily timer fired, latest run result and who started it (timer / your reply / by hand), YouTube sign-in and channel guard, per video: on the channel (within 10 min of upload), right visibility (private until its publish time, public after), and YouTube's public page agreeing with the API. A check that could not ask is grey, never green.
+
+Live vs stale: the page tags every light LIVE (your browser asked just now: GitHub runs, YouTube's public page) or SNAPSHOT (server job, with its time). A snapshot older than 45 minutes turns every light grey with a STALE banner.

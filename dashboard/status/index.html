@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shorts status lights</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--tx:#e8eaf0;--mut:#8b93a7;--ok:#2ecc71;--warn:#f5b301;--fail:#ff4d4f;--unk:#6b7280}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:14px;max-width:760px;margin:auto}
+h1{font-size:20px;margin:6px 0}h2{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 8px}
+.banner{border-radius:12px;padding:14px;font-weight:600;background:var(--card);border:2px solid var(--unk)}
+.banner.ok{border-color:var(--ok)}.banner.warn{border-color:var(--warn)}.banner.fail,.banner.stale{border-color:var(--fail)}
+.banner small{display:block;font-weight:400;color:var(--mut);margin-top:4px}
+.row{display:flex;gap:10px;background:var(--card);border-radius:10px;padding:10px 12px;margin:6px 0;align-items:flex-start}
+.dot{flex:none;width:16px;height:16px;border-radius:50%;margin-top:3px;background:var(--unk)}
+.ok .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)}.warn .dot{background:var(--warn)}.fail .dot{background:var(--fail);box-shadow:0 0 8px var(--fail)}
+.stale .dot{background:repeating-linear-gradient(45deg,var(--unk),var(--unk) 3px,#333 3px,#333 6px);box-shadow:none}
+.t{flex:1;min-width:0}.t b{display:block}.t span{color:var(--mut);font-size:13px;word-wrap:break-word}
+.tag{font-size:11px;border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:700;vertical-align:middle}
+.live{background:#12391f;color:var(--ok)}.snap{background:#2a2f3a;color:#aab}.old{background:#4a1d1f;color:var(--fail)}
+a{color:#6cb6ff}.btn{display:inline-block;background:#2f6feb;color:#fff;padding:6px 12px;border-radius:8px;text-decoration:none;margin-top:6px;font-weight:600}
+</style></head><body>
+<h1>Shorts status lights</h1>
+<div id="banner" class="banner">Loading…</div>
+<h2>Needs you</h2><div id="needs"></div>
+<h2>Checks</h2><div id="checks"></div>
+<h2>Recent runs</h2><div id="runs"></div>
+<p style="color:var(--mut);font-size:13px">
+<b>LIVE</b> = this page asked just now, from your browser. <b>SNAPSHOT</b> = asked by the server job at the time shown. <b>STALE</b> = the snapshot is older than 45 minutes, so its light is grey and not to be trusted. Approving always happens on the GitHub issue, signed in as you.</p>
+<script>
+const REPO = "mitchell-1103/Short-Form-Content-Creation-Repository";
+const STALE_MIN = 45, LATE_MIN = 15;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? "just now" : m < 90 ? m + " min ago" : Math.round(m / 60) + " h ago"; };
+const hhmm = t => new Date(t).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+const WORST = {ok:0, unknown:1, warn:2, fail:3};
+
+function row(state, title, detail, tag, tagCls, url) {
+  const link = url ? ` <a href="${esc(url)}" target="_blank" rel="noopener">open</a>` : "";
+  return `<div class="row ${state}"><div class="dot"></div><div class="t"><b>${esc(title)}<span class="tag ${tagCls}">${tag}</span></b><span>${esc(detail)}${link}</span></div></div>`;
+}
+
+// ---- live checks done by this page itself (GitHub's public API + YouTube's public page) ----
+async function liveRuns() {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/runs?per_page=15`, {cache: "no-store"});
+  if (!r.ok) throw new Error("GitHub said " + r.status);
+  return (await r.json()).workflow_runs;
+}
+async function livePublic(id) {
+  const r = await fetch(`https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/shorts/${id}`, {cache: "no-store"});
+  return r.status === 200;   // throws on a network/CORS failure -> shown as not live
+}
+const WHO = {schedule: "Automatic (daily timer)", issue_comment: "Your issue reply", workflow_dispatch: "Run by hand"};
+
+async function refresh() {
+  let snap;
+  try { snap = await (await fetch("status.json?" + Date.now(), {cache: "no-store"})).json(); }
+  catch (e) { $("banner").className = "banner fail"; $("banner").innerHTML = "No status snapshot could be loaded. Red until proven otherwise."; return; }
+
+  const ageMin = (Date.now() - new Date(snap.generated_at)) / 60000;
+  const stale = ageMin > STALE_MIN, late = ageMin > LATE_MIN;
+  const cells = [];
+  const liveNote = [];
+
+  // live GitHub runs
+  let runs = null;
+  try { runs = await liveRuns(); liveNote.push("GitHub runs"); } catch (e) {}
+  // live public-page check for every video the snapshot knows
+  const liveVid = {};
+  for (const j of snap.jobs) {
+    const id = (j.youtube_url || "").split("/").pop();
+    if (!id) continue;
+    try { liveVid[j.id] = await livePublic(id); liveNote.push(j.id + " public page"); } catch (e) {}
+  }
+
+  for (const c of snap.checks) {
+    let state = c.state, tag = "SNAPSHOT " + hhmm(c.checked_at), cls = "snap", detail = c.detail;
+    if (stale) { state = "stale"; tag = "STALE " + ago(c.checked_at); cls = "old"; }
+    if (c.id === "lastrun" && runs && runs[0]) {
+      const r = runs[0];
+      state = r.status !== "completed" ? "warn" : r.conclusion === "success" ? "ok" : "fail";
+      detail = `${WHO[r.event] || r.event}: ${r.status}${r.conclusion ? "/" + r.conclusion : ""}, started ${r.run_started_at}`;
+      tag = "LIVE " + hhmm(Date.now()); cls = "live";
+    }
+    if (c.id.endsWith(":publicpage") && !stale) {
+      const jid = c.id.split(":")[0];
+      if (jid in liveVid) {
+        const want = /serves the video/.test(c.detail) && !/does not serve/.test(c.detail);
+        // live answer vs what the snapshot's API check saw
+        if (liveVid[jid] !== want) { state = "warn"; detail = `Live page ${liveVid[jid] ? "serves" : "does not serve"} the video, but the snapshot (${ago(c.checked_at)}) saw the opposite: it just changed or the snapshot is behind`; }
+        else detail = `Live now: public page ${liveVid[jid] ? "serves" : "does not serve"} the video (matches snapshot)`;
+        tag = "LIVE " + hhmm(Date.now()); cls = "live";
+      }
+    }
+    cells.push({state, html: row(state, c.label, detail, tag, cls, c.url), raw: state});
+  }
+  $("checks").innerHTML = cells.map(c => c.html).join("") || "<div class='row'>No checks in the snapshot</div>";
+
+  // banner
+  const worst = stale ? "stale" : cells.reduce((w, c) => (WORST[c.raw] ?? 1) > (WORST[w] ?? 0) ? c.raw : w, "ok");
+  const word = {ok: "All lights on", warn: "Something needs a look", fail: "Something is wrong", unknown: "Some checks could not run", stale: "STALE: do not trust these lights"}[worst];
+  $("banner").className = "banner " + worst;
+  $("banner").innerHTML = `${word}<small>Server snapshot taken ${ago(snap.generated_at)} (${new Date(snap.generated_at).toLocaleString()})${late && !stale ? ", running late (it normally refreshes every 10 minutes)" : ""}.
+   ${liveNote.length ? "Live from your browser just now: " + esc(liveNote.join(", ")) + "." : "Nothing could be checked live from your browser, so everything below is snapshot only."}</small>`;
+
+  // needs you
+  const needs = snap.jobs.filter(j => j.needs_you);
+  $("needs").innerHTML = needs.length ? needs.map(j => `<div class="row warn"><div class="dot"></div><div class="t"><b>${esc(j.id)}: ${esc(j.topic)}</b><span>${esc(j.needs_you)}</span><br>
+    ${j.issue_url ? `<a class="btn" href="${esc(j.issue_url)}" target="_blank" rel="noopener">Open the issue to reply</a>` : ""}
+    ${j.youtube_url ? ` <a class="btn" style="background:#444" href="${esc(j.youtube_url)}" target="_blank" rel="noopener">Watch preview</a>` : ""}</div></div>`).join("")
+    : "<div class='row ok'><div class='dot'></div><div class='t'><b>Nothing waiting for you</b></div></div>";
+
+  // runs (live if we got them)
+  const list = runs ? runs.slice(0, 8).map(r => ({who: WHO[r.event] || r.event, status: r.status, conclusion: r.conclusion, started: r.run_started_at, url: r.html_url})) : snap.runs;
+  $("runs").innerHTML = (list || []).map(r => row(r.status !== "completed" ? "warn" : r.conclusion === "success" ? "ok" : "fail",
+    r.who, `${r.status}${r.conclusion ? "/" + r.conclusion : ""}, ${r.started ? ago(r.started) : ""}`, runs ? "LIVE" : "SNAPSHOT", runs ? "live" : "snap", r.url)).join("");
+}
+refresh(); setInterval(refresh, 60000);
+</script></body></html>

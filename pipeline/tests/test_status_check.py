@@ -1,0 +1,118 @@
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import status_check as sc  # noqa: E402
+
+T = lambda s: dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+NOW = T("2026-12-16T13:00:00Z")
+
+
+def run(event, started, status="completed", conclusion="success"):
+    return {"trigger": event, "who": event, "status": status, "conclusion": conclusion, "started": started, "url": "u"}
+
+
+def test_timer_not_due_yet_is_green():
+    st, _ = sc.judge_timer([], T("2026-12-16T11:00:00Z"))
+    assert st == "ok"
+
+
+def test_timer_missed_is_red():
+    st, d = sc.judge_timer([run("schedule", "2026-12-15T12:01:00Z")], NOW)
+    assert st == "fail" and "No automatic run" in d
+
+
+def test_manual_run_does_not_count_as_the_timer():
+    st, _ = sc.judge_timer([run("workflow_dispatch", "2026-12-16T12:30:00Z")], NOW)
+    assert st == "fail"
+
+
+def test_timer_fired_and_passed():
+    st, _ = sc.judge_timer([run("schedule", "2026-12-16T12:20:00Z")], NOW)
+    assert st == "ok"
+    st, _ = sc.judge_timer([run("schedule", "2026-12-16T12:20:00Z", conclusion="failure")], NOW)
+    assert st == "fail"
+
+
+def job(**o):
+    return {"id": "job-1", "outputs": o}
+
+
+def item(privacy="private", channel="C1", publish_at=None, published="2026-12-16T12:50:00Z"):
+    return {"snippet": {"channelId": channel, "publishedAt": published},
+            "status": {"privacyStatus": privacy, "uploadStatus": "processed", **({"publishAt": publish_at} if publish_at else {})}}
+
+
+def states(res):
+    return {k: s for k, s, _ in res}
+
+
+def test_private_preview_ok_and_public_page_agrees():
+    r = sc.judge_video(job(youtube_video_id="v", youtube_preview=True), item(), False, "C1", NOW)
+    assert states(r) == {"onchannel": "ok", "visibility": "ok", "publicpage": "ok"}
+
+
+def test_scheduled_future_private_ok():
+    j = job(youtube_video_id="v", youtube_publish_at="2026-12-16T21:00:00Z")
+    r = sc.judge_video(j, item(publish_at="2026-12-16T21:00:00Z"), False, "C1", NOW)
+    assert states(r)["visibility"] == "ok"
+
+
+def test_should_be_public_but_private_is_red():
+    j = job(youtube_video_id="v", youtube_publish_at="2026-12-16T12:00:00Z")
+    r = sc.judge_video(j, item("private"), False, "C1", NOW)
+    assert states(r)["visibility"] == "fail"
+
+
+def test_went_public_on_time_is_green():
+    j = job(youtube_video_id="v", youtube_publish_at="2026-12-16T12:00:00Z")
+    r = sc.judge_video(j, item("public"), True, "C1", NOW)
+    assert states(r) == {"onchannel": "ok", "visibility": "ok", "publicpage": "ok"}
+
+
+def test_public_page_disagreeing_with_api_is_red():
+    r = sc.judge_video(job(youtube_video_id="v", youtube_preview=True), item("private"), True, "C1", NOW)
+    assert states(r)["publicpage"] == "fail"
+
+
+def test_wrong_channel_is_red():
+    r = sc.judge_video(job(youtube_video_id="v", youtube_preview=True), item(channel="OTHER"), False, "C1", NOW)
+    assert states(r)["onchannel"] == "fail"
+
+
+def test_missing_video_within_window_is_amber_then_red():
+    soon = job(youtube_video_id="v", youtube_uploaded_at="2026-12-16T12:55:00Z")
+    late = job(youtube_video_id="v", youtube_uploaded_at="2026-12-16T12:00:00Z")
+    assert states(sc.judge_video(soon, None, None, "C1", NOW))["onchannel"] == "warn"
+    assert states(sc.judge_video(late, None, None, "C1", NOW))["onchannel"] == "fail"
+
+
+def test_github_unreachable_is_unknown_not_green():
+    def boom(*a, **k):
+        raise OSError("down")
+    out, runs = sc.github_checks("o/r", None, NOW, fetch=boom)
+    assert {c["state"] for c in out} == {"unknown"} and runs == []
+
+
+def test_no_youtube_sign_in_is_unknown():
+    out = sc.youtube_checks([], NOW, None)
+    assert out[0]["state"] == "unknown"
+
+
+def test_overall_worst_wins_and_unknown_is_not_green():
+    assert sc.overall([{"state": "ok"}, {"state": "unknown"}]) == "unknown"
+    assert sc.overall([{"state": "ok"}, {"state": "fail"}, {"state": "warn"}]) == "fail"
+
+
+def test_build_report_end_to_end(tmp_path: Path):
+    (tmp_path / "jobs").mkdir()
+    (tmp_path / "jobs" / "job-0001.json").write_text(json.dumps(
+        {"id": "job-0001", "topic": "T", "stage": "review", "status": "awaiting", "created_at": "2026-12-16T12:30:00Z",
+         "outputs": {"github_issue": 7}}))
+    fetch = lambda *a, **k: {"workflow_runs": [{"id": 1, "event": "schedule", "status": "completed", "conclusion": "success",
+                                                "run_started_at": "2026-12-16T12:20:00Z", "html_url": "u"}]}
+    rep = sc.build_report(tmp_path, "o/r", NOW, fetch=fetch)
+    assert rep["jobs"][0]["needs_you"].startswith("Watch") and rep["jobs"][0]["issue_url"].endswith("/issues/7")
+    assert rep["overall"] == "unknown"  # no YouTube sign-in: honest grey, not green
