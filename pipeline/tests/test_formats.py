@@ -86,3 +86,71 @@ def test_script_wrong_visual_and_length_fail(lib):
 
 def test_script_without_format_fails(lib):
     assert fm.check_script({"scenes": []}, lib) == ["script has no format"]
+
+
+# ---- proposals and fit check (researcher format refresh)
+
+def test_proposals_are_valid_and_not_in_the_library(lib, brand):
+    props = fm.load_proposals()
+    assert fm.check_proposals(props, lib, brand) == []
+    assert {f["id"] for f in props["proposals"]}.isdisjoint({f["id"] for f in lib["formats"]})
+    assert all(f["status"] == "proposed" and f["confidence"] != "proven" for f in props["proposals"])
+
+
+def test_proposal_cannot_claim_proven_or_skip_source(lib, brand):
+    props = copy.deepcopy(fm.load_proposals())
+    props["proposals"][0]["confidence"] = "high"
+    props["proposals"][1]["evidence"] = ["made-up"]
+    errs = fm.check_proposals(props, lib, brand)
+    assert any("above medium" in e for e in errs) and any("not in sources" in e for e in errs)
+
+
+def test_approve_moves_proposal_into_library(tmp_path, lib, brand):
+    pp, lp = tmp_path / "p.json", tmp_path / "l.json"
+    pp.write_text(fm.PROPOSALS.read_text()); lp.write_text(fm.FORMATS.read_text())
+    assert fm.decide("F08", "approved", pp, lp, today="2026-12-16") == "F08"
+    new = fm.load(lp)
+    assert [f["id"] for f in new["formats"]][-1] == "F08"
+    assert new["formats"][-1]["status"] == "unvalidated"
+    assert "myth-guide" in {s["id"] for s in new["sources"]}
+    assert fm.check_library(new, brand) == []
+    props = fm.load_proposals(pp)
+    assert [f["id"] for f in props["proposals"]] == ["F09", "F10"]
+    assert fm.approval_streak(props) == 1
+    fm.decide("F09", "rejected", pp, lp)
+    assert fm.approval_streak(fm.load_proposals(pp)) == 0
+
+
+CAND = {"ticker": "XYZ", "move_percent": -9.4, "price": 211.0, "cause_confirmed": True,
+        "sources": [{"headline": "h", "outlet": "o"}], "story_type": "big_move"}
+
+
+def test_fit_picks_story_type_and_window(lib):
+    r = fm.choose_format(CAND, lib)
+    assert r["format_id"] == "F01-shock-number"
+    f = fm.get_format(lib, r["format_id"])
+    assert 25 <= f["length"]["min_s"] and f["length"]["max_s"] <= 45
+
+
+def test_fit_rejects_missing_inputs(lib):
+    f5 = fm.get_format(lib, "F05")
+    assert not fm.fit_format(CAND, f5, lib)["ok"]  # no comparison pair
+    no_price = {**CAND, "move_percent": None}
+    assert not fm.fit_format(no_price, fm.get_format(lib, "F01"), lib)["ok"]
+    long_story = {**CAND, "est_spoken_s": 52}
+    assert any("52 s" in i for i in fm.fit_format(long_story, fm.get_format(lib, "F01"), lib)["issues"])
+
+
+def test_fit_rotates_hook_type_and_reports_no_fit(lib):
+    r = fm.choose_format({**CAND, "story_type": None}, lib, previous_hook_type="shocking number")
+    assert fm.get_format(lib, r["format_id"])["hook_type"] != "shocking number"
+    none = fm.choose_format({"ticker": "Q", "move_percent": None, "sources": []}, lib)
+    assert none["format_id"] is None and "no format fits" in none["format_reason"]
+
+
+def test_fit_candidates_writes_format_id(tmp_path, lib):
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps({"candidates": [dict(CAND), {"ticker": "R", "rejected": True}]}))
+    fm.fit_candidates(p, lib, write=True)
+    out = json.loads(p.read_text())["candidates"]
+    assert out[0]["format_id"] == "F01-shock-number" and "format_id" not in out[1]

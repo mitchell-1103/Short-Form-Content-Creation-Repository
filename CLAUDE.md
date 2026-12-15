@@ -18,6 +18,9 @@ Safe zone values (top, bottom, left, right) are in templates/brand.json.
 - Less empty space: some empty space is fine, but a scene's tallest empty vertical band may not exceed composition.max_empty_band_percent (20 percent) of the content area. First fix it by making the text bigger (the editor scales card text up to composition.max_text_scale, 1.5x, inside the safe zones and without overlaps); if text alone cannot fill it, find or make a relevant visual (themed title card, logo, product art, article cutout, like the GTA VI card) and log it with role "spotlight". The editor measures this and warns.
 - Viewer interaction: likes and watching the whole video are the top priority. Use a format from templates/formats.json as the base, a hook in the first second, a loopable ending, a visual change at least every 3 seconds, and where it fits naturally one short comment question in the payoff (see script-writer.md). Advice here is backed only by the sources in the format library or labeled unvalidated until our own YouTube Studio numbers say otherwise. Never invent statistics.
 
+## Formats (Mitch, 2026-12-15)
+The researcher keeps the format library fresh and fits a format to each story: new formats are proposed in templates/format-proposals.json and used only after Mitch approves them, and every candidate gets a format that fits the 25-45 s window and its own data (see .claude/skills/format-library/SKILL.md). Evidence stays honest: never "proven" without our own YouTube Studio numbers.
+
 ## Language
 Simple and conversational. Explain any jargon in a few words.
 

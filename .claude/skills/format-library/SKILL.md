@@ -25,6 +25,12 @@ python pipeline/formats.py script scripts/<id>.json   # check a script against i
    `avg_pct_viewed`, when two formats fit equally well. Fit to the story always wins over confidence.
 4. Record `format_id` in candidates.json and `"format"` in topic.json and the script (full id, for example "F03-good-news-bad-stock") and a one-line `format_reason`.
 
+## Fit check and proposals
+`python pipeline/formats.py fit <candidates.json> [--write]` picks a format per candidate and checks it fits the
+25-45 s window and the story's data (chart, headlines, sourced numbers, comparison pair). New format ideas go into
+`templates/format-proposals.json` (status "proposed"), never straight into formats.json; Mitch approves with
+`python pipeline/formats.py approve F08` (or `reject`). Proposals cannot claim more than medium confidence.
+
 ## Adding or changing a format
 - Only from evidence you can cite: YouTube's own statements, a public breakdown, or the channel's own YouTube
   Studio numbers. Add each source to `sources` with a `quality` note. Never invent view counts or say a format
