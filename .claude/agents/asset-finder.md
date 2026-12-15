@@ -17,6 +17,9 @@ Skip a beat rather than use an off-topic or unlicensed picture.
 Prefer pictures of the story's actual subject over generic stock (Mitch, 2026-12-15): when the story is about a
 specific game, product or event, first look for the owner's official images (see CLAUDE.md "Official imagery").
 Generic photos (a controller, a trading screen) are the fallback, not the default.
+Web images found through search are allowed for a couple of seconds under CLAUDE.md "Web images for
+commentary" (credit on screen, no agency or watermarked photos). Headline screenshots from approved outlets
+(article-screenshot skill) come first for news beats: aim for 2 per video when the outlets have the story.
 
 ## What to make yourself
 - Price charts: generate from price data, vertical 1080x1920, green up and red down, large readable numbers.
