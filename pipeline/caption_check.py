@@ -42,8 +42,15 @@ def heard_words(wav: Path, model_size: str = "tiny.en") -> list[dict]:
     return out
 
 
+def plain(words: list[dict]) -> list[dict]:
+    """Only ordinary words (letters and apostrophes). Numbers, prices and hyphenated names are written
+    differently by Whisper ("3.79", "Take-2") than in the script, so they would only add false misses."""
+    return [w for w in words if re.fullmatch(r"[A-Za-z']+[.,!?;:]*", w["word"].strip())]
+
+
 def compare(expected: list[dict], heard: list[dict], tolerance: float = 0.35) -> dict:
     """Line the caption words up with the heard words and measure the timing gap."""
+    expected, heard = plain(expected), plain(heard)
     a = [norm(w["word"]) for w in expected]
     b = [norm(w["word"]) for w in heard]
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False)

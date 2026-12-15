@@ -12,3 +12,4 @@ pillow>=10
 scipy>=1.11
 # caption_check.py: second-opinion timing check of the captions against the audio (MIT)
 faster-whisper==1.2.1
+av>=14,<17   # faster-whisper 1.2.1 breaks on PyAV 17+ (metadata_errors)
