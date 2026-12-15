@@ -75,7 +75,9 @@ jobs:
         run: python pipeline/issuebot.py handle-comment
       - name: Save state
         if: always()
-        run: tools/state.sh save "Issue reply on #${{ github.event.issue.number }}"
+        run: tools/state.sh save "Issue reply on issue $ISSUE"
+        env:
+          ISSUE: ${{ github.event.issue.number }}
 
   build:
     needs: command
