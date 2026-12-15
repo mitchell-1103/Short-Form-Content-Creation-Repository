@@ -55,6 +55,13 @@ DEFAULT_SPEED = 1.2          # Shorts pacing: a little faster than audiobook spe
 DEFAULT_SENTENCE_PAUSE = 0.24  # . ! ?  a breath between sentences
 DEFAULT_CLAUSE_PAUSE = 0.14    # , ; :  a quick breath or shift of thought
 DEFAULT_BEAT_PAUSE = 0.38      # ... … —  a dramatic beat or mid-thought pivot
+# Intonation. The voice model says "Is it over?" and "It's over!" with the same
+# falling pitch as "It's over." (measured 2026-12-15), so add_intonation() bends
+# the pitch afterwards, keeping every sound where it was (word timings stay exact).
+DEFAULT_QUESTION_RISE = 4.0    # semitones the last word of a yes/no question rises
+DEFAULT_WH_QUESTION_RISE = 2.5 # "why/what/how..." questions rise a little less
+DEFAULT_EXCLAIM_LIFT = 1.5     # semitones an exclamation is raised, and it ends level
+DEFAULT_EXCLAIM_GAIN_DB = 2.0  # and a little louder
 DEFAULT_SCENE_PAUSE = 0.18   # seconds of silence between scenes
 DEFAULT_HOOK_PAUSE = 0.30    # a beat after the hook lands
 MIN_SECONDS, MAX_SECONDS = 25.0, 45.0
@@ -385,6 +392,186 @@ def add_pauses(audio, timings, settings: "Settings", sr: int = SAMPLE_RATE):
 
 
 # ---------------------------------------------------------------------------
+# Intonation: questions rise, exclamations lift
+# ---------------------------------------------------------------------------
+
+WH_WORDS = {"why", "what", "how", "who", "where", "when", "which", "whose", "whom",
+            "why'd", "what's", "how's", "who's", "where's", "when's", "how'd", "what'd"}
+MIN_RISE_SECONDS = 0.30  # a question's rise is spread over at least this long
+MAX_RATIO = 1.4          # never bend pitch more than this (about 6 semitones)
+_MARK_RE = re.compile(r"[.!?…]+(?=[\s\"”']|$)")
+
+
+def f0_track(x, sr: int = SAMPLE_RATE, hop: float = 0.005, win: float = 0.04,
+             fmin: float = 50.0, fmax: float = 320.0, floor: float = 0.02, corr: float = 0.3):
+    """Pitch in Hz every `hop` seconds (autocorrelation); nan where unvoiced.
+    Returns (track, hop in samples)."""
+    import numpy as np
+    x = np.asarray(x, dtype=np.float64)
+    n, h = int(win * sr), max(1, int(hop * sr))
+    peak = float(np.max(np.abs(x))) if len(x) else 0.0
+    lo, hi = int(sr / fmax), int(sr / fmin)
+    out = []
+    for c in range(0, len(x), h):
+        seg = x[max(0, c - n // 2): max(0, c - n // 2) + n]
+        if peak == 0 or len(seg) < 2 * hi or np.sqrt(np.mean(seg ** 2)) < floor * peak:
+            out.append(np.nan)
+            continue
+        seg = seg - seg.mean()
+        ac = np.correlate(seg, seg, "full")[len(seg) - 1:]
+        j = lo + int(np.argmax(ac[lo:hi]))
+        out.append(sr / j if ac[0] > 0 and ac[j] > corr * ac[0] else np.nan)
+    return np.array(out), h
+
+
+def psola(x, ratio_at, sr: int = SAMPLE_RATE):
+    """Pitch-shift by ratio_at(sample) (1 = unchanged) without changing timing.
+
+    TD-PSOLA: two-period grains cut at each pitch period are laid down closer
+    together (higher) or further apart (lower). Where ratio is 1 the output is
+    the input sample for sample, so a bent stretch joins the rest seamlessly.
+    """
+    import numpy as np
+    x = np.asarray(x, dtype=np.float64)
+    if len(x) == 0:
+        return x.astype(np.float32)
+    f0, h = f0_track(x, sr)
+
+    def period(i: float):
+        v = f0[min(int(i // h), len(f0) - 1)]
+        return (sr / v, True) if np.isfinite(v) else (sr * 0.006, False)
+
+    marks, i = [], 0.0
+    while i < len(x):
+        p, voiced = period(i)
+        m = int(i)
+        if voiced:  # snap to the period's peak so grains line up
+            a, b = max(0, int(i - p / 3)), min(len(x), int(i + p / 3) + 1)
+            if b > a:
+                m = a + int(np.argmax(x[a:b]))
+        if marks and m <= marks[-1][0]:
+            m = marks[-1][0] + 1
+        marks.append((m, p, voiced))
+        i = m + p
+    pos = np.array([m for m, _, _ in marks])
+    y, wsum = np.zeros(len(x)), np.zeros(len(x))
+    t = float(pos[0])
+    while t < len(x):
+        k = int(np.argmin(np.abs(pos - t)))
+        m, p, voiced = marks[k]
+        step = (pos[k + 1] - m) if k + 1 < len(pos) else p
+        L = int(max(step, 8))
+        w = np.hanning(2 * L + 1)
+        ga, gb = max(m - L, 0), min(m + L + 1, len(x))
+        ww = w[ga - (m - L): gb - (m - L)]
+        grain = x[ga:gb] * ww
+        o = int(round(t)) - (m - ga)
+        oa, ob = max(o, 0), min(o + len(grain), len(x))
+        if ob > oa:
+            y[oa:ob] += grain[oa - o: ob - o]
+            wsum[oa:ob] += ww[oa - o: ob - o]
+        r = ratio_at(int(t)) if voiced else 1.0
+        t += max(step / r, 1.0)
+    return np.where(wsum > 0.5, y / np.maximum(wsum, 1e-3), x).astype(np.float32)
+
+
+def intonation_marks(text: str, timings) -> list[dict]:
+    """Each ? and ! sentence: kind ("question", "wh_question", "exclaim"), the index
+    of its mark in the timings, and where its sentence and last word start."""
+    sentences, start = [], 0
+    for m in _MARK_RE.finditer(text):
+        sentences.append((text[start:m.end()].strip(), m.group(0)))
+        start = m.end()
+    marks = [k for k, t in enumerate(timings) if t.phoneme in ".!?…"]
+    # "..." is three timings but one mark in the text
+    merged = [k for i, k in enumerate(marks) if not (i + 1 < len(marks) and marks[i + 1] == k + 1
+                                                    and timings[k].phoneme == timings[k + 1].phoneme == ".")]
+    if len(merged) != len(sentences):
+        return []  # text and phonemes don't line up: leave the voice alone
+    out, prev = [], -1
+    sound = lambda t: t.phoneme.strip() and t.phoneme not in SKIP
+    for (sent, punct), k in zip(sentences, merged):
+        kind = None
+        if "?" in punct:
+            first = re.sub(r"[^\w']", "", (sent.split() or [""])[0]).lower()
+            kind = "wh_question" if first in WH_WORDS or (first in {"so", "but", "and", "then"} and len(
+                sent.split()) > 1 and re.sub(r"[^\w']", "", sent.split()[1]).lower() in WH_WORDS) else "question"
+        elif "!" in punct:
+            kind = "exclaim"
+        if kind:
+            body = [j for j in range(prev + 1, k) if sound(timings[j])]
+            if body:
+                spaces = [j for j in range(body[0], k) if timings[j].phoneme == " "]
+                word0 = next((j for j in body if not spaces or j > spaces[-1]), body[0])
+                out.append({"kind": kind, "mark": k, "sentence_start": timings[body[0]].start,
+                            "word_start": timings[word0].start, "word_end": timings[body[-1]].end})
+        prev = k
+    return out
+
+
+def add_intonation(audio, text: str, timings, settings: "Settings", sr: int = SAMPLE_RATE):
+    """Make questions rise and exclamations lift. Only pitch (and an exclamation's
+    loudness) changes; every sound stays at its time, so word timings stay exact."""
+    import numpy as np
+    from scipy.ndimage import median_filter
+    spots = intonation_marks(text, timings)
+    if not spots or len(audio) == 0:
+        return audio
+    audio = np.asarray(audio, dtype=np.float32).copy()
+    for spot in spots:
+        kind = spot["kind"]
+        semi = {"question": settings.question_rise, "wh_question": settings.wh_question_rise,
+                "exclaim": settings.exclaim_lift}[kind]
+        if semi == 0 and (kind != "exclaim" or settings.exclaim_gain_db == 0):
+            continue
+        tail = 0.15
+        # a rise needs room: on a short last word ("up?") it starts in the word before
+        spot = {**spot, "word_start": max(spot["sentence_start"],
+                                          min(spot["word_start"], spot["word_end"] - MIN_RISE_SECONDS))}
+        a = max(0, int(((spot["sentence_start"] if kind == "exclaim" else spot["word_start"]) - 0.05) * sr))
+        b = min(len(audio), int((spot["word_end"] + tail) * sr))
+        if b - a < int(0.1 * sr):
+            continue
+        seg = audio[a:b]
+        f, h = f0_track(seg, sr)
+        good = np.isfinite(f)
+        if good.sum() < 4:
+            continue
+        idx = np.arange(len(f))
+        smooth = median_filter(np.interp(idx, idx[good], f[good]), 9)
+        ws, we = int(spot["word_start"] * sr) - a, int(spot["word_end"] * sr) - a
+        in_word = [smooth[i] for i in range(max(ws // h, 0), min(we // h + 1, len(smooth))) if good[i]]
+        if not in_word:
+            continue
+        ref = float(np.median(in_word[:max(2, len(in_word) // 3)]))
+        ramp = 0.04 * sr
+
+        def ratio_at(i: int) -> float:
+            fi = smooth[min(i // h, len(smooth) - 1)]
+            edge = min(np.clip((i - 0.05 * sr) / ramp, 0, 1), np.clip((len(seg) - i) / ramp, 0, 1))
+            if kind == "exclaim":
+                lift = 2 ** (semi / 12)
+                # the last word keeps the lifted pitch instead of dropping away
+                prog = float(np.clip((i - ws) / max(we - ws, 1), 0, 1)) if i >= ws else 0.0
+                r = lift * (1 + (float(np.clip(ref / fi, 1.0, 1.25)) - 1) * prog)
+            else:
+                if i < ws:
+                    return 1.0
+                prog = float(np.clip((i - ws) / max(we - ws, 1), 0, 1)) ** 1.5  # level, then up
+                undo_fall = float(np.clip(ref / fi, 1.0, 1.3))  # cancel the model's own drop
+                r = min(2 ** (semi * prog / 12) * (1 + (undo_fall - 1) * prog), MAX_RATIO)
+            return 1 + (r - 1) * edge
+
+        new = psola(seg, ratio_at, sr)
+        if kind == "exclaim" and settings.exclaim_gain_db:
+            g = 10 ** (settings.exclaim_gain_db / 20)
+            env = np.minimum(np.clip(np.arange(len(new)) / ramp, 0, 1), np.clip((len(new) - np.arange(len(new))) / ramp, 0, 1))
+            new = new * (1 + (g - 1) * env)
+        audio[a:b] = new
+    return audio
+
+
+# ---------------------------------------------------------------------------
 # Synthesis
 # ---------------------------------------------------------------------------
 
@@ -397,6 +584,10 @@ class Settings:
     sentence_pause: float = DEFAULT_SENTENCE_PAUSE
     clause_pause: float = DEFAULT_CLAUSE_PAUSE
     beat_pause: float = DEFAULT_BEAT_PAUSE
+    question_rise: float = DEFAULT_QUESTION_RISE
+    wh_question_rise: float = DEFAULT_WH_QUESTION_RISE
+    exclaim_lift: float = DEFAULT_EXCLAIM_LIFT
+    exclaim_gain_db: float = DEFAULT_EXCLAIM_GAIN_DB
     lang: str = "en-us"
     extras: dict = field(default_factory=dict)
 
@@ -475,6 +666,7 @@ def synthesize(lines: list[str], settings: Settings, model_path: Path, voices_pa
             sentence_pause=0.0, clause_pause=0.0)
         assert sr == SAMPLE_RATE
         if timings:
+            audio = add_intonation(audio, text, timings, settings)
             audio, timings = add_pauses(audio, timings, settings)
         words = WORD_RE.findall(text)
         word_phonemes = [kokoro.tokenizer.phonemize(w, settings.lang) for w in words]
@@ -532,6 +724,8 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         "speed": settings.speed,
         "pauses": {"sentence": settings.sentence_pause, "clause": settings.clause_pause,
                    "beat": settings.beat_pause},
+        "intonation": {"question_rise": settings.question_rise, "wh_question_rise": settings.wh_question_rise,
+                       "exclaim_lift": settings.exclaim_lift, "exclaim_gain_db": settings.exclaim_gain_db},
         "word_timing": method,
         "scenes": scenes,
         "files": {"wav": str(wav), "mp3": str(out_dir / "narration.mp3") if mp3_ok else None},
@@ -560,6 +754,13 @@ def main(argv: list[str] | None = None) -> int:
                    help="pause at a comma, semicolon or colon")
     p.add_argument("--beat-pause", type=float, default=DEFAULT_BEAT_PAUSE,
                    help="pause at an ellipsis or em-dash (dramatic beat)")
+    p.add_argument("--question-rise", type=float, default=DEFAULT_QUESTION_RISE,
+                   help="semitones a yes/no question rises at the end (0 = off)")
+    p.add_argument("--wh-question-rise", type=float, default=DEFAULT_WH_QUESTION_RISE,
+                   help="semitones a why/what/how question rises at the end (0 = off)")
+    p.add_argument("--exclaim-lift", type=float, default=DEFAULT_EXCLAIM_LIFT,
+                   help="semitones an exclamation is raised (0 = off)")
+    p.add_argument("--exclaim-gain-db", type=float, default=DEFAULT_EXCLAIM_GAIN_DB)
     p.add_argument("--download-models", action="store_true",
                    help="fetch the Kokoro model files into models/kokoro/ if missing")
     a = p.parse_args(argv)
@@ -577,7 +778,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     settings = Settings(voice=a.voice, speed=a.speed, scene_pause=a.scene_pause, hook_pause=a.hook_pause,
                         sentence_pause=a.sentence_pause, clause_pause=a.clause_pause,
-                        beat_pause=a.beat_pause)
+                        beat_pause=a.beat_pause, question_rise=a.question_rise,
+                        wh_question_rise=a.wh_question_rise, exclaim_lift=a.exclaim_lift,
+                        exclaim_gain_db=a.exclaim_gain_db)
     result = narrate(script_path, out_dir, settings, a.download_models)
     print(f"{result['files']['wav']}: {result['duration']:.1f} s, voice {result['voice']}, "
           f"word timing {result['word_timing']}")
