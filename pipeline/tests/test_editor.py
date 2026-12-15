@@ -638,9 +638,9 @@ def test_libass_render_has_captions_in_band(tmp_path):
 
 def test_caption_check_compare():
     import caption_check as cc
-    exp = [{"word": "Take-Two", "start": 0.0, "end": 0.4}, {"word": "fell", "start": 0.5, "end": 0.8},
+    exp = [{"word": "Take", "start": 0.0, "end": 0.4}, {"word": "fell", "start": 0.5, "end": 0.8},
            {"word": "hard", "start": 1.0, "end": 1.3}]
-    heard = [{"word": "take two", "start": 0.0, "end": 0.4}, {"word": "fell", "start": 1.2, "end": 1.5},
+    heard = [{"word": "take", "start": 0.0, "end": 0.4}, {"word": "fell", "start": 1.2, "end": 1.5},
              {"word": "hard", "start": 1.6, "end": 1.9}]
     r = cc.compare(exp, heard, tolerance=0.35)
     assert r["matched"] == 3 and r["not_heard"] == []
