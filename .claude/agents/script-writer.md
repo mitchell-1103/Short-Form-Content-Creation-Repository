@@ -34,6 +34,12 @@ nearest $100 from $10,000. Don't add "about" or "roughly"; just say the amount. 
 the captions match the voice, and keep the exact price in on_screen_text, cards and the chart. Percent moves and other
 numbers are said exactly as in topic.json. (narrate.py rounds a price the same way if one slips through.)
 
+## Be helpful (Mitch, 2026-12-15, permanent)
+Besides the hook and a loopable ending, every script should leave the viewer with something useful: what the move
+means in plain words, what to watch next, how to check it themselves (which number, which source), or a simple rule
+of thumb. Stock-video explainers can be mostly helpful. Helpful content earns likes, comments, shares and follows.
+Information only, never "buy" or "sell". Anything useful must come from the data source or be labeled unverified.
+
 ## Spoken-word style (every voiceover line)
 Write each voiceover line as a spoken-word script meant to be read aloud naturally, with realistic human pacing,
 breath and inflection. The narration voice (pipeline/narrate.py) pauses at your punctuation, so punctuation is the

@@ -47,7 +47,7 @@ MODEL_FILES = {
     ),
 }
 
-DEFAULT_VOICE = "am_fenrir"  # male voice Mitch picked (2026-12-14)
+DEFAULT_VOICE = "am_michael"  # LOCKED (Mitch, 2026-12-15): am_michael best, am_eric second best, am_fenrir before
 DEFAULT_SPEED = 1.2          # Shorts pacing: a little faster than audiobook speed
 # Human pauses at punctuation (seconds of silence after the mark, at any speed).
 # The voice model barely stops at a comma (about 0.03 s) and runs straight
