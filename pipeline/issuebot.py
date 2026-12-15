@@ -75,6 +75,14 @@ class GitHub:
     def comment(self, number, body):
         return self.call("POST", f"/issues/{number}/comments", {"body": body})
 
+    def ensure_label(self, name):
+        """Create the label if it is missing (the workflow only reacts on issues that carry it)."""
+        try:
+            self.call("GET", f"/labels/{name}")
+        except BotError:
+            self.call("POST", "/labels", {"name": name, "color": "d93f0b",
+                                          "description": "Daily Shorts job: reply pick N / approve / reject"})
+
     def close(self, number):
         return self.call("PATCH", f"/issues/{number}", {"state": "closed"})
 
@@ -286,6 +294,7 @@ def open_research_issue(root: Path, job_id: str, gh: GitHub) -> int:
     data = server.load_candidates(root, date)
     if data.get("sample"):
         raise BotError("the candidates file is made-up sample data; no issue opened")
+    gh.ensure_label(LABEL)
     issue = gh.create_issue(f"{job_id} · Pick today's story ({date})", research_body(job, data), [LABEL])
     job = jobrecord.load(root, job_id)
     job.setdefault("outputs", {})["github_issue"] = issue.get("number")

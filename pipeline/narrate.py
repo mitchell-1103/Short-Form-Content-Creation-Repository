@@ -1136,8 +1136,12 @@ def main(argv: list[str] | None = None) -> int:
     elif a.script:
         script_path = Path(a.script)
         out_dir = Path(a.out) if a.out else REPO / "assets" / script_path.stem
+    elif a.download_models:  # only fetch the model files (used by the daily run's setup)
+        model, voices = ensure_models(True)
+        print(f"models ready: {model} and {voices}")
+        return 0
     else:
-        p.error("give a script path or --job")
+        p.error("give a script path or --job (or only --download-models)")
     if not script_path.exists():
         print(f"error: {script_path} not found", file=sys.stderr)
         return 1

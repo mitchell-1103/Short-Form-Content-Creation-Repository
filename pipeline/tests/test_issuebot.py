@@ -26,6 +26,9 @@ class FakeGH:
     def close(self, number):
         self.closed.append(number)
 
+    def ensure_label(self, name):
+        self.labels = getattr(self, "labels", []) + [name]
+
 
 def setup(root, stage="research", status="awaiting"):
     (root / "jobs").mkdir()
@@ -105,6 +108,7 @@ def test_research_issue_lists_candidates(tmp_path):
     jobrecord.save(tmp_path, job)
     gh = FakeGH()
     assert issuebot.open_research_issue(tmp_path, "auto", gh) == 7
+    assert gh.labels == ["shorts-job"]
     title, body, labels = gh.issues[0]
     assert labels == ["shorts-job"] and "<!-- shorts-job: job-0005 -->" in body
     assert "Recommended: #1 Take-Two (TTWO)" in body and "#2 Chipotle (CMG) -5.8%" in body
