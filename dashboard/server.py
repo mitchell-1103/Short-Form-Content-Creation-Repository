@@ -115,24 +115,24 @@ def find_candidate(data: dict, rank=None, ticker=None) -> dict:
 # Actions (each one reads the record fresh, checks the state, then writes)
 # --------------------------------------------------------------------------
 
-def approve(root: Path, job_id: str) -> dict:
+def approve(root: Path, job_id: str, via: str = "in the dashboard") -> dict:
     with LOCK:
         job = jobrecord.load(root, job_id)
         v = view_of(job)
         if not v["can_approve"]:
             raise ActionError(f"{job_id} is {job.get('stage')}/{job.get('status')}; it can't be approved now")
-        msg = "Approved again in the dashboard (retry upload)" if v["publish_failed"] else "Approved in the dashboard"
+        msg = f"Approved again {via} (retry upload)" if v["publish_failed"] else f"Approved {via}"
         jobrecord.set_state(job, job["stage"], "approved", msg)
         jobrecord.save(root, job)
         return job
 
 
-def reject(root: Path, job_id: str) -> dict:
+def reject(root: Path, job_id: str, via: str = "in the dashboard") -> dict:
     with LOCK:
         job = jobrecord.load(root, job_id)
         if not view_of(job)["can_reject"]:
             raise ActionError(f"{job_id} is {job.get('stage')}/{job.get('status')}; it can't be rejected now")
-        jobrecord.set_state(job, job["stage"], "rejected", "Rejected in the dashboard")
+        jobrecord.set_state(job, job["stage"], "rejected", f"Rejected {via}")
         jobrecord.save(root, job)
         return job
 
@@ -145,7 +145,8 @@ def topic_from_candidate(c: dict, date: str, job_id: str) -> dict:
     return topic
 
 
-def pick(root: Path, date: str, rank=None, ticker=None, job_id: str | None = None) -> dict:
+def pick(root: Path, date: str, rank=None, ticker=None, job_id: str | None = None,
+         via: str = "in the dashboard") -> dict:
     with LOCK:
         data = load_candidates(root, date)
         if data.get("sample"):
@@ -169,7 +170,7 @@ def pick(root: Path, date: str, rank=None, ticker=None, job_id: str | None = Non
                 job_id = jobrecord.next_id(root)
                 job = {"id": job_id, "topic": "", "stage": "research", "status": "awaiting",
                        "inputs": {}, "outputs": {}, "logs": [], "checks": [], "created_at": jobrecord.now()}
-                jobrecord.log(job, "Job record created by the dashboard at the pick")
+                jobrecord.log(job, f"Job record created at the pick ({via})")
         job_id = job["id"]
 
         title = f"{c.get('company', '')} ({c.get('ticker', '')})"
@@ -190,7 +191,7 @@ def pick(root: Path, date: str, rank=None, ticker=None, job_id: str | None = Non
             jobrecord.write_json(topic_path, topic_from_candidate(c, date, job_id))
 
         jobrecord.set_state(job, "research", "done",
-                            f"Picked #{c.get('rank')} {c.get('ticker')} in the dashboard")
+                            f"Picked #{c.get('rank')} {c.get('ticker')} {via}")
         jobrecord.set_state(job, "script", "queued", "Script stage queued")
         jobrecord.save(root, job)
         return job

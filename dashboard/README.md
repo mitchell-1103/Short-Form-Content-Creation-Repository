@@ -49,7 +49,8 @@ Good to know:
 
 - **Weekly sign-in while in Testing.** Google ends a Testing app's sign-in after 7 days, so uploads then fail with "sign-in expired". Run `--auth` again, or set the app to **In production** on the Audience page (still only usable by you; it just stops the 7-day limit).
 - **Uploads stay private until Google audits the project.** Google locks videos uploaded through an unaudited API project to private, so a scheduled publish time won't make them public either. To publish on schedule, request YouTube's API compliance audit (free, a form at support.google.com/youtube/contact/yt_api_form, usually a few weeks); until then, switch videos to public in YouTube Studio yourself.
-- **Two permissions.** The sign-in asks to upload videos and to view your channel (read-only, used to wait for YouTube to finish processing before setting the cover).
+- **Two permissions.** The sign-in asks to upload videos and to manage your YouTube videos. The second is used to wait for processing, set the cover, and give an approved private preview its publish time; nothing else.
+- **Daily run in the cloud.** To run research, build and publishing with your PC off, see [docs/automation.md](../docs/automation.md).
 - Settings in `.env` (see `.env.example`): `YOUTUBE_PRIVACY` (private by default), `YOUTUBE_CATEGORY_ID`, and the two file paths.
 
 ## What gets uploaded

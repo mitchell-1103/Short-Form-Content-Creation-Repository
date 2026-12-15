@@ -1,0 +1,361 @@
+"""GitHub issue remote control for the daily run (.github/workflows/daily-shorts.yml).
+
+Mitch's choice (2026-12-15): a reply from his own GitHub account on a job's issue counts the same as
+the dashboard's Pick and Approve buttons, so the daily run works with his PC off.
+
+    python pipeline/issuebot.py research-issue --job job-0005     # open "Pick today's story" with the candidates
+    python pipeline/issuebot.py handle-comment                    # read the issue_comment event, act on it
+    python pipeline/issuebot.py preview-comment --job job-0005    # post the private preview for review
+    python pipeline/issuebot.py published-comment --job job-0005  # post the publish time, close the issue
+    python pipeline/issuebot.py failure-comment --job job-0005 --stage build
+
+Commands Mitch types as a reply (first line, any case):
+    pick 3       pick candidate #3 (only while the job waits for a pick)
+    approve      approve the reviewed video: it gets the next publish slot
+    reject       reject it: nothing is published; the private preview stays private
+    retry        build again after a failed build (script, assets, edit or review failed)
+
+Only comments by the approver count: the login in APPROVER_LOGIN (default: the repository owner) whose
+author_association is OWNER. Everything else is ignored. Nothing here sets "approved" except Mitch's
+own "approve" reply, which is the same action as his dashboard button (CLAUDE.md, Manual approval).
+
+Needs GITHUB_TOKEN and GITHUB_REPOSITORY (set by Actions). Writes action=<build|publish|none> and
+job=<id> to GITHUB_OUTPUT for the workflow. Tokens are never printed.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dashboard"))
+import jobrecord  # noqa: E402
+
+REPO = jobrecord.REPO
+LABEL = "shorts-job"
+JOB_MARK_RE = re.compile(r"<!--\s*shorts-job:\s*(job-\d{4,})\s*-->")
+CMD_RE = re.compile(r"^\s*(?:/)?(pick)\s*#?\s*(\d{1,2})\b|^\s*(?:/)?(approve|reject|retry)\b", re.I)
+RETRY_STAGES = ("script", "assets", "edit", "review")
+
+
+class BotError(Exception):
+    pass
+
+
+# --------------------------------------------------------------------------
+# GitHub REST (stdlib only)
+# --------------------------------------------------------------------------
+
+class GitHub:
+    def __init__(self, repo: str, token: str, api: str = "https://api.github.com"):
+        self.repo, self.token, self.api = repo, token, api.rstrip("/")
+
+    def call(self, method: str, path: str, body: dict | None = None) -> dict:
+        req = urllib.request.Request(
+            f"{self.api}/repos/{self.repo}{path}", method=method,
+            data=json.dumps(body).encode() if body is not None else None,
+            headers={"Authorization": f"Bearer {self.token}", "Accept": "application/vnd.github+json",
+                     "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "shorts-issuebot"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                raw = r.read()
+        except urllib.error.HTTPError as e:
+            raise BotError(f"GitHub API {method} {path}: {e.code} {e.reason}") from None
+        return json.loads(raw) if raw else {}
+
+    def create_issue(self, title, body, labels):
+        return self.call("POST", "/issues", {"title": title, "body": body, "labels": labels})
+
+    def comment(self, number, body):
+        return self.call("POST", f"/issues/{number}/comments", {"body": body})
+
+    def close(self, number):
+        return self.call("PATCH", f"/issues/{number}", {"state": "closed"})
+
+
+def github_from_env() -> GitHub:
+    repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
+    if not repo or not token:
+        raise BotError("GITHUB_REPOSITORY and GITHUB_TOKEN must be set (they are in GitHub Actions)")
+    return GitHub(repo, token, os.environ.get("GITHUB_API_URL", "https://api.github.com"))
+
+
+def set_output(**values) -> None:
+    path = os.environ.get("GITHUB_OUTPUT")
+    lines = [f"{k}={v}" for k, v in values.items()]
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+    print(" ".join(lines))
+
+
+# --------------------------------------------------------------------------
+# Text of the issue and comments
+# --------------------------------------------------------------------------
+
+def _pct(v) -> str:
+    return f"{v:+g}%" if isinstance(v, (int, float)) else "?"
+
+
+def research_body(job: dict, data: dict) -> str:
+    cands = data.get("candidates", [])
+    ok = sorted([c for c in cands if not c.get("rejected")], key=lambda c: c.get("rank", 99))
+    bad = [c for c in cands if c.get("rejected")]
+    rec = ok[0] if ok else None
+    out = [f"<!-- shorts-job: {job['id']} -->",
+           f"**Pick today's story** for {job['id']} (research {data.get('date')}).",
+           "", "Reply `pick N` with the number. Only your reply counts.", ""]
+    if rec:
+        out += [f"**Recommended: #{rec.get('rank')} {rec.get('company')} ({rec.get('ticker')})**, "
+                f"score {rec.get('total_score')}.", ""]
+    for c in ok:
+        conf = "confirmed" if c.get("cause_confirmed") else "NOT confirmed"
+        srcs = "; ".join(f"{s.get('headline')} ({s.get('outlet')})" for s in c.get("sources") or [] if isinstance(s, dict))
+        out += [f"### #{c.get('rank')} {c.get('company')} ({c.get('ticker')}) {_pct(c.get('move_percent'))}"
+                f" · score {c.get('total_score')}",
+                f"- Move: {_pct(c.get('move_percent'))} to ${c.get('price')} as of {c.get('as_of_et')}",
+                f"- Cause ({conf}): {c.get('cause')}",
+                f"- Hook idea: {c.get('hook_idea')}",
+                f"- Format: {c.get('format_id')}: {c.get('format_reason')}",
+                f"- Visual idea: {c.get('visual_idea')}"]
+        if srcs:
+            out.append(f"- Sources: {srcs}")
+        if c.get("risks"):
+            out.append(f"- Risks: {c.get('risks')}")
+        out.append("")
+    if bad:
+        out += ["<details><summary>Rejected by the researcher</summary>", ""]
+        out += [f"- {c.get('company')} ({c.get('ticker')}): {c.get('rejected_reason')}" for c in bad]
+        out += ["", "</details>"]
+    return "\n".join(out)
+
+
+def preview_body(root: Path, job: dict) -> str:
+    import publish
+    o = job.get("outputs") or {}
+    script = jobrecord.read_json(root / "scripts" / f"{job['id']}.json")
+    cfg = publish.settings(root)
+    try:
+        body = publish.build_metadata(root, job["id"], cfg)
+        when = body["status"].get("publishAt")
+        desc = body["snippet"]["description"]
+        warnings = body.get("_warnings", [])
+    except publish.PublishError as e:
+        when, desc, warnings = None, f"(blocked: {e})", []
+    checks = [c for c in job.get("checks") or [] if isinstance(c, dict)]
+    out = [f"**{job['id']} is ready for your review.**", ""]
+    if o.get("youtube_preview"):
+        out += [f"Watch it (private, only you can see it): {o.get('youtube_url')}",
+                f"YouTube Studio: {o.get('youtube_studio_url')}", ""]
+    else:
+        out += ["The private preview upload didn't work, so the video is attached to the workflow run "
+                "as an artifact instead.", ""]
+    out += [f"**Title:** {script.get('title')}",
+            f"**Goes public at:** {when or 'no slot (scheduling is off)'} if you approve now "
+            "(the next free slot is picked again at approval)", "",
+            "**Description:**", "```", desc, "```"]
+    if warnings:
+        out += ["**Rule warnings:**"] + [f"- {w}" for w in warnings]
+    if checks:
+        out += ["", "**Reviewer checks:**"]
+        out += [f"- {c.get('result', '?')}: {c.get('name')}" + (f" ({c.get('detail')})" if c.get("detail") else "")
+                for c in checks]
+    out += ["", "Reply `approve` or `reject`."]
+    return "\n".join(out)
+
+
+# --------------------------------------------------------------------------
+# Actions
+# --------------------------------------------------------------------------
+
+def approver_ok(comment: dict, approver: str) -> bool:
+    user = (comment.get("user") or {}).get("login", "")
+    return bool(approver) and user.lower() == approver.lower() and comment.get("author_association") == "OWNER"
+
+
+def parse_command(text: str):
+    first = (text or "").strip().splitlines()[0] if (text or "").strip() else ""
+    m = CMD_RE.match(first)
+    if not m:
+        return None
+    if m.group(1):
+        return ("pick", int(m.group(2)))
+    return (m.group(3).lower(), None)
+
+
+def job_of_issue(issue: dict) -> str | None:
+    labels = [(l.get("name") if isinstance(l, dict) else l) for l in issue.get("labels") or []]
+    if LABEL not in labels:
+        return None
+    m = JOB_MARK_RE.search(issue.get("body") or "")
+    return m.group(1) if m else None
+
+
+def handle_comment(root: Path, event: dict, gh: GitHub, approver: str) -> dict:
+    """Returns {"action": build|publish|none, "job": id, "reply": text or None}."""
+    import server
+    comment, issue = event.get("comment") or {}, event.get("issue") or {}
+    job_id = job_of_issue(issue)
+    cmd = parse_command(comment.get("body"))
+    if not job_id or not cmd:
+        return {"action": "none", "job": job_id or "", "reply": None}
+    if not approver_ok(comment, approver):
+        return {"action": "none", "job": job_id, "reply": None}   # silently ignore other people
+    num = issue.get("number")
+    via = f"by @{comment['user']['login']} on GitHub issue #{num}"
+    try:
+        if cmd[0] == "pick":
+            job = jobrecord.load(root, job_id)
+            date = (job.get("inputs") or {}).get("research_date")
+            job = server.pick(root, date, rank=cmd[1], job_id=job_id, via=via)
+            note_streak(root, "pick", cmd[1] == recommended_rank(root, date))
+            return {"action": "build", "job": job_id,
+                    "reply": f"Picked #{cmd[1]}: {job.get('topic')}. Building the video now; "
+                             "I'll post the preview here."}
+        if cmd[0] == "retry":
+            with server.LOCK:
+                job = jobrecord.load(root, job_id)
+                if job.get("status") != "failed" or job.get("stage") not in RETRY_STAGES:
+                    raise server.ActionError(f"{job_id} is {job.get('stage')}/{job.get('status')}; "
+                                             "retry is for a failed build")
+                jobrecord.set_state(job, "script", "queued", f"Build retried {via}")
+                jobrecord.save(root, job)
+            return {"action": "build", "job": job_id, "reply": "Building it again. I'll post the preview here."}
+        if cmd[0] == "approve":
+            server.approve(root, job_id, via=via)
+            note_streak(root, "approve", True)
+            return {"action": "publish", "job": job_id, "reply": "Approved. Scheduling it now."}
+        server.reject(root, job_id, via=via)
+        note_streak(root, "approve", False)
+        return {"action": "none", "job": job_id,
+                "reply": "Rejected. Nothing will be published; the private preview stays private "
+                         "(delete it in YouTube Studio if you like).", "close": True}
+    except server.ActionError as e:
+        return {"action": "none", "job": job_id, "reply": f"Can't do that: {e}"}
+
+
+def recommended_rank(root: Path, date: str | None):
+    try:
+        cands = jobrecord.read_json(root / "data" / "research" / str(date) / "candidates.json")
+    except (OSError, ValueError):
+        return None
+    if isinstance(cands, dict):
+        cands = cands.get("candidates", [])
+    ok = sorted([c for c in cands if not c.get("rejected")], key=lambda c: c.get("rank", 99))
+    return ok[0].get("rank") if ok else None
+
+
+def note_streak(root: Path, item: str, matched_suggestion: bool) -> None:
+    """Approval-confidence rule (Mitch, 2026-12-14): count how often the suggestion was taken in a row.
+
+    Only counts. Auto-pick and auto-approve stay off (templates/automation.json); turning either on
+    needs Mitch's say-so and, for approve, a CLAUDE.md change.
+    """
+    path = root / "data" / "automation-streaks.json"
+    try:
+        data = jobrecord.read_json(path)
+    except (OSError, ValueError):
+        data = {}
+    entry = data.setdefault(item, {"in_a_row": 0})
+    entry["in_a_row"] = entry["in_a_row"] + 1 if matched_suggestion else 0
+    entry["updated_at"] = jobrecord.now()
+    jobrecord.write_json(path, data)
+
+
+def waiting_for_pick(root: Path) -> str:
+    """The newest job waiting for a pick that has no issue yet."""
+    for job in jobrecord.list_jobs(root):
+        if (job.get("stage"), job.get("status")) == ("research", "awaiting") and \
+                not (job.get("outputs") or {}).get("github_issue"):
+            return job["id"]
+    raise BotError("no job is waiting for a pick: did the research step finish?")
+
+
+def open_research_issue(root: Path, job_id: str, gh: GitHub) -> int:
+    import server
+    if job_id in (None, "", "auto"):
+        job_id = waiting_for_pick(root)
+    job = jobrecord.load(root, job_id)
+    date = (job.get("inputs") or {}).get("research_date")
+    data = server.load_candidates(root, date)
+    if data.get("sample"):
+        raise BotError("the candidates file is made-up sample data; no issue opened")
+    issue = gh.create_issue(f"{job_id} · Pick today's story ({date})", research_body(job, data), [LABEL])
+    job = jobrecord.load(root, job_id)
+    job.setdefault("outputs", {})["github_issue"] = issue.get("number")
+    jobrecord.log(job, f"Pick requested on GitHub issue #{issue.get('number')}")
+    jobrecord.save(root, job)
+    return issue.get("number")
+
+
+def issue_number(root: Path, job_id: str) -> int:
+    n = (jobrecord.load(root, job_id).get("outputs") or {}).get("github_issue")
+    if not n:
+        raise BotError(f"{job_id} has no GitHub issue")
+    return int(n)
+
+
+def failure_text(root: Path, job_id: str, stage: str) -> str:
+    try:
+        job = jobrecord.load(root, job_id)
+        errs = [l.get("message") for l in job.get("logs") or [] if isinstance(l, dict) and l.get("level") == "error"]
+    except (OSError, ValueError):
+        errs = []
+    run = ""
+    if os.environ.get("GITHUB_SERVER_URL") and os.environ.get("GITHUB_RUN_ID"):
+        run = (f"\n\nRun log: {os.environ['GITHUB_SERVER_URL']}/{os.environ.get('GITHUB_REPOSITORY')}"
+               f"/actions/runs/{os.environ['GITHUB_RUN_ID']}")
+    last = f"\n\nLast error: {errs[-1]}" if errs else ""
+    retry = {"build": "Reply `retry` to build it again.",
+             "publish": "Reply `approve` again to retry the upload."}.get(stage, "")
+    return f"The {stage} step failed for {job_id}.{last}{run}\n\n{retry}".strip()
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("command", choices=["research-issue", "handle-comment", "preview-comment",
+                                        "published-comment", "failure-comment"])
+    ap.add_argument("--job")
+    ap.add_argument("--stage", default="build")
+    ap.add_argument("--root", default=str(REPO), help=argparse.SUPPRESS)
+    a = ap.parse_args(argv)
+    root = Path(a.root)
+    try:
+        gh = github_from_env()
+        if a.command == "research-issue":
+            n = open_research_issue(root, a.job, gh)
+            print(f"opened issue #{n}")
+        elif a.command == "handle-comment":
+            event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+            approver = os.environ.get("APPROVER_LOGIN") or (event.get("repository") or {}).get("owner", {}).get("login", "")
+            res = handle_comment(root, event, gh, approver)
+            if res.get("reply"):
+                gh.comment(event["issue"]["number"], res["reply"])
+            if res.get("close"):
+                gh.close(event["issue"]["number"])
+            set_output(action=res["action"], job=res["job"])
+        elif a.command == "preview-comment":
+            gh.comment(issue_number(root, a.job), preview_body(root, jobrecord.load(root, a.job)))
+        elif a.command == "published-comment":
+            o = jobrecord.load(root, a.job).get("outputs") or {}
+            when = o.get("youtube_publish_at")
+            gh.comment(issue_number(root, a.job),
+                       f"Done. {o.get('youtube_url')} " + (f"goes public at {when} (UTC)." if when else
+                                                           f"is uploaded ({o.get('youtube_privacy')})."))
+            gh.close(issue_number(root, a.job))
+        elif a.command == "failure-comment":
+            gh.comment(issue_number(root, a.job), failure_text(root, a.job, a.stage))
+    except (BotError, KeyError, OSError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

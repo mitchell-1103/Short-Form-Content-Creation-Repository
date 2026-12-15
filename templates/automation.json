@@ -1,0 +1,5 @@
+{
+  "about": "Switches for the daily run (.github/workflows/daily-shorts.yml). Mitch's approval-confidence rule (2026-12-14) says a suggestion he accepts 3 times in a row may be auto-applied later; pipeline/issuebot.py counts the streaks in data/automation-streaks.json. Both switches stay off until Mitch turns them on himself. auto_approve would also need the CLAUDE.md Manual approval rule changed first.",
+  "auto_pick": false,
+  "auto_approve": false
+}
