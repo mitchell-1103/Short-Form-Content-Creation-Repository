@@ -609,13 +609,16 @@ class DateLabel:
 class ChartRenderer:
     def __init__(self, series: PriceSeries, brand: dict, demo: bool = False,
                  story: Story | None = None, event: Event | None = None,
-                 mark: Mark | None = None, compact: bool = False):
+                 mark: Mark | None = None, compact: bool = False,
+                 header_scale: float = 1.0):
         self.s = series
         # compact: for the editor's format layouts, where the chart shares the
         # frame with a title box and a caption band. The period sits on the
         # change line and the source lines join into one, so the line itself
         # keeps its height when a news headline takes two lines.
         self.compact = compact
+        # header_scale shrinks the header's type and gaps (the union safe zone leaves little height)
+        self.k = header_scale
         self.demo = demo
         self.story = story or Story()
         self.event = event
@@ -685,7 +688,7 @@ class ChartRenderer:
         s = self.s
 
         # Headline: ticker, then the live move from the first day to the drawn day.
-        ticker_text = self._text(left, sb.top + pad, s.ticker, 86, self.head_font, 800, self.fg,
+        ticker_text = self._text(left, sb.top + pad, s.ticker, 86 * self.k, self.head_font, 800, self.fg,
                                  va="top")
         if self.demo:
             # SAMPLE DATA label, top-right of the safe zone on every frame.
@@ -704,7 +707,7 @@ class ChartRenderer:
             return self.H - text.get_window_extent(self._renderer()).y0 + gap
 
         self.change_text = self._text(
-            left, below(ticker_text, 4), fmt_pct(self.change_pct), 64, self.head_font, 800,
+            left, below(ticker_text, 4 * self.k), fmt_pct(self.change_pct), 64 * self.k, self.head_font, 800,
             self.trend_color, va="top",
         )
         # The header change runs from the first day to the event day (or the
@@ -721,20 +724,20 @@ class ChartRenderer:
                 widest = max(widest, self.change_text.get_window_extent(rend).width)
             self.change_text.set_text(fmt_pct(self.change_pct))
             cb = self.change_text.get_window_extent(rend)
-            x = left + widest + 32
+            x = left + widest + 32 * self.k
             short = period
             if s.dates[0].year == period_end.year:
                 short = f"{s.dates[0]:%b %-d} – {period_end:%b %-d, %Y}"
-            trial = self._text(x, self.H - cb.y0 - 8, short, 30, self.body_font, 500, self.fg,
+            trial = self._text(x, self.H - cb.y0 - 8, short, 30 * self.k, self.body_font, 500, self.fg,
                                va="bottom", alpha=0.8)
-            self._fit_width(trial, right - x, min_size=22)
+            self._fit_width(trial, right - x, min_size=18)
             if trial.get_window_extent(rend).x1 <= right:
                 period_text = trial
                 self.period_inline = True
             else:
                 trial.remove()
         if period_text is None:
-            period_text = self._text(left, below(self.change_text, 14), period, 30, self.body_font,
+            period_text = self._text(left, below(self.change_text, 14 * self.k), period, 30 * self.k, self.body_font,
                                      500, self.fg, va="top", alpha=0.8)
             self.period_inline = False
         under = self.change_text if self.period_inline else period_text
@@ -742,7 +745,7 @@ class ChartRenderer:
         # Price readout that follows the animation: the exact close of the last
         # fully drawn day, with that day's date on the same baseline.
         self.price_text = self._text(
-            left, below(under, 18), fmt_price(s.closes[0]), 54, self.body_font, 700,
+            left, below(under, 18 * self.k), fmt_price(s.closes[0]), 54 * self.k, self.body_font, 700,
             self.hl, va="top",
         )
         # Switch the readout to baseline alignment without moving it, so the
@@ -755,26 +758,26 @@ class ChartRenderer:
         self.price_baseline = (1 - self.price_text.get_position()[1]) * self.H + shift
         self.price_text.set_y(self.fy(self.price_baseline))
         self.price_date_text = self._text(
-            left, self.price_baseline, "", 28, self.body_font, 500, self.fg, va="baseline",
+            left, self.price_baseline, "", 28 * self.k, self.body_font, 500, self.fg, va="baseline",
             alpha=0.7,
         )
 
         # Event callout band, between the header and the chart.
-        y = below(self.price_text, 26)
+        y = below(self.price_text, 26 * self.k)
         self.callout = []
         if self.event:
             e = self.event
             color = self.colors["up"] if e.move_pct >= 0 else self.colors["down"]
             line1 = f"{e.date:%b %-d}: {fmt_pct(e.move_pct)} in one day"
-            t1 = self._text(left, y, line1, 40, self.head_font, 800, color, va="top")
-            self._fit_width(t1, right - left, min_size=24)
+            t1 = self._text(left, y, line1, 40 * self.k, self.head_font, 800, color, va="top")
+            self._fit_width(t1, right - left, min_size=20)
             self.callout.append((t1, 1.0))
-            y = below(t1, 12)
+            y = below(t1, 12 * self.k)
             note = self.story.headline or (e.how_found if e.auto else None)
             if note:
-                size = 30
+                size = 30 * self.k
                 lines = self._wrap(note, size, self.body_font, 500, right - left)
-                while len(lines) > 2 and size > 22:
+                while len(lines) > 2 and size > 20:
                     size -= 1
                     lines = self._wrap(note, size, self.body_font, 500, right - left)
                 if len(lines) > 2:
@@ -784,7 +787,7 @@ class ChartRenderer:
                     t = self._text(left, y, ln, size, self.body_font, 500, self.fg, va="top")
                     self.callout.append((t, 0.9))
                     y = below(t, 6)
-            y += 20
+            y += 20 * self.k
 
         # Price labels sit in their own column left of the chart, so the line
         # can never cross them. Labels are exact closes: the low, the high and
@@ -800,7 +803,7 @@ class ChartRenderer:
         probe.remove()
 
         # Chart area, to the right of the label column.
-        chart_top = y + 20
+        chart_top = y + 20 * self.k
         source_lines = 2 if self.story.headline and not self.compact else 1
         self.date_y = sb.bottom - 105 - 46 * (source_lines - 1)
         chart_bottom = self.date_y - 22
