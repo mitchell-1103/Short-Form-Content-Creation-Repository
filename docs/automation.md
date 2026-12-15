@@ -43,3 +43,6 @@ Free on a private repo while it stays inside GitHub Free's 2,000 Actions minutes
 Estimate per video: 3 to 5 minutes of setup, 15 to 25 minutes of Claude agent work, 2 to 4 minutes of narration
 and render, up to 10 minutes waiting for YouTube to process before the cover. About 600 to 900 minutes a month;
 check Settings > Billing after the first week. The YouTube API's free quota allows about 6 uploads a day; we use one.
+
+## Which YouTube channel (guard)
+`templates/youtube-channel.json` names the one channel uploads may go to (`@stocksimple-n7h`). Before any upload, schedule or cover, `publish.py` asks YouTube which channel the saved sign-in belongs to and refuses on a mismatch, naming both. Check it with `python pipeline/publish.py --whoami`. On Windows, double-click `tools/sign-in-youtube.bat` to sign in again and check the channel in one go. `--preview JOB --again` uploads a new preview when the first went to the wrong place.

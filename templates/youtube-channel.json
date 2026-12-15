@@ -1,0 +1,4 @@
+{
+  "about": "The one YouTube channel this pipeline may upload to. pipeline/publish.py asks YouTube which channel the saved sign-in belongs to and refuses to upload, schedule or set a cover unless its handle matches. Check it any time with: python pipeline/publish.py --whoami. YOUTUBE_CHANNEL_HANDLE in .env overrides this file.",
+  "handle": "@stocksimple-n7h"
+}
