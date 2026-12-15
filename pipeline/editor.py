@@ -1484,6 +1484,8 @@ class Editor:
                         if spot:
                             spot.until = scene.overlay_window[0] + L["transition_s"]
                     if spot:
+                        if i == 0:
+                            spot.appear = 0.0  # the hook's card is there on frame 1
                         els = els + [spot]
                 return els
 
