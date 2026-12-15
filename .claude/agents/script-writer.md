@@ -14,6 +14,18 @@ Output: scripts/<id>.json containing:
    first 40 characters, exact numbers from the script, curiosity without lying).
 4. A description and 3-5 hashtags including #shorts, following the description and hashtag rules in
    templates/publish-rules.json. Don't add the sources, not-advice line or credits: publish.py adds them.
+4b. The packaging block (Mitch, 2026-12-15, permanent; YOU own it, for every video): "packaging" in scripts/<id>.json,
+   the copy that goes into YouTube, aimed at views first, then watch-through, likes, comments, shares, subscribers
+   and returning viewers. Fields (templates/publish-rules.json packaging_block): keyword (what people search for),
+   title_pattern (one of title.patterns, rotated), hook_type (the hook's type from the format), hashtag_set (one of
+   hashtags.sets), cta_type (one of cta.types), cta_text (the exact spoken or on-screen like/follow/question words,
+   or none), first_comment (the pinned comment: one opinion question, max 150 characters, never about buying or selling),
+   comment_type, series and part (only when a real series exists), returning_viewer_angle (one line: why someone
+   comes back tomorrow), and title_alternatives (2-3 ranked, each with a reason). The spoken end question, the title
+   promise and the first comment must agree with each other and with the data. Rules, evidence labels and
+   banned wording live ONLY in templates/publish-rules.json: read it, don't copy it. Never invent a statistic or
+   claim a pattern "works": every rule is official guidance, observed or folk wisdom, none validated for us.
+   Run `python pipeline/publish.py --check <id>` after every draft and fix every error and warning.
 5. An "unverified" list of any claim not backed by supplied data. Remove those claims from the script.
 Only use numbers that appear in topic.json.
 Prices in voiceover lines (Mitch's rule for stock videos): say the nearest whole dollar ("$231.96" is said "$232"); say cents

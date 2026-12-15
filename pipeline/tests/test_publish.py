@@ -464,3 +464,99 @@ def test_hashtags_in_script_description_are_not_repeated(tmp_path):
                                 "description": "GameStop fell.\n\n#GME #shorts"})
     d = publish.build_metadata(tmp_path, "job-0001", publish.settings(tmp_path))["snippet"]["description"]
     assert d.count("#GME") == 1 and d.startswith("GameStop fell.")
+
+
+# ---- packaging rules (title, hashtags, first comment, call to action, learning loop) ----
+GOOD_PK = {"keyword": "GTA 6", "title_pattern": "hype_contradiction", "hook_type": "contradiction",
+           "hashtag_set": "hype_story", "cta_type": "end_question", "comment_type": "opinion_question",
+           "first_comment": "Will the GTA 6 hype last? Tell us in a few words."}
+
+
+def _script(**kw):
+    s = {"title": "GTA 6 won big. So why did Take-Two fall 9.4%?",
+         "description": "GTA 6 maker Take-Two fell 9.4% on Dec 14.", "hashtags": ["#GTA6", "#stocks", "#shorts"],
+         "packaging": dict(GOOD_PK)}
+    s.update(kw)
+    return s
+
+
+def test_good_packaging_has_no_errors_or_warnings():
+    rules = publish.load_rules(publish.REPO)
+    assert publish.check_metadata(_script(), rules) == ([], [])
+
+
+def test_packaging_missing_is_only_a_warning():
+    rules = publish.load_rules(publish.REPO)
+    s = _script()
+    del s["packaging"]
+    errors, warnings = publish.check_metadata(s, rules)
+    assert errors == [] and any("no packaging block" in w for w in warnings)
+
+
+@pytest.mark.parametrize("bad", ["You won't believe this stock", "Should you buy Take-Two now?", "sub for sub"])
+def test_banned_wording_in_title_blocks(bad):
+    errors, _ = publish.check_metadata(_script(title=bad), publish.load_rules(publish.REPO))
+    assert any("banned" in e for e in errors)
+
+
+def test_banned_wording_in_first_comment_blocks_but_disclaimer_is_fine():
+    rules = publish.load_rules(publish.REPO)
+    pk = dict(GOOD_PK, first_comment="Smash the like button!")
+    assert publish.check_metadata(_script(packaging=pk), rules)[0]
+    assert publish.check_metadata(_script(description="GTA 6 maker Take-Two fell 9.4%. Not financial advice."), rules)[0] == []
+
+
+def test_more_than_15_hashtags_blocks():
+    errors, _ = publish.check_metadata(_script(hashtags=[f"#t{i}" for i in range(16)]), publish.load_rules(publish.REPO))
+    assert any("15" in e for e in errors)
+
+
+def test_packaging_soft_warnings():
+    rules = publish.load_rules(publish.REPO)
+    pk = dict(GOOD_PK, keyword="Take-Two Interactive Software", title_pattern="nope",
+              first_comment="One? Two? " + "x" * 150, part=2)
+    _, w = publish.check_metadata(_script(packaging=pk), rules)
+    text = " | ".join(w)
+    for needle in ("first 40 characters", "title_pattern", "first comment is", "more than one question", "without a series"):
+        assert needle in text
+
+
+def test_rules_file_labels_evidence_and_has_the_loop():
+    r = publish.load_rules(publish.REPO)
+    assert set(r["evidence"]["levels"]) >= {"official", "observed", "folk", "unvalidated"}
+    assert r["learning_loop"]["min_videos_per_group"] >= 5 and r["hashtags"]["max"] <= r["hashtags"]["hard_cap_official"]
+    assert set(r["packaging_block"]["required"]) <= {"keyword", "title_pattern", "hook_type", "hashtag_set",
+                                                     "cta_type", "first_comment", "comment_type"}
+
+
+def test_upload_saves_the_packaging_pattern_and_first_comment(tmp_path):
+    setup_job(tmp_path, sources=SOURCES, script=_script(format="F04"))
+    yt = FakeYouTube([{"id": "vid123"}])
+    publish.publish_job(tmp_path, "job-0001", youtube=yt, say=lambda *_: None)
+    pk = rec(tmp_path)["outputs"]["packaging"]
+    assert pk["title_pattern"] == "hype_contradiction" and pk["format"] == "F04" and pk["hook_type"] == "contradiction"
+    assert pk["hashtag_set"] == "hype_story" and pk["title_chars"] == len(pk["title"])
+    assert any("First comment to pin" in l["message"] for l in rec(tmp_path)["logs"])
+
+
+def test_packaging_report_never_claims_a_result_early(tmp_path):
+    import packaging_loop as packaging
+    (tmp_path / "templates").mkdir()
+    (tmp_path / "templates/publish-rules.json").write_text(json.dumps(publish.load_rules(publish.REPO)))
+    (tmp_path / "jobs").mkdir()
+    vids = []
+    for i in range(1, 7):
+        jid = f"job-{i:04d}"
+        pat = "number_first" if i <= 5 else "direct_question"
+        (tmp_path / "jobs" / f"{jid}.json").write_text(json.dumps(
+            {"id": jid, "stage": "publish", "status": "done", "outputs": {"packaging": {"title_pattern": pat}}}))
+        vids.append({"job": jid, "views_7d": 100 * i, "viewed_pct": 50})
+    (tmp_path / "templates/formats.json").write_text(json.dumps({"formats": [{"performance": {"videos": vids}}]}))
+    out = "\n".join(packaging.report(tmp_path))
+    assert "number_first: 5 videos" in out and "views_7d 300.0" in out
+    assert "direct_question: 1 video(s), not enough data" in out
+    empty = tmp_path / "e"
+    (empty / "templates").mkdir(parents=True)
+    (empty / "jobs").mkdir()
+    (empty / "templates/publish-rules.json").write_text(json.dumps(publish.load_rules(publish.REPO)))
+    assert "Not enough data" in "\n".join(packaging.report(empty))

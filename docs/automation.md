@@ -46,3 +46,11 @@ check Settings > Billing after the first week. The YouTube API's free quota allo
 
 ## Which YouTube channel (guard)
 `templates/youtube-channel.json` names the one channel uploads may go to (`@stocksimple-n7h`). Before any upload, schedule or cover, `publish.py` asks YouTube which channel the saved sign-in belongs to and refuses on a mismatch, naming both. Check it with `python pipeline/publish.py --whoami`. On Windows, double-click `tools/sign-in-youtube.bat` to sign in again and check the channel in one go. `--preview JOB --again` uploads a new preview when the first went to the wrong place.
+
+## Packaging (title, description, hashtags, first comment)
+
+The script-writer writes a `packaging` block for every script (rules, evidence labels and banned wording:
+`templates/publish-rules.json`). `publish.py --check <id>` enforces what can be checked; the preview issue shows the
+first comment to pin (the pipeline cannot post comments). Each upload saves its pattern in `outputs.packaging`, and
+`python pipeline/packaging_loop.py report` compares patterns against the numbers Mitch adds to
+`templates/formats.json` `performance.videos`. It says "not enough data" until a group has 5 videos.

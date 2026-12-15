@@ -160,3 +160,15 @@ def test_no_job_at_all_is_still_an_error(tmp_path):
     (tmp_path / "jobs").mkdir()
     with pytest.raises(issuebot.BotError):
         issuebot.open_research_issue(tmp_path, "auto", FakeGH())
+
+
+def test_preview_shows_the_first_comment_and_pattern(tmp_path):
+    import json
+    import issuebot
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/job-0001.json").write_text(json.dumps({
+        "title": "Why did Take-Two fall 9.4%?", "description": "Take-Two fell 9.4%.", "hashtags": ["#shorts"],
+        "packaging": {"first_comment": "Will the hype last?", "title_pattern": "direct_question"}}))
+    job = {"id": "job-0001", "outputs": {}, "checks": []}
+    text = issuebot.preview_body(tmp_path, job)
+    assert "Will the hype last?" in text and "title_pattern: direct_question" in text

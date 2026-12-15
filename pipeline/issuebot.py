@@ -168,6 +168,13 @@ def preview_body(root: Path, job: dict) -> str:
             f"**Goes public at:** {when or 'no slot (scheduling is off)'} if you approve now "
             "(the next free slot is picked again at approval)", "",
             "**Description:**", "```", desc, "```"]
+    pk = script.get("packaging") if isinstance(script.get("packaging"), dict) else {}
+    if pk.get("first_comment"):
+        out += ["", "**First comment to pin** (copy it into YouTube Studio after it goes public; the pipeline can't post comments):",
+                "```", str(pk["first_comment"]), "```"]
+    pattern = ", ".join(f"{k}: {pk[k]}" for k in ("title_pattern", "hashtag_set", "cta_type", "series") if pk.get(k))
+    if pattern:
+        out += [f"Packaging pattern (logged for the learning loop): {pattern}"]
     if warnings:
         out += ["**Rule warnings:**"] + [f"- {w}" for w in warnings]
     if checks:

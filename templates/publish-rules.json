@@ -1,19 +1,32 @@
 {
-  "about": "Title, hashtag and description rules for YouTube uploads. The script writer writes to them, the reviewer checks them, and pipeline/publish.py enforces the hard limits and assembles the description. Change the rules here only, not in agent files.",
+  "about": "Packaging rules for every YouTube upload: title, description, hashtags, first (pinned) comment, spoken/on-screen calls to action and the returning-viewer angle. The script-writer agent writes the packaging block to them, the reviewer checks them, pipeline/publish.py enforces what can be checked (--check / --dry-run) and records the pattern in the job record, and pipeline/packaging_loop.py compares patterns once our own YouTube Studio numbers exist. Change the rules here only, not in agent files.",
   "evidence": {
-    "summary": "Weak to medium. There is no peer-reviewed study of Shorts titles or hashtags. The numbers below come from tool-vendor and creator blogs (vidIQ, TunePocket's look at 10,000+ trending Shorts, hashtag-tool blogs), which agree on short titles and few hashtags but disagree on hashtag placement. YouTube's own limits (100-character title, 5000-byte description, no < or >) are firm. Treat the rest as a starting point and adjust from our own YouTube Analytics once videos are live.",
+    "summary": "Every rule carries a level. 'official' = YouTube's own help or policy pages (only the hard limits and the misleading-metadata policy; the hashtag cap was read second-hand through news quotes of the Help page because support.google.com could not be opened from the build container, so re-check it on the live page). 'observed' = repeated in several creator-tool blogs or seen on other channels, no measurement we can verify. 'folk' = plausible creator advice, one or two blogs, no data. NOTHING here is validated for this channel. No percentage, view lift or 'the algorithm prefers X' claim is made anywhere. Priorities, per Mitch 2026-12-15: views first, then watch-through/retention, likes, comments, shares, subscribers and returning viewers.",
+    "levels": [
+      "official",
+      "observed",
+      "folk",
+      "unvalidated"
+    ],
     "checked": "2026-12-15",
     "sources": [
       "https://vidiq.com/blog/post/youtube-shorts-titles",
       "https://www.tunepocket.com/youtube-shorts-video-titles/",
       "https://hashtagtools.io/blog/youtube-shorts-hashtags-title-vs-description-2026",
-      "https://www.lilachbullock.com/best-hashtags-youtube-shorts/"
+      "https://www.lilachbullock.com/best-hashtags-youtube-shorts/",
+      "https://support.google.com/youtube/answer/2801973 (Spam, deceptive practices & scams policy: misleading metadata; not opened here, read through search results)",
+      "https://support.google.com/youtube/answer/6390658 (Help: hashtags; 15-hashtag cutoff read second-hand via https://www.tubefilter.com/2018/07/18/youtube-hashtags-above-titles/)",
+      "https://vidiq.com/blog/post/youtube-shorts-algorithm/ (viewed vs swiped away, creator blog)",
+      "https://thinkwithgoogle.com/marketing-strategies/video/optimize-your-content (accurate titles, keywords before branding)"
     ]
   },
   "title": {
     "hard_max_chars": 100,
     "max_chars": 60,
-    "target_chars": [30, 50],
+    "target_chars": [
+      30,
+      50
+    ],
     "keyword_within_chars": 40,
     "rules": [
       "Same promise as the spoken hook: the surprising number, contradiction or question, never a different claim.",
@@ -21,7 +34,9 @@
       "Use the exact number from the script when the hook has one (9.4%, not 'almost 10%'). Every number in the title must appear in the script.",
       "Curiosity without lying: no 'you won't believe', no claim the video doesn't answer, no buy or sell wording.",
       "No hashtags, no emoji, no ALL CAPS title (one capitalized word for stress is fine), no channel name.",
-      "End with a question mark when the hook is a question."
+      "End with a question mark when the hook is a question.",
+      "Put the packaging.keyword (the hype name, company or ticker people search for) in the first 40 characters; publish.py warns if it is not.",
+      "Name the title pattern in packaging.title_pattern (one of title.patterns) so the learning loop can compare patterns later."
     ],
     "examples_good": [
       "GTA 6 won big. So why did Take-Two fall 9.4%?",
@@ -31,12 +46,30 @@
     "examples_bad": [
       "This stock is CRASHING!!! #stocks #shorts (no subject, all caps, hashtags in title)",
       "Stock market update for December 15, 2026 (no hook, keyword lost after 40 characters)"
-    ]
+    ],
+    "rule_levels": {
+      "hard_max_chars": "official",
+      "max_chars": "observed",
+      "keyword_within_chars": "observed",
+      "numbers_exact": "policy+folk",
+      "question_mark": "folk",
+      "no_clickbait": "official"
+    },
+    "patterns": {
+      "hype_contradiction": "<hype name> <did X>. So why did <company> <move> <exact %>?",
+      "number_first": "<company> <move> <exact %>. Here's what changed",
+      "direct_question": "Why did <company> just <move> <exact %>?",
+      "bold_claim": "<company> <exact number> <claim the video proves>",
+      "series_daily": "<Series name> <part or date>: <company> <exact %>"
+    },
+    "patterns_note": "Patterns rotate like hook types (CLAUDE.md): don't use the same title_pattern three videos in a row unless it is the series pattern."
   },
   "hashtags": {
     "min": 3,
     "max": 5,
-    "always": ["#shorts"],
+    "always": [
+      "#shorts"
+    ],
     "order": [
       "the story's subject or hype name, for example #GTA6",
       "the company or ticker, for example #TakeTwo or #TTWO",
@@ -45,8 +78,22 @@
     ],
     "rules": [
       "Put hashtags in the description, not the title (sources disagree; this keeps the title short).",
-      "Only tags about the video itself; never a trending tag the video is not about."
-    ]
+      "Only tags about the video itself; never a trending tag the video is not about.",
+      "Put the most specific tag first: YouTube shows the first three above the title.",
+      "Name the set in packaging.hashtag_set (one of hashtags.sets) so the learning loop can compare sets later."
+    ],
+    "hard_cap_official": 15,
+    "rule_levels": {
+      "cap_15": "official (second-hand quote, verify)",
+      "first_three_shown_above_title": "observed (YouTube shows the first three in the watch page; verify)",
+      "count_3_to_5": "observed",
+      "in_description_not_title": "folk (sources disagree)"
+    },
+    "sets": {
+      "hype_story": "#<hypename> #<company> #stocks #shorts",
+      "mover": "#<company> #<ticker> #stockmarket #shorts",
+      "series": "#<seriesname> #<company> #stocks #shorts"
+    }
   },
   "description": {
     "layout": [
@@ -61,7 +108,127 @@
     "rules": [
       "The first line shows before 'more', so it carries the subject and the hook.",
       "No links except the source and credit links publish.py adds.",
-      "Never 'SAMPLE' wording on a real video; a --demo video must keep its SAMPLE DATA label instead."
+      "Never 'SAMPLE' wording on a real video; a --demo video must keep its SAMPLE DATA label instead.",
+      "Natural keywords only: write sentences a person would say. No keyword lists, no repeated tags in the text.",
+      "Series and returning-viewer line: when packaging.series is set, add one short line such as 'Daily stock stories in 30 seconds: new one every weekday.' (no promises the channel can't keep; check templates/schedule.json first)."
+    ],
+    "rule_levels": {
+      "first_line": "observed (the first lines show before 'more' and in search)",
+      "keywords_natural": "folk",
+      "no_links": "folk"
+    }
+  },
+  "priorities": [
+    "views",
+    "watch-through and retention",
+    "likes",
+    "comments",
+    "shares",
+    "subscribers and returning viewers"
+  ],
+  "policy": {
+    "level": "official",
+    "rules": [
+      "Title, description, hashtags and cover must describe what the video really shows: no misleading metadata (YouTube spam, deceptive practices & scams policy).",
+      "No hashtag stuffing and no unrelated trending tags. YouTube ignores all hashtags on a video with more than 15 (hard cap here: 15 is an error, our own max is 5).",
+      "Not financial advice: never buy/sell/'should you' wording in the title, description, first comment or on-screen/spoken calls to action.",
+      "No engagement bait that is spammy: no 'sub for sub', 'like or else', 'smash the like button', 'comment YES' chains."
+    ],
+    "banned_phrases": [
+      "you won't believe",
+      "you wont believe",
+      "guaranteed",
+      "can't lose",
+      "cant lose",
+      "buy now",
+      "sell now",
+      "should you buy",
+      "should you sell",
+      "sub4sub",
+      "sub for sub",
+      "smash the like",
+      "smash that like",
+      "comment yes",
+      "comment below if you want",
+      "like or else",
+      "financial advice:"
+    ],
+    "banned_note": "Matched case-insensitively in the title, description, first_comment and cta text. 'not financial advice' is allowed; the disclaimer line is added by publish.py."
+  },
+  "first_comment": {
+    "level": "folk (creator advice that a pinned question starts replies; no data for this channel)",
+    "about": "A pinned or first comment from the channel. The pipeline cannot post it (the saved YouTube sign-in has no comment scope and we don't change tokens), so publish.py writes it into the job record and the issue/preview notes and Mitch pastes and pins it in YouTube Studio.",
+    "max_chars": 150,
+    "rules": [
+      "One opinion question about the story, answerable in a few words, never about buying or selling and never 'yes or no' to a price call.",
+      "It should be a different question from the spoken end question, or the same one in plain words; don't ask two questions.",
+      "Optional second sentence, at most one: the returning-viewer line (series, next episode)."
+    ],
+    "types": [
+      "opinion_question",
+      "this_or_that",
+      "prediction_not_advice"
+    ]
+  },
+  "cta": {
+    "level": "folk",
+    "about": "Spoken or on-screen end copy. Likes and watch-through come first; a call to action must never break the loop.",
+    "rules": [
+      "At most one question and at most one short like/subscribe line per video, and only if the loop still reads.",
+      "Subscribe wording is a natural reason, not a request alone: 'New story every weekday, follow for tomorrow's', never 'please subscribe', 'sub for sub' or begging.",
+      "Spoken like/subscribe line: at most 8 words. Like prompt (script-writer): at most 6 words, optional."
+    ],
+    "types": [
+      "end_question",
+      "follow_for_next",
+      "like_prompt",
+      "none"
+    ]
+  },
+  "returning_viewer": {
+    "level": "folk (series framing is common creator advice; no data for this channel)",
+    "rules": [
+      "Frame videos as one recurring thing viewers can expect: a series name (packaging.series, set once in templates/brand.json 'series' if Mitch picks one; until then null) plus the date or a part number in the title only when it reads naturally.",
+      "A follow-up hook is allowed only if the next story really is planned (a 'part 2' that does not exist is misleading metadata). Use 'follow for tomorrow's story' only while the daily schedule is on.",
+      "Same layout, same voice, same opening beat each day, so a returning viewer knows what they get."
+    ]
+  },
+  "packaging_block": {
+    "about": "What the script-writer saves under 'packaging' in scripts/<id>.json. publish.py --check validates it and copies the pattern fields to the job record (outputs.packaging) at upload for the learning loop.",
+    "required": [
+      "keyword",
+      "title_pattern",
+      "hook_type",
+      "hashtag_set",
+      "cta_type",
+      "first_comment",
+      "comment_type"
+    ],
+    "optional": [
+      "series",
+      "part",
+      "returning_viewer_angle",
+      "title_alternatives"
+    ],
+    "title_alternatives": "2-3 other titles that follow the rules, ranked, with a one-line reason; the first is the one in 'title'. Mitch can swap one in."
+  },
+  "learning_loop": {
+    "level": "unvalidated",
+    "about": "Honest, free A/B-style loop. We cannot run two titles on one Short, so we compare patterns across videos once real numbers exist.",
+    "steps": [
+      "At upload publish.py stores outputs.packaging: title, title_pattern, hook_type, format, hashtag_set, hashtags, cta_type, comment_type, series, title_chars, publish_at.",
+      "Mitch's YouTube Studio numbers go into templates/formats.json performance.videos (job id, viewed_pct, avg_pct_viewed, avg_view_duration_s, views_7d; optional likes, comments, shares, subs_gained).",
+      "python pipeline/packaging_loop.py report joins both. It says 'not enough data' until a group has min_videos_per_group videos, and never prints a winner before that. Even then it only lists the averages; Mitch decides.",
+      "The researcher reads the report each week (format refresh time) and proposes rule changes in the summary; templates/publish-rules.json changes only after Mitch's yes."
+    ],
+    "min_videos_per_group": 5,
+    "group_by": [
+      "title_pattern",
+      "hook_type",
+      "format",
+      "hashtag_set",
+      "cta_type",
+      "comment_type"
     ]
   }
 }
