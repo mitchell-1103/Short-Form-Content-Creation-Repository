@@ -6,3 +6,5 @@ soundfile==0.14.0
 # article_shot.py (headline screenshots): uses the preinstalled Chromium in cloud sessions
 playwright==1.66.0
 pillow>=10
+# music.py (background music): generated fallback bed
+scipy>=1.11

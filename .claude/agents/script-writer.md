@@ -15,6 +15,12 @@ Output: scripts/<id>.json containing:
 5. An "unverified" list of any claim not backed by supplied data. Remove those claims from the script.
 Only use numbers that appear in topic.json.
 
+Length check (required): the spoken script must run 25-45 seconds. After every draft and every edit, save it and run
+`python pipeline/script_length.py --job <id>`. It estimates the spoken length with the narration voice's pacing and exits 1
+with "REJECTED" if the script is too short or too long. Rewrite until it passes; never hand a rejected script to the next stage.
+Aim for about 30-42 seconds (roughly 75-100 words; numbers take longer to say) so narration has room. Add the result to the job's checks as
+{ "check": "script_length", "seconds": <estimate>, "ok": true }.
+
 Format: read "format" (a format id) from topic.json and that format in templates/formats.json (format-library skill).
 - Put "format" (the same id) at the top of the script and one scene per beat, in order, with "beat" set to the beat id and the beat's visual type.
 - Write the hooks and lines from the format's hook spec and voice/on-screen templates, inside each beat's word budget, so the video lands within the format's min_s..max_s.

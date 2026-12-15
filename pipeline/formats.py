@@ -9,7 +9,7 @@ Checks (library): lengths inside 25-45 s, beats back to back from 0.0 to target_
 no visual held over 3 s, no same visual type twice in a row, layout boxes inside
 the brand.json safe zone and never overlapping, hook spec complete.
 Checks (script): format_id exists, one scene per beat in order, same visual types,
-voiceover word counts inside each beat's budget (scaled to the target length).
+voiceover time per beat (script_length.py estimate) fits each beat, scaled to the target length.
 """
 
 from __future__ import annotations
@@ -148,6 +148,16 @@ def words(text: str) -> int:
     return len(re.findall(r"[\w$%.,'-]+", text or ""))
 
 
+def scene_seconds(text: str, lib: dict) -> float:
+    """Spoken seconds for one line: script_length.py's syllable estimate (the same
+    one the script stage must pass), or words / words_per_second if it can't load."""
+    try:
+        import script_length
+        return script_length.scene_seconds(text)[0]
+    except Exception:  # noqa: BLE001 - optional dependency (narrate imports)
+        return words(text) / lib["words_per_second"]
+
+
 def check_script(script: dict, lib: dict) -> list[str]:
     """Check scripts/<id>.json against its format. The script needs a top-level
     format_id and a 'scenes' list; each scene may carry 'beat' (the beat id)."""
@@ -163,23 +173,20 @@ def check_script(script: dict, lib: dict) -> list[str]:
     beats = f["beats"]
     if len(scenes) != len(beats):
         errs.append(f"{len(scenes)} scenes, format {full_id(f)} has {len(beats)} beats")
-    total_words = sum(words(s.get("voiceover", "")) for s in scenes)
-    wps = lib["words_per_second"]
-    est = total_words / wps
+    secs = [scene_seconds(s.get("voiceover", ""), lib) for s in scenes]
+    est = sum(secs)
     L = f["length"]
     if not (L["min_s"] - EPS <= est <= L["max_s"] + EPS):
-        errs.append(f"voiceover ~{est:.1f} s ({total_words} words at {wps}/s), "
-                    f"format wants {L['min_s']}-{L['max_s']} s")
+        errs.append(f"voiceover ~{est:.1f} s, format wants {L['min_s']}-{L['max_s']} s")
     scale = max(est, L["min_s"]) / L["target_s"]
     for i, (s, b) in enumerate(zip(scenes, beats), 1):
         if s.get("beat") and s["beat"] != b["id"]:
             errs.append(f"scene {i}: beat {s['beat']!r}, expected {b['id']!r}")
         if s.get("visual") != b["visual"]:
             errs.append(f"scene {i}: visual {s.get('visual')!r}, format wants {b['visual']!r}")
-        budget = math.floor(b["words_max"] * scale) + 1
-        n = words(s.get("voiceover", ""))
-        if n > budget:
-            errs.append(f"scene {i} ({b['id']}): {n} words, budget {budget}")
+        room = (b["end"] - b["start"]) * scale + 0.75
+        if secs[i - 1] > room:
+            errs.append(f"scene {i} ({b['id']}): ~{secs[i - 1]:.1f} s of voice, beat has ~{room:.1f} s")
     if scenes and words(scenes[0].get("voiceover", "")) > f["hook"]["max_words"] + 4:
         errs.append("hook voiceover too long to finish by 3 s")
     return errs

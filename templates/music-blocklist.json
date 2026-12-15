@@ -1,0 +1,6 @@
+{
+  "note": "Tracks never to use, for example ones that got a Content ID claim on our channel or that the composer lists as wrongly claimed by a third party. Add the title as the source gives it and why.",
+  "tracks": [
+    {"title": "Apero Hour", "source": "incompetech", "reason": "Listed on incompetech.com as claimed by a third party (PK Interactive LLC / 642414 Records DK)"}
+  ]
+}

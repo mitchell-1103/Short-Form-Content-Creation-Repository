@@ -54,25 +54,30 @@ def test_get_format_by_short_or_full_id(lib):
     assert fm.get_format(lib, "F03-good-news-bad-stock")["id"] == "F03"
 
 
-def _script_for(f, words_per_scene=None):
+def _script_for(f, lib, words_per_scene=None):
     scenes = []
     for b in f["beats"]:
-        n = words_per_scene or max(3, b["words_max"] - 1)
+        if words_per_scene:
+            line = " ".join(["money"] * words_per_scene)
+        else:  # grow the line until it fills ~97% of the beat
+            line = "money"
+            while fm.scene_seconds(line + " money", lib) < 0.97 * (b["end"] - b["start"]):
+                line += " money"
         scenes.append({"beat": b["id"], "visual": b["visual"],
-                       "voiceover": " ".join(["word"] * n), "on_screen_text": "X", "source": "s"})
+                       "voiceover": line, "on_screen_text": "X", "source": "s"})
     return {"format": fm.full_id(f), "scenes": scenes}
 
 
 def test_matching_script_passes(lib):
     f = fm.get_format(lib, "F01")
-    s = _script_for(f)
+    s = _script_for(f, lib)
     s["scenes"][0]["voiceover"] = "Company just lost 9.4% in one day."
     assert fm.check_script(s, lib) == []
 
 
 def test_script_wrong_visual_and_length_fail(lib):
     f = fm.get_format(lib, "F02")
-    s = _script_for(f, words_per_scene=40)
+    s = _script_for(f, lib, words_per_scene=40)
     s["scenes"][1]["visual"] = "stock clip"
     errs = fm.check_script(s, lib)
     assert any("visual" in e for e in errs)

@@ -1,0 +1,60 @@
+# Dashboard
+
+A local page for the two decisions that are yours: which story to make, and whether a finished video goes out.
+
+```
+python dashboard/server.py              # open http://127.0.0.1:8765
+python dashboard/server.py --no-auto-publish   # Approve only sets the status
+```
+
+Runs on your own computer only (127.0.0.1), with the Python standard library. Nothing is hosted.
+
+## What it shows
+
+- **Jobs**: every `jobs/<id>.json`, newest first, with a stage bar and a label saying what it needs.
+- **A job**: plays `output/<id>.mp4`, shows the title, description and hashtags from `scripts/<id>.json`, the reviewer's checks and the log.
+- **Candidates**: `data/research/<date>/candidates.json` (pick the day in the dropdown), with each score breakdown, cause (confirmed or not), sources and risks. Rejected candidates are listed last and can't be picked. Made-up sample files can't be picked either.
+
+## Buttons and the status rules (CLAUDE.md)
+
+| You click | When | The job becomes |
+|---|---|---|
+| Pick this story | research / awaiting | research done, then script / queued. Writes `data/<id>/topic.json` from the candidate if it isn't there. If no job is waiting for a pick, it creates the next job id. |
+| Approve | review / awaiting | approved, then the upload starts |
+| Reject | review / awaiting, or a failed upload | rejected |
+| Approve again | publish / failed (an upload failure) | approved, then the upload is retried |
+
+- A failed upload and a failure at an earlier stage look different: a failed upload says "Upload failed: Approve again to retry"; an earlier failure says "Failed at <stage>" and has no Approve button, because the pipeline has to rerun that stage.
+- Only this page can change a job: the server refuses changes from any other web page or site.
+- After Approve, the dashboard runs `pipeline/publish.py --job <id>`. If YouTube isn't set up yet, the job ends publish / failed with "not signed in"; finish the setup below and click Approve again.
+
+## YouTube upload setup (once, about 10 minutes)
+
+You do this yourself; never paste these files or their contents into a chat.
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com/) signed in with the Google account that owns the channel, and create a project (any name, for example "Shorts uploader").
+2. **APIs & Services > Library**: search "YouTube Data API v3" and click **Enable**.
+3. **Google Auth Platform** (called "OAuth consent screen" in older menus) > **Get started**: app name, your email, audience **External**, then finish.
+4. **Audience**: under Test users, add your own Google account.
+5. **Clients > Create client**: type **Desktop app**. Download the JSON and save it in the repo folder as `client_secret.json` (gitignored).
+6. Install and sign in:
+   ```
+   pip install -r pipeline/requirements-publish.txt
+   python pipeline/publish.py --auth
+   ```
+   A browser tab opens. Pick the account and, if asked, the channel. Google may warn that the app isn't verified: it's your own app, so continue. This saves `token-youtube.json` (gitignored).
+7. Check without uploading: `python pipeline/publish.py --job <id> --dry-run` (works only on an approved job).
+
+Good to know:
+
+- **Weekly sign-in while in Testing.** Google ends a Testing app's sign-in after 7 days, so uploads then fail with "sign-in expired". Run `--auth` again, or set the app to **In production** on the Audience page (still only usable by you; it just stops the 7-day limit).
+- **Uploads stay private until Google audits the project.** Google locks videos uploaded through an unaudited API project to private. That matches our default. To publish public straight from the pipeline later, the project needs YouTube's API compliance audit; until then, switch videos to public in YouTube Studio yourself.
+- Settings in `.env` (see `.env.example`): `YOUTUBE_PRIVACY` (private by default), `YOUTUBE_CATEGORY_ID`, and the two file paths.
+
+## What gets uploaded
+
+- Title: the script's `title`. Description: the script's `description`, the hashtags (`#shorts` added if missing), "This is information, not financial advice." if the description doesn't already say it, then a Credits list: every `credit_line` from `assets/<id>/sources.json` whose `credit_required` is true, with its license URL (or source URL when there is no license URL).
+- Tags: the hashtags without `#`. Not made for kids. Privacy from `YOUTUBE_PRIVACY`.
+- On success the job gets `outputs.youtube_video_id`, `youtube_url` and `youtube_privacy`, and becomes publish / done.
+
+Tests (offline, no Google account needed): `python -m pytest dashboard/tests pipeline/tests/test_publish.py`
