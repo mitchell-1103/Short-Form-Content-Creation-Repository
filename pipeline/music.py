@@ -47,28 +47,88 @@ USER_AGENT = "ShortsPipeline-music/0.1"
 MIN_SECONDS, MAX_SECONDS = 25.0, 45.0
 END_FADE = 0.6
 
-MOODS = ("tense", "upbeat", "neutral", "dramatic")
 KIND_TO_MOOD = {"drop": "tense", "climb": "upbeat", "news": "neutral", "general": "neutral"}
 
-# Feel tags as incompetech uses them. Good feels score, avoid feels disqualify.
-FEELS = {
-    "tense": {"intense", "suspenseful", "dark", "driving", "mysterious", "unnerving", "aggressive"},
-    "upbeat": {"bright", "uplifting", "driving", "bouncy", "grooving", "action", "epic"},
-    "neutral": {"mysterious", "grooving", "driving", "relaxed", "calming", "bright"},
-    "dramatic": {"epic", "intense", "dark", "action", "driving"},
-}
-AVOID_FEELS = {"humorous", "eerie", "somber", "silly"}
-GOOD_GENRES = {"electronica", "cinematic", "contemporary", "hip hop", "funk", "pop", "rock", "ambient"}
-AVOID_GENRES = {"holiday", "polka", "silent film score", "horror", "children", "comedy", "classical"}
 
-OPENVERSE_QUERY = {
-    "tense": "tense music",
-    "upbeat": "upbeat music",
-    "neutral": "background music",
-    "dramatic": "epic cinematic music",
+@dataclass(frozen=True)
+class Profile:
+    """What a mood sounds like: incompetech collections that fit, feel tags that
+    fit, feel tags that clash, the tempo range, the generated style and the
+    Openverse search words."""
+    collections: frozenset
+    feels: frozenset
+    clash: frozenset
+    bpm: tuple
+    style: str
+    query: str
+    orchestral_ok: bool = False
+
+
+CALM = {"relaxed", "calming"}
+HAPPY = {"bright", "bouncy", "uplifting", "humorous"}
+GLOOM = {"dark", "somber", "unnerving", "eerie"}
+
+
+def _p(collections, feels, clash, bpm, style, query, orchestral_ok=False):
+    return Profile(frozenset(collections), frozenset(feels), frozenset(clash), bpm, style, query, orchestral_ok)
+
+
+# The format library (templates/formats.json) gives each format a music_mood such as
+# "energetic, 115-130 BPM"; its first mood word picks one of these profiles.
+PROFILES = {
+    "tense": _p({"Tension", "Hard Electronic", "Darkness and Unease", "Mystery", "Medium Electronic", "Dark World"},
+                {"dark", "intense", "suspenseful", "driving", "unnerving", "mysterious"}, HAPPY | CALM,
+                (88, 118), "tense", "tense music"),
+    "upbeat": _p({"Medium Electronic", "Disco and Lounge", "Video Classica", "Rock Medium", "Aspiring"},
+                 {"bright", "uplifting", "bouncy", "driving", "grooving"}, GLOOM | CALM, (100, 130), "upbeat",
+                 "upbeat music"),
+    "energetic": _p({"Hard Electronic", "Medium Electronic", "Video Classica", "Rock Medium", "Disco and Lounge"},
+                    {"driving", "action", "intense", "bright", "uplifting", "epic", "aggressive"},
+                    CALM | {"somber", "eerie", "humorous"}, (112, 135), "upbeat", "energetic electronic music"),
+    "driving": _p({"Medium Electronic", "Hard Electronic", "Rock Medium"}, {"driving", "intense", "grooving"},
+                  CALM | {"somber", "humorous"}, (104, 124), "upbeat", "driving electronic music"),
+    "curious": _p({"Mystery", "Medium Electronic", "Thoughtful", "Disco and Lounge"},
+                  {"mysterious", "grooving", "bouncy"}, {"somber", "eerie", "aggressive", "humorous"},
+                  (95, 118), "neutral", "curious music"),
+    "playful": _p({"Medium Electronic", "Mystery", "Funk and Blues", "Disco and Lounge", "Video Classica"},
+                  {"bouncy", "mysterious", "grooving", "bright"}, {"somber", "eerie", "aggressive"},
+                  (98, 124), "neutral", "playful music"),
+    "neutral": _p({"Medium Electronic", "Thoughtful", "Disco and Lounge", "Mystery"},
+                  {"grooving", "mysterious", "driving", "bouncy"}, {"somber", "eerie", "humorous", "aggressive"},
+                  (92, 118), "neutral", "background music"),
+    "minimal": _p({"Thoughtful", "Medium Electronic", "Disco and Lounge"}, {"grooving", "relaxed", "mysterious"},
+                  {"somber", "eerie", "humorous", "aggressive", "epic"}, (92, 114), "neutral",
+                  "minimal electronic music"),
+    "reflective": _p({"Aspiring", "Thoughtful", "Wonder", "Medium Electronic"},
+                     {"uplifting", "calming", "mysterious", "bright"}, {"eerie", "humorous", "aggressive"},
+                     (80, 104), "neutral", "inspiring music"),
+    "dramatic": _p({"Action", "Tension", "Hard Electronic", "Dark World"}, {"epic", "intense", "dark", "action"},
+                   HAPPY | CALM, (80, 115), "dramatic", "epic cinematic music", orchestral_ok=True),
 }
+MOODS = tuple(PROFILES)
+MOOD_WORDS = [("playful", "playful"), ("tense", "tense"), ("curious", "curious"), ("energetic", "energetic"),
+              ("hype", "energetic"), ("driving", "driving"), ("reflective", "reflective"),
+              ("minimal", "minimal"), ("clean", "minimal"), ("upbeat", "upbeat"), ("dramatic", "dramatic"),
+              ("epic", "dramatic"), ("neutral", "neutral")]
+
+ALWAYS_CLASH = {"humorous", "eerie", "somber", "mystical"}
+# Instruments that make a track sound folk, period, novelty or sung: they clash with a
+# modern finance Short and with the narration.
+CLASH_INSTRUMENTS = ("lute", "recorder", "harp", "tuba", "accordion", "banjo", "harpsichord", "fife",
+                     "bagpipe", "dulcimer", "music box", "fiddle", "ukulele", "guzheng", "sitar", "kazoo",
+                     "mandolin", "dobro", "kalimba", "didgeridoo", "steel drum", "celesta", "glockenspiel",
+                     "xylophone", "choir", "singer", "vocal", "voice", "rap", "theremin", "organ")
+ORCHESTRAL = ("cello", "violin", "viola", "french horn", "horn", "trombone", "trumpet", "oboe", "bassoon",
+              "clarinet", "flute", "timpani", "strings", "brass", "orchestra")
+MODERN = ("synth", "drum", "bass", "electric guitar", "808", "percussion", "electric piano")
+CLASH_WORDS = ("waltz", "polka", " rag", "christmas", "jingle", "holiday", "scp-", "tavern", "medieval",
+               "lullaby", "march", "sting", "fanfare", "western", "cowboy", "kids", "children")
+TECH_WORDS = ("game", "gaming", "gta", "console", "nintendo", "xbox", "playstation", " ai ", "chip",
+              "nvidia", "tech", "crypto", "bitcoin", "software", "robot", "esports")
+
 
 INCOMPETECH_CATALOG = "https://incompetech.com/music/royalty-free/pieces.json"
+INCOMPETECH_COLLECTIONS = "https://incompetech.com/music/royalty-free/collections.json"
 INCOMPETECH_MP3 = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/"
 CC_BY_4 = "https://creativecommons.org/licenses/by/4.0/"
 
@@ -95,6 +155,10 @@ class Track:
     feels: list[str]
     genre: str | None = None
     isrc: str | None = None
+    bpm: float | None = None
+    instruments: str = ""
+    collection: str | None = None
+    description: str = ""
 
     def credit_line(self, modified: str) -> str | None:
         if not self.credit_required:
@@ -214,7 +278,26 @@ def incompetech_catalog(refresh: bool = False) -> list[dict]:
     data = json.loads(path.read_text())
     if isinstance(data, dict):
         data = data.get("pieces") or data.get("tracks") or list(data.values())
-    return [p for p in data if isinstance(p, dict)]
+    names = incompetech_collections(refresh)
+    pieces = [p for p in data if isinstance(p, dict)]
+    for p in pieces:   # a piece's "collection" is the collection's code
+        if p.get("collection") is not None:
+            p["collection_name"] = names.get(str(p["collection"]))
+    return pieces
+
+
+def incompetech_collections(refresh: bool = False) -> dict:
+    """Collection code -> name, for example "18" -> "Medium Electronic"."""
+    path = CACHE / "incompetech-collections.json"
+    if refresh or not path.exists():
+        try:
+            raw = http_get(INCOMPETECH_COLLECTIONS, timeout=60)
+            json.loads(raw)
+            path.write_bytes(raw)
+        except Exception:  # noqa: BLE001
+            if not path.exists():
+                return {}
+    return {str(c.get("code")): c.get("collection_name") for c in json.loads(path.read_text())}
 
 
 def incompetech_tracks(pieces: list[dict]) -> list[Track]:
@@ -235,31 +318,74 @@ def incompetech_tracks(pieces: list[dict]) -> list[Track]:
             credit_required=True,
             seconds=parse_length(p.get("length")),
             feels=split_tags(p.get("feel")),
-            genre=(p.get("genre") or "").strip() or None,
+            genre=(str(p.get("genre") or "")).strip() or None,
             isrc=p.get("isrc") or None,
+            bpm=parse_length(p.get("bpm")),
+            instruments=(p.get("instruments") or "").lower(),
+            collection=p.get("collection_name"),
+            description=(p.get("description") or "").lower(),
         ))
     return out
 
 
+def track_score(t: Track, mood: str, bpm: tuple | None = None, tech: bool = False,
+                kind: str | None = None) -> int | None:
+    """How well a track fits the mood, or None when it clashes. The story shades it:
+    an energetic format on a falling stock wants driving, darker energy (not happy
+    and bouncy); a rising stock avoids dark, uneasy tracks. Tech and gaming stories
+    lean to synths."""
+    prof = PROFILES[mood]
+    feels = set(t.feels)
+    clash = ALWAYS_CLASH | prof.clash
+    bonus = set()
+    if kind == "drop" and mood not in ("tense", "dramatic"):
+        clash |= {"bouncy", "uplifting", "humorous"}
+        bonus = {"dark", "intense", "driving"}
+    elif kind == "climb":
+        clash |= {"dark", "unnerving", "eerie", "somber"}
+        bonus = {"bright", "uplifting"}
+    if feels & clash:
+        return None
+    if t.collection and t.collection not in prof.collections:
+        return None
+    text = f" {t.title.lower()} {t.description} "
+    if any(w in text for w in CLASH_WORDS):
+        return None
+    inst = t.instruments
+    if any(w in inst for w in CLASH_INSTRUMENTS):
+        return None
+    modern = sum(w in inst for w in MODERN)
+    orchestral = sum(w in inst for w in ORCHESTRAL)
+    if orchestral >= 2 and "synth" not in inst and not prof.orchestral_ok:
+        return None
+    match = len(feels & prof.feels)
+    if match == 0:
+        return None
+    score = 2 * min(match, 3) + min(modern, 3) + (4 if t.collection else 0) + len(feels & bonus)
+    lo, hi = bpm or prof.bpm
+    if t.bpm:
+        score += 3 if lo <= t.bpm <= hi else 1 if lo - 10 <= t.bpm <= hi + 10 else -3
+    if tech and ("synth" in inst or (t.collection or "").endswith("Electronic")):
+        score += 2
+    return score
+
+
 def rank_tracks(tracks: list[Track], mood: str, need: float, salt: str,
-                blocked: set[str], used: set[str]) -> list[Track]:
-    """Best first. A track must be at least as long as the video (plus a few
-    seconds to skip a quiet intro), match the mood and avoid comedy/holiday feels."""
-    good = FEELS[mood]
+                blocked: set[str], used: set[str], bpm: tuple | None = None, tech: bool = False,
+                kind: str | None = None) -> list[Track]:
+    """Best first. A track must be at least as long as the video (plus a few seconds
+    to skip a quiet intro), fit the mood's collections, feel and tempo, and not
+    clash (comedy, folk or period instruments, vocals, waltzes, holiday music)."""
     scored = []
     for t in tracks:
         if t.title.lower() in blocked:
             continue
         if t.seconds is None or t.seconds < need + 8 or t.seconds > 600:
             continue
-        feels = set(t.feels)
-        genres = set(split_tags(t.genre))
-        if feels & AVOID_FEELS or genres & AVOID_GENRES:
+        score = track_score(t, mood, bpm, tech, kind)
+        if score is None:
             continue
-        match = len(feels & good)
-        if match == 0:
-            continue
-        score = 3 * match + (2 if genres & GOOD_GENRES else 0) - (5 if t.title.lower() in used else 0)
+        score -= 6 if t.title.lower() in used else 0
         scored.append((score, stable_rank(t.title, salt), t))
     # Highest score first; ties broken per job so different jobs get different tracks.
     scored.sort(key=lambda x: (-x[0], x[1]))
@@ -285,7 +411,7 @@ def openverse_token() -> str | None:
 def openverse_tracks(mood: str) -> list[Track]:
     q = urllib.parse.urlencode({
         # No category filter: Freesound items carry none, so it would hide them.
-        "q": OPENVERSE_QUERY[mood], "license": "cc0,by,pdm",
+        "q": PROFILES[mood].query, "license": "cc0,by,pdm",
         "mature": "false", "page_size": 20,   # 20 is the anonymous maximum (more gives 401)
     })
     headers = {}
@@ -315,7 +441,7 @@ def openverse_tracks(mood: str) -> list[Track]:
             license_url=r.get("license_url"),
             credit_required=code == "by",
             seconds=(r["duration"] / 1000) if r.get("duration") else None,
-            feels=sorted(FEELS[mood]),   # matched by the search words
+            feels=sorted(PROFILES[mood].feels),   # matched by the search words
             genre=", ".join(r.get("genres") or []) or None,
         ))
     # Every credited track needs a named author.
@@ -448,7 +574,7 @@ def smooth(x: np.ndarray, cutoff: float) -> np.ndarray:
 def generate_bed(mood: str, seconds: float, seed: int = 0) -> np.ndarray:
     """A loop-friendly bed: soft pad, bass and light drums. Starts at full level."""
     rng = np.random.default_rng(seed)
-    bpm, chords, layers = STYLES[mood]
+    bpm, chords, layers = STYLES[PROFILES[mood].style if mood in PROFILES else mood]
     beat = 60.0 / bpm
     bar = 4 * beat
     n = int(round(seconds * SR))
@@ -543,15 +669,70 @@ def generate_bed(mood: str, seconds: float, seed: int = 0) -> np.ndarray:
 # Job inputs and the sources.json entry
 # ---------------------------------------------------------------------------
 
-def mood_for_job(job: str) -> str | None:
-    topic = REPO / "data" / job / "topic.json"
-    if not topic.exists():
+def mood_from_text(text: str | None) -> tuple[str | None, tuple | None]:
+    """'energetic, 115-130 BPM, ...' -> ('energetic', (115, 130))."""
+    if not text:
+        return None, None
+    low = text.lower()
+    mood = next((m for w, m in MOOD_WORDS if re.search(rf"\b{w}", low)), None)
+    r = re.search(r"(\d{2,3})\s*[-\u2013to ]+\s*(\d{2,3})\s*bpm", low)
+    return mood, ((int(r.group(1)), int(r.group(2))) if r else None)
+
+
+def format_music_mood(format_id: str | None) -> str | None:
+    if not format_id:
         return None
-    data = json.loads(topic.read_text())
-    if data.get("music_mood") in MOODS:
-        return data["music_mood"]
-    kind = (data.get("chart") or {}).get("kind") or data.get("kind")
-    return KIND_TO_MOOD.get(kind)
+    path = REPO / "templates" / "formats.json"
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text())
+    entries = data.get("formats", data) if isinstance(data, dict) else data
+    if isinstance(entries, dict):
+        entries = [{"id": k, **v} for k, v in entries.items()]
+    for f in entries:
+        if str(format_id) in (str(f.get("id")), str(f.get("name")), str(f.get("number"))):
+            return f.get("music_mood")
+    return None
+
+
+def _format_id(*sources) -> str | None:
+    for src in sources:
+        if isinstance(src, dict):
+            src = src.get("id") or src.get("number") or src.get("name")
+        if src:
+            return str(src)
+    return None
+
+
+def job_music_plan(job: str, format_id: str | None = None) -> dict:
+    """Mood, tempo and story hints for a job. The mood comes from (first wins) the
+    format's music_mood in formats.json, topic.json's music_mood, the chart kind.
+    The chart kind and the story's subject then shade the pick (see track_score)."""
+    def read(path: Path) -> dict:
+        return json.loads(path.read_text()) if path.exists() else {}
+    topic = read(REPO / "data" / job / "topic.json")
+    script = read(REPO / "scripts" / f"{job}.json")
+    record = read(REPO / "jobs" / f"{job}.json")
+    fmt = _format_id(format_id, script.get("format"), topic.get("format"),
+                     (record.get("inputs") or {}).get("format"))
+    plan = {"format": fmt, "mood": None, "bpm": None, "why": None, "kind": None}
+    own, own_bpm = mood_from_text(topic.get("music_mood"))
+    fmt_text = format_music_mood(fmt)
+    f_mood, f_bpm = mood_from_text(fmt_text)
+    kind = (topic.get("chart") or {}).get("kind") or topic.get("kind")
+    if f_mood:   # the winning format decides the music; the story only shades it
+        plan.update(mood=f_mood, bpm=f_bpm, why=f"format {fmt}: {fmt_text}")
+    elif own:
+        plan.update(mood=own, bpm=own_bpm, why="topic.json music_mood")
+    elif kind in KIND_TO_MOOD:
+        plan.update(mood=KIND_TO_MOOD[kind], why=f"chart kind {kind}")
+    heads = [h.get("headline") if isinstance(h, dict) else h for h in topic.get("headlines") or []]
+    story = " ".join(str(x) for x in (topic.get("title"), topic.get("headline"), topic.get("summary"),
+                                       topic.get("hype"), topic.get("topic"), topic.get("company"),
+                                       script.get("title"), record.get("topic"), *heads) if x)
+    plan["kind"] = kind
+    plan["tech"] = any(w in f" {story.lower()} " for w in TECH_WORDS)
+    return plan
 
 
 def length_for_job(job: str) -> float | None:
@@ -592,7 +773,8 @@ def source_entry(t: Track | None, mood: str, seconds: float, start: float, out_f
         "source_url": t.page_url, "download_url": t.url, "title": t.title, "author": t.author,
         "license": t.license, "license_url": t.license_url, "credit_required": t.credit_required,
         "credit_line": t.credit_line(modified), "commercial_use": True,
-        "isrc": t.isrc, "feels": t.feels, "genre": t.genre, "mood": mood,
+        "isrc": t.isrc, "feels": t.feels, "collection": t.collection, "bpm": t.bpm,
+        "instruments": t.instruments or None, "mood": mood,
         "track_seconds": t.seconds, "seconds": round(seconds, 3), "start_in_track": round(start, 2),
         "modified": modified, "downloaded_at": now,
         "content_id_note": ("Kevin MacLeod does not use Content ID. If a claim appears, dispute it "
@@ -607,7 +789,7 @@ def source_entry(t: Track | None, mood: str, seconds: float, start: float, out_f
 
 def pick_and_save(mood: str, seconds: float, out_dir: Path, source: str = "auto",
                   salt: str = "", exclude_job: str | None = None, refresh: bool = False,
-                  log=print) -> dict:
+                  log=print, bpm: tuple | None = None, tech: bool = False, kind: str | None = None) -> dict:
     if mood not in MOODS:
         raise MusicError(f"mood must be one of {', '.join(MOODS)}")
     out_wav = out_dir / "music.wav"
@@ -631,9 +813,9 @@ def pick_and_save(mood: str, seconds: float, out_dir: Path, source: str = "auto"
         try:
             if src == "incompetech":
                 ranked = rank_tracks(incompetech_tracks(incompetech_catalog(refresh)),
-                                     mood, seconds, salt, blocked, used)
+                                     mood, seconds, salt, blocked, used, bpm, tech, kind)
             elif src == "openverse":
-                ranked = rank_tracks(openverse_tracks(mood), mood, seconds, salt, blocked, used)
+                ranked = rank_tracks(openverse_tracks(mood), mood, seconds, salt, blocked, used, bpm, tech, kind)
             else:
                 raise MusicError(f"unknown source {src}")
         except MusicError as e:
@@ -671,6 +853,8 @@ def main(argv: list[str] | None = None) -> int:
                                  "assets/<id>/narration.json, saves to assets/<id>/")
     p.add_argument("--mood", choices=MOODS, help="override the mood")
     p.add_argument("--kind", choices=sorted(KIND_TO_MOOD), help="story kind instead of a mood")
+    p.add_argument("--format", dest="format_id", help="format id from templates/formats.json (its music_mood)")
+    p.add_argument("--bpm", help="tempo range, for example 115-130")
     p.add_argument("--length", type=float, help="seconds (default: the narration length)")
     p.add_argument("--source", default="auto", choices=["auto", "incompetech", "openverse", "generated"])
     p.add_argument("--out", help="output folder (default assets/<id>/)")
@@ -680,8 +864,16 @@ def main(argv: list[str] | None = None) -> int:
     if not a.job and not a.out:
         p.error("give --job or --out")
     out_dir = Path(a.out) if a.out else REPO / "assets" / a.job
-    mood = a.mood or (KIND_TO_MOOD[a.kind] if a.kind else None) or (mood_for_job(a.job) if a.job else None) \
-        or "neutral"
+    plan = job_music_plan(a.job, a.format_id) if a.job else {"tech": False, "bpm": None, "mood": None, "kind": a.kind}
+    if not a.job and a.format_id:
+        plan["mood"], plan["bpm"] = mood_from_text(format_music_mood(a.format_id))
+    mood = a.mood or (KIND_TO_MOOD[a.kind] if a.kind else None) or plan["mood"] or "neutral"
+    bpm = plan["bpm"]
+    if a.bpm:
+        lo, hi = (int(x) for x in a.bpm.split("-"))
+        bpm = (lo, hi)
+    print(f"[music] mood {mood}, tempo {bpm or PROFILES[mood].bpm} BPM"
+          f"{' (' + plan['why'] + ')' if plan.get('why') and not a.mood else ''}", file=sys.stderr)
     seconds = a.length or (length_for_job(a.job) if a.job else None)
     if not seconds:
         p.error("no length: give --length or run narrate.py for this job first")
@@ -690,7 +882,8 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         entry = pick_and_save(mood, seconds, out_dir, a.source, salt=a.job or str(out_dir),
-                              exclude_job=a.job, refresh=a.refresh_catalog)
+                              exclude_job=a.job, refresh=a.refresh_catalog, bpm=bpm, tech=plan["tech"],
+                              kind=a.kind or plan.get("kind"))
     except MusicError as e:
         print(f"[music] error: {e}", file=sys.stderr)
         return 1
