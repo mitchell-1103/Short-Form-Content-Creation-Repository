@@ -471,7 +471,19 @@ def display(word: str) -> str:
     w = re.sub(r"[,;:]+$", "", w)
     w = re.sub(r"(?<![\d])\.+$", "", w)          # sentence full stop, not a decimal
     w = re.sub(r"(?<=\d)\.$", "", w)
+    w = re.sub(r"^([-+−]?)\$(\d[\d,]*\.\d+)$", _caption_price, w)
     return w.strip('"“”')
+
+
+def _caption_price(m: re.Match) -> str:
+    """A caption shows a price the way the voice says it ("$210.15" is heard as
+    "210 dollars", so the caption reads "$210"); prices under $40 keep cents.
+    On-screen cards and the chart still show the exact price."""
+    import narrate
+    value = float(m.group(2).replace(",", ""))
+    if value < narrate.CENTS_BELOW:
+        return m.group(0)
+    return f"{m.group(1)}${narrate.spoken_dollars(value):,}"
 
 
 @dataclass
@@ -1052,6 +1064,12 @@ def data_numbers(obj, out: list[float]) -> None:
             data_numbers(v, out)
 
 
+def _spoken_price(value: float) -> float | None:
+    """A price rounded the way the voiceover says it (nearest 10 or 100 for big prices)."""
+    import narrate
+    return float(narrate.spoken_dollars(value)) if value >= narrate.CENTS_BELOW else None
+
+
 def untraced_numbers(texts: list[str], known: list[float]) -> list[str]:
     """Numbers shown on screen that match no number in the job's data at the
     precision shown. Years and small counts are allowed."""
@@ -1060,7 +1078,8 @@ def untraced_numbers(texts: list[str], known: list[float]) -> list[str]:
         for v, dec in number_values(text):
             if dec == 0 and (v <= 10 or 1990 <= v <= 2100):
                 continue
-            if not any(round(k, dec) == round(v, dec) for k in known):
+            if not any(round(k, dec) == round(v, dec) for k in known) and not (
+                    dec == 0 and any(_spoken_price(k) == v for k in known)):
                 bad.append(f"{v:.{dec}f} in {text!r}")
     return sorted(set(bad))
 

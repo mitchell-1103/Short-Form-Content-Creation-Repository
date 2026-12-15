@@ -18,13 +18,17 @@ TODAY = __import__("datetime").date(2026, 12, 14)
 # --- text helpers ------------------------------------------------------------
 
 def test_written_tokens_keep_script_numbers_with_spoken_timing():
-    text = "It closed at $210.15 today."
-    spoken = "It closed at 210 dollars and 15 cents today.".split()
+    text = "It closed at $12.05 today."
+    spoken = "It closed at 12 dollars and 5 cents today.".split()
     words = [{"word": w, "start": i * 0.2, "end": i * 0.2 + 0.15} for i, w in enumerate(spoken)]
     toks = ed.written_tokens(text, words)
-    assert [t.text for t in toks] == ["It", "closed", "at", "$210.15", "today."]
+    assert [t.text for t in toks] == ["It", "closed", "at", "$12.05", "today."]
     money = toks[3]
     assert money.start == words[3]["start"] and money.end == words[7]["end"]
+    # a price over $40 is said in whole dollars: two spoken words, one caption token
+    toks = ed.written_tokens("It closed at $210.15.", [{"word": w, "start": i, "end": i + .5} for i, w in
+                                                      enumerate("It closed at 210 dollars.".split())])
+    assert [t.text for t in toks][-1] == "$210.15." and ed.display(toks[-1].text) == "$210"
 
 
 def test_written_tokens_fall_back_to_spoken_words():
@@ -33,7 +37,7 @@ def test_written_tokens_fall_back_to_spoken_words():
 
 
 @pytest.mark.parametrize("raw, shown", [
-    ("today,", "today"), ("9.4%.", "9.4%"), ("model —", "model"), ("fell—", "fell"), ("So…", "So"), ("$210.15.", "$210.15"), ("why?", "why?"), ("10th.", "10th"),
+    ("today,", "today"), ("9.4%.", "9.4%"), ("$231.96,", "$232"), ("$12.05", "$12.05"), ("$1,234.56", "$1,230"), ("model —", "model"), ("fell—", "fell"), ("So…", "So"), ("$210.15.", "$210"), ("why?", "why?"), ("10th.", "10th"),
 ])
 def test_display(raw, shown):
     assert ed.display(raw) == shown
@@ -406,3 +410,8 @@ def test_media_punch_ins_change_the_picture():
         assert m.zoom_at(2.5) > m.zoom_at(1.9) * 1.05   # punched in
         assert m.zoom_at(4.5) < m.zoom_at(3.9) / 1.05   # released
         assert m.frame(0.0).size == (108, 192)
+
+
+def test_spoken_price_counts_as_traced():
+    assert ed.untraced_numbers(["It closed at $232, then $1,230"], [231.96, 1234.56]) == []
+    assert ed.untraced_numbers(["It closed at $240"], [231.96]) == ["240 in 'It closed at $240'"]
