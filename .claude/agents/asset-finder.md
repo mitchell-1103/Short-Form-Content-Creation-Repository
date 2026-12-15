@@ -89,8 +89,8 @@ Credits:
 
 ## Music
 One background track per video, picked by `pipeline/music.py` (see pipeline/README.md):
-`python pipeline/music.py --job <id>`. It reads the mood from data/<id>/topic.json (chart kind:
-drop = tense, climb = upbeat, news and general = neutral; a `music_mood` field overrides it) and the length
+`python pipeline/music.py --job <id>`. It takes the mood and tempo from the job's format (`music_mood` in templates/formats.json),
+shaded by the story (a falling stock gets darker energy, a rising one brighter; tech and gaming stories lean to synths) and the length
 from assets/<id>/narration.json, saves assets/<id>/music.wav cut to the video length, and adds a "music"
 entry to sources.json. The editor mixes it under the voice.
 
@@ -112,6 +112,8 @@ Music rules:
   "no copyright music" channel or label download. Never commercial songs, covers, or remixes.
 - Openverse only indexes: the tool opens the original page and confirms the license there, and skips the
   track if it cannot.
+- Match the format and the story: modern electronic or band tracks in the format's tempo range. Never folk, period,
+  novelty, orchestral-only (except dramatic), sung, waltz, holiday or comedy tracks: they clash with the channel.
 - Music must start playing at 0.0 s (no fade-in, no quiet intro): the tool starts the cut where the track
   is already at full energy. A short fade at the end is fine.
 - Credits: for CC BY music the credit goes in the video description (the publisher copies credit_line

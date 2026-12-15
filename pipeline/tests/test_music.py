@@ -161,3 +161,72 @@ def test_openverse_refuses_share_alike_and_nc(monkeypatch):
     monkeypatch.setattr(mu, "openverse_token", lambda: None)
     got = mu.openverse_tracks("tense")
     assert [t.url for t in got] == ["u3"]   # BY-SA, NC, uncredited BY and non-music dropped
+
+
+# --- matching by format, story, tempo ------------------------------------------
+
+def piece(title, feel, collection, bpm, instruments, length="2:30"):
+    return {"title": title, "feel": feel, "collection_name": collection, "bpm": str(bpm),
+            "instruments": instruments, "length": length}
+
+
+CATALOG = [
+    piece("Full Orchestra", "Action, Aggressive, Dark, Driving, Epic, Intense", "Action", 128,
+          "Cellos, French Horns, Trombones, Violins, Percussion, Basses"),
+    piece("Synth Drive", "Aggressive, Driving, Intense", "Hard Electronic", 122, "Synths, Percussion"),
+    piece("Happy Bounce", "Bright, Bouncy, Uplifting", "Medium Electronic", 120, "Synths, Drums"),
+    piece("Slow Synth", "Driving, Intense", "Hard Electronic", 80, "Synths"),
+    piece("Tavern Tune", "Bright, Driving", "Rock Medium", 120, "Lute, Recorder, Drums"),
+    piece("Sung Hit", "Driving, Intense", "Medium Electronic", 120, "Synths, Vocals"),
+    piece("Lounge Waltz", "Driving, Grooving", "Disco and Lounge", 120, "Synths, Bass"),
+]
+
+
+def test_mood_from_format_text():
+    assert mu.mood_from_text("energetic, 115-130 BPM, matches the hype") == ("energetic", (115, 130))
+    assert mu.mood_from_text("playful-tense, plucky, 100-120 BPM") == ("playful", (100, 120))
+    assert mu.mood_from_text("clean, minimal, 95-110 BPM")[0] == "minimal"
+    assert mu.mood_from_text(None) == (None, None)
+
+
+def test_every_library_format_maps_to_a_mood():
+    lib = json.loads((mu.REPO / "templates" / "formats.json").read_text())
+    entries = lib.get("formats", lib) if isinstance(lib, dict) else lib
+    for f in entries:
+        mood, bpm = mu.mood_from_text(f["music_mood"])
+        assert mood in mu.PROFILES and bpm, f["id"]
+
+
+def test_energetic_hype_on_a_drop_picks_driving_synths():
+    tracks = mu.incompetech_tracks(CATALOG)
+    ranked = mu.rank_tracks(tracks, "energetic", 30, "j", set(), set(), (115, 130), tech=True, kind="drop")
+    titles = [t.title for t in ranked]
+    assert titles[0] == "Synth Drive"
+    assert "Full Orchestra" not in titles      # orchestral-only clashes with a modern hype Short
+    assert "Happy Bounce" not in titles        # happy on a falling stock
+    assert "Tavern Tune" not in titles and "Sung Hit" not in titles and "Lounge Waltz" not in titles
+    assert titles.index("Synth Drive") < titles.index("Slow Synth")   # tempo fits
+
+
+def test_climb_keeps_bright_tracks():
+    tracks = mu.incompetech_tracks(CATALOG)
+    titles = [t.title for t in mu.rank_tracks(tracks, "upbeat", 30, "j", set(), set(), kind="climb")]
+    assert "Happy Bounce" in titles
+
+
+def test_dramatic_allows_orchestra():
+    tracks = mu.incompetech_tracks(CATALOG)
+    assert "Full Orchestra" in [t.title for t in mu.rank_tracks(tracks, "dramatic", 30, "j", set(), set())]
+
+
+def test_job_plan_prefers_format_over_topic_mood(tmp_path, monkeypatch):
+    monkeypatch.setattr(mu, "REPO", tmp_path)
+    (tmp_path / "templates").mkdir()
+    (tmp_path / "templates" / "formats.json").write_text(json.dumps(
+        {"formats": [{"id": "F04", "music_mood": "energetic, 115-130 BPM"}]}))
+    (tmp_path / "data" / "job-1").mkdir(parents=True)
+    (tmp_path / "data" / "job-1" / "topic.json").write_text(json.dumps(
+        {"format": "F04", "music_mood": "dramatic", "chart": {"kind": "drop"},
+         "headlines": [{"headline": "GTA 6 wins Game of the Year"}]}))
+    plan = mu.job_music_plan("job-1")
+    assert (plan["mood"], plan["bpm"], plan["kind"], plan["tech"]) == ("energetic", (115, 130), "drop", True)
