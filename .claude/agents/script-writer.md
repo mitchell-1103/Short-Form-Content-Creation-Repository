@@ -33,6 +33,8 @@ sentences (about 0.24 s), an ellipsis or em-dash a dramatic beat (about 0.38 s).
 5. No visual formatting in voiceover lines: no bullet points, bold, headers, emoji, hashtags, quotes used for
    emphasis or stage directions in brackets. Only the raw, clean spoken words, ready to be read. (On-screen text,
    visuals and sources go in their own fields.)
+Questions and exclamations are voiced: narrate.py makes a "?" rise and a "!" lift. Use "?" only for real
+questions and "!" only for a genuine high point (one or two per script), never as decoration.
 Tone follows the format's "tone" in templates/formats.json (casual or professional), but always sounds natural and,
 if anything, slightly exciting: like a sharp friend explaining it, never a news anchor or an ad. Energy comes from
 the facts and the rhythm, never from hype words that overstate them or from advice.
