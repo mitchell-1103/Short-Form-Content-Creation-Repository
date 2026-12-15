@@ -233,6 +233,7 @@ def test_render_end_to_end(tmp_path):
     from PIL import Image
     assets = tmp_path / "assets" / jid
     ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    ov.paste((15, 19, 40, 255), (0, 0, 1080, 600))      # full-width scrim, as article_shot.py makes
     ov.paste((255, 255, 255, 255), (60, 160, 940, 520))
     ov.save(assets / "article-test-overlay.png")
     Image.new("RGB", (64, 64)).save(assets / "article-test.png")
@@ -415,3 +416,27 @@ def test_media_punch_ins_change_the_picture():
 def test_spoken_price_counts_as_traced():
     assert ed.untraced_numbers(["It closed at $232, then $1,230"], [231.96, 1234.56]) == []
     assert ed.untraced_numbers(["It closed at $240"], [231.96]) == ["240 in 'It closed at $240'"]
+
+
+def test_photo_credit_shares_the_one_line_source_box(tmp_path):
+    from PIL import Image
+    boxes = {"sample_label": [54, 158, 950, 218], "hook_text": [54, 230, 950, 450],
+             "main_visual": [54, 470, 950, 1280], "source_line": [54, 1296, 950, 1340],
+             "captions": [54, 1346, 950, 1536]}
+    fmt = tmp_path / "formats.json"
+    fmt.write_text(json.dumps({"layouts": {"boxes": boxes},
+                               "formats": [{"id": "F01", "name": "Shock number", "length": {"min_s": 20, "max_s": 45},
+                                            "hook": {"on_screen_style": "giant number"}}]}))
+    jid = make_job(tmp_path)
+    assets = tmp_path / "assets" / jid
+    Image.new("RGB", (400, 700), (90, 40, 40)).save(assets / "photo.jpg")
+    (assets / "sources.json").write_text(json.dumps([
+        {"file": f"assets/{jid}/photo.jpg", "scene": 1, "role": "backdrop", "type": "photo",
+         "source": "Wikimedia Commons", "license": "CC BY 4.0", "credit_required": True,
+         "credit_line": "Photo: Rick Obst / Wikimedia Commons, CC BY 4.0 (cropped)"}]))
+    e = editor_for(tmp_path, jid, formats_path=fmt, format_id="F01")
+    e.plan()
+    e.check()  # raises on any layout problem
+    foot = [el for el in e.scenes[0].elements if el.name in ("source", "credit")]
+    assert len(foot) == 1 and "Rick Obst" in foot[0].text and "Source:" in foot[0].text
+    assert ed.inside(foot[0].max_box(), boxes["source_line"])

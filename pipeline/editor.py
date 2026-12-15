@@ -735,8 +735,15 @@ class CardBuilder:
         if boxes:
             fz = boxes["source_line"]
             y = fz[1]
+            room = fz[2] - fz[0] - 4  # text_sprite adds 4 px around the text
+            if len(lines) > 1:
+                # The source_line box holds one line: a photo credit joins the source on it.
+                joined = "  |  ".join(ln for _, ln in lines)
+                size = fit_size(joined, self.fonts, "body", L["source_px"], 16, room)
+                if text_width(joined, self.fonts.get("body", size)) <= room:
+                    lines = [("source", joined)]
             for name, line in lines:
-                size = fit_size(line, self.fonts, "body", L["source_px"], 16, fz[2] - fz[0])
+                size = fit_size(line, self.fonts, "body", L["source_px"], 16, room)
                 img = text_sprite(line, self.fonts.get("body", size), self.colors["text"], 0.78)
                 foot.append(Element(name, line, img, fz[0], y, 0.0, pop=False))
                 y += img.height + 8
@@ -1577,7 +1584,18 @@ class Editor:
                     "voice at 0.0 s, same words on screen and spoken")
 
     def _panel_box(self, sc):
-        return sc.overlay_box
+        """The white headline panel inside an overlay. article_shot.py puts a
+        full-width scrim in the background color behind the panel; the scrim
+        only hides what is under it and carries no text, so it may reach past
+        the safe zone's sides. The panel (and its text) must stay inside."""
+        if sc.overlay is None:
+            return sc.overlay_box
+        arr = np.asarray(sc.overlay)
+        mask = (arr[..., 3] > 200) & (arr[..., :3].min(axis=2) > 235)
+        rows, cols = np.where(mask.any(axis=1))[0], np.where(mask.any(axis=0))[0]
+        if rows.size == 0:
+            return sc.overlay_box
+        return (float(cols.min()), float(rows.min()), float(cols.max() + 1), float(rows.max() + 1))
 
     def _check(self, name, result, detail):
         self.checks.append({"name": name, "stage": "edit", "result": result, "detail": detail})

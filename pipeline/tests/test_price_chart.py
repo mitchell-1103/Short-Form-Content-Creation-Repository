@@ -415,3 +415,49 @@ def test_job_run_writes_to_job_assets_and_logs_source(tmp_path, monkeypatch):
 def test_bad_job_id_is_refused():
     assert pc.main(["AAPL", "--demo", "--start", "2025-01-01", "--end", "2025-03-31",
                     "--job", "../etc"]) == 2
+
+
+def _fake_ticker(closes, meta):
+    import pandas as pd
+
+    idx = pd.to_datetime(["2026-12-10", "2026-12-11", "2026-12-14"]).tz_localize(pc.MARKET_TZ)
+
+    class Fake:
+        history_metadata = meta
+
+        def __init__(self, *a, **k):
+            pass
+
+        def history(self, *a, **k):
+            return pd.DataFrame({"Close": closes}, index=idx)
+
+    return Fake
+
+
+def test_fetch_fills_missing_close_from_quote_after_the_close(monkeypatch):
+    import yfinance as yf
+
+    at_close = dt.datetime(2026, 12, 14, 16, 2, tzinfo=pc.MARKET_TZ).timestamp()
+    meta = {"regularMarketPrice": 37.69, "regularMarketTime": at_close}
+    monkeypatch.setattr(yf, "Ticker", _fake_ticker([39.40, 40.01, float("nan")], meta))
+    now = dt.datetime(2026, 12, 14, 20, 0, tzinfo=pc.MARKET_TZ)
+    s = pc.fetch_prices("CMG", dt.date(2026, 12, 1), dt.date(2026, 12, 14), now=now)
+    assert s.dates[-1] == dt.date(2026, 12, 14) and s.closes[-1] == 37.69
+    # yfinance's history_metadata holds a pandas Timestamp, not epoch seconds
+    import pandas as pd
+    meta = {"regularMarketPrice": 37.69, "regularMarketTime": pd.Timestamp("2026-12-14 16:02:32-0500")}
+    monkeypatch.setattr(yf, "Ticker", _fake_ticker([39.40, 40.01, float("nan")], meta))
+    s = pc.fetch_prices("CMG", dt.date(2026, 12, 1), dt.date(2026, 12, 14), now=now)
+    assert s.dates[-1] == dt.date(2026, 12, 14) and s.closes[-1] == 37.69
+
+
+def test_fetch_never_fills_from_a_quote_before_the_close_or_another_day(monkeypatch):
+    import yfinance as yf
+
+    now = dt.datetime(2026, 12, 14, 20, 0, tzinfo=pc.MARKET_TZ)
+    for when in (dt.datetime(2026, 12, 14, 15, 30, tzinfo=pc.MARKET_TZ),
+                 dt.datetime(2026, 12, 15, 16, 5, tzinfo=pc.MARKET_TZ)):
+        meta = {"regularMarketPrice": 37.69, "regularMarketTime": when.timestamp()}
+        monkeypatch.setattr(yf, "Ticker", _fake_ticker([39.40, 40.01, float("nan")], meta))
+        s = pc.fetch_prices("CMG", dt.date(2026, 12, 1), dt.date(2026, 12, 14), now=now)
+        assert s.dates[-1] == dt.date(2026, 12, 11)

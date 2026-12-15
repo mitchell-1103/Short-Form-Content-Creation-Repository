@@ -194,6 +194,32 @@ def market_day_unfinished(last: dt.date, now: dt.datetime | None = None) -> bool
     return last == now.date() and now.time() < dt.time(16, 0)
 
 
+def fill_missing_close(hist, meta, ticker: str, now: dt.datetime | None = None):
+    """Yahoo sometimes leaves the newest daily bar's close empty for hours after
+    the 4 PM ET close, while its quote already has the final price. Fill that one
+    close from the quote (same source, Yahoo Finance) only when the quote is from
+    after 4 PM ET on that same, finished trading day. Anything else stays empty
+    and is dropped as before."""
+    if hist is None or hist.empty or "Close" not in hist or not hasattr(meta, "get"):  # yfinance: a dict-like HistoryMetadata
+        return hist
+    last = hist.index[-1]
+    if not math.isnan(float(hist["Close"].iloc[-1])):
+        return hist
+    price, when = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+    if not isinstance(price, (int, float)) or not math.isfinite(price) or price <= 0 or not when:
+        return hist
+    # yfinance gives a pandas Timestamp; the raw chart API gives epoch seconds
+    t = (when.to_pydatetime() if hasattr(when, "to_pydatetime") else dt.datetime.fromtimestamp(float(when), dt.timezone.utc))
+    t = t.astimezone(MARKET_TZ)
+    if t.date() != last.date() or t.time() < dt.time(16, 0) or market_day_unfinished(last.date(), now):
+        return hist
+    hist = hist.copy()
+    hist.iloc[-1, hist.columns.get_loc("Close")] = float(price)
+    print(f"Note: Yahoo's {last.date()} daily bar for {ticker} had no close yet; "
+          f"used Yahoo's quote at the close ({price}, {t:%H:%M} ET).")
+    return hist
+
+
 def fetch_prices(ticker: str, start: dt.date, end: dt.date, keep_today: bool = False,
                  now: dt.datetime | None = None) -> PriceSeries:
     """Daily closes from yfinance. `end` is inclusive.
@@ -206,7 +232,8 @@ def fetch_prices(ticker: str, start: dt.date, end: dt.date, keep_today: bool = F
     try:
         import yfinance as yf
 
-        hist = yf.Ticker(ticker).history(
+        tk = yf.Ticker(ticker)
+        hist = tk.history(
             start=start.isoformat(),
             end=(end + dt.timedelta(days=1)).isoformat(),  # yfinance's end is exclusive
             interval="1d",
@@ -222,6 +249,7 @@ def fetch_prices(ticker: str, start: dt.date, end: dt.date, keep_today: bool = F
             f"No prices returned for {ticker} between {start} and {end}. "
             "Check the ticker, the dates, and that finance.yahoo.com is reachable."
         )
+    hist = fill_missing_close(hist, getattr(tk, "history_metadata", None), ticker, now)
     hist = hist.dropna(subset=["Close"])
     dates = [ts.date() for ts in hist.index]
     closes = [float(v) for v in hist["Close"]]

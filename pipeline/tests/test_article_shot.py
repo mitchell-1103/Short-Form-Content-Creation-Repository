@@ -56,11 +56,15 @@ def test_clip_box_height_is_capped():
 
 
 def test_overlay_layout_stays_in_safe_zone_and_above_captions():
-    for w, h in [(1290, 444), (1290, 1200), (600, 120)]:
+    sz = BRAND["safe_zone"]
+    W = BRAND["frame"]["width"]
+    for w, h in [(1290, 444), (1290, 1200), (600, 120), (1242, 308), (1290, 381)]:
         lay = ash.overlay_layout(w, h, BRAND)
         left, top, right, caption_top = lay["limits"]
         x0, y0, x1, y1 = lay["panel"]
-        assert x0 >= left - 0.5 and x1 <= right + 0.5 and y0 >= top
+        assert x0 >= left and x1 <= right and y0 >= top
+        # whole pixels: the panel's last column is inside the exact safe zone (e.g. 950.4)
+        assert x0 >= W * sz["left_percent"] / 100 and x1 <= W * (1 - sz["right_percent"] / 100)
         assert y1 + 16 <= caption_top                   # panel and credit clear the captions
         assert y0 < lay["credit"][1] < y1               # credit sits inside the panel
 
