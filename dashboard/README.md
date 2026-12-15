@@ -94,3 +94,9 @@ Red needs **direct** evidence (the source itself). Indirect and estimate checks 
 Not checkable: YouTube API quota (no API exposes it; a quota error shows on the sign-in tile), and whether the tool install in the build passed (the failed step name shows on Last workflow run).
 
 Tile colours: green OK, red broken (direct evidence only, always with a Fix and how long the page takes to update), orange needs a look, yellow can't reach the source (with an action), pink guess (probably fine, cannot be verified). A skipped 7 AM auto-run that you covered by hand is orange "SKIPPED", not red.
+
+### Pick, approve, reject and retry from the status page
+
+Turn on the buttons once per browser: tap "Buttons: off", make a GitHub fine-grained token (this repo only, Issues: Read and write, 90 days), paste it. It is saved only in that browser's localStorage, never in the repo or the page. The page checks that the token belongs to mitchell-1103 before saving it.
+
+Each button asks to confirm, then posts the same reply you would type on the job's issue (`pick N`, `approve`, `reject`, `retry`) as you. The Daily Shorts workflow still only acts on replies from APPROVER_LOGIN with owner rights, so the page itself can approve nothing: without your token the buttons do nothing. Revoke the token any time at github.com/settings/personal-access-tokens. Typing on the GitHub issue keeps working.

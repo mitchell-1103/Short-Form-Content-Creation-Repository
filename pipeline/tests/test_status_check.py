@@ -206,3 +206,19 @@ def test_api_public_page_unconfirmed_is_a_pink_guess_without_fix():
     assert states(r)["publicpage"] == "guess"
     c = sc.check("p", "g", "l", "guess", "d", "s", NOW, fix="x", confidence="estimate")
     assert "fix" not in c and sc.overall([{"state": "ok"}, {"state": "guess"}]) == "guess"
+
+
+def test_pick_candidates_and_actions(tmp_path: Path):
+    d = tmp_path / "data" / "research" / "2026-12-16"
+    d.mkdir(parents=True)
+    (d / "candidates.json").write_text(json.dumps({"candidates": [
+        {"rank": 2, "company": "B", "ticker": "B", "total_score": 5, "hook_idea": "h"},
+        {"rank": 1, "company": "A", "ticker": "A", "total_score": 9, "cause_confirmed": True},
+        {"rank": 3, "company": "X", "ticker": "X", "rejected": True}]}))
+    j = {"id": "job-9", "stage": "research", "status": "awaiting", "inputs": {"research_date": "2026-12-16"}, "outputs": {"github_issue": 8}}
+    row = sc.job_rows([j], "o/r", tmp_path)[0]
+    assert row["actions"] == ["pick"] and row["issue"] == 8
+    assert [c["rank"] for c in row["candidates"]] == [1, 2] and row["candidates"][0]["recommended"]
+    assert sc.job_actions({"stage": "review", "status": "awaiting"}) == ["approve", "reject"]
+    assert sc.job_actions({"stage": "edit", "status": "failed"}) == ["retry"]
+    assert sc.job_actions({"stage": "publish", "status": "done"}) == []

@@ -40,16 +40,35 @@ h1{font-size:20px;margin:0}.chip{font-size:12.5px;color:var(--mut);background:va
 a{color:#6cb6ff;font-size:12.5px}.btn{background:#2f6feb;color:#fff;padding:6px 12px;border-radius:9px;text-decoration:none;font-weight:600;font-size:13.5px;white-space:nowrap}
 .legend{color:var(--mut);font-size:12px;margin-top:14px;line-height:1.9}
 .dotkey{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin:0 3px 0 8px}
+.act{background:#1a1f2e;border:1px solid #34406a;border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.act h2{font-size:15px;margin:0 0 8px}.act .meta{color:var(--mut);font-size:13px}
+.cand{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #2a3042}
+.cand .t{flex:1;min-width:0}.cand b{font-size:14px}.cand .t>span{display:block;color:#aab3c8;font-size:12.5px}
+.rec{background:#12391f;color:var(--ok);font-size:10.5px;border-radius:5px;padding:1px 6px;font-weight:700;margin-left:6px}
+button.b{border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:#2f6feb;min-height:40px}
+button.b.go{background:#1f9d55}button.b.no{background:#3a3f4f}button.b:disabled{opacity:.5;cursor:default}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.sent{color:var(--ok);font-size:13px}
+.chip.btnchip{cursor:pointer;border:1px solid #2a3042}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#modal.on{display:flex}#modal .box{background:#1a1f2e;border:1px solid #34406a;border-radius:16px;padding:18px;max-width:440px;width:100%}
+#modal h3{margin:0 0 8px;font-size:17px}#modal p{margin:0 0 12px;color:#c3c8d6;font-size:14px}
+#modal input{width:100%;padding:10px;border-radius:8px;border:1px solid #34406a;background:#0f1320;color:var(--tx);font-size:14px;margin-bottom:10px}
+#modal ol{margin:0 0 12px;padding-left:20px;color:#c3c8d6;font-size:13.5px}#modal .err{color:var(--fail);font-size:13px;margin-bottom:8px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1f9d55;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;display:none;z-index:10;max-width:92vw}
 @media(max-width:600px){
+ #modal{align-items:flex-end;padding:0}#modal .box{border-radius:16px 16px 0 0;max-width:none}
+ .cand{flex-wrap:wrap}.cand button{width:100%}
  body{padding-left:10px;padding-right:10px;font-size:14px}h1{font-size:18px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .tile{min-height:0;padding:11px 10px 8px;border-radius:14px}.word{font-size:19px}.det{font-size:12.5px}.fix{font-size:12px}.name{font-size:10.5px}
  .banner{padding:11px 12px}.banner b{font-size:16px}.banner span{font-size:13px}.chip{font-size:11.5px}
 }
 </style></head><body>
-<div class="top"><h1>Shorts status</h1><span id="clock" class="chip">…</span></div>
+<div class="top"><h1>Shorts status</h1><span><span id="keychip" class="chip btnchip"></span> <span id="clock" class="chip">…</span></span></div>
 <div id="banner" class="banner"><b>Loading…</b></div>
 <div id="needs"></div>
+<div id="modal"><div class="box" id="modalbox"></div></div><div id="toast"></div>
 <div id="checks" class="grid"></div>
 <div class="legend">
 <span class="dotkey" style="background:var(--ok)"></span>OK <span class="dotkey" style="background:var(--fail)"></span>Broken, has a Fix <span class="dotkey" style="background:var(--warn)"></span>Needs a look <span class="dotkey" style="background:var(--unk)"></span>Can't reach the source (see action) <span class="dotkey" style="background:var(--guess)"></span>Guess: probably fine, can't verify<br>
@@ -79,6 +98,98 @@ function tile(c) {
   return `<div class="tile ${c.state}"><div class="name">${esc(c.label)}</div>
     <div class="word"><i></i>${esc(c.word || WORD[c.state])}</div><div class="det">${esc(c.detail)}</div>${fix}<div class="spacer"></div>
     <div class="foot"><span class="tag ${c.conf}">${c.conf.toUpperCase()}</span><span class="tag ${c.cls}">${c.tag}</span>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">open</a>` : ""}</div></div>`;
+}
+
+
+// ---------- Buttons: your GitHub token lives only in this browser (localStorage) ----------
+const OWNER = "mitchell-1103", KEY = "shorts_gh_token";
+const tok = () => localStorage.getItem(KEY);
+function toast(msg, ms = 6000) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", ms); }
+function modal(html) { $("modalbox").innerHTML = html; $("modal").classList.add("on"); }
+function closeModal() { $("modal").classList.remove("on"); }
+function ask(title, body, okLabel, cls) {
+  return new Promise(res => {
+    modal(`<h3>${esc(title)}</h3><p>${body}</p><div class="row2"><button class="b ${cls || ""}" id="mok">${esc(okLabel)}</button><button class="b no" id="mno">Cancel</button></div>`);
+    $("mok").onclick = () => { closeModal(); res(true); }; $("mno").onclick = () => { closeModal(); res(false); };
+  });
+}
+function keyChip() {
+  const on = !!tok();
+  $("keychip").textContent = on ? "Buttons: on" : "Buttons: off (tap to connect)";
+  $("keychip").style.color = on ? "var(--ok)" : "var(--unk)";
+  $("keychip").onclick = connectPanel;
+}
+function connectPanel() {
+  const on = !!tok();
+  modal(`<h3>${on ? "Buttons are on" : "Turn on the buttons"}</h3>
+   <p>${on ? "A token is saved in this browser only. Disconnect removes it." : "One-time, about 2 minutes. The token is saved only in this browser, never in the repo or on this page."}</p>
+   ${on ? `<div class="row2"><button class="b no" id="kdis">Disconnect</button><button class="b" id="kclose">Close</button></div>` : `
+   <ol><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub: new fine-grained token</a>.</li>
+   <li>Name it "Shorts status page", expiry 90 days.</li>
+   <li>Repository access: <b>Only select repositories</b>, pick this repo.</li>
+   <li>Permissions: <b>Issues: Read and write</b>. Nothing else.</li>
+   <li>Generate, copy, paste below.</li></ol>
+   <input id="ktok" type="password" placeholder="github_pat_…" autocomplete="off"><div class="err" id="kerr"></div>
+   <div class="row2"><button class="b go" id="ksave">Save token</button><button class="b no" id="kclose">Cancel</button></div>`}`);
+  $("kclose").onclick = closeModal;
+  if (on) $("kdis").onclick = () => { localStorage.removeItem(KEY); closeModal(); keyChip(); refresh(); toast("Disconnected. Token removed from this browser.", 4000); };
+  else $("ksave").onclick = async () => {
+    const t = $("ktok").value.trim(); if (!t) return;
+    $("ksave").disabled = true; $("kerr").textContent = "";
+    try {
+      const r = await fetch("https://api.github.com/user", {headers: {Authorization: "Bearer " + t}});
+      if (!r.ok) throw new Error("GitHub rejected this token (" + r.status + ")");
+      const u = await r.json();
+      if (u.login.toLowerCase() !== OWNER) throw new Error(`This token is for ${u.login}, not ${OWNER}`);
+      const rr = await fetch(`https://api.github.com/repos/${REPO}/issues?per_page=1`, {headers: {Authorization: "Bearer " + t}});
+      if (!rr.ok) throw new Error("The token can't read issues on this repo. Pick this repo and Issues: Read and write.");
+      localStorage.setItem(KEY, t); closeModal(); keyChip(); refresh(); toast("Connected. Buttons are on.", 4000);
+    } catch (e) { $("kerr").textContent = e.message; $("ksave").disabled = false; }
+  };
+}
+async function sendReply(job, text) {
+  const k = "sent:" + job.id + ":" + text.split(" ")[0];
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/issues/${job.issue}/comments`, {method: "POST",
+      headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({body: text})});
+    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); throw new Error("The token stopped working (expired or revoked). Tap Buttons: off to connect a new one."); }
+    if (!r.ok) throw new Error("GitHub said " + r.status + ". The token may lack Issues: Read and write on this repo.");
+    sessionStorage.setItem(k, String(Date.now()));
+    toast(`Sent "${text}". The workflow starts in seconds; this page updates within a minute.`);
+    setTimeout(refresh, 15000); refresh();
+  } catch (e) { toast(e.message, 9000); }
+}
+const wasSent = (job, word) => { const t = +sessionStorage.getItem("sent:" + job.id + ":" + word); return t && Date.now() - t < 5 * 60000 ? t : 0; };
+window.act = async (jid, kind, n) => {
+  const job = window.__jobs.find(j => j.id === jid); if (!job) return;
+  if (!tok()) return connectPanel();
+  let text, ok;
+  if (kind === "pick") { const c = job.candidates.find(c => c.rank === n);
+    ok = await ask(`Pick #${n}: ${c.company} (${c.ticker})?`, "This starts building the video for that story. You will get the private preview to watch before anything goes public.", "Yes, pick it", "go"); text = "pick " + n; }
+  else if (kind === "approve") ok = await ask("Approve this video?", `<b>${esc(job.title || job.id)}</b><br>It gets its publishAt time (next 4 PM ET slot) and YouTube makes it public then.`, "Yes, approve", "go"), text = "approve";
+  else if (kind === "reject") ok = await ask("Reject this video?", "Nothing will be published. The private preview stays private.", "Yes, reject", "no"), text = "reject";
+  else ok = await ask("Retry the build?", "Runs the failed build step again.", "Yes, retry", "go"), text = "retry";
+  if (ok) sendReply(job, text);
+};
+function needsHtml(jobs) {
+  const on = !!tok();
+  return jobs.filter(j => (j.actions || []).length && j.issue).map(j => {
+    const sent = w => { const t = wasSent(j, w); return t ? `<span class="sent">Sent ${hhmm(t)}, waiting for the workflow…</span>` : ""; };
+    const off = !on ? `<button class="b" onclick="connectPanel()">Connect to use buttons</button> <a href="${esc(j.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : "";
+    if (j.actions.includes("pick")) {
+      const done = wasSent(j, "pick");
+      return `<div class="act"><h2>${esc(j.id)}: pick today's story</h2><div class="meta">${esc(j.candidates.length)} candidates. Green button = top score.</div>
+        ${j.candidates.map(c => `<div class="cand"><div class="t"><b>#${c.rank} ${esc(c.company)} (${esc(c.ticker)}) ${c.move_percent != null ? (c.move_percent > 0 ? "+" : "") + esc(c.move_percent) + "%" : ""}${c.recommended ? '<span class="rec">TOP SCORE</span>' : ""}</b>
+          <span>Score ${esc(c.score)} · ${c.confirmed ? "cause confirmed" : "cause not confirmed"}${c.hook ? " · " + esc(c.hook) : ""}</span></div>
+          ${on ? `<button class="b ${c.recommended ? "go" : ""}" ${done ? "disabled" : ""} onclick="act('${esc(j.id)}','pick',${c.rank})">Pick</button>` : ""}</div>`).join("")}
+        <div class="row2">${off}${sent("pick")}</div></div>`;
+    }
+    const what = j.actions.includes("retry") ? "retry" : "approve";
+    return `<div class="act"><h2>${esc(j.id)} needs you</h2><div class="meta">${esc(j.title || j.topic || "")}<br>${esc(j.needs_you || "")}</div>
+      <div class="row2">${j.youtube_url ? `<a href="${esc(j.youtube_url)}" target="_blank" rel="noopener">Watch preview</a>` : ""}
+      ${on ? j.actions.map(a => `<button class="b ${a === "reject" ? "no" : "go"}" ${wasSent(j, a) ? "disabled" : ""} onclick="act('${esc(j.id)}','${a}')">${a[0].toUpperCase() + a.slice(1)}</button>`).join("") : off}
+      ${sent(what)}${sent("reject")}</div></div>`;
+  }).join("");
 }
 
 async function liveRuns() {
@@ -173,10 +284,9 @@ async function refresh() {
   $("clock").textContent = `Server checked ${ago(snap.generated_at)} · Browser live checks: ${liveOk} of ${liveTotal} working`;
   $("clock").title = "Server checked = when the 10-minute status job last asked GitHub and YouTube. Browser live checks = questions this page asked itself just now (GitHub runs, YouTube's public page); 'working' means it got an answer.";
 
-  const needs = snap.jobs.filter(j => j.needs_you);
-  $("needs").innerHTML = needs.map(j => `<div class="need"><div class="t"><b>${esc(j.id)} needs you</b><span>${esc(j.needs_you)}</span></div>
-    ${j.youtube_url ? `<a href="${esc(j.youtube_url)}" target="_blank" rel="noopener">preview</a>` : ""}
-    ${j.issue_url ? `<a class="btn" href="${esc(j.issue_url)}" target="_blank" rel="noopener">Reply on issue</a>` : ""}</div>`).join("");
+  window.__jobs = snap.jobs; keyChip();
+  const nh = needsHtml(snap.jobs);
+  if ($("needs").dataset.h !== nh && !$("modal").classList.contains("on")) { $("needs").innerHTML = nh; $("needs").dataset.h = nh; }
 }
 refresh(); setInterval(refresh, 60000);
 </script></body></html>
