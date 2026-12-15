@@ -73,6 +73,13 @@ DEFAULT_EXCITED_RANGE = 1.5    # pitch movement widened 1.5x around the line's m
 DEFAULT_EXCITED_GAIN_DB = 1.5
 DEFAULT_PUNCH_SEMITONES = 2.0  # extra rise on the key number
 DEFAULT_PUNCH_GAIN_DB = 2.5
+# Consonant clarity. Kokoro often gives a word-first stop after another sound
+# only one 25 ms frame ("says day": the d of "day"), with a faint release burst,
+# so Mitch sometimes couldn't hear it. A gentle presence lift around 4 kHz,
+# where the bursts of d, t, k, p and the hiss of s sit, makes them clearer
+# without changing the voice's character (a standard voiceover EQ move).
+DEFAULT_PRESENCE_DB = 3.0      # dB lift, 0 = off
+PRESENCE_HZ, PRESENCE_Q = 4000.0, 0.8
 DEFAULT_SCENE_PAUSE = 0.18   # seconds of silence between scenes
 DEFAULT_HOOK_PAUSE = 0.30    # a beat after the hook lands
 MIN_SECONDS, MAX_SECONDS = 25.0, 45.0
@@ -424,6 +431,8 @@ WH_WORDS = {"why", "what", "how", "who", "where", "when", "which", "whose", "who
             "why'd", "what's", "how's", "who's", "where's", "when's", "how'd", "what'd"}
 MIN_RISE_SECONDS = 0.30  # a question's rise is spread over at least this long
 MAX_RATIO = 1.4          # never bend pitch more than this (about 6 semitones)
+PITCH_FLOOR, PITCH_CEILING = 60.0, 320.0  # Hz, for Praat's pitch analysis
+PSOLA_GRID = 0.005       # seconds between checks of the wanted pitch ratio
 _MARK_RE = re.compile(r"[.!?…]+(?=[\s\"”']|$)")
 
 
@@ -452,52 +461,45 @@ def f0_track(x, sr: int = SAMPLE_RATE, hop: float = 0.005, win: float = 0.04,
 def psola(x, ratio_at, sr: int = SAMPLE_RATE):
     """Pitch-shift by ratio_at(sample) (1 = unchanged) without changing timing.
 
-    TD-PSOLA: two-period grains cut at each pitch period are laid down closer
-    together (higher) or further apart (lower). Where ratio is 1 the output is
-    the input sample for sample, so a bent stretch joins the rest seamlessly.
+    Uses Praat's PSOLA (overlap-add resynthesis, via parselmouth). Mitch heard
+    a robotic effect on the bent lines (2026-12-15). The first version here
+    placed pitch marks by the waveform peak, which jitters on this voice, so
+    every grain was a slightly different length: measured on the hook, a
+    1-semitone shift raised jitter from 2.5% to 3.0%. Praat places its marks
+    by cross-correlation and the same shift comes out at 1.8%, with a cleaner
+    harmonics-to-noise ratio. Where the ratio is 1 the original samples are
+    kept, with a short blend into the bent stretch so joins never click.
     """
     import numpy as np
     x = np.asarray(x, dtype=np.float64)
-    if len(x) == 0:
+    n = len(x)
+    if n == 0:
         return x.astype(np.float32)
-    f0, h = f0_track(x, sr)
-
-    def period(i: float):
-        v = f0[min(int(i // h), len(f0) - 1)]
-        return (sr / v, True) if np.isfinite(v) else (sr * 0.006, False)
-
-    marks, i = [], 0.0
-    while i < len(x):
-        p, voiced = period(i)
-        m = int(i)
-        if voiced:  # snap to the period's peak so grains line up
-            a, b = max(0, int(i - p / 3)), min(len(x), int(i + p / 3) + 1)
-            if b > a:
-                m = a + int(np.argmax(x[a:b]))
-        if marks and m <= marks[-1][0]:
-            m = marks[-1][0] + 1
-        marks.append((m, p, voiced))
-        i = m + p
-    pos = np.array([m for m, _, _ in marks])
-    y, wsum = np.zeros(len(x)), np.zeros(len(x))
-    t = float(pos[0])
-    while t < len(x):
-        k = int(np.argmin(np.abs(pos - t)))
-        m, p, voiced = marks[k]
-        step = (pos[k + 1] - m) if k + 1 < len(pos) else p
-        L = int(max(step, 8))
-        w = np.hanning(2 * L + 1)
-        ga, gb = max(m - L, 0), min(m + L + 1, len(x))
-        ww = w[ga - (m - L): gb - (m - L)]
-        grain = x[ga:gb] * ww
-        o = int(round(t)) - (m - ga)
-        oa, ob = max(o, 0), min(o + len(grain), len(x))
-        if ob > oa:
-            y[oa:ob] += grain[oa - o: ob - o]
-            wsum[oa:ob] += ww[oa - o: ob - o]
-        r = ratio_at(int(t)) if voiced else 1.0
-        t += max(step / r, 1.0)
-    return np.where(wsum > 0.5, y / np.maximum(wsum, 1e-3), x).astype(np.float32)
+    step = max(1, int(PSOLA_GRID * sr))
+    grid = np.arange(0, n, step)
+    ratios = np.array([float(ratio_at(int(i))) for i in grid])
+    semis = np.abs(12 * np.log2(np.maximum(ratios, 1e-6)))
+    if semis.max() < 1e-3:
+        return x.astype(np.float32)
+    import parselmouth
+    from parselmouth.praat import call
+    snd = parselmouth.Sound(x, sampling_frequency=sr)
+    manip = call(snd, "To Manipulation", 0.005, PITCH_FLOOR, PITCH_CEILING)
+    tier = call(manip, "Extract pitch tier")
+    points = int(call(tier, "Get number of points"))
+    if points == 0:
+        return x.astype(np.float32)
+    bent = call("Create PitchTier", "bent", snd.xmin, snd.xmax)
+    for k in range(1, points + 1):
+        t = call(tier, "Get time from index", k)
+        f = call(tier, "Get value at index", k)
+        call(bent, "Add point", t, f * float(ratio_at(min(int(t * sr), n - 1))))
+    call([bent, manip], "Replace pitch tier")
+    y = np.asarray(call(manip, "Get resynthesis (overlap-add)").values[0], dtype=np.float64)
+    y = y[:n] if len(y) >= n else np.pad(y, (0, n - len(y)))
+    # keep the original where nothing is bent; full Praat output from a quarter semitone up
+    w = np.interp(np.arange(n), grid, np.clip(semis / 0.25, 0.0, 1.0))
+    return (x * (1 - w) + y * w).astype(np.float32)
 
 
 def intonation_marks(text: str, timings) -> list[dict]:
@@ -680,11 +682,27 @@ def excite(audio, word_times: list[dict] | None, settings: "Settings", sr: int =
         if b > a:
             env = np.sin(np.linspace(0, np.pi, b - a)) ** 0.5
             gain[a:b] *= (1 + (10 ** (settings.punch_gain_db / 20) - 1) * env).astype(np.float32)
-    out = audio * gain
-    peak = float(np.max(np.abs(out)))
-    if peak > 0.99:  # soft-limit instead of clipping
-        out = np.tanh(out / peak * 1.2) / np.tanh(1.2) * 0.99
-    return out.astype(np.float32)
+    return limit(audio * gain, sr)
+
+
+def limit(x, sr: int = SAMPLE_RATE, ceiling: float = 0.99):
+    """Turn down only the few loud peaks above the ceiling, smoothly over ~10 ms.
+    (The first version bent the whole line through a tanh curve whenever one
+    peak went over, which adds distortion to every word, a harsh, robotic edge.)"""
+    import numpy as np
+    from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    x = np.asarray(x, dtype=np.float32)
+    if len(x) == 0 or float(np.max(np.abs(x))) <= ceiling:
+        return x
+    size = max(1, int(0.01 * sr))
+    env = maximum_filter1d(np.abs(x), size=2 * size + 1)
+    g = np.minimum(1.0, ceiling / np.maximum(env, 1e-9))
+    g = np.minimum(g, uniform_filter1d(g, size=size))  # smooth, never above the needed cut
+    y = x * g
+    peak = float(np.max(np.abs(y)))
+    if peak > ceiling:
+        y = y * (ceiling / peak)
+    return y.astype(np.float32)
 
 
 # ---------------------------------------------------------------------------
@@ -711,6 +729,7 @@ class Settings:
     excited_gain_db: float = DEFAULT_EXCITED_GAIN_DB
     punch_semitones: float = DEFAULT_PUNCH_SEMITONES
     punch_gain_db: float = DEFAULT_PUNCH_GAIN_DB
+    presence_db: float = DEFAULT_PRESENCE_DB
     lang: str = "en-us"
     extras: dict = field(default_factory=dict)
 
@@ -753,6 +772,22 @@ def fade(samples, sr: int = SAMPLE_RATE, ms: float = 8.0):
     return samples
 
 
+def presence(x, db: float, sr: int = SAMPLE_RATE, hz: float = PRESENCE_HZ, q: float = PRESENCE_Q):
+    """Peaking EQ (RBJ cookbook biquad): lift `db` around `hz`, zero-phase."""
+    import numpy as np
+    from scipy.signal import sosfiltfilt
+    x = np.asarray(x, dtype=np.float32)
+    if db == 0 or len(x) < 16:
+        return x
+    a_ = 10 ** (db / 80)  # half the gain per pass: filtfilt runs the filter twice
+    w0 = 2 * np.pi * hz / sr
+    alpha = np.sin(w0) / (2 * q)
+    b = [1 + alpha * a_, -2 * np.cos(w0), 1 - alpha * a_]
+    a = [1 + alpha / a_, -2 * np.cos(w0), 1 - alpha / a_]
+    sos = np.array([[b[0] / a[0], b[1] / a[0], b[2] / a[0], 1.0, a[1] / a[0], a[2] / a[0]]])
+    return sosfiltfilt(sos, x).astype(np.float32)
+
+
 def build_track(clips: list, settings: Settings, sr: int = SAMPLE_RATE):
     """Join scene clips with pauses; return the track and each scene's [start, end]."""
     import numpy as np
@@ -762,7 +797,7 @@ def build_track(clips: list, settings: Settings, sr: int = SAMPLE_RATE):
             gap = settings.hook_pause if i == 1 else settings.scene_pause
             parts.append(np.zeros(int(round(gap * sr)), dtype=np.float32))
             t += gap
-        clip = fade(np.asarray(clip, dtype=np.float32).copy(), sr)
+        clip = fade(presence(np.asarray(clip, dtype=np.float32).copy(), settings.presence_db, sr), sr)
         start = t  # the hook starts at 0.0 s: no lead-in silence
         t += len(clip) / sr
         spans.append((round(start, 3), round(t, 3)))
@@ -772,6 +807,37 @@ def build_track(clips: list, settings: Settings, sr: int = SAMPLE_RATE):
     if peak > 0:
         track = track * (0.89 / peak)  # about -1 dBFS peak
     return track.astype(np.float32), spans
+
+
+# Kokoro under-articulates the very first sound it says: with nothing before it,
+# the first consonant of a line comes out half there ("Take" loses its t burst,
+# "Shares" its sh, measured 2026-12-15: the first 40 ms are 2-3x quieter than
+# when something comes before). Mitch heard it as the start of every line being
+# cut off. So each line is spoken after a full stop, as if mid-speech, and the
+# audio before the line's first sound is cut away.
+LEAD_IN = ". "
+START_MARGIN = 0.015  # seconds kept before the first sound's timing, for its onset
+
+
+def clean_start(audio, timings, sr: int = SAMPLE_RATE):
+    """Cut the LEAD_IN off the front: keep from just before the first real
+    sound, with a short fade in, and move every timing back to match."""
+    import numpy as np
+    first = next((k for k, t in enumerate(timings) if t.phoneme.strip() and t.phoneme not in SKIP), None)
+    if first is None:
+        return audio, list(timings)
+    cut = max(0, int(round((timings[first].start - START_MARGIN) * sr)))
+    out = np.asarray(audio[cut:], dtype=np.float32).copy()
+    n = min(int(0.005 * sr), len(out))
+    if n:
+        out[:n] *= np.linspace(0.0, 1.0, n, dtype=np.float32)
+    # stress marks just before the first sound belong to it: keep them
+    keep = first
+    while keep > 0 and timings[keep - 1].phoneme in "ˈˌ":
+        keep -= 1
+    shift = cut / sr
+    moved = [type(t)(t.phoneme, max(0.0, t.start - shift), max(0.0, t.end - shift)) for t in timings[keep:]]
+    return out, moved
 
 
 def synthesize(lines: list[str], settings: Settings, model_path: Path, voices_path: Path,
@@ -787,11 +853,14 @@ def synthesize(lines: list[str], settings: Settings, model_path: Path, voices_pa
         text = spoken(line)
         excited = settings.excited and delivery == "excited"
         speed = settings.speed * (settings.excited_speed if excited else 1.0)
-        # the model's own pause handling is off: add_pauses() does it per mark
+        # the model's own pause handling is off: add_pauses() does it per mark.
+        # LEAD_IN in front, cut off again below: see clean_start()
+        phonemes = " ".join(kokoro.tokenizer.phonemize(text, settings.lang).split())
         audio, sr, timings = kokoro.create_timed(
-            text, voice=settings.voice, speed=speed, lang=settings.lang,
-            sentence_pause=0.0, clause_pause=0.0)
+            LEAD_IN + phonemes, voice=settings.voice, speed=speed, lang=settings.lang,
+            is_phonemes=True, sentence_pause=0.0, clause_pause=0.0)
         assert sr == SAMPLE_RATE
+        audio, timings = clean_start(audio, timings)
         words = WORD_RE.findall(text)
         word_phonemes = [kokoro.tokenizer.phonemize(w, settings.lang) for w in words]
         if timings:
@@ -859,6 +928,7 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         "excited": {"on": settings.excited, "speed": settings.excited_speed, "lift": settings.excited_lift,
                     "range": settings.excited_range, "gain_db": settings.excited_gain_db,
                     "punch_semitones": settings.punch_semitones, "punch_gain_db": settings.punch_gain_db},
+        "presence_db": settings.presence_db,
         "word_timing": method,
         "scenes": scenes,
         "files": {"wav": str(wav), "mp3": str(out_dir / "narration.mp3") if mp3_ok else None},
@@ -902,6 +972,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--excited-gain-db", type=float, default=DEFAULT_EXCITED_GAIN_DB)
     p.add_argument("--punch-semitones", type=float, default=DEFAULT_PUNCH_SEMITONES)
     p.add_argument("--punch-gain-db", type=float, default=DEFAULT_PUNCH_GAIN_DB)
+    p.add_argument("--presence-db", type=float, default=DEFAULT_PRESENCE_DB,
+                   help="lift around 4 kHz for clearer consonants (0 = off)")
     p.add_argument("--download-models", action="store_true",
                    help="fetch the Kokoro model files into models/kokoro/ if missing")
     a = p.parse_args(argv)
@@ -924,7 +996,8 @@ def main(argv: list[str] | None = None) -> int:
                         exclaim_gain_db=a.exclaim_gain_db, excited=not a.no_excited,
                         excited_speed=a.excited_speed, excited_lift=a.excited_lift,
                         excited_range=a.excited_range, excited_gain_db=a.excited_gain_db,
-                        punch_semitones=a.punch_semitones, punch_gain_db=a.punch_gain_db)
+                        punch_semitones=a.punch_semitones, punch_gain_db=a.punch_gain_db,
+                        presence_db=a.presence_db)
     result = narrate(script_path, out_dir, settings, a.download_models)
     print(f"{result['files']['wav']}: {result['duration']:.1f} s, voice {result['voice']}, "
           f"word timing {result['word_timing']}")
