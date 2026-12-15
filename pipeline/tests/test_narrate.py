@@ -30,6 +30,12 @@ import narrate as nr  # noqa: E402
     ("on December 22nd", "on December 22nd"),
     ("Oct 1, 2026", "Oct 1, 2026"),
     ("AT&T", "AT and T"),
+    ("It fell — hard.", "It fell— hard."),
+    ("Wait—what?", "Wait— what?"),
+    ("a - b", "a— b"),
+    ("It fell ... hard", "It fell... hard"),
+    ("So… yeah", "So… yeah"),
+    ("— no", "no"),
 ])
 def test_spoken(text, said):
     assert nr.spoken(text) == said
@@ -109,6 +115,72 @@ def test_timed_word_times_rejects_mismatch():
     assert nr.timed_word_times([], [], [], 0.0) is None
 
 
+# --- human pauses at punctuation --------------------------------------------
+
+def speech_and_timings(spec, sr=nr.SAMPLE_RATE):
+    """spec: list of (phoneme, seconds, loud). Returns audio and phoneme timings."""
+    audio, timings, t = [], [], 0.0
+    for ph, secs, loud in spec:
+        n = int(round(secs * sr))
+        audio.append((np.sin(np.arange(n) * 0.3) * 0.5).astype(np.float32) if loud else np.zeros(n, np.float32))
+        timings.append(T(ph, t, t + secs))
+        t += secs
+    return np.concatenate(audio), timings
+
+
+def gaps(audio, sr=nr.SAMPLE_RATE, min_s=0.03):
+    """Silent runs as (start, length) in seconds."""
+    silent = np.abs(audio) < 1e-6
+    out, run = [], 0
+    for i, v in enumerate(np.append(silent, False)):
+        if v:
+            run += 1
+        elif run:
+            if run / sr >= min_s:
+                out.append((round((i - run) / sr, 2), round(run / sr, 2)))
+            run = 0
+    return out
+
+
+def test_pause_marks_kinds_and_last_mark_skipped():
+    tl = [T(p, i * .05, (i + 1) * .05) for i, p in enumerate(["a", ",", " ", "b", ".", ".", ".", " ", "c", "—", " ", "d", "?", " ", "e", "."])]
+    assert nr.pause_marks(tl) == [(1, "clause"), (6, "beat"), (9, "beat"), (12, "sentence")]
+
+
+def test_add_pauses_inserts_comma_and_dash_pauses_and_moves_timings():
+    s = nr.Settings(clause_pause=0.14, beat_pause=0.38, sentence_pause=0.24)
+    # "a, b— c": the model ran straight through both marks (no silence at all)
+    audio, tl = speech_and_timings([("a", .2, 1), (",", .02, 1), (" ", .03, 1), ("b", .2, 1),
+                                    ("—", .02, 1), (" ", .03, 1), ("c", .2, 1)])
+    out, moved = nr.add_pauses(audio, tl, s)
+    assert len(out) / nr.SAMPLE_RATE == pytest.approx(len(audio) / nr.SAMPLE_RATE + 0.52, abs=0.002)
+    assert [g[1] for g in gaps(out)] == pytest.approx([0.14, 0.38], abs=0.011)
+    # words after each pause move by the pause; "a" keeps its time
+    assert moved[0].start == 0.0
+    assert moved[3].start == pytest.approx(tl[3].start + 0.14, abs=0.002)
+    assert moved[6].start == pytest.approx(tl[6].start + 0.52, abs=0.002)
+    # the pause is never inside the word before the mark
+    assert gaps(out)[0][0] >= tl[0].end - 0.011
+
+
+def test_add_pauses_tops_up_existing_gap_and_never_shortens():
+    s = nr.Settings(clause_pause=0.14, sentence_pause=0.24, beat_pause=0.38)
+    audio, tl = speech_and_timings([("a", .2, 1), (".", .02, 1), (" ", .10, 0), ("b", .2, 1),
+                                    (",", .02, 1), (" ", .30, 0), ("c", .2, 1)])
+    out, moved = nr.add_pauses(audio, tl, s)
+    g = [x[1] for x in gaps(out)]
+    assert g[0] == pytest.approx(0.24, abs=0.011)     # 0.10 s gap topped up to 0.24 s
+    assert g[1] == pytest.approx(0.30, abs=0.011)     # 0.30 s gap already longer than 0.14 s: left alone
+    assert moved[-1].start == pytest.approx(tl[-1].start + 0.14, abs=0.011)
+
+
+def test_add_pauses_off():
+    s = nr.Settings(clause_pause=0, sentence_pause=0, beat_pause=0)
+    audio, tl = speech_and_timings([("a", .2, 1), (",", .02, 1), ("b", .2, 1)])
+    out, moved = nr.add_pauses(audio, tl, s)
+    assert len(out) == len(audio) and [m.start for m in moved] == [t.start for t in tl]
+
+
 # --- track assembly --------------------------------------------------------
 
 def test_build_track_pauses_and_spans():
@@ -162,4 +234,5 @@ def test_narrate_end_to_end(tmp_path):
     assert all(a["start"] <= b["start"] for a, b in zip(words, words[1:]))
     assert words[-1]["end"] <= result["duration"] + 0.01
     assert data["warnings"]  # a 2-line test is far under 25 s
+    assert data["pauses"] == {"sentence": 0.24, "clause": 0.14, "beat": 0.38}
     assert json.loads((out / "sources.json").read_text())[0]["license"].startswith("Apache-2.0")

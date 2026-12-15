@@ -417,6 +417,8 @@ def written_tokens(scene_text: str, scene_words: list[dict]) -> list[Token]:
 
 def display(word: str) -> str:
     w = word.strip()
+    w = re.sub(r"\s*[—–…]+\s*$", "", w)          # a dash or ellipsis is a pause, not caption text
+    w = re.sub(r"^[—–…]+\s*", "", w)
     w = re.sub(r"[,;:]+$", "", w)
     w = re.sub(r"(?<![\d])\.+$", "", w)          # sentence full stop, not a decimal
     w = re.sub(r"(?<=\d)\.$", "", w)
