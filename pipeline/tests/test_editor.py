@@ -609,3 +609,39 @@ def test_scaled_layout_scales_text_sizes_only():
     L = ed.DEFAULT_LAYOUT
     big = ed.scaled_layout(L, 1.5)
     assert big["title_px"] == round(L["title_px"] * 1.5) and big["caption_font_px"] == L["caption_font_px"]
+
+
+# --- libass captions and the Whisper timing check ------------------------------
+
+def test_libass_captions_same_words_and_band(tmp_path):
+    import ass_captions
+    jid = make_job(tmp_path)
+    e = editor_for(tmp_path, jid, caption_mode="libass")
+    e.plan()
+    text = ass_captions.build_ass(e.captions, "Montserrat ExtraBold", e.duration)
+    assert "PlayResX: 1080" in text and "Montserrat ExtraBold" in text
+    assert f"\\pos({round(e.frame.cx)}," in text
+    assert text.count("Dialogue:") >= len(e.captions.groups)
+    assert "9.4%".upper() in text.upper()
+    assert ass_captions.ass_time(3.456) == "0:00:03.46"
+
+
+def test_libass_render_has_captions_in_band(tmp_path):
+    jid = make_job(tmp_path)
+    e = editor_for(tmp_path, jid, caption_mode="libass")
+    e.plan()
+    e.check()
+    out = tmp_path / "out.mp4"
+    e.render(out)
+    assert out.stat().st_size > 10_000
+
+
+def test_caption_check_compare():
+    import caption_check as cc
+    exp = [{"word": "Take-Two", "start": 0.0, "end": 0.4}, {"word": "fell", "start": 0.5, "end": 0.8},
+           {"word": "hard", "start": 1.0, "end": 1.3}]
+    heard = [{"word": "take two", "start": 0.0, "end": 0.4}, {"word": "fell", "start": 1.2, "end": 1.5},
+             {"word": "hard", "start": 1.6, "end": 1.9}]
+    r = cc.compare(exp, heard, tolerance=0.35)
+    assert r["matched"] == 3 and r["not_heard"] == []
+    assert len(r["off_by_more_than_tolerance"]) == 2 and cc.verdict(r)

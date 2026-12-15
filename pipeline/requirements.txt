@@ -10,3 +10,5 @@ playwright==1.66.0
 pillow>=10
 # music.py (background music): generated fallback bed
 scipy>=1.11
+# caption_check.py: second-opinion timing check of the captions against the audio (MIT)
+faster-whisper==1.2.1
