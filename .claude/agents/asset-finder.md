@@ -7,6 +7,14 @@ You gather visuals for a job. Follow CLAUDE.md and templates/brand.json.
 Input: scripts/<id>.json (each scene's visual needed).
 Output: files in assets/<id>/, with the source log at assets/<id>/sources.json.
 
+Most videos should show several real pictures. Each beat in the job's format (templates/formats.json) with a
+"media" key wants one photo or clip, logged with that scene number and a "role":
+- "main": the stock-clip beat itself (full screen, card at the bottom).
+- "backdrop": behind a stat or headline card; the editor dims and blurs it. Pick calm, on-topic pictures.
+- "chart_intro": plays for under a second before a price chart. It must show no prices, tickers or numbers
+  (an abstract red/green chart animation or a trading-floor shot is fine), so nothing looks like real data.
+Skip a beat rather than use an off-topic or unlicensed picture.
+
 ## What to make yourself
 - Price charts: generate from price data, vertical 1080x1920, green up and red down, large readable numbers.
 - Stat cards and headline cards: generate in brand style. Headlines show the source name.

@@ -22,7 +22,9 @@
     "loop": "The payoff's last words run straight into the hook's first words (the last line stops mid-thought), and the last frame matches the first frame's layout.",
     "scaling": "Beat times are for target_s. If narration runs longer or shorter, scale every beat by the same factor; stay within min_s..max_s and keep every visual under 3 s by adding visual_changes_inside (zoom step, highlight, number pop, new chart annotation).",
     "consistency": "Same format = same beat order, same voice and on-screen templates. Before writing, read the most recent scripts/<id>.json with the same format and keep its rhythm and phrasing pattern (never copy its facts).",
-    "spoken_style": "Voiceover lines follow the spoken-word rules in .claude/agents/script-writer.md: commas where a speaker breathes, at most two ellipses or em-dashes per script for beats, short fragments mixed with medium sentences, contractions and everyday words, no visual formatting. narrate.py pauses at that punctuation. Tone is the format's 'tone' (casual or professional), always natural and slightly exciting."
+    "spoken_style": "Voiceover lines follow the spoken-word rules in .claude/agents/script-writer.md: commas where a speaker breathes, at most two ellipses or em-dashes per script for beats, short fragments mixed with medium sentences, contractions and everyday words, no visual formatting. narrate.py pauses at that punctuation. Tone is the format's 'tone' (casual or professional), always natural and slightly exciting.",
+    "media": "Most videos should show several real pictures. Each beat's \"media\" says what a licensed photo or clip from sources.json (logged with that scene and role) does there: \"main\" fills a stock-clip beat, \"backdrop\" sits dimmed and blurred behind a card, \"chart_intro\" plays for under a second before a chart (no prices or numbers in it). The asset finder looks for one per beat that has \"media\"; a beat without one falls back to the brand background.",
+    "edit_style": "\"edit_style\" names an entry in templates/edit-styles.json: captions, cut rate, zooms, transitions, sound hits and loop ending."
   },
   "layouts": {
     "note": "Pixel boxes [x0, y0, x1, y1] on 1080x1920, all inside the brand.json safe zone (x 54-950, y 154-1536). Each element type has exactly one box and boxes never overlap, so text can never be covered. Background (full-frame clip or color) is the only thing allowed outside the boxes, and it never carries text.",
@@ -231,7 +233,8 @@
           "visual_changes_inside": 0,
           "words_max": 8,
           "voice_template": "{company} just {lost|gained} {pct} in one day.",
-          "on_screen_template": "{pct}"
+          "on_screen_template": "{pct}",
+          "media": "backdrop"
         },
         {
           "id": "context",
@@ -243,7 +246,8 @@
           "visual_changes_inside": 0,
           "words_max": 8,
           "voice_template": "They make {product viewers know}.",
-          "on_screen_template": "{COMPANY} ({TICKER})"
+          "on_screen_template": "{COMPANY} ({TICKER})",
+          "media": "main"
         },
         {
           "id": "chart",
@@ -255,7 +259,8 @@
           "visual_changes_inside": 1,
           "words_max": 16,
           "voice_template": "It closed at {close}, from {prev_close} the day before.",
-          "on_screen_template": "{close}"
+          "on_screen_template": "{close}",
+          "media": "chart_intro"
         },
         {
           "id": "cause",
@@ -267,7 +272,8 @@
           "visual_changes_inside": 1,
           "words_max": 16,
           "voice_template": "{the cause in one sentence, with outlet}.",
-          "on_screen_template": "{CAUSE IN 3-5 WORDS}"
+          "on_screen_template": "{CAUSE IN 3-5 WORDS}",
+          "media": "backdrop"
         },
         {
           "id": "scale",
@@ -279,7 +285,8 @@
           "visual_changes_inside": 1,
           "words_max": 16,
           "voice_template": "{one more sourced number that shows scale}.",
-          "on_screen_template": "{number}"
+          "on_screen_template": "{number}",
+          "media": "backdrop"
         },
         {
           "id": "payoff",
@@ -291,7 +298,8 @@
           "visual_changes_inside": 1,
           "words_max": 16,
           "voice_template": "{what it means, no advice}, and that's how {company} {lost|gained}",
-          "on_screen_template": "{pct} / {date}"
+          "on_screen_template": "{pct} / {date}",
+          "media": "chart_intro"
         }
       ],
       "script_pattern": "Number first, then who, then the chart, then why, then scale, then a payoff whose last words lead back into the hook line.",
@@ -313,7 +321,8 @@
       "performance": {
         "videos": [],
         "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
-      }
+      },
+      "edit_style": "E01"
     },
     {
       "id": "F02",
@@ -351,7 +360,8 @@
           "visual_changes_inside": 0,
           "words_max": 8,
           "voice_template": "Why did {company} just {crash|jump} {pct}?",
-          "on_screen_template": "WHY {pct}?"
+          "on_screen_template": "WHY {pct}?",
+          "media": "chart_intro"
         },
         {
           "id": "context",
@@ -363,7 +373,8 @@
           "visual_changes_inside": 0,
           "words_max": 8,
           "voice_template": "{company} is {who they are, 6-8 words}.",
-          "on_screen_template": "{close}"
+          "on_screen_template": "{close}",
+          "media": "backdrop"
         },
         {
           "id": "reason1",
@@ -375,7 +386,8 @@
           "visual_changes_inside": 2,
           "words_max": 18,
           "voice_template": "{reason, as reported by outlet}.",
-          "on_screen_template": "{REASON IN 3-5 WORDS}"
+          "on_screen_template": "{REASON IN 3-5 WORDS}",
+          "media": "backdrop"
         },
         {
           "id": "number",
@@ -387,7 +399,8 @@
           "visual_changes_inside": 1,
           "words_max": 16,
           "voice_template": "{the key sourced number behind the reason, with jargon explained}.",
-          "on_screen_template": "{number}"
+          "on_screen_template": "{number}",
+          "media": "backdrop"
         },
         {
           "id": "reaction",
@@ -399,7 +412,8 @@
           "visual_changes_inside": 1,
           "words_max": 16,
           "voice_template": "{how the price reacted, exact closes}.",
-          "on_screen_template": "{prev_close} > {close}"
+          "on_screen_template": "{prev_close} > {close}",
+          "media": "chart_intro"
         },
         {
           "id": "payoff",
@@ -411,7 +425,8 @@
           "visual_changes_inside": 2,
           "words_max": 18,
           "voice_template": "So that's why {company} {crashed|jumped}. {the one-line answer}. Why did",
-          "on_screen_template": "{ANSWER IN 3-5 WORDS}"
+          "on_screen_template": "{ANSWER IN 3-5 WORDS}",
+          "media": "backdrop"
         }
       ],
       "script_pattern": "Ask the question, answer it in one clear reason, back it with one number, show the reaction, restate the answer and loop back to the question.",
@@ -433,7 +448,8 @@
       "performance": {
         "videos": [],
         "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
-      }
+      },
+      "edit_style": "E01"
     },
     {
       "id": "F03",
@@ -471,7 +487,8 @@
           "visual_changes_inside": 0,
           "words_max": 8,
           "voice_template": "{good thing}. So why did {company} fall {pct}?",
-          "on_screen_template": "{GOOD THING} / {pct}"
+          "on_screen_template": "{GOOD THING} / {pct}",
+          "media": "backdrop"
         },
         {
           "id": "context",
@@ -483,7 +500,8 @@
           "visual_changes_inside": 1,
           "words_max": 9,
           "voice_template": "{company} makes {product}. It closed at {close}, down from {prev_close}.",
-          "on_screen_template": "{close}"
+          "on_screen_template": "{close}",
+          "media": "chart_intro"
         },
         {
           "id": "the_good",
@@ -495,7 +513,8 @@
           "visual_changes_inside": 2,
           "words_max": 17,
           "voice_template": "{the good news, exact sourced number}.",
-          "on_screen_template": "{GOOD NUMBER}"
+          "on_screen_template": "{GOOD NUMBER}",
+          "media": "backdrop"
         },
         {
           "id": "the_twist",
@@ -507,7 +526,8 @@
           "visual_changes_inside": 2,
           "words_max": 18,
           "voice_template": "Here's the twist: {sourced fact that explains the gap, jargon explained}.",
-          "on_screen_template": "{TWIST IN 3-5 WORDS}"
+          "on_screen_template": "{TWIST IN 3-5 WORDS}",
+          "media": "backdrop"
         },
         {
           "id": "evidence",
@@ -531,7 +551,8 @@
           "visual_changes_inside": 2,
           "words_max": 21,
           "voice_template": "{the resolution}, which is how {good thing}",
-          "on_screen_template": "{RESOLUTION}"
+          "on_screen_template": "{RESOLUTION}",
+          "media": "chart_intro"
         }
       ],
       "script_pattern": "State the good news and the opposite move in one breath, give the price, prove the good news, reveal the twist, show it side by side, resolve and loop.",
@@ -551,7 +572,8 @@
       "performance": {
         "videos": [],
         "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
-      }
+      },
+      "edit_style": "E01"
     },
     {
       "id": "F04",
@@ -589,7 +611,8 @@
           "visual_changes_inside": 0,
           "words_max": 8,
           "voice_template": "{hype thing} just moved {company} stock {pct}.",
-          "on_screen_template": "{HYPE THING} > {pct}"
+          "on_screen_template": "{HYPE THING} > {pct}",
+          "media": "main"
         },
         {
           "id": "context",
@@ -601,7 +624,8 @@
           "visual_changes_inside": 0,
           "words_max": 8,
           "voice_template": "{company} is {its link to the hype}.",
-          "on_screen_template": "{COMPANY} ({TICKER})"
+          "on_screen_template": "{COMPANY} ({TICKER})",
+          "media": "backdrop"
         },
         {
           "id": "hype_size",
@@ -613,7 +637,8 @@
           "visual_changes_inside": 2,
           "words_max": 18,
           "voice_template": "{sourced fact on how big the hype is}.",
-          "on_screen_template": "{HYPE NUMBER}"
+          "on_screen_template": "{HYPE NUMBER}",
+          "media": "backdrop"
         },
         {
           "id": "move",
@@ -625,7 +650,8 @@
           "visual_changes_inside": 2,
           "words_max": 18,
           "voice_template": "{exact move and closes, date of the hype event marked}.",
-          "on_screen_template": "{prev_close} > {close}"
+          "on_screen_template": "{prev_close} > {close}",
+          "media": "chart_intro"
         },
         {
           "id": "caveat",
@@ -637,7 +663,8 @@
           "visual_changes_inside": 2,
           "words_max": 18,
           "voice_template": "{the other side or what is not confirmed}.",
-          "on_screen_template": "{CONFIRMED|NOT CONFIRMED}"
+          "on_screen_template": "{CONFIRMED|NOT CONFIRMED}",
+          "media": "backdrop"
         },
         {
           "id": "payoff",
@@ -649,7 +676,8 @@
           "visual_changes_inside": 2,
           "words_max": 21,
           "voice_template": "{what the hype did and did not do}, because {hype thing}",
-          "on_screen_template": "{TAKEAWAY}"
+          "on_screen_template": "{TAKEAWAY}",
+          "media": "chart_intro"
         }
       ],
       "script_pattern": "Lead with the hype name viewers already care about, connect it to the company in one line, size the hype, show the exact move, be honest about what is confirmed, loop back to the hype name.",
@@ -669,7 +697,8 @@
       "performance": {
         "videos": [],
         "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
-      }
+      },
+      "edit_style": "E02"
     },
     {
       "id": "F05",
@@ -719,7 +748,8 @@
           "visual_changes_inside": 0,
           "words_max": 8,
           "voice_template": "They're rivals in {market, simple words}.",
-          "on_screen_template": "{A} vs {B}"
+          "on_screen_template": "{A} vs {B}",
+          "media": "backdrop"
         },
         {
           "id": "side_a",
@@ -731,7 +761,8 @@
           "visual_changes_inside": 1,
           "words_max": 16,
           "voice_template": "{A}: {sourced reason}.",
-          "on_screen_template": "{A}: {REASON}"
+          "on_screen_template": "{A}: {REASON}",
+          "media": "backdrop"
         },
         {
           "id": "side_b",
@@ -743,7 +774,8 @@
           "visual_changes_inside": 1,
           "words_max": 16,
           "voice_template": "{B}: {sourced reason, exact closes}.",
-          "on_screen_template": "{B}: {REASON}"
+          "on_screen_template": "{B}: {REASON}",
+          "media": "chart_intro"
         },
         {
           "id": "gap",
@@ -767,7 +799,8 @@
           "visual_changes_inside": 2,
           "words_max": 18,
           "voice_template": "{what split them}. Same day, and {A} up",
-          "on_screen_template": "{TAKEAWAY}"
+          "on_screen_template": "{TAKEAWAY}",
+          "media": "backdrop"
         }
       ],
       "script_pattern": "Two numbers, one day; who they are; A's reason; B's reason; the gap; the takeaway loops into the two numbers.",
@@ -788,7 +821,8 @@
       "performance": {
         "videos": [],
         "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
-      }
+      },
+      "edit_style": "E02"
     },
     {
       "id": "F06",
@@ -827,7 +861,8 @@
           "visual_changes_inside": 0,
           "words_max": 8,
           "voice_template": "{company} is back where it was on {date}.",
-          "on_screen_template": "BACK TO {DATE}"
+          "on_screen_template": "BACK TO {DATE}",
+          "media": "chart_intro"
         },
         {
           "id": "context",
@@ -839,7 +874,8 @@
           "visual_changes_inside": 1,
           "words_max": 9,
           "voice_template": "{why that date matters, one sentence}.",
-          "on_screen_template": "{date}: {close_then}"
+          "on_screen_template": "{date}: {close_then}",
+          "media": "backdrop"
         },
         {
           "id": "checkpoint1",
@@ -851,7 +887,8 @@
           "visual_changes_inside": 2,
           "words_max": 20,
           "voice_template": "{first dated checkpoint and what happened}.",
-          "on_screen_template": "{DATE 1}: {price}"
+          "on_screen_template": "{DATE 1}: {price}",
+          "media": "backdrop"
         },
         {
           "id": "checkpoint2",
@@ -863,7 +900,8 @@
           "visual_changes_inside": 2,
           "words_max": 21,
           "voice_template": "{the peak or crash, exact close}.",
-          "on_screen_template": "{DATE 2}: {price}"
+          "on_screen_template": "{DATE 2}: {price}",
+          "media": "chart_intro"
         },
         {
           "id": "now",
@@ -887,7 +925,8 @@
           "visual_changes_inside": 3,
           "words_max": 27,
           "voice_template": "{the takeaway, no advice}, and somehow {company} is back where it was",
-          "on_screen_template": "{TAKEAWAY}"
+          "on_screen_template": "{TAKEAWAY}",
+          "media": "backdrop"
         }
       ],
       "script_pattern": "State the round trip, why the start date matters, walk 2-3 dated checkpoints with exact closes, put then and now side by side, loop back.",
@@ -909,7 +948,8 @@
       "performance": {
         "videos": [],
         "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
-      }
+      },
+      "edit_style": "E03"
     },
     {
       "id": "F07",
@@ -947,7 +987,8 @@
           "visual_changes_inside": 0,
           "words_max": 8,
           "voice_template": "One word just cost {company} {pct}: {word}.",
-          "on_screen_template": "\"{WORD}\" = {pct}"
+          "on_screen_template": "\"{WORD}\" = {pct}",
+          "media": "backdrop"
         },
         {
           "id": "context",
@@ -959,7 +1000,8 @@
           "visual_changes_inside": 1,
           "words_max": 10,
           "voice_template": "{company} closed at {close}, from {prev_close}.",
-          "on_screen_template": "{close}"
+          "on_screen_template": "{close}",
+          "media": "chart_intro"
         },
         {
           "id": "define",
@@ -971,7 +1013,8 @@
           "visual_changes_inside": 2,
           "words_max": 21,
           "voice_template": "{word} means {plain 8-12 word definition}.",
-          "on_screen_template": "{WORD} = {SHORT DEFINITION}"
+          "on_screen_template": "{WORD} = {SHORT DEFINITION}",
+          "media": "backdrop"
         },
         {
           "id": "what_happened",
@@ -983,7 +1026,8 @@
           "visual_changes_inside": 2,
           "words_max": 21,
           "voice_template": "{what the company said or did, sourced}.",
-          "on_screen_template": "{WHAT HAPPENED}"
+          "on_screen_template": "{WHAT HAPPENED}",
+          "media": "backdrop"
         },
         {
           "id": "why_it_hurts",
@@ -1007,7 +1051,8 @@
           "visual_changes_inside": 2,
           "words_max": 21,
           "voice_template": "{what to remember about the word}, and that's how one word",
-          "on_screen_template": "{TAKEAWAY}"
+          "on_screen_template": "{TAKEAWAY}",
+          "media": "chart_intro"
         }
       ],
       "script_pattern": "Name the word and the cost, show the price, define it in plain words, what happened, expected vs actual, loop back to 'one word'.",
@@ -1028,7 +1073,8 @@
       "performance": {
         "videos": [],
         "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
-      }
+      },
+      "edit_style": "E03"
     }
   ]
 }

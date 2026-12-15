@@ -311,3 +311,95 @@ def test_every_library_format_passes_the_editor_checks(tmp_path, fid, news):
     assert cb[3] < boxes["captions"][1]
     if news:
         assert e.chart.period_inline
+
+
+# ------------------------------------------------------------- edit styles
+
+def test_edit_style_library_loads_and_every_format_names_one():
+    lib = json.loads(ed.EDIT_STYLES_PATH.read_text())
+    ids = {s["id"] for s in lib["styles"]}
+    assert lib["default"] in ids
+    src_ids = {s["id"] for s in lib["sources"]}
+    for s in lib["styles"]:
+        assert set(s["evidence"]) <= src_ids, s["id"]
+        assert s["confidence"] in ("low", "medium") and s["status"] == "unvalidated"
+        assert s["pacing"]["max_gap_s"] <= 3.0
+    formats = json.loads(ed.FORMATS_PATH.read_text())["formats"]
+    for f in formats:
+        assert f["edit_style"] in ids, f["id"]
+        style, notes = ed.load_edit_style(f["edit_style"])
+        assert not notes and style["id"] == f["edit_style"]
+        # most beats can show a real photo or clip
+        assert sum(1 for b in f["beats"] if b.get("media")) >= 4, f["id"]
+
+
+def test_edit_style_falls_back_with_a_note(tmp_path):
+    style, notes = ed.load_edit_style("E99")
+    assert style["captions"]["style"] == "word_pop" and notes
+    style, notes = ed.load_edit_style("E02", tmp_path / "missing.json")
+    assert style["id"] is None and notes
+
+
+def test_sfx_track_drops_sounds_that_crowd(tmp_path):
+    path = tmp_path / "sfx.wav"
+    kept = ed.make_sfx(path, 5.0, [(0.0, "hit"), (1.0, "whoosh"), (1.2, "hit"), (3.0, "hit")],
+                       {"min_gap_s": 0.6, "hit_gain": 0.3, "whoosh_gain": 0.2})
+    assert [k["time"] for k in kept] == [0.0, 1.0, 3.0]
+    with wave.open(str(path)) as w:
+        assert abs(w.getnframes() / w.getframerate() - 5.0) < 0.01
+        data = np.frombuffer(w.readframes(w.getnframes()), np.int16)
+    assert np.abs(data[: 48000 // 10]).max() > 1000            # hit at 0.0 s
+    assert np.abs(data[int(2.0 * 48000):int(2.9 * 48000)]).max() == 0  # silence between sounds
+
+
+def test_word_pop_captions_stay_in_band_with_the_bigger_word(tmp_path):
+    jid = make_job(tmp_path)
+    e = editor_for(tmp_path, jid, edit_style="E02")
+    e.plan()
+    assert e.captions.style["active_scale"] > 1 and e.captions.style["uppercase"]
+    assert e.captions.check() == []
+    g = e.captions.groups[0]
+    if len(g.tokens) > 1:
+        assert e.captions.sprite(0, 0).width != e.captions.sprite(0, None).width
+
+
+def test_backdrops_and_chart_intros_come_from_sources(tmp_path):
+    from PIL import Image
+    jid = make_job(tmp_path)
+    assets = tmp_path / "assets" / jid
+    Image.new("RGB", (400, 700), (90, 40, 40)).save(assets / "photo.jpg")
+    entry = {"source": "Pexels", "license": "Pexels License", "credit_required": False}
+    (assets / "sources.json").write_text(json.dumps([
+        {**entry, "file": f"assets/{jid}/photo.jpg", "scene": 1, "role": "backdrop", "type": "photo"},
+        {**entry, "file": f"assets/{jid}/photo.jpg", "scene": 2, "role": "chart_intro", "type": "photo"},
+        {"file": f"assets/{jid}/photo.jpg", "scene": 3, "role": "backdrop", "type": "photo"},  # no license
+    ]))
+    e = editor_for(tmp_path, jid, edit_style="E01")
+    scenes = e.plan()
+    e.check()
+    assert scenes[0].media_role == "backdrop"
+    assert scenes[1].kind == "chart" and scenes[1].media_role == "chart_intro" and scenes[1].intro_s > 0
+    assert scenes[2].media is None and any("no license" in w for w in e.warnings)
+    # the hook card's text still sits on top of the backdrop, and the chart follows the intro
+    f0 = e.render_frame(0.0)
+    assert f0.size == (1080, 1920)
+    intro = e.render_frame(scenes[1].start + 0.1)
+    chart = e.render_frame(scenes[1].start + scenes[1].intro_s + 0.5)
+    assert np.asarray(intro).mean() != np.asarray(chart).mean()
+    events = e.sound_events()
+    assert (0.0, "hit") in events
+    assert any(k == "whoosh" and abs(t - (scenes[1].start + scenes[1].intro_s)) < 1e-6 for t, k in events)
+
+
+def test_media_punch_ins_change_the_picture():
+    import tempfile
+    from PIL import Image
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "p.png"
+        Image.radial_gradient("L").convert("RGB").resize((300, 500)).save(p)
+        m = ed.MediaSource(p, 108, 192, 30, 6.0, {"punch_in_scale": 1.1, "punch_in_every_s": 2.0,
+                                                  "punch_settle_s": 0.1, "ken_burns_zoom": 1.05})
+        assert m.punch_times() == [2.0, 4.0]
+        assert m.zoom_at(2.5) > m.zoom_at(1.9) * 1.05   # punched in
+        assert m.zoom_at(4.5) < m.zoom_at(3.9) / 1.05   # released
+        assert m.frame(0.0).size == (108, 192)

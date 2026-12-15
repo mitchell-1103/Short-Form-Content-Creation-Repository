@@ -53,6 +53,7 @@ import price_chart as pc  # noqa: E402
 REPO = Path(__file__).resolve().parent.parent
 BRAND_PATH = REPO / "templates" / "brand.json"
 FORMATS_PATH = REPO / "templates" / "formats.json"
+EDIT_STYLES_PATH = REPO / "templates" / "edit-styles.json"
 MIN_SECONDS, MAX_SECONDS = 25.0, 45.0
 MAX_SCREENSHOTS = 2
 MAX_SCREENSHOT_SECONDS = 3.0
@@ -144,6 +145,53 @@ def load_layout(name: str | None, formats_path: Path = FORMATS_PATH) -> tuple[di
                 found["_boxes"] = f.get("boxes") or lay.get("boxes")
                 break
     return layout, found
+
+
+# Editing style built in, used when templates/edit-styles.json is missing. The
+# library's styles are merged over it, so a style only needs the keys it changes.
+DEFAULT_EDIT_STYLE = {
+    "id": None,
+    "captions": {"style": "word_pop", "uppercase": True, "box": False, "stroke_px": 7,
+                 "active_color": "highlight", "active_scale": 1.12, "number_tone_colors": True, "max_words": 3},
+    "pacing": {"max_gap_s": 3.0},
+    "camera": {"ken_burns_zoom": 1.08, "ken_burns_pan_px": 30, "punch_in_scale": 1.0,
+               "punch_in_every_s": 0.0, "punch_settle_s": 0.18},
+    "transition": {"type": "crossfade", "flash_s": 0.08, "flash_alpha": 0.3},
+    "emphasis": {"punch_numbers": True},
+    "sfx": {"hit_at_start": True, "whoosh_on_cuts": False, "hit_on_numbers": False,
+            "whoosh_gain": 0.16, "hit_gain": 0.35, "min_gap_s": 0.6},
+    "media": {"backdrop_behind_cards": True, "backdrop_dim": 0.62, "backdrop_blur_px": 7,
+              "chart_intro_s": 0.9, "min_real_visuals": 0},
+    "loop": {"end_blend_s": 0.0},
+}
+
+
+def load_edit_style(name: str | None, path: Path = EDIT_STYLES_PATH) -> tuple[dict, list[str]]:
+    """The editing style (captions, cut rate, zooms, sound hits, loop): the
+    library's style `name`, or its default, merged over DEFAULT_EDIT_STYLE."""
+    style = copy.deepcopy(DEFAULT_EDIT_STYLE)
+    notes: list[str] = []
+    if not path.exists():
+        if name:
+            notes.append(f"edit style {name!r} asked for but {path.name} is missing; used the built-in style")
+        return style, notes
+    lib = json.loads(path.read_text())
+    want = name or lib.get("default")
+    def matches(e: dict) -> bool:
+        w = str(want or "")
+        return bool(w) and (w.split("-")[0].upper() == str(e.get("id")).upper()
+                            or w in (e.get("slug"), e.get("name")))
+    entry = next((e for e in lib.get("styles", []) if matches(e)), None)
+    if entry is None:
+        if want:
+            notes.append(f"edit style {want!r} not found in {path.name}; used the built-in style")
+        return style, notes
+    for k, v in entry.items():
+        if isinstance(v, dict) and isinstance(style.get(k), dict):
+            style[k].update(v)
+        else:
+            style[k] = v
+    return style, notes
 
 
 @dataclass
@@ -433,22 +481,52 @@ class CaptionGroup:
 
 
 class Captions:
-    def __init__(self, groups: list[CaptionGroup], frame: Frame, fonts: Fonts, brand: dict, layout: dict):
+    """Word-timed captions in their own band. Style (templates/edit-styles.json
+    "captions"): "word_pop" shows up to 3 words, the spoken word bigger and in
+    the highlight color, signed numbers in their up/down color, with a dark
+    outline (stroke) or a box behind the words."""
+
+    def __init__(self, groups: list[CaptionGroup], frame: Frame, fonts: Fonts, brand: dict, layout: dict,
+                 style: dict | None = None):
         self.groups = groups
         self.frame = frame
         self.fonts = fonts
         self.layout = layout
-        self.fg = rgb(brand["colors"]["text"])
-        self.hl = rgb(brand["colors"]["highlight"])
+        c = brand["colors"]
+        self.fg = rgb(c["text"])
+        self.style = dict(DEFAULT_EDIT_STYLE["captions"], **(style or {}))
+        self.hl = rgb(c.get(self.style.get("active_color", "highlight"), c["highlight"]))
+        self.up, self.down = rgb(c["up"]), rgb(c["down"])
         self.highlight = brand.get("captions", {}).get("highlight_spoken_word", True)
         self._cache: dict = {}
 
+    @staticmethod
+    def max_width(frame: Frame, style: dict | None) -> float:
+        """Room for a caption line, leaving space for the bigger active word."""
+        scale = float((style or {}).get("active_scale", 1.0) or 1.0)
+        return (frame.safe[2] - frame.safe[0] - 60) / max(1.0, scale)
+
+    def shown(self, word: str) -> str:
+        w = display(word)
+        return w.upper() if self.style.get("uppercase") else w
+
+    def tone_color(self, word: str):
+        if not self.style.get("number_tone_colors") or not re.search(r"\d", word):
+            return None
+        if word.startswith(("-", "−", "▼")):
+            return self.down
+        if word.startswith(("+", "▲")):
+            return self.up
+        return None
+
     @classmethod
     def build(cls, narration: dict, scenes: list[dict], frame: Frame, fonts: Fonts,
-              brand: dict, layout: dict) -> "Captions":
+              brand: dict, layout: dict, style: dict | None = None) -> "Captions":
         max_words = min(layout["caption_max_words"],
-                        brand.get("captions", {}).get("max_words_on_screen", 3))
-        max_w = frame.safe[2] - frame.safe[0] - 60
+                        brand.get("captions", {}).get("max_words_on_screen", 3),
+                        int((style or {}).get("max_words", 3)))
+        upper = bool((style or {}).get("uppercase"))
+        max_w = cls.max_width(frame, style)
         groups: list[CaptionGroup] = []
         for ns, sc in zip(narration["scenes"], scenes):
             toks = [t for t in written_tokens(sc.get("voiceover") or ns["text"], ns["words"])
@@ -457,6 +535,7 @@ class Captions:
             for t in toks:
                 trial = cur + [t]
                 words = " ".join(display(x.text) for x in trial)
+                words = words.upper() if upper else words
                 size = fit_size(words, fonts, "head", layout["caption_font_px"],
                                 layout["caption_min_font_px"], max_w)
                 too_wide = text_width(words, fonts.get("head", size)) > max_w
@@ -476,7 +555,7 @@ class Captions:
         if groups:
             groups[0].start = 0.0
             groups[-1].end += 0.3
-        return cls(groups, frame, fonts, brand, layout)
+        return cls(groups, frame, fonts, brand, layout, style)
 
     def active(self, t: float) -> int | None:
         for i, g in enumerate(self.groups):
@@ -488,25 +567,37 @@ class Captions:
         key = (gi, hi)
         if key in self._cache:
             return self._cache[key]
+        st = self.style
         g = self.groups[gi]
-        words = [display(t.text) for t in g.tokens]
-        max_w = self.frame.safe[2] - self.frame.safe[0] - 60
+        words = [self.shown(t.text) for t in g.tokens]
         size = fit_size(" ".join(words), self.fonts, "head", self.layout["caption_font_px"],
-                        self.layout["caption_min_font_px"], max_w)
+                        self.layout["caption_min_font_px"], self.max_width(self.frame, st))
+        act = float(st.get("active_scale", 1.0) or 1.0) if self.highlight else 1.0
+        stroke = int(st.get("stroke_px", 0) or 0)
+        boxed = bool(st.get("box", True))
         font = self.fonts.get("head", size)
+        big = self.fonts.get("head", int(round(size * act)))
         space = text_width(" ", font)
-        widths = [text_width(w, font) for w in words]
-        asc, desc = font.getmetrics()
-        pad_x, pad_y = 26, 16
+        fonts = [big if (i == hi and act != 1.0) else font for i in range(len(words))]
+        widths = [text_width(w, f) for w, f in zip(words, fonts)]
+        asc, desc = big.getmetrics()
+        pad_x, pad_y = (26, 16) if boxed else (stroke + 4, stroke + 4)
         w = int(sum(widths) + space * (len(words) - 1) + 2 * pad_x)
         h = int(asc + desc + 2 * pad_y)
         img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
-        d.rounded_rectangle((0, 0, w - 1, h - 1), 18, fill=(0, 0, 0, 165))
+        if boxed:
+            d.rounded_rectangle((0, 0, w - 1, h - 1), 18, fill=(0, 0, 0, 165))
+        base = pad_y + asc  # shared baseline, so the bigger word sits on the same line
         x = pad_x
-        for i, (word, ww) in enumerate(zip(words, widths)):
-            color = self.hl if (self.highlight and i == hi) else self.fg
-            d.text((x, pad_y), word, font=font, fill=(*color, 255))
+        for i, (word, ww, f) in enumerate(zip(words, widths, fonts)):
+            tone = self.tone_color(word)
+            color = tone or (self.hl if (self.highlight and i == hi) else self.fg)
+            if tone and self.highlight and i != hi and st.get("style") == "word_pop":
+                color = tuple(int(0.55 * c + 0.45 * 255) for c in tone)  # lighter until spoken
+            fa, _ = f.getmetrics()
+            d.text((x, base - fa), word, font=f, fill=(*color, 255),
+                   stroke_width=stroke, stroke_fill=(8, 10, 20, 255))
             x += ww + space
         self._cache[key] = img
         return img
@@ -542,9 +633,11 @@ class Captions:
         bad = []
         band = (self.frame.safe[0], self.frame.band[0], self.frame.safe[2], self.frame.band[1])
         for gi, g in enumerate(self.groups):
-            box = self.box_of(self.sprite(gi, 0))
-            if not inside(box, band):
-                bad.append(f"caption {' '.join(t.text for t in g.tokens)!r} leaves the caption band")
+            for hi in [None, *range(len(g.tokens))]:
+                box = self.box_of(self.sprite(gi, hi))
+                if not inside(box, band):
+                    bad.append(f"caption {' '.join(t.text for t in g.tokens)!r} leaves the caption band")
+                    break
         return bad
 
 
@@ -562,6 +655,8 @@ class Scene:
     overlay_box: tuple | None = None
     overlay_window: tuple[float, float] | None = None
     media: dict | None = None
+    media_role: str | None = None    # "main" (stock clip beat), "backdrop" (behind a card), "chart_intro"
+    intro_s: float = 0.0             # chart_intro: seconds the clip plays before the chart
     chart_range: tuple[float, float] | None = None
     tone: str = "highlight"
 
@@ -991,6 +1086,78 @@ def make_hit(path: Path, sr: int = 48000, gain: float = 0.35) -> None:
         w.writeframes(data.tobytes())
 
 
+def _hit_wave(sr: int) -> np.ndarray:
+    """Low thump: a falling sine sweep plus a short click. Peak 1.0."""
+    n = int(0.22 * sr)
+    t = np.arange(n) / sr
+    freq = 95 * np.exp(-t * 9) + 42
+    body = np.sin(2 * np.pi * np.cumsum(freq) / sr) * np.exp(-t * 16)
+    click = np.random.default_rng(7).standard_normal(n) * np.exp(-t * 180) * 0.35
+    sig = body + click
+    return sig / np.max(np.abs(sig))
+
+
+def _whoosh_wave(sr: int, seconds: float = 0.34) -> tuple[np.ndarray, float]:
+    """Air whoosh: noise through a band-pass whose center sweeps up then down,
+    swelling to a peak. Returns the wave (peak 1.0) and the peak time, so the
+    peak can sit on the cut."""
+    n = int(seconds * sr)
+    rng = np.random.default_rng(11)
+    noise = rng.standard_normal(n)
+    t = np.arange(n) / n
+    center = 500 + 2600 * np.sin(np.pi * t) ** 2          # Hz
+    # time-varying 2-pole resonant band-pass (state variable filter)
+    low = band = 0.0
+    out = np.empty(n)
+    q = 0.7
+    for i in range(n):
+        f = 2 * math.sin(math.pi * center[i] / sr)
+        low += f * band
+        high = noise[i] - low - q * band
+        band += f * high
+        out[i] = band
+    peak_at = 0.62
+    env = np.where(t < peak_at, (t / peak_at) ** 2, ((1 - t) / (1 - peak_at)) ** 1.5)
+    sig = out * env
+    return sig / (np.max(np.abs(sig)) or 1.0), peak_at * seconds
+
+
+def make_sfx(path: Path, duration: float, events: list[tuple[float, str]], sfx: dict,
+             sr: int = 48000) -> list[dict]:
+    """One mono track the length of the video with our own generated sounds:
+    "hit" (low thump) and "whoosh" (air sweep peaking on the cut). Events closer
+    than sfx["min_gap_s"] to the previous one are dropped, so sounds never
+    pile up. Returns the events kept."""
+    n = int(math.ceil(duration * sr))
+    track = np.zeros(n)
+    hit = _hit_wave(sr)
+    whoosh, w_peak = _whoosh_wave(sr)
+    kept, last = [], -1e9
+    gap = float(sfx.get("min_gap_s", 0.6))
+    for t, kind in sorted(events):
+        if t - last < gap and not (t == 0.0 and kind == "hit"):
+            continue
+        if kind == "hit":
+            snd, offset, gain = hit, 0.0, float(sfx.get("hit_gain", 0.35))
+        else:
+            snd, offset, gain = whoosh, w_peak, float(sfx.get("whoosh_gain", 0.16))
+        i0 = int(round((t - offset) * sr))
+        w = snd
+        if i0 < 0:
+            w, i0 = w[-i0:], 0
+        w = w[: max(0, n - i0)]
+        track[i0:i0 + len(w)] += w * gain
+        kept.append({"time": round(t, 3), "sound": kind})
+        last = t
+    data = (np.clip(track, -1, 1) * 32767).astype(np.int16)
+    with wave.open(str(path), "wb") as wv:
+        wv.setnchannels(1)
+        wv.setsampwidth(2)
+        wv.setframerate(sr)
+        wv.writeframes(data.tobytes())
+    return kept
+
+
 def audio_filter(duration: float, music: bool, music_lufs: float, target_lufs: float = -14) -> str:
     d = f"{duration:.3f}"
     master = f"loudnorm=I={target_lufs}:TP=-1.5:LRA=11,aresample=48000"
@@ -1009,41 +1176,92 @@ def audio_filter(duration: float, music: bool, music_lufs: float, target_lufs: f
 # ---------------------------------------------------------------------- media
 
 class MediaSource:
-    """A photo (slow 100% -> 108% zoom) or a video clip, cover-cropped to 9:16."""
+    """A photo or a video clip, cover-cropped to 9:16, with camera motion from
+    the edit style: a slow Ken Burns zoom and drift, plus quick punch-ins
+    (alternating zoom steps that settle fast, like a jump cut) every few seconds.
+    As a backdrop it is also dimmed and blurred so a card on top stays readable.
+    Only this background layer ever moves; text sits on top, unmoved."""
 
-    def __init__(self, path: Path, W: int, H: int, fps: int, seconds: float):
+    def __init__(self, path: Path, W: int, H: int, fps: int, seconds: float, camera: dict | None = None,
+                 backdrop: dict | None = None, direction: int = 1):
         self.path, self.W, self.H, self.fps, self.seconds = path, W, H, fps, seconds
+        cam = dict(DEFAULT_EDIT_STYLE["camera"], **(camera or {}))
+        self.kb_zoom = max(1.0, float(cam["ken_burns_zoom"]))
+        self.pan = float(cam["ken_burns_pan_px"]) * direction
+        self.punch = max(1.0, float(cam["punch_in_scale"]))
+        self.every = float(cam["punch_in_every_s"] or 0)
+        self.settle = max(0.01, float(cam["punch_settle_s"]))
+        self.backdrop = backdrop
         self.video = path.suffix.lower() in (".mp4", ".mov", ".webm", ".mkv", ".m4v")
         self.proc = None
         self.last = None
+        # Work at the largest zoom so every crop is a downscale.
+        self.zmax = self.kb_zoom * self.punch
+        self.cw, self.ch = int(W * self.zmax) + 2 * int(abs(self.pan)) + 4, int(H * self.zmax) + 4
         if not self.video:
             im = Image.open(path).convert("RGB")
-            zw, zh = int(W * 1.08), int(H * 1.08)
-            s = max(zw / im.width, zh / im.height)
+            s = max(self.cw / im.width, self.ch / im.height)
             im = im.resize((math.ceil(im.width * s), math.ceil(im.height * s)), Image.LANCZOS)
-            x, y = (im.width - zw) // 2, (im.height - zh) // 2
-            self.still = im.crop((x, y, x + zw, y + zh))
+            x, y = (im.width - self.cw) // 2, (im.height - self.ch) // 2
+            self.still = self._finish(im.crop((x, y, x + self.cw, y + self.ch)))
+
+    def _finish(self, im: Image.Image) -> Image.Image:
+        if not self.backdrop:
+            return im
+        blur = float(self.backdrop.get("backdrop_blur_px", 0) or 0)
+        if blur:
+            from PIL import ImageFilter
+            im = im.filter(ImageFilter.GaussianBlur(blur))
+        dim = float(self.backdrop.get("backdrop_dim", 0.6))
+        return Image.blend(im, Image.new("RGB", im.size, self.backdrop.get("_bg", (15, 19, 40))), dim)
+
+    def punch_times(self) -> list[float]:
+        if self.every <= 0 or self.punch <= 1.0:
+            return []
+        out, t = [], self.every
+        while t < self.seconds - 0.4:
+            out.append(t)
+            t += self.every
+        return out
+
+    def zoom_at(self, rel: float) -> float:
+        p = min(1.0, rel / max(self.seconds, 0.1))
+        z = 1.0 + (self.kb_zoom - 1.0) * (p * p * (3 - 2 * p))  # smooth slow push-in
+        steps = [t for t in self.punch_times() if t <= rel]
+        if steps:
+            on = len(steps) % 2 == 1          # odd steps punch in, even steps release
+            k = min(1.0, (rel - steps[-1]) / self.settle)
+            k = 1 - (1 - k) ** 3
+            frm, to = (1.0, self.punch) if on else (self.punch, 1.0)
+            z *= frm + (to - frm) * k
+        return z
 
     def frame(self, rel: float) -> Image.Image:
-        if not self.video:
-            z = 1.08 - 0.08 * min(1.0, rel / max(self.seconds, 0.1))  # zoom in: show less over time
-            z = 1.0 + (1.08 - z)
-            w, h = self.W * 1.08 / z, self.H * 1.08 / z
-            x, y = (self.still.width - w) / 2, (self.still.height - h) / 2
-            return self.still.crop((int(x), int(y), int(x + w), int(y + h))).resize((self.W, self.H), Image.BILINEAR)
+        src = self.still if not self.video else self._video_frame(rel)
+        z = self.zoom_at(rel)
+        w, h = self.W * self.zmax / z, self.H * self.zmax / z
+        p = min(1.0, rel / max(self.seconds, 0.1))
+        cx = src.width / 2 + self.pan * (p - 0.5)
+        cy = src.height / 2
+        box = (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+        return src.resize((self.W, self.H), Image.BILINEAR, box=box)
+
+    def _video_frame(self, rel: float) -> Image.Image:
         if self.proc is None:
-            vf = (f"scale={self.W}:{self.H}:force_original_aspect_ratio=increase,"
-                  f"crop={self.W}:{self.H},fps={self.fps}")
+            vf = (f"scale={self.cw}:{self.ch}:force_original_aspect_ratio=increase,"
+                  f"crop={self.cw}:{self.ch},fps={self.fps}")
             self.proc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-stream_loop", "-1", "-i", str(self.path),
                                           "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                                          stdout=subprocess.PIPE)
         want = int(round(rel * self.fps))
+        n = self.cw * self.ch * 3
         while self.last is None or self.last[0] < want:
-            buf = self.proc.stdout.read(self.W * self.H * 3)
-            if len(buf) < self.W * self.H * 3:
+            buf = self.proc.stdout.read(n)
+            if len(buf) < n:
                 break
-            self.last = ((self.last[0] + 1) if self.last else 0, Image.frombuffer("RGB", (self.W, self.H), buf))
-        return self.last[1].copy()
+            img = self._finish(Image.frombuffer("RGB", (self.cw, self.ch), buf))
+            self.last = ((self.last[0] + 1) if self.last else 0, img)
+        return self.last[1]
 
     def close(self):
         if self.proc:
@@ -1056,7 +1274,8 @@ class MediaSource:
 class Editor:
     def __init__(self, paths: JobPaths, brand: dict, demo: bool = False, music: Path | None = None,
                  fps: int = 30, today: dt.date | None = None, formats_path: Path = FORMATS_PATH,
-                 format_id: str | None = None):
+                 format_id: str | None = None, edit_style: str | None = None,
+                 styles_path: Path = EDIT_STYLES_PATH):
         self.p, self.brand, self.demo, self.music, self.fps = paths, brand, demo, music, fps
         self.today = today or dt.datetime.now(pc.MARKET_TZ).date()
         self.fonts = Fonts()
@@ -1072,6 +1291,10 @@ class Editor:
         if "caption_band_px" not in over and brand.get("captions", {}).get("band_height_px"):
             self.layout["caption_band_px"] = brand["captions"]["band_height_px"]
         self.frame = Frame.build(brand, self.layout, (self.format_entry or {}).get("_boxes"))
+        style_name = (edit_style or self.script.get("edit_style") or (self.topic or {}).get("edit_style")
+                      or (self.format_entry or {}).get("edit_style"))
+        self.style, notes = load_edit_style(style_name, styles_path)
+        self.warnings_early += notes
         self.scenes_in = script_scenes(self.script)
         self.narration = json.loads(paths.narration.read_text())
         if len(self.narration["scenes"]) != len(self.scenes_in):
@@ -1094,7 +1317,8 @@ class Editor:
         self.duration = dur
         starts = [0.0] + [max(0.0, s["start"] - L["lead_s"]) for s in self.narration["scenes"][1:]]
         ends = starts[1:] + [dur]
-        self.captions = Captions.build(self.narration, self.scenes_in, f, self.fonts, self.brand, L)
+        self.captions = Captions.build(self.narration, self.scenes_in, f, self.fonts, self.brand, L,
+                                       self.style.get("captions"))
         builder = CardBuilder(f, self.fonts, self.brand, L)
         scenes: list[Scene] = []
         chart_seen = 0
@@ -1131,6 +1355,10 @@ class Editor:
             if kind == "chart":
                 if self.chart is None:
                     self._build_chart(sc.get("chart"))
+                intro = self.pick_media(entries, ("chart_intro",))
+                want = float(self.style["media"].get("chart_intro_s", 0) or 0)
+                if intro and want > 0 and scene.length > want + 2.0:
+                    scene.media, scene.media_role, scene.intro_s = intro, "chart_intro", want
                 if chart_seen == 0:
                     scene.chart_range = (0.0, 1.0)
                 else:
@@ -1141,28 +1369,48 @@ class Editor:
             spec = card_spec(sc)
             credit = None
             if kind == "media":
-                media = next((e for e in entries if e.get("type") not in ("article screenshot", "voiceover")
-                              and e.get("file") and Path(e["file"]).suffix.lower() in
-                              (".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mov", ".webm", ".m4v")), None)
-                if media and resolve_path(self.p.root, media["file"]).exists():
-                    scene.media = media
-                    if media.get("credit_required"):
-                        credit = media.get("credit_line")
-                        if not credit:
-                            raise EditError(f"scene {idx}: {media['file']} needs a credit but has no credit_line")
+                media = self.pick_media(entries, ("main", None))
+                if media:
+                    scene.media, scene.media_role = media, "main"
                 else:
                     self.warnings.append(f"scene {idx}: no photo or clip in sources.json; made a stat card")
                     kind = scene.kind = "stat"
+            if scene.media is None and self.style["media"].get("backdrop_behind_cards"):
+                media = self.pick_media(entries, ("backdrop",))
+                if media:
+                    scene.media, scene.media_role = media, "backdrop"
+            if scene.media is not None and scene.media.get("credit_required"):
+                credit = scene.media.get("credit_line")
+                if not credit:
+                    raise EditError(f"scene {idx}: {scene.media['file']} needs a credit but has no credit_line")
             if kind == "headline" and scene.overlay is not None:
                 spec.pop("headline", None)  # the real headline is on screen already
             big = spec.get("big")
             scene.tone = big.get("tone", "highlight") if big else "highlight"
             scene.elements = builder.build(scene, spec, top, tokens, hook=(i == 0),
-                                           bottom_anchor=(kind == "media"),
+                                           bottom_anchor=(scene.media_role == "main"),
                                            source=sc.get("source"), credit=credit)
             scenes.append(scene)
         self.scenes = scenes
         return scenes
+
+    MEDIA_EXT = (".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mov", ".webm", ".m4v")
+
+    def pick_media(self, entries: list[dict], roles: tuple) -> dict | None:
+        """The scene's first licensed photo or clip in sources.json with one of
+        these roles (None = no role given). Files that are missing are skipped."""
+        for e in entries:
+            if e.get("type") in ("article screenshot", "voiceover", "music") or not e.get("file"):
+                continue
+            if Path(e["file"]).suffix.lower() not in self.MEDIA_EXT or e.get("role") not in roles:
+                continue
+            if not e.get("license"):
+                self.warnings.append(f"{e['file']}: no license in sources.json; not used")
+                continue
+            if resolve_path(self.p.root, e["file"]).exists():
+                return e
+            self.warnings.append(f"{e['file']} is logged in sources.json but missing; not used")
+        return None
 
     def _build_chart(self, scene_chart: dict | None):
         L, f = self.layout, self.frame
@@ -1253,6 +1501,23 @@ class Editor:
         gap = self.max_visual_gap()
         self._check("visual change at least every 3 s", "warn" if gap > 3.0 else "pass",
                     f"longest gap {gap:.1f} s, from {self.worst_gap_at:.1f} s")
+        st = self.style
+        target = float(st["pacing"].get("max_gap_s", 3.0))
+        real = [s for s in self.scenes if s.media is not None]
+        want = int(st["media"].get("min_real_visuals", 0) or 0)
+        notes = []
+        if gap > target + 0.05:
+            notes.append(f"longest still stretch {gap:.1f} s is over the style's {target:.1f} s; "
+                         "add a photo or clip behind a card, or split the scene")
+        if len(real) < want:
+            notes.append(f"{len(real)} scenes with a real photo or clip (style wants {want}); log more in "
+                         "sources.json with role backdrop or chart_intro")
+        roles = ", ".join(f"scene {s.index} {s.media_role}" for s in real) or "none"
+        self._check(f"edit style {st.get('id') or 'built-in'} ({st.get('name', 'default')})",
+                    "warn" if notes else "pass",
+                    "; ".join(notes) if notes else
+                    f"captions {st['captions'].get('style')}, cuts {st['transition'].get('type')}, "
+                    f"longest still stretch {gap:.1f} s (target {target:.1f} s), real visuals: {roles}")
         n_shots = sum(1 for s in self.scenes if s.overlay is not None)
         self._check("article screenshots", "pass", f"{n_shots} (max {MAX_SCREENSHOTS}, {MAX_SCREENSHOT_SECONDS:.0f} s each)")
         self._check("length", "pass", f"{self.duration:.1f} s")
@@ -1326,9 +1591,14 @@ class Editor:
                 a, b = sc.chart_range
                 still_from = (0.84 - a) / (b - a) if b > a else 0
                 fill = self.layout["chart_first_fill"] if a == 0 else 1.0
-                moving.append((sc.start, sc.start + sc.length * fill * min(1.0, max(0.0, still_from))))
+                c0 = sc.start + sc.intro_s
+                moving.append((c0, c0 + (sc.length - sc.intro_s) * fill * min(1.0, max(0.0, still_from))))
             if sc.media:
-                moving.append((sc.start, sc.end))
+                moving.append((sc.start, sc.start + sc.intro_s if sc.media_role == "chart_intro" else sc.end))
+                if sc.media_role != "chart_intro":
+                    events += [sc.start + p for p in self.media_source(sc).punch_times()]
+            if sc.intro_s:
+                events.append(sc.start + sc.intro_s)
         for a, b in moving:
             t = a
             while t < b:
@@ -1363,7 +1633,7 @@ class Editor:
     def chart_frame(self, sc: Scene, rel: float) -> Image.Image:
         a, b = sc.chart_range
         fill = self.layout["chart_first_fill"] if a == 0 else 1.0
-        p = min(1.0, rel / max(sc.length * fill, 0.1))
+        p = min(1.0, rel / max((sc.length - sc.intro_s) * fill, 0.1))
         key = (sc.index, round(a + (b - a) * p, 4))
         if getattr(self, "_chart_key", None) != key:
             self.chart.draw_frame(key[1])
@@ -1372,22 +1642,49 @@ class Editor:
             self._chart_key = key
         return self._chart_img
 
-    def scene_frame(self, sc: Scene, t: float) -> Image.Image:
+    def media_source(self, sc: Scene) -> MediaSource:
+        if not hasattr(sc, "_src"):
+            seconds = sc.intro_s if sc.media_role == "chart_intro" else sc.length
+            backdrop = None
+            if sc.media_role == "backdrop":
+                backdrop = dict(self.style["media"], _bg=rgb(self.colors["background"]))
+            sc._src = MediaSource(resolve_path(self.p.root, sc.media["file"]), self.frame.W, self.frame.H,
+                                  self.fps, seconds, self.style["camera"], backdrop,
+                                  direction=1 if sc.index % 2 else -1)
+        return sc._src
+
+    def scene_frame(self, sc: Scene, t: float, text: bool = True) -> Image.Image:
+        """The scene at time t; text=False gives its background only (photo,
+        clip or brand glow), used for the loop ending."""
         rel = max(0.0, t - sc.start)
         if sc.kind == "chart":
-            return self.chart_frame(sc, min(rel, sc.length)).convert("RGBA")
+            if sc.media_role == "chart_intro" and rel < sc.intro_s:
+                img = self.media_source(sc).frame(rel).convert("RGBA")
+                credit = sc.media.get("credit_line") if sc.media.get("credit_required") else None
+                if credit:
+                    img.alpha_composite(self._media_shade())
+                    img.alpha_composite(*self._intro_credit(credit))
+                return img
+            return self.chart_frame(sc, min(max(0.0, rel - sc.intro_s), sc.length)).convert("RGBA")
         if sc.media:
-            if not hasattr(sc, "_src"):
-                sc._src = MediaSource(resolve_path(self.p.root, sc.media["file"]), self.frame.W, self.frame.H,
-                                      self.fps, sc.length)
-            img = sc._src.frame(min(rel, sc.length)).convert("RGBA")
-            img.alpha_composite(self._media_shade())
+            img = self.media_source(sc).frame(min(rel, sc.length)).convert("RGBA")
+            if sc.media_role == "main":
+                img.alpha_composite(self._media_shade())
         else:
             img = self.background(sc.tone, t).convert("RGBA")
         L = self.layout
-        for el in sc.elements:
-            el.draw(img, rel, L["pop_s"])
+        if text:
+            for el in sc.elements:
+                el.draw(img, rel, L["pop_s"])
         return img
+
+    def _intro_credit(self, credit: str):
+        """Credit line for a chart-intro clip, in the source_line box (nothing else is there then)."""
+        f = self.frame
+        box = (f.boxes or {}).get("source_line") or (f.safe[0], f.band[0] - 50, f.safe[2], f.band[0] - 8)
+        size = fit_size(credit, self.fonts, "body", self.layout["source_px"], 16, box[2] - box[0])
+        img = text_sprite(credit.splitlines()[0], self.fonts.get("body", size), rgb(self.colors["text"]), 0.85)
+        return img, (int(box[0]), int(box[1]))
 
     def _media_shade(self) -> Image.Image:
         if not hasattr(self, "_shade"):
@@ -1410,10 +1707,27 @@ class Editor:
         si = max(i for i, s in enumerate(self.scenes) if s.start <= t or i == 0)
         sc = self.scenes[si]
         img = self.scene_frame(sc, t)
+        if t == 0.0 or not hasattr(self, "_first_bg"):
+            # The first frame's background (no text), kept for the loop ending.
+            self._first_bg = self.scene_frame(self.scenes[0], 0.0, text=False)
         rel = t - sc.start
-        if si > 0 and rel < L["transition_s"]:
+        tr = self.style["transition"]
+        cuts = [s.start for s in self.scenes[1:]] + [s.start + s.intro_s for s in self.scenes if s.intro_s]
+        if tr.get("type") == "cut_flash":
+            since = min((t - c for c in cuts if 0 <= t - c), default=None)
+            fl = float(tr.get("flash_s", 0.08))
+            if since is not None and since < fl:
+                k = float(tr.get("flash_alpha", 0.3)) * (1 - since / fl)
+                img = Image.blend(img, Image.new("RGBA", img.size, (255, 255, 255, 255)), k)
+        elif si > 0 and rel < L["transition_s"]:
             prev = self.scene_frame(self.scenes[si - 1], t)
             img = Image.blend(prev, img, max(0.0, min(1.0, rel / L["transition_s"])))
+        loop_s = float(self.style["loop"].get("end_blend_s", 0) or 0)
+        if loop_s > 0 and t > self.duration - loop_s and len(self.scenes) > 1:
+            # Dissolve into the first frame's background, so the replay starts with
+            # no jump. Only the ending scene's text fades out; no two texts ever mix.
+            k = (t - (self.duration - loop_s)) / max(0.01, loop_s - 1.0 / self.fps)  # 1.0 on the last frame
+            img = Image.blend(img, self._first_bg, max(0.0, min(1.0, k)))
         if sc.overlay is not None:
             a, b = sc.overlay_window
             if a <= rel < b:
@@ -1441,8 +1755,8 @@ class Editor:
         out.parent.mkdir(parents=True, exist_ok=True)
         tmp = out.with_name(out.stem + ".partial" + out.suffix)
         with tempfile.TemporaryDirectory() as td:
-            hit = Path(td) / "hit.wav"
-            make_hit(hit, gain=L["hit_gain"])
+            hit = Path(td) / "sfx.wav"
+            self.sfx_events = make_sfx(hit, self.duration, self.sound_events(), self.style["sfx"])
             cmd = [pc.require_ffmpeg(), "-y", "-loglevel", "error",
                    "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{f.W}x{f.H}", "-r", str(self.fps), "-i", "-",
                    "-i", str(self.narration_wav()), "-i", str(hit)]
@@ -1473,6 +1787,27 @@ class Editor:
                 if not ok:
                     tmp.unlink(missing_ok=True)
 
+    def sound_events(self) -> list[tuple[float, str]]:
+        """Where the generated sounds go: a hit at 0.0 s, a whoosh on every cut
+        (scene changes and chart-intro to chart), a hit when a number lands."""
+        sfx = self.style["sfx"]
+        ev: list[tuple[float, str]] = []
+        if sfx.get("hit_at_start", True):
+            ev.append((0.0, "hit"))
+        if sfx.get("whoosh_on_cuts"):
+            ev += [(s.start, "whoosh") for s in self.scenes[1:]]
+            ev += [(s.start + s.intro_s, "whoosh") for s in self.scenes if s.intro_s]
+        if sfx.get("hit_on_numbers"):
+            for s in self.scenes:
+                for el in s.elements:
+                    if el.name not in ("big number",) and not el.name.startswith("item value"):
+                        continue
+                    if el.punch is not None:
+                        ev.append((s.start + el.punch, "hit"))
+                    elif el.appear > 0.05:
+                        ev.append((s.start + el.appear, "hit"))
+        return [(t, k) for t, k in ev if t < self.duration - 0.3]
+
     def narration_wav(self) -> Path:
         wav = (self.narration.get("files") or {}).get("wav")
         p = Path(wav) if wav else self.p.assets / "narration.wav"
@@ -1495,15 +1830,15 @@ class Editor:
     def log_sources(self) -> None:
         """Log what the editor generated: cards, the cut sound."""
         data = load_sources(self.p.sources)
-        data = [d for d in data if d.get("asset") not in ("editor-cards", "editor-hit")]
+        data = [d for d in data if d.get("asset") not in ("editor-cards", "editor-hit", "editor-sfx")]
         cards = [{"scene": s.index, "visual": s.kind, "data_source": s.data.get("source")}
                  for s in self.scenes if s.kind != "chart"]
         data.append({"asset": "editor-cards", "file": str(self.p.out.relative_to(self.p.root)),
                      "source": "generated", "license": "own work", "credit_required": False,
                      "scenes": cards})
-        data.append({"asset": "editor-hit", "file": None, "source": "generated",
-                     "type": "sound effect", "license": "own work (synthesized sine sweep)",
-                     "credit_required": False})
+        data.append({"asset": "editor-sfx", "file": None, "source": "generated",
+                     "type": "sound effects", "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+                     "credit_required": False, "events": getattr(self, "sfx_events", [])})
         self.p.sources.parent.mkdir(parents=True, exist_ok=True)
         self.p.sources.write_text(json.dumps(data, indent=2) + "\n")
 
@@ -1541,6 +1876,8 @@ def parse_args(argv=None):
                                               "ducked under the voice")
     p.add_argument("--format", dest="format_id", help="format id/number/name from templates/formats.json "
                                                       "(default: the script's or topic.json's \"format\")")
+    p.add_argument("--edit-style", dest="edit_style", help="edit style id from templates/edit-styles.json "
+                                                          "(default: the format's \"edit_style\")")
     p.add_argument("--demo", action="store_true", help="made-up chart prices and a SAMPLE DATA label on every frame")
     p.add_argument("--out", type=Path, help="default: output/<id>.mp4")
     p.add_argument("--fps", type=int, default=30)
@@ -1574,7 +1911,8 @@ def main(argv=None, today: dt.date | None = None) -> int:
             if not music_entry or not music_entry.get("license"):
                 raise EditError("log the music file (source, license) in assets/<id>/sources.json before using it")
         brand = json.loads(BRAND_PATH.read_text())
-        ed = Editor(paths, brand, demo=a.demo, music=a.music, fps=a.fps, today=today, format_id=a.format_id)
+        ed = Editor(paths, brand, demo=a.demo, music=a.music, fps=a.fps, today=today, format_id=a.format_id,
+                    edit_style=a.edit_style)
         ed.plan()
         ed.check()
         ed.render(out, music_entry)
@@ -1582,9 +1920,11 @@ def main(argv=None, today: dt.date | None = None) -> int:
             ed.contact_sheet(out.with_suffix(".frames.png"))
         ed.log_sources()
         record = {"video": str(out), "duration": round(ed.duration, 3), "format": ed.format, "format_found": ed.format_entry is not None,
+                  "edit_style": ed.style.get("id"), "sound_effects": getattr(ed, "sfx_events", []),
                   "demo": a.demo, "music": str(a.music) if a.music else None,
                   "scenes": [{"scene": s.index, "visual": s.kind, "start": round(s.start, 3), "end": round(s.end, 3),
-                              "overlay": s.overlay is not None} for s in ed.scenes],
+                              "overlay": s.overlay is not None, "media": (s.media or {}).get("file"),
+                              "media_role": s.media_role} for s in ed.scenes],
                   "captions": [{"text": " ".join(display(t.text) for t in g.tokens), "start": round(g.start, 3),
                                 "end": round(g.end, 3)} for g in ed.captions.groups],
                   "checks": ed.checks, "warnings": ed.warnings}
