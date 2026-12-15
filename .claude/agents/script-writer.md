@@ -35,6 +35,9 @@ sentences (about 0.24 s), an ellipsis or em-dash a dramatic beat (about 0.38 s).
    visuals and sources go in their own fields.)
 Questions and exclamations are voiced: narrate.py makes a "?" rise and a "!" lift. Use "?" only for real
 questions and "!" only for a genuine high point (one or two per script), never as decoration.
+The hook is always read in an excited delivery (faster, livelier, a punch on its key number). Mark any other scene
+whose fact is genuinely shocking or exciting with "delivery": "excited" (at most two besides the hook, so it stays special);
+a line with "!" gets it too. Put the key number early in an excited line so the punch lands on it.
 Tone follows the format's "tone" in templates/formats.json (casual or professional), but always sounds natural and,
 if anything, slightly exciting: like a sharp friend explaining it, never a news anchor or an ad. Energy comes from
 the facts and the rhythm, never from hype words that overstate them or from advice.
