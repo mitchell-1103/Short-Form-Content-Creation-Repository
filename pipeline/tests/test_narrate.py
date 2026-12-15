@@ -414,3 +414,16 @@ def test_voice_tone_turns_down_vowel_buzz_but_keeps_consonants():
     assert level(h, 4000, 6000) - level(hiss, 4000, 6000) > 0.5        # an s keeps its hiss (a small lift)
     off = nr.voice_tone(vowel, nr.Settings(debuzz_db=0, consonant_db=0, warmth_db=0))
     assert np.allclose(off, vowel, atol=1e-6)
+
+
+def test_download_models_alone_needs_no_script(monkeypatch, capsys):
+    calls = []
+    monkeypatch.setattr(nr, "ensure_models", lambda download: calls.append(download) or (Path("m.onnx"), Path("v.bin")))
+    assert nr.main(["--download-models"]) == 0
+    assert calls == [True] and "models ready" in capsys.readouterr().out
+
+
+def test_no_script_and_no_download_is_an_error():
+    with pytest.raises(SystemExit) as e:
+        nr.main([])
+    assert e.value.code == 2
