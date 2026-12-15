@@ -276,12 +276,21 @@ def note_streak(root: Path, item: str, matched_suggestion: bool) -> None:
     jobrecord.write_json(path, data)
 
 
+class AlreadyOpen(Exception):
+    """Today's pick issue exists already (for example a second manual run the same day)."""
+
+
 def waiting_for_pick(root: Path) -> str:
     """The newest job waiting for a pick that has no issue yet."""
+    open_issue = None
     for job in jobrecord.list_jobs(root):
-        if (job.get("stage"), job.get("status")) == ("research", "awaiting") and \
-                not (job.get("outputs") or {}).get("github_issue"):
-            return job["id"]
+        if (job.get("stage"), job.get("status")) == ("research", "awaiting"):
+            issue = (job.get("outputs") or {}).get("github_issue")
+            if not issue:
+                return job["id"]
+            open_issue = open_issue or (job["id"], issue)
+    if open_issue:
+        raise AlreadyOpen(f"{open_issue[0]} is already waiting for your pick on issue #{open_issue[1]}")
     raise BotError("no job is waiting for a pick: did the research step finish?")
 
 
@@ -338,8 +347,11 @@ def main(argv=None) -> int:
     try:
         gh = github_from_env()
         if a.command == "research-issue":
-            n = open_research_issue(root, a.job, gh)
-            print(f"opened issue #{n}")
+            try:
+                n = open_research_issue(root, a.job, gh)
+                print(f"opened issue #{n}")
+            except AlreadyOpen as e:
+                print(f"nothing new to open: {e}")
         elif a.command == "handle-comment":
             event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
             approver = os.environ.get("APPROVER_LOGIN") or (event.get("repository") or {}).get("owner", {}).get("login", "")

@@ -148,3 +148,15 @@ def test_preview_comment_text(tmp_path):
     text = issuebot.preview_body(tmp_path, job)
     assert "https://www.youtube.com/shorts/x" in text and "Reply `approve` or `reject`." in text
     assert "pass: hook" in text and "This is information, not financial advice." in text
+
+
+def test_second_run_same_day_points_to_the_open_issue(tmp_path):
+    setup(tmp_path)          # job-0005 waits for a pick and already has issue #7
+    with pytest.raises(issuebot.AlreadyOpen, match="#7"):
+        issuebot.open_research_issue(tmp_path, "auto", FakeGH())
+
+
+def test_no_job_at_all_is_still_an_error(tmp_path):
+    (tmp_path / "jobs").mkdir()
+    with pytest.raises(issuebot.BotError):
+        issuebot.open_research_issue(tmp_path, "auto", FakeGH())
