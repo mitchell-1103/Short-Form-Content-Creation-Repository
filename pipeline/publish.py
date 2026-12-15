@@ -320,11 +320,14 @@ def build_metadata(root: Path, job_id: str, cfg: dict, now: dt.datetime | None =
     sources_path = root / "assets" / job_id / "sources.json"
     credits = credit_lines(jobrecord.read_json(sources_path)) if sources_path.exists() else []
 
-    parts = [_clean(script.get("description") or ""), " ".join(tags)]
+    # The script's own description may already end with its hashtag line: drop it, we add the final one.
+    body = "\n".join(l for l in _clean(script.get("description") or "").splitlines()
+                     if not (l.strip() and all(w.startswith("#") for w in l.split()))).strip()
+    parts = [body, " ".join(tags)]
     srcs = scene_sources(script)
     if srcs:
         parts.append("Sources:\n" + "\n".join(srcs))
-    if DISCLAIMER.lower() not in parts[0].lower():
+    if DISCLAIMER.lower() not in parts[0].lower():  # parts[0] is the description text
         parts.append(DISCLAIMER)
     if credits:
         parts.append("Credits:\n" + "\n".join(credits))

@@ -457,3 +457,10 @@ def test_description_never_lists_definition_sources(tmp_path):
 def test_not_a_source_matches_the_editor():
     import editor
     assert publish.NOT_A_SOURCE.pattern == editor.NOT_A_SOURCE.pattern
+
+
+def test_hashtags_in_script_description_are_not_repeated(tmp_path):
+    setup_job(tmp_path, script={"title": "T", "hashtags": ["#GME", "#shorts"],
+                                "description": "GameStop fell.\n\n#GME #shorts"})
+    d = publish.build_metadata(tmp_path, "job-0001", publish.settings(tmp_path))["snippet"]["description"]
+    assert d.count("#GME") == 1 and d.startswith("GameStop fell.")
