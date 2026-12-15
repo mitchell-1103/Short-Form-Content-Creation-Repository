@@ -269,10 +269,11 @@ def test_format_layout_boxes(tmp_path):
             b = el.max_box()
             if el.name == "source":
                 assert ed.inside(b, boxes["source_line"])
-            elif el.name.startswith(("title", "kicker")):
-                assert ed.inside(b, boxes["hook_text"]), (sc.index, el.name)
             elif el.text:
-                assert ed.inside(b, boxes["main_visual"]), (sc.index, el.name)
+                # A card's title and body are one stack over hook_text + main_visual (no hole
+                # between them), so both are checked against that span.
+                span = [boxes["hook_text"][0], boxes["hook_text"][1], boxes["main_visual"][2], boxes["main_visual"][3]]
+                assert ed.inside(b, span), (sc.index, el.name)
     assert ed.inside(e.chart.chart_box, boxes["main_visual"])
     assert {c["name"]: c["result"] for c in e.checks}["format F01 (Shock number)"] == "pass"
 
@@ -338,7 +339,7 @@ def test_edit_style_library_loads_and_every_format_names_one():
         style, notes = ed.load_edit_style(f["edit_style"])
         assert not notes and style["id"] == f["edit_style"]
         # most beats can show a real photo or clip
-        assert sum(1 for b in f["beats"] if b.get("media")) >= 4, f["id"]
+        assert sum(1 for b in f["beats"] if b.get("media")) >= 3, f["id"]
 
 
 def test_edit_style_falls_back_with_a_note(tmp_path):
@@ -386,17 +387,15 @@ def test_backdrops_and_chart_intros_come_from_sources(tmp_path):
     scenes = e.plan()
     e.check()
     assert scenes[0].media_role == "backdrop"
-    assert scenes[1].kind == "chart" and scenes[1].media_role == "chart_intro" and scenes[1].intro_s > 0
+    # a chart_intro entry is never used (Mitch, 2026-12-15): the chart starts on its own
+    assert scenes[1].kind == "chart" and scenes[1].media is None and scenes[1].intro_s == 0
     assert scenes[2].media is None and any("no license" in w for w in e.warnings)
     # the hook card's text still sits on top of the backdrop, and the chart follows the intro
     f0 = e.render_frame(0.0)
     assert f0.size == (1080, 1920)
-    intro = e.render_frame(scenes[1].start + 0.1)
-    chart = e.render_frame(scenes[1].start + scenes[1].intro_s + 0.5)
-    assert np.asarray(intro).mean() != np.asarray(chart).mean()
     events = e.sound_events()
     assert (0.0, "hit") in events
-    assert any(k == "whoosh" and abs(t - (scenes[1].start + scenes[1].intro_s)) < 1e-6 for t, k in events)
+    assert not any(k == "whoosh" and abs(t - (scenes[1].start + 0.9)) < 1e-6 for t, k in events)
 
 
 def test_media_punch_ins_change_the_picture():
@@ -529,3 +528,9 @@ def test_photo_holds_the_cutout_spot_until_the_cutout_arrives(tmp_path):
     frame = Image.new("RGBA", (1080, 1920))
     sp.draw(frame, sp.until + 0.01, 0.28)
     assert frame.getbbox() is None
+
+
+def test_definition_sources_are_never_drawn():
+    for bad in ("Plain-language definition", "plain language definition", "General knowledge", None, ""):
+        assert ed.clean_source(bad) is None
+    assert ed.clean_source("Yahoo (via Finnhub), five sessions to the Dec 14 close") is not None

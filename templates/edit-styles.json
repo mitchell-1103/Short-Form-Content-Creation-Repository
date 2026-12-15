@@ -58,7 +58,7 @@
         "backdrop_behind_cards": true,
         "backdrop_dim": 0.66,
         "backdrop_blur_px": 9,
-        "chart_intro_s": 0.9,
+        "chart_intro_s": 0,
         "min_real_visuals": 3
       },
       "loop": {
@@ -122,7 +122,7 @@
         "backdrop_behind_cards": true,
         "backdrop_dim": 0.66,
         "backdrop_blur_px": 9,
-        "chart_intro_s": 0.9,
+        "chart_intro_s": 0,
         "min_real_visuals": 4
       },
       "loop": {
@@ -185,7 +185,7 @@
         "backdrop_behind_cards": true,
         "backdrop_dim": 0.66,
         "backdrop_blur_px": 8,
-        "chart_intro_s": 0.8,
+        "chart_intro_s": 0,
         "min_real_visuals": 2
       },
       "loop": {
