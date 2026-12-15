@@ -1,320 +1,506 @@
 {
-  "generated_as_of_et": "2026-12-15T07:45:00-05:00",
-  "data_as_of_et": "2026-12-14T16:00:00-05:00",
-  "data_note": "Prices are Dec 14 regular-session closes from yfinance; move_percent is close vs prior close except GME where the 5-day figure is quoted in the cause. News from Finnhub (Yahoo-syndicated items; original outlet not given by the feed).",
+  "generated_as_of_et": "2026-12-15T18:50:00-05:00",
+  "data_as_of_et": "2026-12-15T16:00:00-05:00",
+  "data_note": "Prices are Dec 15 regular-session closes from yfinance (move_percent is close vs prior close; five_day_percent is close vs 5 trading days earlier). Bitcoin price from yfinance BTC-USD. News from Finnhub (Yahoo-syndicated items; original outlet not given by the feed). Percentages inside headlines are intraday and may differ from the feed close; only feed numbers are used. Second run for 2026-12-15 (job-0002); first run is in candidates-job-0001.json.",
   "candidates": [
     {
-      "company": "Take-Two Interactive",
-      "ticker": "TTWO",
-      "move_percent": -9.4,
-      "price": 210.15,
-      "as_of_et": "2026-12-14T16:00:00-05:00",
-      "cause": "Reported as investor worry that OpenAI's new Astra video model could threaten game makers, plus a delayed online mode. This is the press's explanation of investor thinking, not confirmed by the company.",
+      "company": "Nvidia",
+      "ticker": "NVDA",
+      "move_percent": -3.56,
+      "price": 119.22,
+      "five_day_percent": -8.19,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "Reuters reportedly said Nvidia halted shipments of China-compliant AI chips (relayed by Yahoo); not confirmed by Nvidia in the feed. Yahoo also says the stock hit its lowest level since May 2025.",
       "cause_confirmed": false,
       "sources": [
         {
-          "headline": "Take-Two Interactive (TTWO) Gets Hammered on Wall Street. This AI Model Has Investors Worried",
+          "headline": "Nvidia Stocks Fall 2.69% After Reuters Reports Halt to China-Compliant AI Chip Shipments",
           "outlet": "Yahoo (via Finnhub)"
         },
         {
-          "headline": "Take-Two Interactive Slides 7% Days After OpenAI Launched an Astra Model With Native Video. Is AI Coming for Video Game Makers?",
+          "headline": "Nvidia stock hits lowest level since May 2025",
           "outlet": "Yahoo (via Finnhub)"
         },
         {
-          "headline": "Take-Two Stock Trades at 26.93X P/E: Should You Buy, Sell or Hold?",
+          "headline": "Stock Market Today: Dow Wipes Out 2026 Gains As Nvidia Shares Drop On More China Chip News",
           "outlet": "Yahoo (via Finnhub)"
-        },
-        {
-          "headline": "S&P 500 Top Movers for December 14, 2026: Datadog, Incyte Gain; Bristol-Myers, Take-Two Fall",
-          "outlet": "ChartMill"
         }
       ],
-      "hook_idea": "GTA 6 is out. So why did Take-Two fall 9.4%?",
-      "visual_idea": "Take-Two Dec 1-14 price chart dropping to 210.15, with the Yahoo headline cards and an 'Image: Rockstar Games' official key art for a few seconds.",
-      "format_id": "F03-good-news-bad-stock",
-      "format_reason": "Big GTA VI news and a falling stock disagree, which is the contradiction F03 is built for; the GTA hype link is sourced by Yahoo headlines.",
+      "hook_idea": "The world's biggest AI chip maker just hit its lowest price since May 2025.",
+      "visual_idea": "Nvidia 10-day line sliding to 119.22 with a 'Reported, unconfirmed' tag on the China-shipments headline card.",
+      "story_type": "unexplained_move",
       "scores": {
-        "hook": 23,
-        "recency": 19,
+        "hook": 22,
+        "recency": 20,
         "curiosity": 13,
-        "audience": 10,
-        "visual": 8,
-        "freshness": 10,
-        "competition": 3,
-        "followup": 5
-      },
-      "total_score": 91,
-      "score_reasons": {
-        "hook": "Hype (GTA) vs falling stock contradiction, scored against F03 hook spec.",
-        "recency": "Dec 14 biggest S&P decliner list, still in headlines Dec 15; GTA hype tie-in counted (sourced).",
-        "curiosity": "A record game and a falling stock: viewers stay for the AI-fear answer.",
-        "audience": "GTA is core to ages 15-30.",
-        "visual": "Clear one-day drop plus official art.",
-        "freshness": "No earlier jobs or data on Take-Two.",
-        "competition": "Many outlets cover it, but few Shorts angle it as GTA vs AI.",
-        "followup": "Sequel on how the stock moves after Rockstar news."
-      },
-      "risks": "Cause is the press's interpretation: label UNCONFIRMED on screen. Sources differ on the day's move (ChartMill -7.13% intraday vs feed close -9.4%): use the feed close only. The 'GTA VI launched' wording comes from Yahoo summaries and must be re-checked before scripting. Information only, no buy or sell wording.",
-      "rejected": false,
-      "rejected_reason": null,
-      "hype_tie_in": "GTA VI launch (sourced by Yahoo headlines; confirm before use)",
-      "rank": 1
-    },
-    {
-      "company": "GameStop",
-      "ticker": "GME",
-      "move_percent": -3.03,
-      "price": 20.17,
-      "as_of_et": "2026-12-14T16:00:00-05:00",
-      "cause": "GameStop filed to sell up to 600 million new shares, more than it has outstanding (dilution); money could fund a takeover bid for eBay. Reported by Yahoo; check the SEC filing before scripting.",
-      "cause_confirmed": true,
-      "sources": [
-        {
-          "headline": "'That's the AMC Playbook': GameStop Sinks 21% in a Week on Plan to Sell Up to 600 Million Shares",
-          "outlet": "Yahoo (via Finnhub)"
-        },
-        {
-          "headline": "GameStop's 600 Million Share Plan Raises Fresh Concerns",
-          "outlet": "Yahoo (via Finnhub)"
-        }
-      ],
-      "hook_idea": "One word cost GameStop 21%: dilution.",
-      "visual_idea": "Five-day price line falling to 20.17 with the word 'DILUTION' typed over it and a simple pie that gets cut into more slices.",
-      "format_id": "F07-one-word-explainer",
-      "format_reason": "One piece of jargon (dilution) explains a 21.5% five-day slide, and it can be explained in two short sentences.",
-      "scores": {
-        "hook": 20,
-        "recency": 16,
-        "curiosity": 12,
         "audience": 9,
         "visual": 8,
-        "freshness": 10,
-        "competition": 3,
-        "followup": 4
-      },
-      "total_score": 82,
-      "score_reasons": {
-        "hook": "Jargon-word hook fits F07; the 21% is exact from the feed.",
-        "recency": "Filing and slide are this week's story.",
-        "curiosity": "Why did selling shares sink the stock?",
-        "audience": "Meme stock many young viewers know.",
-        "visual": "Falling line plus a diluted pie.",
-        "freshness": "Not covered before.",
-        "competition": "Frequently covered after the AMC comparison.",
-        "followup": "eBay bid outcome."
-      },
-      "risks": "Feed: -21.52% over five trading sessions to the Dec 14 close; the day itself was only -3.03% (do not call it a one-day drop). The eBay takeover detail comes from one outlet. Avoid anything that reads as a call to buy or sell a meme stock.",
-      "rejected": false,
-      "rejected_reason": null,
-      "rank": 2
-    },
-    {
-      "company": "Bristol-Myers Squibb",
-      "ticker": "BMY",
-      "move_percent": -8.4,
-      "price": 54.87,
-      "as_of_et": "2026-12-14T16:00:00-05:00",
-      "cause": "Its blood thinner milvexian missed its goal in a stroke trial.",
-      "cause_confirmed": true,
-      "sources": [
-        {
-          "headline": "Bristol-Myers Shares Fall After Milvexian Misses Goal in Stroke Trial",
-          "outlet": "Yahoo (via Finnhub)"
-        },
-        {
-          "headline": "How Risky Is Bristol-Myers Squibb Stock?",
-          "outlet": "Yahoo (via Finnhub)"
-        },
-        {
-          "headline": "S&P 500 Top Movers for December 14, 2026: Datadog, Incyte Gain; Bristol-Myers, Take-Two Fall",
-          "outlet": "ChartMill"
-        }
-      ],
-      "hook_idea": "Why did Bristol-Myers just crash 8.4%?",
-      "visual_idea": "Three-day price chart falling to 54.87 with a pill-bottle-free simple card: 'Drug trial missed its goal'.",
-      "format_id": "F02-why-did-it-move",
-      "format_reason": "Confirmed explainable cause (trial result) and a big one-day move.",
-      "scores": {
-        "hook": 17,
-        "recency": 17,
-        "curiosity": 9,
-        "audience": 4,
-        "visual": 8,
-        "freshness": 10,
-        "competition": 4,
-        "followup": 3
-      },
-      "total_score": 72,
-      "score_reasons": {
-        "hook": "Clean why-question, less personal.",
-        "recency": "Dec 14 top decliner.",
-        "curiosity": "Moderate.",
-        "audience": "Pharma is far from the audience.",
-        "visual": "Clear drop.",
-        "freshness": "New.",
-        "competition": "Fewer Shorts on it.",
-        "followup": "Limited."
-      },
-      "risks": "Medical topic: do not explain the drug beyond sourced facts. Low relevance for ages 15-30. Feed shows three straight down days (-15.18% over 5 sessions).",
-      "rejected": false,
-      "rejected_reason": null,
-      "rank": 3
-    },
-    {
-      "company": "Lucid Group",
-      "ticker": "LCID",
-      "move_percent": -7.38,
-      "price": 2.76,
-      "as_of_et": "2026-12-14T16:00:00-05:00",
-      "cause": "Reportedly its manufacturing chief and Middle East president left before the Saudi plant ramps up. Reported, not confirmed by the company.",
-      "cause_confirmed": false,
-      "sources": [
-        {
-          "headline": "Lucid Sinks 7% as Manufacturing Chief, Middle East President Reportedly Exit Before Saudi Ramp",
-          "outlet": "Yahoo (via Finnhub)"
-        },
-        {
-          "headline": "Why Lucid Stock Is Down Again",
-          "outlet": "Yahoo (via Finnhub)"
-        }
-      ],
-      "hook_idea": "Lucid just lost 7.4% in one day.",
-      "visual_idea": "One-day drop chart to 2.76 versus the +16.95% five-day run, with the headline card marked REPORTED.",
-      "format_id": "F01-shock-number",
-      "format_reason": "Big exact one-day drop, but the cause is only reported, so it must be labeled unconfirmed (F02 avoids that).",
-      "scores": {
-        "hook": 16,
-        "recency": 15,
-        "curiosity": 8,
-        "audience": 6,
-        "visual": 7,
-        "freshness": 10,
-        "competition": 4,
-        "followup": 3
-      },
-      "total_score": 69,
-      "score_reasons": {
-        "hook": "Plain shock number.",
-        "recency": "Dec 14.",
-        "curiosity": "A big five-day rise reversed.",
-        "audience": "EV brand known to the audience.",
-        "visual": "Drop after a run.",
-        "freshness": "New.",
-        "competition": "Moderate.",
-        "followup": "Confirmation of exits."
-      },
-      "risks": "Cause is a report about executive exits: label UNCONFIRMED. Stock under $3, so avoid any appearance of a tip.",
-      "rejected": false,
-      "rejected_reason": null,
-      "rank": 4
-    },
-    {
-      "company": "Tesla",
-      "ticker": "TSLA",
-      "move_percent": 3.84,
-      "price": 362.57,
-      "as_of_et": "2026-12-14T16:00:00-05:00",
-      "cause": "Rebound day after Musk-SpaceX merger talks reportedly collapsed; Musk praised Tesla's cars. No confirmed single cause for the day's gain.",
-      "cause_confirmed": false,
-      "sources": [
-        {
-          "headline": "'Tesla Makes Great Cars,' Says Elon Musk. The Stock Just Climbed 4%, but It's Still Down 11% in a Week After the SpaceX Merger Talks Collapsed",
-          "outlet": "Yahoo (via Finnhub)"
-        },
-        {
-          "headline": "Stifel Cut Its Tesla Target to $426 From $491. It Still Sees 17% Upside",
-          "outlet": "Yahoo (via Finnhub)"
-        }
-      ],
-      "hook_idea": "Analysts cut Tesla targets. So why did it jump 3.8%?",
-      "visual_idea": "One-day bounce chart to 362.57 with the Stifel headline card.",
-      "format_id": "F03-good-news-bad-stock",
-      "format_reason": "Rise while analysts cut targets is a contradiction, but the cause stays unconfirmed.",
-      "scores": {
-        "hook": 14,
-        "recency": 15,
-        "curiosity": 9,
-        "audience": 9,
-        "visual": 6,
         "freshness": 10,
         "competition": 2,
-        "followup": 4
+        "followup": 5
       },
-      "total_score": 69,
+      "total_score": 89,
       "score_reasons": {
-        "hook": "Weak causal link.",
-        "recency": "Dec 14-15.",
-        "curiosity": "Moderate.",
-        "audience": "Tesla is known.",
-        "visual": "Small move.",
-        "freshness": "New.",
-        "competition": "Saturated.",
-        "followup": "Cybercab, EU approval."
+        "hook": "Record-low framing plus a brand every viewer knows; exact 3.56% drop from the feed.",
+        "recency": "Today's close and the lead story in the Dec 15 market wraps.",
+        "curiosity": "Why does a company that powers AI keep sliding?",
+        "audience": "Nvidia is known to gamers and AI users.",
+        "visual": "Clear falling chart, 5-day -8.19%.",
+        "freshness": "No earlier Nvidia video.",
+        "competition": "Heavily covered, our angle is a plain 'what the report says vs what is confirmed'.",
+        "followup": "Sequel when Nvidia comments or the report is confirmed or denied."
       },
-      "risks": "Yahoo says down 11% in a week but the feed shows -1.51% over five sessions: do not use that figure. Cause unconfirmed. Analyst targets can read as advice.",
+      "risks": "Cause is a single reported claim: label UNCONFIRMED on screen, never as fact. Intraday percent in headlines (2.69%) differs from the feed close (-3.56%): use the feed only. Do not imply what viewers should do with the stock.",
+      "returning_viewer_angle": "Series 'Nvidia watch': follow up when the shipment report is confirmed or denied.",
+      "search_keyword": "why is nvidia stock falling",
       "rejected": false,
       "rejected_reason": null,
-      "rank": 5
+      "rank": 1,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        }
+      ]
     },
     {
       "company": "Oracle",
       "ticker": "ORCL",
-      "move_percent": 1.46,
-      "price": 98.6,
-      "as_of_et": "2026-12-14T16:00:00-05:00",
-      "cause": "Fiscal Q2 revenue and adjusted earnings beat expectations; cloud revenue up 80%. The beat was reported after the Dec 14 close, so the close does not yet show the reaction (Yahoo cites about +2.9% premarket, not from our feed).",
+      "move_percent": 9.86,
+      "price": 108.32,
+      "five_day_percent": 11.46,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "Oracle reported better-than-expected Q2 results and Yahoo says AI funding worries eased, lifting the shares (earnings are a company event reported by several Yahoo items).",
       "cause_confirmed": true,
       "sources": [
         {
-          "headline": "Oracle Stock Jumps After Earnings Beat as Cloud Revenue Explodes 80%",
+          "headline": "Oracle Shares Jump 9% as AI Funding Concerns Ease",
           "outlet": "Yahoo (via Finnhub)"
         },
         {
-          "headline": "Why Is Oracle Stock Rallying Today?",
+          "headline": "Oracle Beats Q2 Expectations: What Are Analysts Saying About ORCL Stock?",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "S&P 500 Top Movers for Dec. 15, 2026: Oracle Leads Gainers, Pfizer Leads Losers",
+          "outlet": "ChartMill"
+        }
+      ],
+      "hook_idea": "One stock jumped almost 10% on a day the Dow wiped out its 2026 gains.",
+      "visual_idea": "Oracle one-day jump chart to 108.32 against a falling market line, plus the ChartMill 'leads gainers' headline.",
+      "story_type": "big_move",
+      "scores": {
+        "hook": 20,
+        "recency": 19,
+        "curiosity": 12,
+        "audience": 7,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 83,
+      "score_reasons": {
+        "hook": "Almost 10% up on a down day is a contradiction; exact figure from the feed.",
+        "recency": "Biggest S&P gainer today.",
+        "curiosity": "Why did one stock soar while the market and Nvidia fell?",
+        "audience": "Oracle is less familiar to ages 15-30, but tied to AI.",
+        "visual": "Strong green one-day spike.",
+        "freshness": "No earlier Oracle video.",
+        "competition": "Covered widely, few Shorts contrast it with Nvidia's day.",
+        "followup": "Sequel on whether the AI-funding worry returns."
+      },
+      "risks": "Press says 'AI funding concerns ease'; keep that as the press's reading. Do not say it is a sign to buy. Check the report date of Q2 results before scripting.",
+      "returning_viewer_angle": "Pair with the Nvidia story as a 'two AI stocks, opposite days' mini-series.",
+      "search_keyword": "why did oracle stock jump",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 2,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "AMC Entertainment",
+      "ticker": "AMC",
+      "move_percent": 3.48,
+      "price": 3.87,
+      "five_day_percent": 17.63,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "AMC said Avengers: Doomsday and Dune: Part Three passed $100 million in global advance ticket sales at AMC and ODEON, an all-time company record (company press release relayed by Yahoo).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "AVENGERS: DOOMSDAY and DUNE: PART THREE Combine for More Than $100 Million in Global Advance Ticket Sales at AMC Theatres and ODEON Cinemas, an All-Time Company Record",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "AMC sets advance ticket sales record as 'Avengers' and 'Dune' top $100M",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "'DunesDay' Hype Builds as AMC and Skydance Brace for Double Debut",
           "outlet": "Yahoo (via Finnhub)"
         }
       ],
-      "hook_idea": "Why did Oracle just jump after earnings?",
-      "visual_idea": "Chart plus 'cloud revenue +80%' card.",
-      "format_id": "F02-why-did-it-move",
-      "format_reason": "Confirmed earnings cause; but the feed move is small.",
+      "hook_idea": "Two blockbusters just gave AMC a record, and the stock is up 17% in 5 days.",
+      "visual_idea": "5-day AMC chart up to 3.87 with an Avengers/Dune credited headline card (no studio footage).",
+      "story_type": "hype",
       "scores": {
-        "hook": 14,
-        "recency": 19,
-        "curiosity": 8,
-        "audience": 5,
-        "visual": 6,
+        "hook": 20,
+        "recency": 15,
+        "curiosity": 12,
+        "audience": 10,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 5
+      },
+      "total_score": 82,
+      "score_reasons": {
+        "hook": "Pop-culture hype tie-in (Avengers, Dune) is sourced; 5-day +17.63% is from the feed.",
+        "recency": "Record announced Dec 14, release hype this week.",
+        "curiosity": "A record for the cinema chain, yet only +3.48% today.",
+        "audience": "Movies are core to ages 15-30; AMC is a known meme stock.",
+        "visual": "Chart plus movie names; no footage allowed.",
+        "freshness": "No earlier AMC video (GME was covered).",
+        "competition": "Moderate coverage.",
+        "followup": "Sequel after the opening weekend."
+      },
+      "risks": "Hype link is sourced from AMC's own release via Yahoo. No movie footage or posters unless taken from an official press page. Not advice: avoid 'meme stock to buy' phrasing.",
+      "returning_viewer_angle": "Weekend follow-up: 'how did the opening do vs the stock'.",
+      "search_keyword": "amc stock avengers dune",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 3,
+      "format_id": "F04-hype-tie-in",
+      "format_reason": "Hype tie-in fits: 30-40 s window, story type hype, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (bold claim)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Coinbase",
+      "ticker": "COIN",
+      "move_percent": -4.64,
+      "price": 90.3,
+      "five_day_percent": -8.48,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "Bitcoin slid below $45,000 (feed: 44,329.53 USD at the Dec 15 close) and Yahoo says Coinbase missed the tech rebound.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Coinbase Falls 4% as Bitcoin Slides Below $45,000 and Misses Tech Rebound",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "S&P 500 Top Movers for Dec. 15: Oracle Leads Gainers, Coinbase Leads Decliners",
+          "outlet": "ChartMill"
+        }
+      ],
+      "hook_idea": "Bitcoin is under $45,000 and Coinbase took a 4.64% hit.",
+      "visual_idea": "Bitcoin and Coinbase lines on one chart, both falling, with the Yahoo headline card.",
+      "story_type": "big_move",
+      "scores": {
+        "hook": 18,
+        "recency": 17,
+        "curiosity": 10,
+        "audience": 8,
+        "visual": 8,
         "freshness": 10,
         "competition": 2,
         "followup": 4
       },
-      "total_score": 68,
+      "total_score": 77,
       "score_reasons": {
-        "hook": "Small sourced number.",
-        "recency": "Freshest.",
-        "curiosity": "Low.",
-        "audience": "Few viewers use Oracle.",
-        "visual": "Weak.",
-        "freshness": "New.",
-        "competition": "Saturated.",
-        "followup": "Micron earnings Dec 17."
+        "hook": "Bitcoin price round number plus a known app.",
+        "recency": "Today's move; Bitcoin story is ongoing.",
+        "curiosity": "Fairly expected link, small surprise.",
+        "audience": "Many viewers know Coinbase and crypto.",
+        "visual": "Two lines moving together make a clean comparison.",
+        "freshness": "No earlier crypto video.",
+        "competition": "Crypto stories are saturated.",
+        "followup": "Sequel if Bitcoin retests the crash low."
       },
-      "risks": "Feed move at close is only +1.46%; the reaction should be re-pulled after the open. Enterprise topic, low audience relevance.",
+      "risks": "Bitcoin price must come from the feed only. Headlines mention 'crash low' predictions from Glassnode: leave out. No buy-the-dip wording.",
+      "returning_viewer_angle": "Series 'crypto check' as Bitcoin keeps moving.",
+      "search_keyword": "why is coinbase stock down",
       "rejected": false,
       "rejected_reason": null,
-      "rank": 6
+      "rank": 4,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        }
+      ]
     },
     {
-      "company": "Nvidia",
-      "ticker": "NVDA",
-      "move_percent": -3.07,
-      "price": 123.62,
-      "as_of_et": "2026-12-14T16:00:00-05:00",
-      "cause": "No reliable source in our feed explains the Dec 14 move.",
+      "company": "Strategy (MicroStrategy)",
+      "ticker": "MSTR",
+      "move_percent": -3.88,
+      "price": 56.76,
+      "five_day_percent": -11.86,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "Yahoo says Strategy bought only 500 Bitcoin last week while its stock fell 49% in a month and is about $25 billion underwater on Bitcoin (headline claims, not in the data feed). Link between Bitcoin and the stock is the press's reading.",
       "cause_confirmed": false,
-      "sources": [],
-      "hook_idea": null,
-      "visual_idea": null,
+      "sources": [
+        {
+          "headline": "Michael Saylor's Strategy Bought Just 500 Bitcoin Last Week. Yet, MSTR Stock Has Plunged 49% in a Month to a Multi-Year Low",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "Saylor's Strategy Is Now $25 Billion Underwater on Its Bitcoin",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "Saylor's Strategy Admits It Overissued STRC to Fuel Its Bitcoin Buying",
+          "outlet": "Yahoo (via Finnhub)"
+        }
+      ],
+      "hook_idea": "A company bought just 500 Bitcoin last week, and its stock is down 49% in a month.",
+      "visual_idea": "MSTR vs Bitcoin chart with the headline card; the 49% and $25 billion shown as 'per Yahoo'.",
+      "story_type": "unexplained_move",
+      "scores": {
+        "hook": 19,
+        "recency": 16,
+        "curiosity": 12,
+        "audience": 6,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 77,
+      "score_reasons": {
+        "hook": "Contrast of tiny purchase and huge drop; but the 49% is from a headline, not our feed.",
+        "recency": "Several Yahoo items Dec 15.",
+        "curiosity": "Why does a Bitcoin buyer's stock fall harder than Bitcoin?",
+        "audience": "Less known to ages 15-30 than Coinbase.",
+        "visual": "Chart pair works but the story is abstract.",
+        "freshness": "No earlier Strategy video.",
+        "competition": "Moderate coverage.",
+        "followup": "Sequel on its financing problem."
+      },
+      "risks": "49% and $25 billion are headline claims, not feed numbers: attribute or drop (feed 5-day is -11.86%). Cause UNCONFIRMED. Financing story could read like a warning to investors: information only.",
+      "returning_viewer_angle": "Third in a crypto-related mini series with COIN.",
+      "search_keyword": "strategy mstr bitcoin stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 5,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Pfizer",
+      "ticker": "PFE",
+      "move_percent": -4.9,
+      "price": 26.59,
+      "five_day_percent": -7.45,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "Pfizer's 2027 guidance points to lower revenue and earnings, with a roughly $5 billion hit from patent expirations (Yahoo reports on the company guidance).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Pfizer Warns of $5 Billion Revenue Hit From Patent Expirations",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "Pfizer stock drops nearly 5% on 2027 warning, dragging healthcare sector down",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "S&P 500 Top Movers for Dec. 15, 2026: Oracle Leads Gainers, Pfizer Leads Losers",
+          "outlet": "ChartMill"
+        }
+      ],
+      "hook_idea": "Pfizer just warned about a $5 billion hole, and the stock fell 4.9%.",
+      "visual_idea": "Pfizer one-day drop chart to 26.59 with a 'patent expiry' explainer card.",
+      "story_type": "big_move",
+      "scores": {
+        "hook": 17,
+        "recency": 18,
+        "curiosity": 10,
+        "audience": 5,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 73,
+      "score_reasons": {
+        "hook": "Big dollar figure from the headline; moderately dramatic.",
+        "recency": "Biggest S&P decliner today.",
+        "curiosity": "Warning about a patent cliff is a mild surprise.",
+        "audience": "Pharma is less relevant to ages 15-30.",
+        "visual": "Plain one-day drop.",
+        "freshness": "No earlier Pfizer video.",
+        "competition": "Several Yahoo pieces.",
+        "followup": "Limited sequel."
+      },
+      "risks": "The $5 billion is a headline number (attributed), not a feed number. 'Dividend safe?' headlines tempt advice: avoid.",
+      "returning_viewer_angle": "Low fit; one-off.",
+      "search_keyword": "pfizer stock drop 2027 guidance",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 6,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Robinhood",
+      "ticker": "HOOD",
+      "move_percent": -4.51,
+      "price": 63.93,
+      "five_day_percent": -7.86,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": null,
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Robinhood Stocks Fall 3.99% as Crypto Slide Outweighs New Buy Rating From Jones",
+          "outlet": "Yahoo (via Finnhub)"
+        }
+      ],
       "format_id": null,
       "format_reason": null,
       "scores": {
@@ -328,23 +514,26 @@
         "followup": 0
       },
       "total_score": 0,
-      "score_reasons": {},
-      "risks": "Fails filters a and c: no sourced cause for Dec 14 (only a vague 'scandal hangover' column; the China shipment report is dated Dec 15, after the move).",
+      "risks": null,
       "rejected": true,
-      "rejected_reason": "Fails filters a and c: no sourced cause for Dec 14 (only a vague 'scandal hangover' column; the China shipment report is dated Dec 15, after the move).",
+      "rejected_reason": "Fails filter c: the story duplicates the Coinbase/Bitcoin story and the only specific headline centers on a buy rating, which only works as buy advice.",
       "rank": 7
     },
     {
-      "company": "Boeing",
-      "ticker": "BA",
-      "move_percent": -5.44,
-      "price": 151.17,
-      "as_of_et": "2026-12-14T16:00:00-05:00",
-      "cause": "No reliable source in our feed explains the Dec 14 move.",
+      "company": "Uber",
+      "ticker": "UBER",
+      "move_percent": -4.35,
+      "price": 57.61,
+      "five_day_percent": -7.65,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": null,
       "cause_confirmed": false,
-      "sources": [],
-      "hook_idea": null,
-      "visual_idea": null,
+      "sources": [
+        {
+          "headline": "After Four Downgrades in a Week, Jefferies Still Sees 49% Upside in Uber",
+          "outlet": "Yahoo (via Finnhub)"
+        }
+      ],
       "format_id": null,
       "format_reason": null,
       "scores": {
@@ -358,23 +547,26 @@
         "followup": 0
       },
       "total_score": 0,
-      "score_reasons": {},
-      "risks": "Fails filter a: headlines mention the drop but none gives a sourced cause.",
+      "risks": null,
       "rejected": true,
-      "rejected_reason": "Fails filter a: headlines mention the drop but none gives a sourced cause.",
+      "rejected_reason": "Fails filter a: headlines are about downgrades over the past week; no source gives a cause for today's move.",
       "rank": 8
     },
     {
-      "company": "Netflix",
-      "ticker": "NFLX",
-      "move_percent": -4.01,
-      "price": 59.41,
-      "as_of_et": "2026-12-14T16:00:00-05:00",
-      "cause": "No reliable source in our feed explains the Dec 14 move.",
+      "company": "Adobe",
+      "ticker": "ADBE",
+      "move_percent": -3.32,
+      "price": 198.12,
+      "five_day_percent": -10.18,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": null,
       "cause_confirmed": false,
-      "sources": [],
-      "hook_idea": null,
-      "visual_idea": null,
+      "sources": [
+        {
+          "headline": "Adobe: ARR Weakness Real, But Cheap Multiples, Enterprise Expansion Are Opportunities",
+          "outlet": "SeekingAlpha"
+        }
+      ],
       "format_id": null,
       "format_reason": null,
       "scores": {
@@ -388,23 +580,26 @@
         "followup": 0
       },
       "total_score": 0,
-      "score_reasons": {},
-      "risks": "Fails filters a and c: only analyst price-target headlines, and no sourced cause for the gap down; reads as advice.",
+      "risks": null,
       "rejected": true,
-      "rejected_reason": "Fails filters a and c: only analyst price-target headlines, and no sourced cause for the gap down; reads as advice.",
+      "rejected_reason": "Fails filter a: no source links today's move to a cause (earnings news dates from Dec 14, opinion pieces only).",
       "rank": 9
     },
     {
-      "company": "Meta Platforms",
-      "ticker": "META",
-      "move_percent": -4.1,
-      "price": 659.14,
-      "as_of_et": "2026-12-14T16:00:00-05:00",
-      "cause": "No reliable source in our feed explains the Dec 14 move.",
+      "company": "ExxonMobil",
+      "ticker": "XOM",
+      "move_percent": -3.04,
+      "price": 146.63,
+      "five_day_percent": -9.9,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": null,
       "cause_confirmed": false,
-      "sources": [],
-      "hook_idea": null,
-      "visual_idea": null,
+      "sources": [
+        {
+          "headline": "Exxon told senators a proposed oil windfall tax would raise fuel costs",
+          "outlet": "CNBC"
+        }
+      ],
       "format_id": null,
       "format_reason": null,
       "scores": {
@@ -418,10 +613,9 @@
         "followup": 0
       },
       "total_score": 0,
-      "score_reasons": {},
-      "risks": "Fails filter a: no sourced cause for the Dec 14 drop.",
+      "risks": null,
       "rejected": true,
-      "rejected_reason": "Fails filter a: no sourced cause for the Dec 14 drop.",
+      "rejected_reason": "Fails filter a: no source ties the move to the CNBC windfall-tax item; cause not established.",
       "rank": 10
     }
   ]
