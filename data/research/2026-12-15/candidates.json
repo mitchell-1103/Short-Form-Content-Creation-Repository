@@ -1,0 +1,428 @@
+{
+  "generated_as_of_et": "2026-12-15T07:45:00-05:00",
+  "data_as_of_et": "2026-12-14T16:00:00-05:00",
+  "data_note": "Prices are Dec 14 regular-session closes from yfinance; move_percent is close vs prior close except GME where the 5-day figure is quoted in the cause. News from Finnhub (Yahoo-syndicated items; original outlet not given by the feed).",
+  "candidates": [
+    {
+      "company": "Take-Two Interactive",
+      "ticker": "TTWO",
+      "move_percent": -9.4,
+      "price": 210.15,
+      "as_of_et": "2026-12-14T16:00:00-05:00",
+      "cause": "Reported as investor worry that OpenAI's new Astra video model could threaten game makers, plus a delayed online mode. This is the press's explanation of investor thinking, not confirmed by the company.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Take-Two Interactive (TTWO) Gets Hammered on Wall Street. This AI Model Has Investors Worried",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "Take-Two Interactive Slides 7% Days After OpenAI Launched an Astra Model With Native Video. Is AI Coming for Video Game Makers?",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "Take-Two Stock Trades at 26.93X P/E: Should You Buy, Sell or Hold?",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "S&P 500 Top Movers for December 14, 2026: Datadog, Incyte Gain; Bristol-Myers, Take-Two Fall",
+          "outlet": "ChartMill"
+        }
+      ],
+      "hook_idea": "GTA 6 is out. So why did Take-Two fall 9.4%?",
+      "visual_idea": "Take-Two Dec 1-14 price chart dropping to 210.15, with the Yahoo headline cards and an 'Image: Rockstar Games' official key art for a few seconds.",
+      "format_id": "F03-good-news-bad-stock",
+      "format_reason": "Big GTA VI news and a falling stock disagree, which is the contradiction F03 is built for; the GTA hype link is sourced by Yahoo headlines.",
+      "scores": {
+        "hook": 23,
+        "recency": 19,
+        "curiosity": 13,
+        "audience": 10,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 5
+      },
+      "total_score": 91,
+      "score_reasons": {
+        "hook": "Hype (GTA) vs falling stock contradiction, scored against F03 hook spec.",
+        "recency": "Dec 14 biggest S&P decliner list, still in headlines Dec 15; GTA hype tie-in counted (sourced).",
+        "curiosity": "A record game and a falling stock: viewers stay for the AI-fear answer.",
+        "audience": "GTA is core to ages 15-30.",
+        "visual": "Clear one-day drop plus official art.",
+        "freshness": "No earlier jobs or data on Take-Two.",
+        "competition": "Many outlets cover it, but few Shorts angle it as GTA vs AI.",
+        "followup": "Sequel on how the stock moves after Rockstar news."
+      },
+      "risks": "Cause is the press's interpretation: label UNCONFIRMED on screen. Sources differ on the day's move (ChartMill -7.13% intraday vs feed close -9.4%): use the feed close only. The 'GTA VI launched' wording comes from Yahoo summaries and must be re-checked before scripting. Information only, no buy or sell wording.",
+      "rejected": false,
+      "rejected_reason": null,
+      "hype_tie_in": "GTA VI launch (sourced by Yahoo headlines; confirm before use)",
+      "rank": 1
+    },
+    {
+      "company": "GameStop",
+      "ticker": "GME",
+      "move_percent": -3.03,
+      "price": 20.17,
+      "as_of_et": "2026-12-14T16:00:00-05:00",
+      "cause": "GameStop filed to sell up to 600 million new shares, more than it has outstanding (dilution); money could fund a takeover bid for eBay. Reported by Yahoo; check the SEC filing before scripting.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "'That's the AMC Playbook': GameStop Sinks 21% in a Week on Plan to Sell Up to 600 Million Shares",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "GameStop's 600 Million Share Plan Raises Fresh Concerns",
+          "outlet": "Yahoo (via Finnhub)"
+        }
+      ],
+      "hook_idea": "One word cost GameStop 21%: dilution.",
+      "visual_idea": "Five-day price line falling to 20.17 with the word 'DILUTION' typed over it and a simple pie that gets cut into more slices.",
+      "format_id": "F07-one-word-explainer",
+      "format_reason": "One piece of jargon (dilution) explains a 21.5% five-day slide, and it can be explained in two short sentences.",
+      "scores": {
+        "hook": 20,
+        "recency": 16,
+        "curiosity": 12,
+        "audience": 9,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 82,
+      "score_reasons": {
+        "hook": "Jargon-word hook fits F07; the 21% is exact from the feed.",
+        "recency": "Filing and slide are this week's story.",
+        "curiosity": "Why did selling shares sink the stock?",
+        "audience": "Meme stock many young viewers know.",
+        "visual": "Falling line plus a diluted pie.",
+        "freshness": "Not covered before.",
+        "competition": "Frequently covered after the AMC comparison.",
+        "followup": "eBay bid outcome."
+      },
+      "risks": "Feed: -21.52% over five trading sessions to the Dec 14 close; the day itself was only -3.03% (do not call it a one-day drop). The eBay takeover detail comes from one outlet. Avoid anything that reads as a call to buy or sell a meme stock.",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 2
+    },
+    {
+      "company": "Bristol-Myers Squibb",
+      "ticker": "BMY",
+      "move_percent": -8.4,
+      "price": 54.87,
+      "as_of_et": "2026-12-14T16:00:00-05:00",
+      "cause": "Its blood thinner milvexian missed its goal in a stroke trial.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Bristol-Myers Shares Fall After Milvexian Misses Goal in Stroke Trial",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "How Risky Is Bristol-Myers Squibb Stock?",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "S&P 500 Top Movers for December 14, 2026: Datadog, Incyte Gain; Bristol-Myers, Take-Two Fall",
+          "outlet": "ChartMill"
+        }
+      ],
+      "hook_idea": "Why did Bristol-Myers just crash 8.4%?",
+      "visual_idea": "Three-day price chart falling to 54.87 with a pill-bottle-free simple card: 'Drug trial missed its goal'.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Confirmed explainable cause (trial result) and a big one-day move.",
+      "scores": {
+        "hook": 17,
+        "recency": 17,
+        "curiosity": 9,
+        "audience": 4,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "total_score": 72,
+      "score_reasons": {
+        "hook": "Clean why-question, less personal.",
+        "recency": "Dec 14 top decliner.",
+        "curiosity": "Moderate.",
+        "audience": "Pharma is far from the audience.",
+        "visual": "Clear drop.",
+        "freshness": "New.",
+        "competition": "Fewer Shorts on it.",
+        "followup": "Limited."
+      },
+      "risks": "Medical topic: do not explain the drug beyond sourced facts. Low relevance for ages 15-30. Feed shows three straight down days (-15.18% over 5 sessions).",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 3
+    },
+    {
+      "company": "Lucid Group",
+      "ticker": "LCID",
+      "move_percent": -7.38,
+      "price": 2.76,
+      "as_of_et": "2026-12-14T16:00:00-05:00",
+      "cause": "Reportedly its manufacturing chief and Middle East president left before the Saudi plant ramps up. Reported, not confirmed by the company.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Lucid Sinks 7% as Manufacturing Chief, Middle East President Reportedly Exit Before Saudi Ramp",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "Why Lucid Stock Is Down Again",
+          "outlet": "Yahoo (via Finnhub)"
+        }
+      ],
+      "hook_idea": "Lucid just lost 7.4% in one day.",
+      "visual_idea": "One-day drop chart to 2.76 versus the +16.95% five-day run, with the headline card marked REPORTED.",
+      "format_id": "F01-shock-number",
+      "format_reason": "Big exact one-day drop, but the cause is only reported, so it must be labeled unconfirmed (F02 avoids that).",
+      "scores": {
+        "hook": 16,
+        "recency": 15,
+        "curiosity": 8,
+        "audience": 6,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "total_score": 69,
+      "score_reasons": {
+        "hook": "Plain shock number.",
+        "recency": "Dec 14.",
+        "curiosity": "A big five-day rise reversed.",
+        "audience": "EV brand known to the audience.",
+        "visual": "Drop after a run.",
+        "freshness": "New.",
+        "competition": "Moderate.",
+        "followup": "Confirmation of exits."
+      },
+      "risks": "Cause is a report about executive exits: label UNCONFIRMED. Stock under $3, so avoid any appearance of a tip.",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 4
+    },
+    {
+      "company": "Tesla",
+      "ticker": "TSLA",
+      "move_percent": 3.84,
+      "price": 362.57,
+      "as_of_et": "2026-12-14T16:00:00-05:00",
+      "cause": "Rebound day after Musk-SpaceX merger talks reportedly collapsed; Musk praised Tesla's cars. No confirmed single cause for the day's gain.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "'Tesla Makes Great Cars,' Says Elon Musk. The Stock Just Climbed 4%, but It's Still Down 11% in a Week After the SpaceX Merger Talks Collapsed",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "Stifel Cut Its Tesla Target to $426 From $491. It Still Sees 17% Upside",
+          "outlet": "Yahoo (via Finnhub)"
+        }
+      ],
+      "hook_idea": "Analysts cut Tesla targets. So why did it jump 3.8%?",
+      "visual_idea": "One-day bounce chart to 362.57 with the Stifel headline card.",
+      "format_id": "F03-good-news-bad-stock",
+      "format_reason": "Rise while analysts cut targets is a contradiction, but the cause stays unconfirmed.",
+      "scores": {
+        "hook": 14,
+        "recency": 15,
+        "curiosity": 9,
+        "audience": 9,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 2,
+        "followup": 4
+      },
+      "total_score": 69,
+      "score_reasons": {
+        "hook": "Weak causal link.",
+        "recency": "Dec 14-15.",
+        "curiosity": "Moderate.",
+        "audience": "Tesla is known.",
+        "visual": "Small move.",
+        "freshness": "New.",
+        "competition": "Saturated.",
+        "followup": "Cybercab, EU approval."
+      },
+      "risks": "Yahoo says down 11% in a week but the feed shows -1.51% over five sessions: do not use that figure. Cause unconfirmed. Analyst targets can read as advice.",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 5
+    },
+    {
+      "company": "Oracle",
+      "ticker": "ORCL",
+      "move_percent": 1.46,
+      "price": 98.6,
+      "as_of_et": "2026-12-14T16:00:00-05:00",
+      "cause": "Fiscal Q2 revenue and adjusted earnings beat expectations; cloud revenue up 80%. The beat was reported after the Dec 14 close, so the close does not yet show the reaction (Yahoo cites about +2.9% premarket, not from our feed).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Oracle Stock Jumps After Earnings Beat as Cloud Revenue Explodes 80%",
+          "outlet": "Yahoo (via Finnhub)"
+        },
+        {
+          "headline": "Why Is Oracle Stock Rallying Today?",
+          "outlet": "Yahoo (via Finnhub)"
+        }
+      ],
+      "hook_idea": "Why did Oracle just jump after earnings?",
+      "visual_idea": "Chart plus 'cloud revenue +80%' card.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Confirmed earnings cause; but the feed move is small.",
+      "scores": {
+        "hook": 14,
+        "recency": 19,
+        "curiosity": 8,
+        "audience": 5,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 2,
+        "followup": 4
+      },
+      "total_score": 68,
+      "score_reasons": {
+        "hook": "Small sourced number.",
+        "recency": "Freshest.",
+        "curiosity": "Low.",
+        "audience": "Few viewers use Oracle.",
+        "visual": "Weak.",
+        "freshness": "New.",
+        "competition": "Saturated.",
+        "followup": "Micron earnings Dec 17."
+      },
+      "risks": "Feed move at close is only +1.46%; the reaction should be re-pulled after the open. Enterprise topic, low audience relevance.",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 6
+    },
+    {
+      "company": "Nvidia",
+      "ticker": "NVDA",
+      "move_percent": -3.07,
+      "price": 123.62,
+      "as_of_et": "2026-12-14T16:00:00-05:00",
+      "cause": "No reliable source in our feed explains the Dec 14 move.",
+      "cause_confirmed": false,
+      "sources": [],
+      "hook_idea": null,
+      "visual_idea": null,
+      "format_id": null,
+      "format_reason": null,
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "score_reasons": {},
+      "risks": "Fails filters a and c: no sourced cause for Dec 14 (only a vague 'scandal hangover' column; the China shipment report is dated Dec 15, after the move).",
+      "rejected": true,
+      "rejected_reason": "Fails filters a and c: no sourced cause for Dec 14 (only a vague 'scandal hangover' column; the China shipment report is dated Dec 15, after the move).",
+      "rank": 7
+    },
+    {
+      "company": "Boeing",
+      "ticker": "BA",
+      "move_percent": -5.44,
+      "price": 151.17,
+      "as_of_et": "2026-12-14T16:00:00-05:00",
+      "cause": "No reliable source in our feed explains the Dec 14 move.",
+      "cause_confirmed": false,
+      "sources": [],
+      "hook_idea": null,
+      "visual_idea": null,
+      "format_id": null,
+      "format_reason": null,
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "score_reasons": {},
+      "risks": "Fails filter a: headlines mention the drop but none gives a sourced cause.",
+      "rejected": true,
+      "rejected_reason": "Fails filter a: headlines mention the drop but none gives a sourced cause.",
+      "rank": 8
+    },
+    {
+      "company": "Netflix",
+      "ticker": "NFLX",
+      "move_percent": -4.01,
+      "price": 59.41,
+      "as_of_et": "2026-12-14T16:00:00-05:00",
+      "cause": "No reliable source in our feed explains the Dec 14 move.",
+      "cause_confirmed": false,
+      "sources": [],
+      "hook_idea": null,
+      "visual_idea": null,
+      "format_id": null,
+      "format_reason": null,
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "score_reasons": {},
+      "risks": "Fails filters a and c: only analyst price-target headlines, and no sourced cause for the gap down; reads as advice.",
+      "rejected": true,
+      "rejected_reason": "Fails filters a and c: only analyst price-target headlines, and no sourced cause for the gap down; reads as advice.",
+      "rank": 9
+    },
+    {
+      "company": "Meta Platforms",
+      "ticker": "META",
+      "move_percent": -4.1,
+      "price": 659.14,
+      "as_of_et": "2026-12-14T16:00:00-05:00",
+      "cause": "No reliable source in our feed explains the Dec 14 move.",
+      "cause_confirmed": false,
+      "sources": [],
+      "hook_idea": null,
+      "visual_idea": null,
+      "format_id": null,
+      "format_reason": null,
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "score_reasons": {},
+      "risks": "Fails filter a: no sourced cause for the Dec 14 drop.",
+      "rejected": true,
+      "rejected_reason": "Fails filter a: no sourced cause for the Dec 14 drop.",
+      "rank": 10
+    }
+  ]
+}
