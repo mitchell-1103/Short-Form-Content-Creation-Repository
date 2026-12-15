@@ -14,6 +14,9 @@ Most videos should show several real pictures. Each beat in the job's format (te
 - "chart_intro": plays for under a second before a price chart. It must show no prices, tickers or numbers
   (an abstract red/green chart animation or a trading-floor shot is fine), so nothing looks like real data.
 Skip a beat rather than use an off-topic or unlicensed picture.
+Prefer pictures of the story's actual subject over generic stock (Mitch, 2026-12-15): when the story is about a
+specific game, product or event, first look for the owner's official images (see CLAUDE.md "Official imagery").
+Generic photos (a controller, a trading screen) are the fallback, not the default.
 
 ## What to make yourself
 - Price charts: generate from price data, vertical 1080x1920, green up and red down, large readable numbers.

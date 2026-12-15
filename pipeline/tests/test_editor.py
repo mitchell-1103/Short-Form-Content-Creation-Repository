@@ -440,3 +440,23 @@ def test_photo_credit_shares_the_one_line_source_box(tmp_path):
     foot = [el for el in e.scenes[0].elements if el.name in ("source", "credit")]
     assert len(foot) == 1 and "Rick Obst" in foot[0].text and "Source:" in foot[0].text
     assert ed.inside(foot[0].max_box(), boxes["source_line"])
+
+
+def test_card_photo_also_shows_sharp_in_the_empty_space(tmp_path):
+    # Mitch (2026-12-15): "way too much space not used"
+    from PIL import Image
+    jid = make_job(tmp_path)
+    assets = tmp_path / "assets" / jid
+    Image.new("RGB", (400, 700), (90, 40, 40)).save(assets / "photo.jpg")
+    (assets / "sources.json").write_text(json.dumps([
+        {"source": "Pexels", "license": "Pexels License", "credit_required": False,
+         "file": f"assets/{jid}/photo.jpg", "scene": 1, "role": "backdrop", "type": "photo"}]))
+    e = editor_for(tmp_path, jid, edit_style="E01")
+    scenes = e.plan()
+    e.check()  # the spotlight never overlaps the card, the caption band or the safe-zone edge
+    spots = [el for el in scenes[0].elements if el.name == "spotlight photo"]
+    assert len(spots) == 1
+    assert spots[0].img.height >= e.style["media"]["spotlight_min_px"]
+    off = editor_for(tmp_path, jid, edit_style="E01")
+    off.style["media"]["spotlight"] = False
+    assert not any(el.name == "spotlight photo" for el in off.plan()[0].elements)
