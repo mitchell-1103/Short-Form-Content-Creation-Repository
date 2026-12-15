@@ -13,6 +13,7 @@ Output: output/<id>.mp4 at 1080x1920, plus output/<id>.edit.json (scene times, c
 ```
 python pipeline/narrate.py --job <id>            # voiceover + exact word timings (the editor runs it if missing)
 python pipeline/editor.py --job <id> --sheet     # renders output/<id>.mp4 and a one-frame-per-scene sheet
+python pipeline/cover.py --job <id>              # then: picks the strongest hook frame as assets/<id>/cover.jpg
 python pipeline/editor.py --job <id> --music assets/<id>/music.mp3   # optional music, ducked under the voice
 python pipeline/editor.py --job <id> --format <format id>            # override the format
 ```

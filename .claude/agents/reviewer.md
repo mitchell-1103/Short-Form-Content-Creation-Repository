@@ -12,5 +12,8 @@ You check output/<id>.mp4 (with scripts/<id>.json and data/<id>/topic.json) by e
 7. Voice clearly above the music (about 8 dB or more).
 8. Every number on screen matches the data source.
 9. Length, beat order and layout match the format named by topic.json's "format" (templates/formats.json); no element overlaps another.
+10. Title, hashtags and description pass `python pipeline/publish.py --check <id>` (rules in templates/publish-rules.json):
+    an error is a fail, a warning is a warn.
+11. Cover: assets/<id>/cover.jpg exists (`python pipeline/cover.py --job <id>` makes it) and shows the hook clearly.
 When the checklist is saved, set stage to review and status to "awaiting" for the user's decision.
 Never set status to "approved" or "rejected": only the user does that in the dashboard (see CLAUDE.md).
