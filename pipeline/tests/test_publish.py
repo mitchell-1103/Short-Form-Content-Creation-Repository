@@ -43,9 +43,22 @@ class FakeRequest:
         return None, o
 
 
+class FakeChannels:
+    def __init__(self, handle="@stocksimple-n7h", cid="UCmine", title="Stock Simple"):
+        self.item = {"id": cid, "snippet": {"title": title, "customUrl": handle}}
+
+    def list(self, part, mine):
+        return Exec({"items": [self.item]})
+
+
 class FakeYouTube:
+    channel = FakeChannels()
+
     def __init__(self, outcomes):
         self.outcomes, self.bodies = outcomes, []
+
+    def channels(self):
+        return self.channel
 
     def videos(self):
         return self
@@ -65,7 +78,7 @@ def http_error(code):
 
 @pytest.fixture(autouse=True)
 def clean_env(monkeypatch):
-    for k in ("YOUTUBE_PRIVACY", "YOUTUBE_CATEGORY_ID", "YOUTUBE_CLIENT_SECRETS_FILE", "YOUTUBE_TOKEN_FILE",
+    for k in ("YOUTUBE_PRIVACY", "YOUTUBE_CATEGORY_ID", "YOUTUBE_CLIENT_SECRETS_FILE", "YOUTUBE_TOKEN_FILE", "YOUTUBE_CHANNEL_HANDLE",
               "YOUTUBE_SCHEDULE"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(publish.time, "sleep", lambda s: None)
@@ -166,7 +179,7 @@ REPO = Path(__file__).resolve().parents[2]
 def real_cfg(tmp_path):
     """Settings with the repo's real rules and schedule files."""
     (tmp_path / "templates").mkdir(exist_ok=True)
-    for name in ("publish-rules.json", "schedule.json"):
+    for name in ("publish-rules.json", "schedule.json", "youtube-channel.json"):
         (tmp_path / "templates" / name).write_text((REPO / "templates" / name).read_text())
     return publish.settings(tmp_path)
 
@@ -350,3 +363,82 @@ def test_approved_preview_is_scheduled_not_uploaded_again(tmp_path):
     assert len(yt.bodies) == 1 and yt.updates[0]["id"] == "pv2"
     assert yt.updates[0]["status"]["publishAt"] == job["outputs"]["youtube_publish_at"]
     assert (job["stage"], job["status"]) == ("publish", "done") and job["outputs"]["youtube_preview"] is False
+
+
+# ---- channel guard (templates/youtube-channel.json) ----
+
+def wrong_channel_yt(outcomes):
+    yt = FakeYouTubeFull(outcomes, ["succeeded"])
+    yt.channel = FakeChannels(handle="@someone-else", cid="UCother", title="Other Channel")
+    return yt
+
+
+def test_upload_refused_on_the_wrong_channel(tmp_path):
+    setup_job(tmp_path)
+    real_cfg(tmp_path)
+    yt = wrong_channel_yt([{"id": "nope"}])
+    with pytest.raises(publish.PublishError, match="wrong YouTube channel.*Other Channel.*@stocksimple-n7h"):
+        publish.publish_job(tmp_path, "job-0001", youtube=yt, say=lambda m: None)
+    assert yt.bodies == []                                   # nothing was uploaded
+    assert (rec(tmp_path)["stage"], rec(tmp_path)["status"]) == ("publish", "failed")
+
+
+def test_preview_refused_on_the_wrong_channel(tmp_path):
+    setup_job(tmp_path, status="awaiting")
+    real_cfg(tmp_path)
+    yt = wrong_channel_yt([{"id": "nope"}])
+    with pytest.raises(publish.PublishError, match="wrong YouTube channel"):
+        publish.preview_job(tmp_path, "job-0001", youtube=yt, say=lambda m: None)
+    assert yt.bodies == []
+
+
+def test_handle_match_ignores_case_and_at_sign(tmp_path):
+    setup_job(tmp_path)
+    cfg = real_cfg(tmp_path)
+    yt = FakeYouTubeFull([], [])
+    yt.channel = FakeChannels(handle="StockSimple-N7H")
+    assert publish.check_channel(yt, cfg)["id"] == "UCmine"
+
+
+def test_env_overrides_the_handle(tmp_path, monkeypatch):
+    real_cfg(tmp_path)
+    monkeypatch.setenv("YOUTUBE_CHANNEL_HANDLE", "@other")
+    assert publish.settings(tmp_path)["channel_handle"] == "@other"
+
+
+def test_channel_is_saved_and_a_preview_on_another_channel_is_refused(tmp_path):
+    setup_job(tmp_path, status="awaiting")
+    real_cfg(tmp_path)
+    good = FakeYouTubeFull([{"id": "pv1"}], ["succeeded"])
+    job = publish.preview_job(tmp_path, "job-0001", youtube=good, say=lambda m: None)
+    assert job["outputs"]["youtube_channel_id"] == "UCmine"
+    r = rec(tmp_path)
+    r["status"] = "approved"
+    (tmp_path / "jobs/job-0001.json").write_text(json.dumps(r))
+    other = FakeYouTubeFull([], [])
+    other.channel = FakeChannels(handle="@stocksimple-n7h", cid="UCnew")   # a different account, same handle text
+    with pytest.raises(publish.PublishError, match="different YouTube channel"):
+        publish.publish_job(tmp_path, "job-0001", youtube=other, say=lambda m: None)
+    assert other.updates == []
+
+
+def test_preview_again_uploads_a_new_one(tmp_path):
+    setup_job(tmp_path, status="awaiting")
+    real_cfg(tmp_path)
+    yt = FakeYouTubeFull([{"id": "old"}], ["succeeded"])
+    publish.preview_job(tmp_path, "job-0001", youtube=yt, say=lambda m: None)
+    publish.preview_job(tmp_path, "job-0001", youtube=yt, say=lambda m: None)          # no change
+    assert len(yt.bodies) == 1
+    yt2 = FakeYouTubeFull([{"id": "new"}], ["succeeded"])
+    job = publish.preview_job(tmp_path, "job-0001", youtube=yt2, say=lambda m: None, again=True)
+    assert len(yt2.bodies) == 1 and job["outputs"]["youtube_video_id"] == "new"
+
+
+def test_whoami_prints_the_channel(tmp_path, monkeypatch, capsys):
+    real_cfg(tmp_path)
+    monkeypatch.setattr(publish, "youtube_client", lambda cfg: FakeYouTubeFull([], []))
+    assert publish.main(["--whoami", "--root", str(tmp_path)]) == 0
+    assert "Stock Simple (@stocksimple-n7h)" in capsys.readouterr().out
+    monkeypatch.setattr(publish, "youtube_client", lambda cfg: wrong_channel_yt([]))
+    assert publish.main(["--whoami", "--root", str(tmp_path)]) == 1
+    assert "WRONG CHANNEL" in capsys.readouterr().err

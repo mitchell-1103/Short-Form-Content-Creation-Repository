@@ -6,6 +6,7 @@
     python pipeline/publish.py --all-approved       # upload every approved job
     python pipeline/publish.py --set-cover job-0001 # send the cover again for an uploaded job
     python pipeline/publish.py --check job-0001     # title/description rules only, any status (reviewer)
+    python pipeline/publish.py --whoami             # which YouTube channel the saved sign-in uploads to
     python pipeline/publish.py --preview job-0001   # before approval: upload private for Mitch to watch
 
 Rules (CLAUDE.md, .claude/agents/publisher.md):
@@ -14,6 +15,9 @@ Rules (CLAUDE.md, .claude/agents/publisher.md):
   private video with no publish time, so he can watch it in YouTube Studio before deciding. It never
   makes it public and does not change the job's status. On approval the same video gets its publish
   time (videos.update) instead of a second upload.
+- Channel guard: before any upload, schedule or cover, it asks YouTube which channel the saved sign-in
+  belongs to and refuses unless its handle matches templates/youtube-channel.json (--whoami shows it).
+  The channel is saved in the job record with the video; an approved preview on another channel is refused.
 - Privacy is private unless YOUTUBE_PRIVACY in .env says otherwise.
 - Title, description and hashtags come from scripts/<id>.json and must pass the rules in
   templates/publish-rules.json (YouTube's hard limits and every number in the title found in the
@@ -50,6 +54,7 @@ REPO = jobrecord.REPO
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
           "https://www.googleapis.com/auth/youtube"]
 RULES_FILE = Path("templates") / "publish-rules.json"
+CHANNEL_FILE = Path("templates") / "youtube-channel.json"
 SCHEDULE_FILE = Path("templates") / "schedule.json"
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 PROCESSING_WAIT_S = 600
@@ -97,11 +102,21 @@ def settings(root: Path) -> dict:
     return {
         "schedule": schedule,
         "rules": load_rules(root),
+        "channel_handle": expected_handle(root),
         "client_secrets": path_of("YOUTUBE_CLIENT_SECRETS_FILE", "client_secret.json"),
         "token": path_of("YOUTUBE_TOKEN_FILE", "token-youtube.json"),
         "privacy": privacy,
         "category": (os.environ.get("YOUTUBE_CATEGORY_ID") or "27").strip(),
     }
+
+
+def expected_handle(root: Path) -> str | None:
+    """The channel handle uploads must go to: YOUTUBE_CHANNEL_HANDLE, else templates/youtube-channel.json."""
+    handle = (os.environ.get("YOUTUBE_CHANNEL_HANDLE") or "").strip()
+    path = root / CHANNEL_FILE
+    if not handle and path.exists():
+        handle = str(jobrecord.read_json(path).get("handle") or "").strip()
+    return handle or None
 
 
 def load_rules(root: Path) -> dict:
@@ -375,6 +390,42 @@ def youtube_client(cfg: dict):
     return build("youtube", "v3", credentials=creds, cache_discovery=False)
 
 
+def _handle_key(handle) -> str:
+    return str(handle or "").strip().lstrip("@").lower()
+
+
+def channel_info(youtube) -> dict:
+    """The channel the saved sign-in belongs to: {"id", "title", "handle"}."""
+    from googleapiclient.errors import HttpError
+    try:
+        resp = youtube.channels().list(part="snippet", mine=True).execute()
+    except HttpError as e:
+        raise PublishError(f"could not ask YouTube which channel this sign-in is for: "
+                           f"{getattr(e.resp, 'status', None)} {_http_reason(e)}") from None
+    items = resp.get("items") or []
+    if not items:
+        raise PublishError("this YouTube sign-in has no channel: sign in again with "
+                           "`python pipeline/publish.py --auth` and pick your channel")
+    snippet = items[0].get("snippet") or {}
+    return {"id": items[0].get("id"), "title": snippet.get("title"), "handle": snippet.get("customUrl")}
+
+
+def wrong_channel_message(info: dict, want: str) -> str:
+    return (f"this sign-in is for the wrong YouTube channel: {info.get('title')} "
+            f"({info.get('handle') or 'no handle'}), but uploads must go to {want}. Nothing was uploaded. "
+            "Run `python pipeline/publish.py --auth` again, pick that channel at the Google prompt, "
+            "then replace the YOUTUBE_TOKEN_JSON secret")
+
+
+def check_channel(youtube, cfg: dict) -> dict:
+    """Refuse unless the sign-in's channel is the expected one. Returns channel_info."""
+    info = channel_info(youtube)
+    want = cfg.get("channel_handle")
+    if want and _handle_key(info.get("handle")) != _handle_key(want):
+        raise PublishError(wrong_channel_message(info, want))
+    return info
+
+
 def api_body(body: dict) -> dict:
     return {k: v for k, v in body.items() if not k.startswith("_")}
 
@@ -522,6 +573,11 @@ def publish_job(root: Path, job_id: str, youtube=None, dry_run: bool = False, sa
         jobrecord.save(root, job)
         if youtube is None:
             youtube = youtube_client(cfg)
+        channel = check_channel(youtube, cfg)
+        saved = outputs.get("youtube_channel_id")
+        if preview_id and saved and saved != channel.get("id"):
+            raise PublishError("the private preview is on a different YouTube channel than this sign-in. "
+                               "Reply `preview` on the job's issue to upload it again to the right channel")
         if preview_id:
             update_video(youtube, preview_id, body)
             video_id = preview_id
@@ -545,6 +601,7 @@ def publish_job(root: Path, job_id: str, youtube=None, dry_run: bool = False, sa
     if when:
         outputs["youtube_publish_at"] = when
     outputs["youtube_preview"] = False
+    outputs["youtube_channel_id"], outputs["youtube_channel"] = channel.get("id"), channel.get("handle")
     jobrecord.set_state(job, "publish", "done",
                         ("Scheduled the approved preview video " if preview_id else "Uploaded to YouTube as ")
                         + f"{video_id} ({body['status']['privacyStatus']}"
@@ -555,7 +612,7 @@ def publish_job(root: Path, job_id: str, youtube=None, dry_run: bool = False, sa
     return jobrecord.load(root, job_id)
 
 
-def preview_job(root: Path, job_id: str, youtube=None, say=print) -> dict:
+def preview_job(root: Path, job_id: str, youtube=None, say=print, again: bool = False) -> dict:
     """Upload a reviewed job as a private video with no publish time, for Mitch to watch.
 
     Leaves stage and status as they are (review/awaiting). Returns the record.
@@ -564,7 +621,7 @@ def preview_job(root: Path, job_id: str, youtube=None, say=print) -> dict:
     if (job.get("stage"), job.get("status")) != ("review", "awaiting"):
         raise PublishError(f"{job_id} is {job.get('stage')}/{job.get('status')}; a preview needs review/awaiting")
     outputs = job.get("outputs") or {}
-    if outputs.get("youtube_preview") and outputs.get("youtube_video_id"):
+    if outputs.get("youtube_preview") and outputs.get("youtube_video_id") and not again:
         say(f"{job_id} already has a preview: {outputs.get('youtube_url')}")
         return job
     video = root / "output" / f"{job_id}.mp4"
@@ -577,6 +634,7 @@ def preview_job(root: Path, job_id: str, youtube=None, say=print) -> dict:
     try:
         if youtube is None:
             youtube = youtube_client(cfg)
+        channel = check_channel(youtube, cfg)
         video_id = upload(youtube, video, body, say=say)
     except Exception as e:
         msg = str(e) if isinstance(e, PublishError) else f"{type(e).__name__}: {e}"
@@ -588,8 +646,10 @@ def preview_job(root: Path, job_id: str, youtube=None, say=print) -> dict:
     out = job.setdefault("outputs", {})
     out.update({"youtube_video_id": video_id, "youtube_url": f"https://www.youtube.com/shorts/{video_id}",
                 "youtube_studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
-                "youtube_privacy": "private", "youtube_preview": True})
-    jobrecord.log(job, f"Preview uploaded private as {video_id} (not public; Approve adds the publish time)")
+                "youtube_privacy": "private", "youtube_preview": True, "youtube_cover_set": False,
+                "youtube_channel_id": channel.get("id"), "youtube_channel": channel.get("handle")})
+    jobrecord.log(job, f"Preview uploaded private as {video_id} to {channel.get('handle') or channel.get('title')} "
+                       "(not public; Approve adds the publish time)")
     for w in body.get("_warnings", []):
         jobrecord.log(job, f"Title/description rule: {w}", "warning")
     jobrecord.save(root, job)
@@ -605,6 +665,8 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="show what would be uploaded; change nothing")
     ap.add_argument("--check", metavar="ID", help="check the title, hashtags and description rules; any status")
     ap.add_argument("--preview", metavar="ID", help="upload a reviewed job private (no publish time) to watch first")
+    ap.add_argument("--again", action="store_true", help="with --preview: upload a new preview even if one exists")
+    ap.add_argument("--whoami", action="store_true", help="show which YouTube channel the saved sign-in uploads to")
     ap.add_argument("--set-cover", metavar="ID", help="send the cover again for a job that is already uploaded")
     ap.add_argument("--root", default=str(REPO), help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
@@ -626,8 +688,18 @@ def main(argv=None) -> int:
                 print(f"warning: {w}")
             print("ok" if not errors else "blocked: fix the errors before upload")
             return 1 if errors else 0
+        if a.whoami:
+            cfg = settings(root)
+            info = channel_info(youtube_client(cfg))
+            print(f"signed in to: {info['title']} ({info['handle'] or 'no handle'}), channel id {info['id']}")
+            want = cfg.get("channel_handle")
+            if want and _handle_key(info["handle"]) != _handle_key(want):
+                print(f"WRONG CHANNEL: uploads must go to {want}", file=sys.stderr)
+                return 1
+            print(f"matches the expected channel {want}" if want else "no expected channel is set")
+            return 0
         if a.preview:
-            job = preview_job(root, a.preview)
+            job = preview_job(root, a.preview, again=a.again)
             print(f"{a.preview}: preview {job['outputs']['youtube_url']} (private)")
             return 0
         if a.set_cover:
@@ -635,7 +707,10 @@ def main(argv=None) -> int:
             vid = (job.get("outputs") or {}).get("youtube_video_id")
             if not vid:
                 raise PublishError(f"{a.set_cover} has no uploaded video yet")
-            print(set_cover(root, a.set_cover, youtube_client(settings(root)), vid))
+            cfg = settings(root)
+            yt = youtube_client(cfg)
+            check_channel(yt, cfg)
+            print(set_cover(root, a.set_cover, yt, vid))
             return 0
         if a.all_approved:
             ids = [j["id"] for j in jobrecord.list_jobs(root) if j.get("status") == "approved"]
