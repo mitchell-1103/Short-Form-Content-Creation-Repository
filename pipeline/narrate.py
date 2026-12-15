@@ -78,8 +78,18 @@ DEFAULT_PUNCH_GAIN_DB = 2.5
 # so Mitch sometimes couldn't hear it. A gentle presence lift around 4 kHz,
 # where the bursts of d, t, k, p and the hiss of s sit, makes them clearer
 # without changing the voice's character (a standard voiceover EQ move).
-DEFAULT_PRESENCE_DB = 3.0      # dB lift, 0 = off
+DEFAULT_PRESENCE_DB = 0.0      # dB lift on everything; off since voice_tone() lifts consonants only
 PRESENCE_HZ, PRESENCE_Q = 4000.0, 0.8
+# Buzz (Mitch, 2026-12-15: "less buzzy, that's the robotic effect, mimic a man's
+# voice"). The voice model's vowels carry crisp harmonics all the way up to
+# 12 kHz, where a real voice is soft and breathy: in vowels, the energy above
+# 4 kHz measured -32.5 dB below 80-1000 Hz for am_fenrir, -47.8 dB for the
+# deep am_onyx voice. voice_tone() turns down only the vowels' top end (the
+# s, sh, t and d sounds keep theirs, and get a small lift for clarity), and
+# adds a little low-end warmth, like a man's chest voice.
+DEFAULT_DEBUZZ_DB = -16.0      # vowel top end, ramped in from 3.5 to 6 kHz; 0 = off
+DEFAULT_CONSONANT_DB = 2.0     # 2.5-6 kHz lift on consonant frames only
+DEFAULT_WARMTH_DB = 2.0        # low shelf at 180 Hz
 DEFAULT_SCENE_PAUSE = 0.18   # seconds of silence between scenes
 DEFAULT_HOOK_PAUSE = 0.30    # a beat after the hook lands
 MIN_SECONDS, MAX_SECONDS = 25.0, 45.0
@@ -732,6 +742,9 @@ class Settings:
     punch_semitones: float = DEFAULT_PUNCH_SEMITONES
     punch_gain_db: float = DEFAULT_PUNCH_GAIN_DB
     presence_db: float = DEFAULT_PRESENCE_DB
+    debuzz_db: float = DEFAULT_DEBUZZ_DB
+    consonant_db: float = DEFAULT_CONSONANT_DB
+    warmth_db: float = DEFAULT_WARMTH_DB
     lang: str = "en-us"
     extras: dict = field(default_factory=dict)
 
@@ -790,6 +803,55 @@ def presence(x, db: float, sr: int = SAMPLE_RATE, hz: float = PRESENCE_HZ, q: fl
     return sosfiltfilt(sos, x).astype(np.float32)
 
 
+def _shelf(kind: str, hz: float, db: float, sr: int, q: float = 0.7):
+    """RBJ shelf biquad as one sos row (half gain: it runs forward and back)."""
+    import numpy as np
+    A = 10 ** (db / 80)
+    w = 2 * np.pi * hz / sr
+    c, al = np.cos(w), np.sin(w) / (2 * q)
+    r = 2 * np.sqrt(A) * al
+    if kind == "low":
+        b = [A * ((A + 1) - (A - 1) * c + r), 2 * A * ((A - 1) - (A + 1) * c), A * ((A + 1) - (A - 1) * c - r)]
+        a = [(A + 1) + (A - 1) * c + r, -2 * ((A - 1) + (A + 1) * c), (A + 1) + (A - 1) * c - r]
+    else:
+        b = [A * ((A + 1) + (A - 1) * c + r), -2 * A * ((A - 1) + (A + 1) * c), A * ((A + 1) + (A - 1) * c - r)]
+        a = [(A + 1) - (A - 1) * c + r, 2 * ((A - 1) - (A + 1) * c), (A + 1) - (A - 1) * c - r]
+    return np.array([[b[0] / a[0], b[1] / a[0], b[2] / a[0], 1.0, a[1] / a[0], a[2] / a[0]]])
+
+
+def voice_tone(x, settings: "Settings", sr: int = SAMPLE_RATE):
+    """Less buzz, clearer consonants, a little warmth (see DEFAULT_DEBUZZ_DB).
+
+    Per 43 ms frame (STFT), how vowel-like the sound is comes from its energy
+    below 1 kHz against above 3.5 kHz. Vowel frames get their top end turned
+    down; consonant frames (s, sh, t, d bursts) get a small 2.5-6 kHz lift."""
+    import numpy as np
+    from scipy.signal import stft, istft, sosfiltfilt
+    from scipy.ndimage import uniform_filter1d
+    x = np.asarray(x, dtype=np.float64)
+    n = len(x)
+    debuzz, cons, warmth = settings.debuzz_db, settings.consonant_db, settings.warmth_db
+    if n < 2048 or (debuzz == 0 and cons == 0 and warmth == 0):
+        return x.astype(np.float32)
+    nper = 1024
+    f, _, Z = stft(x, sr, nperseg=nper, noverlap=nper * 3 // 4)
+    P = np.abs(Z) ** 2
+    low = P[(f >= 80) & (f < 1000)].sum(0)
+    high = P[f >= 3500].sum(0)
+    ratio = 10 * np.log10((low + 1e-12) / (high + 1e-12))
+    vowel = uniform_filter1d(np.clip((ratio - 6) / 12, 0, 1), 3)        # 1: clear vowel
+    loud = P.sum(0) > P.sum(0).max() * 1e-4
+    consonant = uniform_filter1d(np.clip((6 - ratio) / 12, 0, 1) * loud, 3)  # 1: clear s/sh/burst
+    top = np.clip((f - 3500) / 2500, 0, 1)[:, None]
+    band = (np.clip((f - 2000) / 500, 0, 1) * np.clip((7000 - f) / 1000, 0, 1))[:, None]
+    gain_db = debuzz * top * vowel[None, :] + cons * band * consonant[None, :]
+    _, y = istft(Z * 10 ** (gain_db / 20), sr, nperseg=nper, noverlap=nper * 3 // 4)
+    y = y[:n] if len(y) >= n else np.pad(y, (0, n - len(y)))
+    if warmth:
+        y = sosfiltfilt(_shelf("low", 180.0, warmth, sr), y)
+    return y.astype(np.float32)
+
+
 def build_track(clips: list, settings: Settings, sr: int = SAMPLE_RATE):
     """Join scene clips with pauses; return the track and each scene's [start, end]."""
     import numpy as np
@@ -799,7 +861,8 @@ def build_track(clips: list, settings: Settings, sr: int = SAMPLE_RATE):
             gap = settings.hook_pause if i == 1 else settings.scene_pause
             parts.append(np.zeros(int(round(gap * sr)), dtype=np.float32))
             t += gap
-        clip = fade(presence(np.asarray(clip, dtype=np.float32).copy(), settings.presence_db, sr), sr)
+        clip = np.asarray(clip, dtype=np.float32).copy()
+        clip = fade(voice_tone(presence(clip, settings.presence_db, sr), settings, sr), sr)
         start = t  # the hook starts at 0.0 s: no lead-in silence
         t += len(clip) / sr
         spans.append((round(start, 3), round(t, 3)))
@@ -1012,6 +1075,8 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
                     "range": settings.excited_range, "gain_db": settings.excited_gain_db,
                     "punch_semitones": settings.punch_semitones, "punch_gain_db": settings.punch_gain_db},
         "presence_db": settings.presence_db,
+        "tone": {"debuzz_db": settings.debuzz_db, "consonant_db": settings.consonant_db,
+                 "warmth_db": settings.warmth_db},
         "word_timing": method,
         "scenes": scenes,
         "files": {"wav": str(wav), "mp3": str(out_dir / "narration.mp3") if mp3_ok else None},
@@ -1057,6 +1122,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--punch-gain-db", type=float, default=DEFAULT_PUNCH_GAIN_DB)
     p.add_argument("--presence-db", type=float, default=DEFAULT_PRESENCE_DB,
                    help="lift around 4 kHz for clearer consonants (0 = off)")
+    p.add_argument("--debuzz-db", type=float, default=DEFAULT_DEBUZZ_DB,
+                   help="turn down vowels' top end by this many dB (0 = off)")
+    p.add_argument("--consonant-db", type=float, default=DEFAULT_CONSONANT_DB)
+    p.add_argument("--warmth-db", type=float, default=DEFAULT_WARMTH_DB)
     p.add_argument("--download-models", action="store_true",
                    help="fetch the Kokoro model files into models/kokoro/ if missing")
     a = p.parse_args(argv)
@@ -1080,7 +1149,8 @@ def main(argv: list[str] | None = None) -> int:
                         excited_speed=a.excited_speed, excited_lift=a.excited_lift,
                         excited_range=a.excited_range, excited_gain_db=a.excited_gain_db,
                         punch_semitones=a.punch_semitones, punch_gain_db=a.punch_gain_db,
-                        presence_db=a.presence_db)
+                        presence_db=a.presence_db, debuzz_db=a.debuzz_db,
+                        consonant_db=a.consonant_db, warmth_db=a.warmth_db)
     result = narrate(script_path, out_dir, settings, a.download_models)
     print(f"{result['files']['wav']}: {result['duration']:.1f} s, voice {result['voice']}, "
           f"word timing {result['word_timing']}")
