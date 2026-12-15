@@ -1,0 +1,146 @@
+"""issuebot.py with a fake GitHub (no network)."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import issuebot  # noqa: E402
+import jobrecord  # noqa: E402
+
+DATE = "2026-12-15"
+
+
+class FakeGH:
+    def __init__(self):
+        self.issues, self.comments, self.closed = [], [], []
+
+    def create_issue(self, title, body, labels):
+        self.issues.append((title, body, labels))
+        return {"number": 7}
+
+    def comment(self, number, body):
+        self.comments.append((number, body))
+
+    def close(self, number):
+        self.closed.append(number)
+
+
+def setup(root, stage="research", status="awaiting"):
+    (root / "jobs").mkdir()
+    jobrecord.write_json(root / "jobs/job-0005.json", {
+        "id": "job-0005", "topic": f"Research {DATE}", "stage": stage, "status": status,
+        "inputs": {"research_date": DATE}, "outputs": {"github_issue": 7}, "logs": [], "checks": []})
+    cands = {"candidates": [
+        {"rank": 1, "company": "Take-Two", "ticker": "TTWO", "move_percent": -9.4, "price": 210.15,
+         "total_score": 88, "cause": "c", "cause_confirmed": False, "rejected": False},
+        {"rank": 2, "company": "Chipotle", "ticker": "CMG", "move_percent": -5.8, "price": 37.69,
+         "total_score": 80, "cause": "c", "cause_confirmed": True, "rejected": False},
+        {"rank": 3, "company": "X", "ticker": "X", "rejected": True, "rejected_reason": "no data"}]}
+    jobrecord.write_json(root / "data/research" / DATE / "candidates.json", cands)
+
+
+def event(body, login="mitchell-1103", assoc="OWNER", labels=("shorts-job",)):
+    return {"comment": {"body": body, "user": {"login": login}, "author_association": assoc},
+            "issue": {"number": 7, "labels": [{"name": l} for l in labels],
+                      "body": "<!-- shorts-job: job-0005 -->\nPick today's story"}}
+
+
+def test_parse_command():
+    assert issuebot.parse_command("Pick 3") == ("pick", 3)
+    assert issuebot.parse_command("pick #10 please") == ("pick", 10)
+    assert issuebot.parse_command("APPROVE\nlooks great") == ("approve", None)
+    assert issuebot.parse_command("reject") == ("reject", None)
+    assert issuebot.parse_command("I approve") is None
+    assert issuebot.parse_command("") is None
+
+
+def test_pick_by_owner_builds(tmp_path):
+    setup(tmp_path)
+    res = issuebot.handle_comment(tmp_path, event("pick 2"), FakeGH(), "mitchell-1103")
+    assert res["action"] == "build"
+    job = jobrecord.load(tmp_path, "job-0005")
+    assert (job["stage"], job["status"]) == ("script", "queued")
+    assert "GitHub issue #7" in job["logs"][-2]["message"]
+    assert json.loads((tmp_path / "data/job-0005/topic.json").read_text())["ticker"] == "CMG"
+    assert json.loads((tmp_path / "data/automation-streaks.json").read_text())["pick"]["in_a_row"] == 0
+
+
+@pytest.mark.parametrize("login,assoc", [("someone-else", "NONE"), ("mitchell-1103", "COLLABORATOR"),
+                                         ("someone-else", "OWNER")])
+def test_other_people_are_ignored(tmp_path, login, assoc):
+    setup(tmp_path)
+    res = issuebot.handle_comment(tmp_path, event("pick 1", login, assoc), FakeGH(), "mitchell-1103")
+    assert res == {"action": "none", "job": "job-0005", "reply": None}
+    assert jobrecord.load(tmp_path, "job-0005")["status"] == "awaiting"
+
+
+def test_issue_without_label_is_ignored(tmp_path):
+    setup(tmp_path)
+    assert issuebot.handle_comment(tmp_path, event("approve", labels=()), FakeGH(), "mitchell-1103")["action"] == "none"
+
+
+def test_approve_and_reject_only_after_review(tmp_path):
+    setup(tmp_path)
+    res = issuebot.handle_comment(tmp_path, event("approve"), FakeGH(), "mitchell-1103")
+    assert res["action"] == "none" and res["reply"].startswith("Can't")
+    job = jobrecord.load(tmp_path, "job-0005")
+    jobrecord.set_state(job, "review", "awaiting")
+    jobrecord.save(tmp_path, job)
+    res = issuebot.handle_comment(tmp_path, event("approve"), FakeGH(), "mitchell-1103")
+    assert res["action"] == "publish" and jobrecord.load(tmp_path, "job-0005")["status"] == "approved"
+
+
+def test_reject_closes(tmp_path):
+    setup(tmp_path, stage="review", status="awaiting")
+    res = issuebot.handle_comment(tmp_path, event("reject"), FakeGH(), "mitchell-1103")
+    assert res["close"] and jobrecord.load(tmp_path, "job-0005")["status"] == "rejected"
+
+
+def test_research_issue_lists_candidates(tmp_path):
+    setup(tmp_path)
+    job = jobrecord.load(tmp_path, "job-0005")
+    job["outputs"] = {}
+    jobrecord.save(tmp_path, job)
+    gh = FakeGH()
+    assert issuebot.open_research_issue(tmp_path, "auto", gh) == 7
+    title, body, labels = gh.issues[0]
+    assert labels == ["shorts-job"] and "<!-- shorts-job: job-0005 -->" in body
+    assert "Recommended: #1 Take-Two (TTWO)" in body and "#2 Chipotle (CMG) -5.8%" in body
+    assert "Rejected by the researcher" in body and "no data" in body
+    assert jobrecord.load(tmp_path, "job-0005")["outputs"]["github_issue"] == 7
+
+
+def test_sample_candidates_never_get_an_issue(tmp_path):
+    setup(tmp_path)
+    p = tmp_path / "data/research" / DATE / "candidates.json"
+    d = json.loads(p.read_text())
+    d["sample"] = True
+    p.write_text(json.dumps(d))
+    with pytest.raises(issuebot.BotError):
+        issuebot.open_research_issue(tmp_path, "job-0005", FakeGH())
+
+
+def test_retry_only_after_a_failed_build(tmp_path):
+    setup(tmp_path, stage="edit", status="failed")
+    res = issuebot.handle_comment(tmp_path, event("retry"), FakeGH(), "mitchell-1103")
+    assert res["action"] == "build"
+    assert (jobrecord.load(tmp_path, "job-0005")["stage"], jobrecord.load(tmp_path, "job-0005")["status"]) == ("script", "queued")
+    res = issuebot.handle_comment(tmp_path, event("retry"), FakeGH(), "mitchell-1103")
+    assert res["action"] == "none" and res["reply"].startswith("Can't")
+
+
+def test_preview_comment_text(tmp_path):
+    setup(tmp_path, stage="review", status="awaiting")
+    (tmp_path / "scripts").mkdir()
+    jobrecord.write_json(tmp_path / "scripts/job-0005.json", {
+        "title": "GTA 6 won. Why did Take-Two fall 9.4%?", "description": "GTA 6 maker Take-Two fell 9.4%.",
+        "hashtags": ["#GTA6", "#TTWO", "#stocks"]})
+    job = jobrecord.load(tmp_path, "job-0005")
+    job["outputs"].update({"youtube_preview": True, "youtube_url": "https://www.youtube.com/shorts/x",
+                           "youtube_studio_url": "https://studio.youtube.com/video/x/edit"})
+    job["checks"] = [{"name": "hook", "result": "pass"}]
+    text = issuebot.preview_body(tmp_path, job)
+    assert "https://www.youtube.com/shorts/x" in text and "Reply `approve` or `reject`." in text
+    assert "pass: hook" in text and "This is information, not financial advice." in text

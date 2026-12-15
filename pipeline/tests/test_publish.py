@@ -307,3 +307,46 @@ def test_cover_failure_is_only_a_warning(tmp_path):
     job = publish.publish_job(tmp_path, "job-0001", youtube=yt, say=lambda m: None)
     assert job["status"] == "done" and job["outputs"]["youtube_cover_set"] is False
     assert job["logs"][-1]["level"] == "warning" and "verified" in job["logs"][-1]["message"]
+
+
+# ---- private preview before approval, then schedule the same video ----
+
+class FakeYouTubeFull(FakeYouTubeWithCover):
+    def __init__(self, outcomes, states):
+        super().__init__(outcomes, states)
+        self.updates = []
+
+    def update(self, part, body):
+        self.updates.append(body)
+        return Exec({})
+
+
+def test_preview_uploads_private_without_publish_time_and_keeps_status(tmp_path):
+    setup_job(tmp_path, status="awaiting")
+    real_cfg(tmp_path)
+    yt = FakeYouTubeFull([{"id": "pv1"}], ["succeeded"])
+    job = publish.preview_job(tmp_path, "job-0001", youtube=yt, say=lambda m: None)
+    assert (job["stage"], job["status"]) == ("review", "awaiting")
+    assert yt.bodies[0]["status"] == {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
+    assert job["outputs"]["youtube_preview"] is True and job["outputs"]["youtube_video_id"] == "pv1"
+
+
+def test_preview_refused_unless_reviewed(tmp_path):
+    setup_job(tmp_path, status="approved")
+    with pytest.raises(publish.PublishError, match="review/awaiting"):
+        publish.preview_job(tmp_path, "job-0001", youtube=FakeYouTubeFull([], []))
+
+
+def test_approved_preview_is_scheduled_not_uploaded_again(tmp_path):
+    setup_job(tmp_path, status="awaiting")
+    real_cfg(tmp_path)
+    yt = FakeYouTubeFull([{"id": "pv2"}], ["succeeded"])
+    publish.preview_job(tmp_path, "job-0001", youtube=yt, say=lambda m: None)
+    r = rec(tmp_path)
+    r["status"] = "approved"
+    (tmp_path / "jobs/job-0001.json").write_text(json.dumps(r))
+    (tmp_path / "output/job-0001.mp4").unlink()          # not needed any more: the video is on YouTube
+    job = publish.publish_job(tmp_path, "job-0001", youtube=yt, say=lambda m: None)
+    assert len(yt.bodies) == 1 and yt.updates[0]["id"] == "pv2"
+    assert yt.updates[0]["status"]["publishAt"] == job["outputs"]["youtube_publish_at"]
+    assert (job["stage"], job["status"]) == ("publish", "done") and job["outputs"]["youtube_preview"] is False

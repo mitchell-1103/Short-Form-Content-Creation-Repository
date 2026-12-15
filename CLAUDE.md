@@ -47,12 +47,12 @@ status (queued, running, done, failed, awaiting, approved, rejected), inputs, ou
 Update the record at every stage. If a stage fails, set status to failed and put the error in logs.
 
 Status flow:
-1. The researcher creates the job record (jobs/<id>.json) when research starts, so the record exists before the user picks. The research stage moves through queued, then running, then ends in "awaiting" (the user's pick) instead of "done", or failed. Picking a candidate, in the dashboard or by telling Claude Code, writes data/<id>/topic.json, sets the research stage to done and queues the script stage.
+1. The researcher creates the job record (jobs/<id>.json) when research starts, so the record exists before the user picks. The research stage moves through queued, then running, then ends in "awaiting" (the user's pick) instead of "done", or failed. Picking a candidate, in the dashboard, by telling Claude Code, or by Mitch's "pick N" reply on the job's GitHub issue, writes data/<id>/topic.json, sets the research stage to done and queues the script stage.
 2. The script, assets, and edit stages each move through queued, then running, then done or failed.
 3. The review stage ends in "awaiting" (set by the reviewer) instead of "done".
-4. The user sets "approved" or "rejected" in the dashboard.
+4. The user sets "approved" or "rejected" in the dashboard, or with an "approve" or "reject" reply on the job's GitHub issue.
 5. The publisher acts only on "approved" jobs. When the upload finishes, it sets stage to publish and status to done. If the upload fails, it sets status to failed and logs the error.
-6. To retry a failed upload, the user clicks Approve again in the dashboard.
+6. To retry a failed upload, the user clicks Approve again in the dashboard, or replies "approve" again on the issue.
 
 ## File layout (per job id, for example job-0001)
 - jobs/<id>.json: the job record
@@ -66,7 +66,8 @@ jobs/sample-job.json is only an example of the record format.
 
 ## Manual approval
 Nothing is published unless the job status is "approved".
-Only the dashboard's Approve button may set "approved". No agent, script, or automation may set it.
+Only the dashboard's Approve button, or Mitch's own "approve" reply on the job's GitHub issue (Mitch, 2026-12-15), may set "approved". The daily run (.github/workflows/daily-shorts.yml, pipeline/issuebot.py) acts on a reply only when it comes from his GitHub login with owner rights. No agent, script, or automation may set "approved" on its own.
+Before approval, the daily run may upload a reviewed video as private, with no publish time, only so Mitch can watch it (Mitch, 2026-12-15). It stays private unless he approves it.
 Uploads default to private. When scheduling is on (templates/schedule.json), an approved video is uploaded private with a publish time at the next free daily slot, and YouTube makes it public then.
 
 ## Folder names

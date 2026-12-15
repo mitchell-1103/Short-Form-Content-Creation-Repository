@@ -6,9 +6,14 @@
     python pipeline/publish.py --all-approved       # upload every approved job
     python pipeline/publish.py --set-cover job-0001 # send the cover again for an uploaded job
     python pipeline/publish.py --check job-0001     # title/description rules only, any status (reviewer)
+    python pipeline/publish.py --preview job-0001   # before approval: upload private for Mitch to watch
 
 Rules (CLAUDE.md, .claude/agents/publisher.md):
 - Acts only on jobs whose status is "approved". It never sets "approved" itself.
+- One exception, Mitch's choice (2026-12-15): --preview uploads a reviewed job (review/awaiting) as a
+  private video with no publish time, so he can watch it in YouTube Studio before deciding. It never
+  makes it public and does not change the job's status. On approval the same video gets its publish
+  time (videos.update) instead of a second upload.
 - Privacy is private unless YOUTUBE_PRIVACY in .env says otherwise.
 - Title, description and hashtags come from scripts/<id>.json and must pass the rules in
   templates/publish-rules.json (YouTube's hard limits and every number in the title found in the
@@ -40,9 +45,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import jobrecord  # noqa: E402
 
 REPO = jobrecord.REPO
-# upload: videos.insert and thumbnails.set. readonly: videos.list, to wait for processing before the cover.
+# upload: videos.insert. youtube (manage): videos.update to schedule an approved preview,
+# videos.list to wait for processing, thumbnails.set for the cover.
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
-          "https://www.googleapis.com/auth/youtube.readonly"]
+          "https://www.googleapis.com/auth/youtube"]
 RULES_FILE = Path("templates") / "publish-rules.json"
 SCHEDULE_FILE = Path("templates") / "schedule.json"
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -369,13 +375,31 @@ def youtube_client(cfg: dict):
     return build("youtube", "v3", credentials=creds, cache_discovery=False)
 
 
+def api_body(body: dict) -> dict:
+    return {k: v for k, v in body.items() if not k.startswith("_")}
+
+
+def update_video(youtube, video_id: str, body: dict) -> None:
+    """Give an already uploaded (preview) video its final title, description and publish time."""
+    from googleapiclient.errors import HttpError
+    req = dict(api_body(body), id=video_id)
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            youtube.videos().update(part="snippet,status", body=req).execute()
+            return
+        except HttpError as e:
+            code = getattr(e.resp, "status", None)
+            if code not in RETRY_STATUS or attempt >= MAX_RETRIES:
+                raise PublishError(f"YouTube API error {code}: {_http_reason(e)}") from None
+        time.sleep(min(60, 2 ** (attempt + 1)) + random.random())
+
+
 def upload(youtube, video: Path, body: dict, say=print) -> str:
     """Resumable upload with retries on server errors. Returns the video id."""
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
     media = MediaFileUpload(str(video), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
-    body = {k: v for k, v in body.items() if not k.startswith("_")}
-    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+    request = youtube.videos().insert(part="snippet,status", body=api_body(body), media_body=media)
     response, retries = None, 0
     while response is None:
         try:
@@ -478,24 +502,31 @@ def publish_job(root: Path, job_id: str, youtube=None, dry_run: bool = False, sa
     if job.get("status") != "approved":
         raise PublishError(f"{job_id} is {job.get('stage')}/{job.get('status')}, not approved: skipped")
 
+    outputs = job.get("outputs") or {}
+    preview_id = outputs.get("youtube_video_id") if outputs.get("youtube_preview") else None
     try:
         cfg = settings(root)
         video = root / "output" / f"{job_id}.mp4"
-        if not video.exists() or video.stat().st_size == 0:
+        if not preview_id and (not video.exists() or video.stat().st_size == 0):
             raise PublishError(f"missing or empty output/{job_id}.mp4")
         demo = bool((job.get("inputs") or {}).get("demo"))
         body = build_metadata(root, job_id, cfg, demo=demo)
         if dry_run:
             return {"dry_run": True, "video": str(video), "body": body}
         when = body["status"].get("publishAt")
-        jobrecord.log(job, "Publisher: upload started (" + (f"private, goes public at {when}" if when
-                                                             else body["status"]["privacyStatus"]) + ")")
+        what = f"scheduling preview video {preview_id}" if preview_id else "upload started"
+        jobrecord.log(job, f"Publisher: {what} (" + (f"private, goes public at {when}" if when
+                                                     else body["status"]["privacyStatus"]) + ")")
         for w in body.get("_warnings", []):
             jobrecord.log(job, f"Title/description rule: {w}", "warning")
         jobrecord.save(root, job)
         if youtube is None:
             youtube = youtube_client(cfg)
-        video_id = upload(youtube, video, body, say=say)
+        if preview_id:
+            update_video(youtube, preview_id, body)
+            video_id = preview_id
+        else:
+            video_id = upload(youtube, video, body, say=say)
     except Exception as e:
         if dry_run:
             raise
@@ -513,9 +544,54 @@ def publish_job(root: Path, job_id: str, youtube=None, dry_run: bool = False, sa
     when = body["status"].get("publishAt")
     if when:
         outputs["youtube_publish_at"] = when
+    outputs["youtube_preview"] = False
     jobrecord.set_state(job, "publish", "done",
-                        f"Uploaded to YouTube as {video_id} ({body['status']['privacyStatus']}"
+                        ("Scheduled the approved preview video " if preview_id else "Uploaded to YouTube as ")
+                        + f"{video_id} ({body['status']['privacyStatus']}"
                         + (f", scheduled to go public at {when}" if when else "") + ")")
+    jobrecord.save(root, job)
+    if not (preview_id and outputs.get("youtube_cover_set")):
+        cover_step(root, job_id, youtube, video_id, say=say)
+    return jobrecord.load(root, job_id)
+
+
+def preview_job(root: Path, job_id: str, youtube=None, say=print) -> dict:
+    """Upload a reviewed job as a private video with no publish time, for Mitch to watch.
+
+    Leaves stage and status as they are (review/awaiting). Returns the record.
+    """
+    job = jobrecord.load(root, job_id)
+    if (job.get("stage"), job.get("status")) != ("review", "awaiting"):
+        raise PublishError(f"{job_id} is {job.get('stage')}/{job.get('status')}; a preview needs review/awaiting")
+    outputs = job.get("outputs") or {}
+    if outputs.get("youtube_preview") and outputs.get("youtube_video_id"):
+        say(f"{job_id} already has a preview: {outputs.get('youtube_url')}")
+        return job
+    video = root / "output" / f"{job_id}.mp4"
+    if not video.exists() or video.stat().st_size == 0:
+        raise PublishError(f"missing or empty output/{job_id}.mp4")
+    cfg = settings(root)
+    cfg["schedule"] = {"enabled": False}
+    cfg["privacy"] = "private"
+    body = build_metadata(root, job_id, cfg, demo=bool((job.get("inputs") or {}).get("demo")))
+    try:
+        if youtube is None:
+            youtube = youtube_client(cfg)
+        video_id = upload(youtube, video, body, say=say)
+    except Exception as e:
+        msg = str(e) if isinstance(e, PublishError) else f"{type(e).__name__}: {e}"
+        job = jobrecord.load(root, job_id)
+        jobrecord.log(job, f"Preview upload failed: {msg}", "error")
+        jobrecord.save(root, job)
+        raise PublishError(msg) from None
+    job = jobrecord.load(root, job_id)
+    out = job.setdefault("outputs", {})
+    out.update({"youtube_video_id": video_id, "youtube_url": f"https://www.youtube.com/shorts/{video_id}",
+                "youtube_studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
+                "youtube_privacy": "private", "youtube_preview": True})
+    jobrecord.log(job, f"Preview uploaded private as {video_id} (not public; Approve adds the publish time)")
+    for w in body.get("_warnings", []):
+        jobrecord.log(job, f"Title/description rule: {w}", "warning")
     jobrecord.save(root, job)
     cover_step(root, job_id, youtube, video_id, say=say)
     return jobrecord.load(root, job_id)
@@ -528,6 +604,7 @@ def main(argv=None) -> int:
     ap.add_argument("--auth", action="store_true", help="sign in to YouTube in the browser and save a token")
     ap.add_argument("--dry-run", action="store_true", help="show what would be uploaded; change nothing")
     ap.add_argument("--check", metavar="ID", help="check the title, hashtags and description rules; any status")
+    ap.add_argument("--preview", metavar="ID", help="upload a reviewed job private (no publish time) to watch first")
     ap.add_argument("--set-cover", metavar="ID", help="send the cover again for a job that is already uploaded")
     ap.add_argument("--root", default=str(REPO), help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
@@ -549,6 +626,10 @@ def main(argv=None) -> int:
                 print(f"warning: {w}")
             print("ok" if not errors else "blocked: fix the errors before upload")
             return 1 if errors else 0
+        if a.preview:
+            job = preview_job(root, a.preview)
+            print(f"{a.preview}: preview {job['outputs']['youtube_url']} (private)")
+            return 0
         if a.set_cover:
             job = jobrecord.load(root, a.set_cover)
             vid = (job.get("outputs") or {}).get("youtube_video_id")

@@ -1,0 +1,45 @@
+# Daily run in GitHub Actions (hands-off, free)
+
+`.github/workflows/daily-shorts.yml` runs the whole pipeline in the cloud. Your PC can be off. You do two
+things a day from the GitHub app on your phone: pick the story and approve the video.
+
+| When | What happens | You |
+|---|---|---|
+| 7:00 AM New York (12:00 UTC, 8:00 AM in summer) | The researcher finds and scores 10 candidates and opens an issue "job-0007 · Pick today's story" | Reply `pick 3` |
+| After your pick | Script, assets, narration (locked voice), edit, cover and review run. The video is uploaded to YouTube as **private** with no publish time, and the issue gets the link, title, description and reviewer checks | Watch it in YouTube Studio, reply `approve` or `reject` |
+| After `approve` | The same video gets its publish time: the next free slot in `templates/schedule.json` (4:00 PM New York). The issue says when and closes | Nothing |
+
+- Only replies from your GitHub account with owner rights count (the repo variable `APPROVER_LOGIN`, default the repo owner). Anyone else's comments are ignored.
+- `reject`: nothing is published; the private preview stays private (delete it in YouTube Studio if you like).
+- A failed build: the issue says what failed; reply `retry`. A failed upload: reply `approve` again.
+- Run research now instead of waiting: Actions tab > Daily Shorts > Run workflow.
+- Job records, topics and scripts are kept on the `pipeline-state` branch (never merge it). The MP4 is kept 14 days as a run artifact. Your PC's dashboard can show the same jobs: `git fetch origin pipeline-state` and copy them in, or just use the issues.
+- Approval-confidence rule: `pipeline/issuebot.py` counts how often you take the recommended pick and approve in a row (`data/automation-streaks.json`). `templates/automation.json` has auto-pick and auto-approve switches, both off; nothing reads them as on until you decide.
+
+## Setup (once, about 30 minutes)
+
+Never paste a secret into a chat. The workflow prints only whether each secret is set.
+
+1. **YouTube API**: follow "YouTube upload setup" in [dashboard/README.md](../dashboard/README.md) on your PC, including setting the app to **In production** (a Testing app's sign-in ends after 7 days, which would stop the daily run). You end up with `client_secret.json` and `token-youtube.json`.
+2. **Verify the channel** with a phone number at <https://www.youtube.com/verify>, so custom covers work.
+3. **Request the YouTube API audit** (free): <https://support.google.com/youtube/contact/yt_api_form>. Until Google approves it, every API upload stays private, so scheduled videos don't go public on their own; switch them to public in YouTube Studio meanwhile.
+4. **Claude token**: on your PC, with Claude Code installed and signed in to your Claude plan, run `claude setup-token`. The runs then use your plan, not a paid API key, and count against its usage limits.
+5. **GitHub secrets**: the repo > Settings > Secrets and variables > Actions > New repository secret:
+
+| Secret | Value |
+|---|---|
+| `CLAUDE_CODE_OAUTH_TOKEN` | the token from step 4 |
+| `YOUTUBE_CLIENT_SECRET_JSON` | the whole content of `client_secret.json` |
+| `YOUTUBE_TOKEN_JSON` | the whole content of `token-youtube.json` |
+| `FINNHUB_KEY`, `UNSPLASH_ACCESS_KEY`, `PIXABAY_KEY`, `WIKIMEDIA_USER_AGENT` | from your `.env` |
+| `PEXELS_KEY` (optional) | from your `.env` |
+
+6. **Notifications**: in the GitHub app, watch the repo (at least Issues) so the pick and review messages reach your phone.
+7. Test it once: Actions > Daily Shorts > Run workflow.
+
+## Cost
+
+Free on a private repo while it stays inside GitHub Free's 2,000 Actions minutes a month (2-CPU Linux runners).
+Estimate per video: 3 to 5 minutes of setup, 15 to 25 minutes of Claude agent work, 2 to 4 minutes of narration
+and render, up to 10 minutes waiting for YouTube to process before the cover. About 600 to 900 minutes a month;
+check Settings > Billing after the first week. The YouTube API's free quota allows about 6 uploads a day; we use one.

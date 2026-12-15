@@ -16,4 +16,4 @@ You check output/<id>.mp4 (with scripts/<id>.json and data/<id>/topic.json) by e
     an error is a fail, a warning is a warn.
 11. Cover: assets/<id>/cover.jpg exists (`python pipeline/cover.py --job <id>` makes it) and shows the hook clearly.
 When the checklist is saved, set stage to review and status to "awaiting" for the user's decision.
-Never set status to "approved" or "rejected": only the user does that in the dashboard (see CLAUDE.md).
+Never set status to "approved" or "rejected": only the user does that, in the dashboard or with a reply on the job's GitHub issue (see CLAUDE.md).
