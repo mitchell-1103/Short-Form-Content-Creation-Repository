@@ -14,6 +14,7 @@ the editor uses a text headline card instead.
 
 from __future__ import annotations
 
+import math
 import argparse
 import datetime as dt
 import json
@@ -323,7 +324,8 @@ def overlay_layout(shot_w: int, shot_h: int, brand: dict) -> dict:
     The panel is only as tall as the headline block plus the credit line."""
     W, H = brand["frame"]["width"], brand["frame"]["height"]
     sz = brand["safe_zone"]
-    left, right = W * sz["left_percent"] / 100, W * (1 - sz["right_percent"] / 100)
+    # whole pixels inside the safe zone (950.4 -> 950), so the panel's last column is inside too
+    left, right = math.ceil(W * sz["left_percent"] / 100), math.floor(W * (1 - sz["right_percent"] / 100))
     top = H * sz["top_percent"] / 100
     caption_top = H / 3
     credit_h = CREDIT_SIZE + CREDIT_GAP + 6
