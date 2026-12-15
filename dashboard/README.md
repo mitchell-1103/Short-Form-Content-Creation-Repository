@@ -80,7 +80,7 @@ Red needs **direct** evidence (the source itself). Indirect and estimate checks 
 
 | Tile | How it is verified | Confidence |
 |---|---|---|
-| Cron run (7 AM ET) | GitHub run list: a `schedule` run started after 12:00 UTC (60 min grace) | direct |
+| 7 AM auto-run | GitHub run list: a `schedule` run started after 12:00 UTC (60 min grace) | direct |
 | Pick issue | GitHub issue list: a `shorts-job` issue opened today; red only if the cron run passed but opened none | direct |
 | Last workflow run | GitHub run list: result, who started it, the failed step name | direct |
 | Status job | Age of the snapshot against the clock | direct |
@@ -92,3 +92,5 @@ Red needs **direct** evidence (the source itself). Indirect and estimate checks 
 | jobN review checks | The reviewer's checks saved in the job record (includes the Whisper caption check if the reviewer ran it) | indirect |
 
 Not checkable: YouTube API quota (no API exposes it; a quota error shows on the sign-in tile), and whether the tool install in the build passed (the failed step name shows on Last workflow run).
+
+Tile colours: green OK, red broken (direct evidence only, always with a Fix and how long the page takes to update), orange needs a look, yellow can't reach the source (with an action), pink guess (probably fine, cannot be verified). A skipped 7 AM auto-run that you covered by hand is orange "SKIPPED", not red.
