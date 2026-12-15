@@ -1171,17 +1171,20 @@ class Editor:
         # and numbers all end above the captions.
         chart_brand = copy.deepcopy(self.brand)
         sz = chart_brand["safe_zone"]
-        if f.boxes:  # header in hook_text, chart and its labels in main_visual
-            ht, mv = f.boxes["hook_text"], f.boxes["main_visual"]
+        if f.boxes:  # header in hook_text, chart and its labels in main_visual,
+            # its price/news source line in source_line (chart scenes draw no
+            # other source there), compact header so the line keeps its height
+            ht, mv, sl = f.boxes["hook_text"], f.boxes["main_visual"], f.boxes["source_line"]
             sz["top_percent"] = 100 * ht[1] / f.H
-            sz["bottom_percent"] = 100 * (f.H - mv[3]) / f.H
+            sz["bottom_percent"] = 100 * (f.H - max(mv[3], sl[3])) / f.H
             sz["left_percent"] = 100 * mv[0] / f.W
             sz["right_percent"] = 100 * (f.W - mv[2]) / f.W
         else:
             clear_from = f.band[0] - L["band_gap_px"]
             sz["bottom_percent"] = 100 * (f.H - clear_from) / f.H
         try:
-            self.chart = pc.ChartRenderer(series, chart_brand, demo=self.demo, story=story, event=event)
+            self.chart = pc.ChartRenderer(series, chart_brand, demo=self.demo, story=story, event=event,
+                                            compact=bool(f.boxes))
         except ValueError as e:
             raise EditError(f"the layout leaves no room for the chart under its header ({e})") from e
         self.chart_series = series

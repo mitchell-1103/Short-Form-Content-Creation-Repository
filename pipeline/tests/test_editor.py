@@ -279,3 +279,35 @@ def test_format_boxes_that_squash_the_chart_fail(tmp_path):
     with pytest.raises(ed.EditError, match="chart"):
         e.plan()
         e.check()
+
+
+# --- every format in the library renders --------------------------------------
+
+def _library_formats():
+    data = json.loads(ed.FORMATS_PATH.read_text())
+    return [f["id"] for f in data["formats"]]
+
+
+NEWS_CHART = {"chart": {"ticker": "TTWO", "kind": "news", "event_date": "2026-12-11",
+                        "headline": "Take-Two expects up to $3.5 billion in net bookings for the quarter",
+                        "headline_source": "Yahoo Finance"}}
+
+
+@pytest.mark.parametrize("news", [False, True], ids=["price-chart", "news-chart-with-headline"])
+@pytest.mark.parametrize("fid", _library_formats())
+def test_every_library_format_passes_the_editor_checks(tmp_path, fid, news):
+    """Each format in templates/formats.json, with its real layout boxes, gets
+    through the editor's layout checks, including a news chart whose headline
+    takes two lines (the case that squashed F03's chart to 181 px)."""
+    jid = make_job(tmp_path, topic_extra=NEWS_CHART if news else None)
+    e = editor_for(tmp_path, jid, format_id=fid)
+    assert e.format_entry is not None, f"{fid} not found in formats.json"
+    e.plan()
+    e.check()  # raises on any overlap, safe-zone break or a chart under chart_min_px
+    boxes = e.frame.boxes
+    cb = e.chart.chart_box
+    assert cb[3] - cb[1] >= e.layout["chart_min_px"]
+    assert ed.inside(cb, boxes["main_visual"])
+    assert cb[3] < boxes["captions"][1]
+    if news:
+        assert e.chart.period_inline
