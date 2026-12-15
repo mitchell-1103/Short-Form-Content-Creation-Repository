@@ -39,16 +39,26 @@ It refuses an approved job. Read its [warn] lines and fix the script or assets w
 - Music (optional): must already be logged in sources.json with its license. Loudness-normalized, looped, ducked
   under the voice. Final mix at about -14 LUFS.
 - `--demo`: made-up chart prices and SAMPLE DATA on every frame.
+- Edit style: the format's "edit_style" (or `--edit-style`, or "edit_style" in the script/topic.json) names an
+  entry in templates/edit-styles.json (E01 punchy news, E02 hype fast, E03 clean explainer). It sets: word-pop
+  captions (uppercase, the spoken word bigger and in the highlight color, signed numbers in up/down color, dark
+  outline), hard cuts with a short light flash, Ken Burns drift and punch-in zoom steps on photos and clips,
+  generated sound effects (hit at 0.0 s, whoosh on every cut, hit when a number lands), and a loop ending (the last
+  0.3 s dissolve into the first frame's background). Only the background layer ever moves; text never does.
+- Real pictures: a photo or clip in sources.json for a scene is used by its "role": "main" fills a stock-clip
+  beat, "backdrop" sits dimmed and blurred behind a card, "chart_intro" plays under a second before a chart
+  (it must show no prices or numbers). Entries without a license are skipped with a warning.
 
 ## Checks (the render fails, with no video, on a layout problem)
 - Every element inside the safe zone; nothing but captions in the caption band; no two elements overlapping at any
   size they reach while animating; overlays clear of the band and of card text; the chart above the band.
 - Length 25-45 s.
 - Warnings saved in the job record: hook (first sentence said within 3 s, card words match the spoken hook,
-  number said), numbers on screen not found in topic.json or the chart prices, a gap over 3 s with no visual change.
+  number said), numbers on screen not found in topic.json or the chart prices, a gap over 3 s with no visual change,
+  and the edit style's own targets (longest still stretch, how many scenes show a real photo or clip).
 
 Rules:
 - Motion on frame 1. Voice starts at 0.0s. No fade-in or black frames.
 - A visual change at least every 3 seconds. Slow zoom on any static image.
-- Transitions 0.15-0.25 seconds, the same style throughout.
+- Transitions: the edit style's, the same throughout (hard cut + short flash in E01-E03).
 - Never pick music yourself: use the file the music step logged.
