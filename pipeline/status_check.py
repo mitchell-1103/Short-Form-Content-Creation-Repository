@@ -50,9 +50,19 @@ def iso(t: dt.datetime) -> str:
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def check(cid, group, label, state, detail, source, now, url=None, fix=None) -> dict:
-    """label = short name shown on the page; detail = one plain sentence; fix = what to do (only when not ok)."""
-    return {"id": cid, "group": group, "label": label, "state": state, "detail": detail,
+CONFIDENCE = ("direct", "indirect", "estimate")
+
+
+def check(cid, group, label, state, detail, source, now, url=None, fix=None, confidence="direct") -> dict:
+    """label = short name shown on the page; detail = one plain sentence; fix = what to do (only when not ok).
+
+    confidence: direct = asked the source of truth itself; indirect = a record or an unofficial endpoint;
+    estimate = a guess from timing. RULE: a light is red (fail) only on direct evidence; anything less is
+    capped at amber (warn) so a weak check can never raise a false alarm."""
+    assert confidence in CONFIDENCE
+    if state == "fail" and confidence != "direct":
+        state, detail = "warn", detail + " (not proven: " + confidence + " check)"
+    return {"id": cid, "group": group, "label": label, "state": state, "detail": detail, "confidence": confidence,
             "source": source, "checked_at": iso(now), **({"url": url} if url else {}),
             **({"fix": fix} if fix and state != "ok" else {})}
 
@@ -94,6 +104,44 @@ def judge_timer(runs: list, now: dt.datetime) -> tuple[str, str]:
     return "fail", f"Today's cron run {r['conclusion']}, started {r['started']}"
 
 
+def failed_step(repo, token, run, fetch) -> str | None:
+    """Name of the first failed step of a run ("job > step"), straight from GitHub; None if it can't tell."""
+    try:
+        for j in fetch(repo, f"/actions/runs/{run['id']}/jobs", token).get("jobs", []):
+            for st in j.get("steps", []):
+                if st.get("conclusion") == "failure":
+                    return f"{j.get('name')} > {st.get('name')}"
+    except Exception:
+        pass
+    return None
+
+
+def issue_check(repo, token, now, runs, fetch) -> dict:
+    """Did research open today's 'pick a story' issue (label shorts-job)? Asked of GitHub's issue list."""
+    due = now.replace(hour=CRON_UTC_HOUR, minute=0, second=0, microsecond=0)
+    url = f"https://github.com/{repo}/issues?q=label%3Ashorts-job"
+    try:
+        issues = fetch(repo, "/issues?labels=shorts-job&state=all&per_page=5", token)
+        if not isinstance(issues, list):
+            raise ValueError("unexpected answer")
+    except Exception as e:
+        return check("issue", "Daily run", "Pick issue", "unknown", f"Could not reach GitHub ({type(e).__name__})",
+                     "GitHub API", now, url)
+    today = [i for i in issues if (parse(i.get("created_at")) or due) >= due - dt.timedelta(minutes=5)] if now >= due else []
+    if today:
+        return check("issue", "Daily run", "Pick issue", "ok", f"Issue #{today[0]['number']} opened {today[0]['created_at']}",
+                     "GitHub API", now, today[0].get("html_url"))
+    if now < due + dt.timedelta(minutes=CRON_GRACE_MIN):
+        return check("issue", "Daily run", "Pick issue", "ok", "Not due yet", "GitHub API", now, url)
+    auto_ok = any(r.get("trigger") == "schedule" and r.get("conclusion") == "success"
+                  and (parse(r["started"]) or due) >= due - dt.timedelta(minutes=5) for r in runs)
+    if auto_ok:
+        return check("issue", "Daily run", "Pick issue", "fail", "Cron run passed but opened no pick issue today",
+                     "GitHub API", now, url, fix="Open the cron run's log, step 'Open the pick issue'")
+    return check("issue", "Daily run", "Pick issue", "warn", "No pick issue today (no passing cron run either)",
+                 "GitHub API", now, url, fix="Run the Daily Shorts workflow by hand")
+
+
 def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_get) -> tuple[list, list]:
     out, runs = [], []
     try:
@@ -107,11 +155,14 @@ def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_g
     st, detail = judge_timer(runs, now)
     out.append(check("timer", "Daily run", "Cron run (7 AM ET)", st, detail, "GitHub API", now, url,
                      fix="Actions > Daily Shorts > Run workflow (starts research now)"))
+    out.append(issue_check(repo, token, now, runs, fetch))
     if runs:
         r = runs[0]
         st = ("warn" if r["status"] != "completed" else "ok" if r["conclusion"] == "success" else "fail")
+        step = failed_step(repo, token, r, fetch) if st == "fail" else None
         out.append(check("lastrun", "Daily run", "Last workflow run", st,
-                         f"{r['who']}: {r['conclusion'] or r['status']}, started {r['started']}",
+                         f"{r['who']}: {r['conclusion'] or r['status']}, started {r['started']}"
+                         + (f". Failed step: {step}" if step else ""),
                          "GitHub API", now, r["url"], fix="Open the run and read the red step"))
     else:
         out.append(check("lastrun", "Daily run", "Last workflow run", "unknown", "No runs yet", "GitHub API", now, url))
@@ -215,8 +266,8 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
                          "YouTube API", now, fix="Run tools/sign-in-youtube.bat, update YOUTUBE_TOKEN_JSON"))
         channel_id = chan["id"]
     except Exception as e:
-        return [check("token", G, "YouTube sign-in", "fail",
-                      f"YouTube refused the saved token ({type(e).__name__})",
+        why = "API quota used up" if "quotaExceeded" in str(e) else f"YouTube refused the saved token ({type(e).__name__})"
+        return [check("token", G, "YouTube sign-in", "fail", why,
                       "YouTube API", now, fix="Run tools/sign-in-youtube.bat, update YOUTUBE_TOKEN_JSON")]
     with_video = [j for j in jobs if (j.get("outputs") or {}).get("youtube_video_id")]
     ids = [j["outputs"]["youtube_video_id"] for j in with_video]
@@ -237,7 +288,8 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
                    "visibility": "Open Studio > Visibility: check publishAt, or YouTube may keep it private until the API audit passes"}[key]
             src = "YouTube public page + API" if key == "publicpage" else "YouTube API"
             c = check(f"{j['id']}:{key}", G, f"{j['id']} {label}", st, detail, src, now,
-                      j["outputs"].get("youtube_url"), fix=fix)
+                      j["outputs"].get("youtube_url"), fix=fix,
+                      confidence="indirect" if key == "publicpage" else "direct")
             if key == "publicpage":  # the page re-asks live and compares against what the API said
                 c["api_public"] = item.get("status", {}).get("privacyStatus") in ("public", "unlisted")
             out.append(c)
@@ -270,6 +322,45 @@ def needs_you(job: dict, repo: str) -> str | None:
     return None
 
 
+STUCK_MIN = 90
+
+
+def job_checks(jobs: list, now: dt.datetime) -> list:
+    """Two lights for the newest job, read from its job record (what the pipeline itself wrote: indirect)."""
+    if not jobs:
+        return []
+    j = jobs[0]
+    o, stage, status = j.get("outputs") or {}, j.get("stage"), j.get("status")
+    since = parse((j.get("timestamps") or {}).get(f"{stage}_{status}"))
+    mins = (now - since).total_seconds() / 60 if since else None
+    if status == "failed":
+        errs = [l.get("message") for l in j.get("logs", []) if isinstance(l, dict) and l.get("level") == "error"]
+        st, d = "fail", f"{stage} failed" + (f": {errs[-1][:70]}" if errs else "")
+    elif status in ("running", "queued") and mins is not None and mins > STUCK_MIN:
+        st, d = "fail", f"{stage} {status} for {mins:.0f} min (stuck?)"
+    elif status == "awaiting":
+        st, d = "ok", f"{stage} done, waiting for you"
+    else:
+        st, d = "ok", f"{stage}: {status}"
+    if status == "approved" and stage == "publish" and not o.get("youtube_publish_at"):
+        st, d = "warn", "Approved but no publishAt saved"
+    if stage == "review" and status == "awaiting" and not o.get("youtube_video_id"):
+        st, d = "warn", "Ready, but no private preview was uploaded"
+    if stage == "publish" and status == "done" and o.get("youtube_cover_set") is False:
+        st, d = "warn", d + "; cover not set"
+    out = [check("jobstage", "Job", f"{j['id']} stage", st, d, "job record", now, confidence="indirect",
+                 fix="Open the issue / Actions run for this job")]
+    fails = [c.get("check") for c in j.get("checks", []) if isinstance(c, dict)
+             and (c.get("result") == "fail" or c.get("ok") is False)]
+    total = len([c for c in j.get("checks", []) if isinstance(c, dict)])
+    if total:
+        out.append(check("review", "Job", f"{j['id']} review checks", "fail" if fails else "ok",
+                         (f"{len(fails)} of {total} failed: " + ", ".join(str(f) for f in fails[:2])) if fails
+                         else f"All {total} reviewer checks passed", "job record", now, confidence="indirect",
+                         fix="Read the reviewer notes in the job record"))
+    return out
+
+
 def job_rows(jobs: list, repo: str) -> list:
     rows = []
     for j in jobs:
@@ -293,7 +384,7 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
     jobs = load_jobs(root)
     gh, runs = github_checks(repo, token, now, fetch)
     yc = youtube_checks(jobs, now, yt, want_handle, oembed)
-    checks = gh + yc
+    checks = gh + yc + job_checks(jobs, now)
     return {"generated_at": iso(now), "repo": repo, "overall": overall(checks), "checks": checks,
             "runs": runs[:8], "jobs": job_rows(jobs, repo),
             "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."}

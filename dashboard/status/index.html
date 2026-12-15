@@ -2,27 +2,41 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shorts status lights</title>
 <style>
-:root{--bg:#0f1115;--card:#181b22;--tx:#e8eaf0;--mut:#8b93a7;--ok:#2ecc71;--warn:#f5b301;--fail:#ff4d4f;--unk:#6b7280}
-*{box-sizing:border-box}html,body{margin:0}body{font:14px/1.3 system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:10px 14px;max-width:820px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:baseline}h1{font-size:16px;margin:2px 0 6px}
-.banner{border-radius:10px;padding:9px 12px;background:var(--card);border:2px solid var(--unk)}
-.banner b{font-size:16px;display:block}.banner span{color:var(--mut);font-size:12.5px;display:block}.banner .fix{color:var(--tx);font-size:13px;margin-top:2px}
-.banner.ok{border-color:var(--ok)}.banner.warn,.banner.unknown{border-color:var(--warn)}.banner.fail,.banner.stale{border-color:var(--fail)}
-.row{display:flex;gap:9px;background:var(--card);border-radius:8px;padding:6px 10px;margin:4px 0;align-items:center}
-.dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--unk)}
-.ok .dot{background:var(--ok);box-shadow:0 0 6px var(--ok)}.warn .dot{background:var(--warn)}.fail .dot{background:var(--fail);box-shadow:0 0 6px var(--fail)}
-.stale .dot{background:repeating-linear-gradient(45deg,var(--unk),var(--unk) 3px,#333 3px,#333 6px);box-shadow:none}
-.t{flex:1;min-width:0}.t b{font-weight:600}.t span{display:block;color:var(--mut);font-size:12.5px}
-.tag{flex:none;font-size:10.5px;border-radius:5px;padding:1px 6px;font-weight:700;white-space:nowrap}
+:root{--bg:#0b0d12;--card:#151922;--card2:#1b2030;--tx:#eef0f6;--mut:#8b93a7;--ok:#2ecc71;--warn:#f5b301;--fail:#ff4d4f;--unk:#7b8394}
+*{box-sizing:border-box}html,body{margin:0}body{font:14px/1.3 system-ui,-apple-system,sans-serif;background:radial-gradient(1200px 500px at 50% -200px,#1a2140,var(--bg));color:var(--tx);padding:12px 16px;max-width:1120px;margin:auto;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}h1{font-size:17px;margin:0;letter-spacing:.02em}
+.chip{font-size:11.5px;color:var(--mut);background:var(--card);border-radius:20px;padding:3px 10px}
+.banner{border-radius:14px;padding:10px 14px;background:var(--card);border:1px solid #2a3042;border-left:6px solid var(--unk);margin-bottom:10px}
+.banner b{font-size:17px;display:block}.banner span{color:var(--mut);font-size:12.5px;display:block}.banner .fix{color:var(--tx);font-size:13px;margin-top:2px}
+.banner.ok{border-left-color:var(--ok)}.banner.warn,.banner.unknown{border-left-color:var(--warn)}.banner.fail,.banner.stale{border-left-color:var(--fail)}
+.need{display:flex;gap:10px;align-items:center;background:#2a2410;border:1px solid var(--warn);border-radius:12px;padding:7px 12px;margin-bottom:10px}
+.need .t{flex:1}.need span{color:var(--mut);font-size:12.5px;margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+.tile{position:relative;background:var(--card);border:1px solid #262c3d;border-radius:14px;padding:10px 12px 8px;min-height:112px;display:flex;flex-direction:column;overflow:hidden}
+.tile::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--unk)}
+.tile.ok::before{background:var(--ok)}.tile.warn::before{background:var(--warn)}.tile.fail::before{background:var(--fail)}
+.tile.fail{background:#241519;border-color:#5a2128}.tile.warn{background:#231f12;border-color:#4d4216}
+.tile.stale{opacity:.55;background:repeating-linear-gradient(45deg,var(--card),var(--card) 8px,#12151d 8px,#12151d 16px)}
+.name{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.word{font-size:22px;font-weight:800;margin:2px 0 3px;display:flex;align-items:center;gap:7px}
+.word i{width:12px;height:12px;border-radius:50%;background:var(--unk);display:inline-block}
+.ok .word{color:var(--ok)}.ok .word i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.warn .word{color:var(--warn)}.warn .word i{background:var(--warn)}.fail .word{color:var(--fail)}.fail .word i{background:var(--fail);box-shadow:0 0 8px var(--fail)}
+.unknown .word,.stale .word{color:var(--unk)}
+.det{color:#c3c8d6;font-size:12.5px;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.foot{display:flex;gap:5px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:10px;border-radius:5px;padding:1px 6px;font-weight:700;white-space:nowrap}
 .live{background:#12391f;color:var(--ok)}.snap{background:#2a2f3a;color:#aab}.old{background:#4a1d1f;color:var(--fail)}
-a{color:#6cb6ff}.btn{background:#2f6feb;color:#fff;padding:3px 9px;border-radius:6px;text-decoration:none;font-weight:600;font-size:12.5px;white-space:nowrap}
-.need{border:1px solid var(--warn)}.legend{color:var(--mut);font-size:11.5px;margin-top:6px}
+.direct{background:#142a44;color:#6cb6ff}.indirect{background:#3a2f12;color:#e6b84d}.estimate{background:#3a1f33;color:#e08ad0}
+a{color:#6cb6ff;font-size:12px}.btn{background:#2f6feb;color:#fff;padding:4px 10px;border-radius:8px;text-decoration:none;font-weight:600;font-size:12.5px;white-space:nowrap}
+.legend{color:var(--mut);font-size:11.5px;margin-top:10px;line-height:1.5}
 </style></head><body>
-<div class="top"><h1>Shorts status lights</h1><span id="clock" class="legend"></span></div>
+<div class="top"><h1>Shorts status</h1><span id="clock" class="chip"></span></div>
 <div id="banner" class="banner"><b>Loading…</b></div>
 <div id="needs"></div>
-<div id="checks"></div>
-<div class="legend"><b>LIVE</b> = your browser asked just now. <b>SNAPSHOT</b> = server asked at that time (every ~10 min). <b>STALE</b> = snapshot over 45 min old, lights grey. Grey = could not check. Approve/pick = reply on the GitHub issue.</div>
+<div id="checks" class="grid"></div>
+<div class="legend"><span class="tag direct">DIRECT</span> asked the source itself (red allowed) &nbsp;<span class="tag indirect">INDIRECT</span> a record or unofficial page (never red, max amber) &nbsp;<span class="tag estimate">ESTIMATE</span> a guess from timing (never red)<br>
+<span class="tag live">LIVE</span> your browser asked just now &nbsp;<span class="tag snap">SNAPSHOT</span> server asked at that time (about every 10 min) &nbsp;<span class="tag old">STALE</span> over 45 min old: not trusted. Grey = could not check. Pick/approve = reply on the GitHub issue.</div>
 <script>
 const REPO = "mitchell-1103/Short-Form-Content-Creation-Repository";
 const STALE_MIN = 45, CRON_HOUR = 12, GRACE_MIN = 60;
@@ -37,10 +51,13 @@ const local = s => String(s || "").replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\
 const WHO = {schedule: "Cron run", issue_comment: "Your issue reply", workflow_dispatch: "Run by hand"};
 const RANK = {ok: 0, unknown: 1, warn: 2, fail: 3};
 
-function row(state, title, detail, tag, cls, url, extraHtml) {
-  return `<div class="row ${state}"><div class="dot"></div><div class="t"><b>${esc(title)}</b><span>${esc(detail)}</span></div>
-    ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">open</a>` : ""}${extraHtml || ""}<span class="tag ${cls}">${tag}</span></div>`;
+const WORD = {ok: "OK", warn: "CHECK", fail: "FAIL", unknown: "CAN'T CHECK", stale: "STALE"};
+function tile(c) {
+  return `<div class="tile ${c.state}"><div class="name">${esc(c.label)}</div>
+    <div class="word"><i></i>${c.word || WORD[c.state]}</div><div class="det">${esc(c.detail)}</div>
+    <div class="foot"><span class="tag ${c.conf}">${c.conf.toUpperCase()}</span><span class="tag ${c.cls}">${c.tag}</span>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">open</a>` : ""}</div></div>`;
 }
+const TIMER_WORD = {ok: "ON TIME", warn: "RUNNING", fail: "MISSED"};
 
 async function liveRuns() {
   const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/runs?per_page=15`, {cache: "no-store"});
@@ -86,32 +103,40 @@ async function refresh() {
     if (!id) continue;
     try { liveVid[j.id] = await livePublic(id); liveOk.push(j.id + " public page"); } catch (e) { liveFail.push(j.id + " public page"); }
   }
+  const ageMin = (Date.now() - new Date(snap.generated_at)) / 60000;
   const cells = snap.checks.map(c => {
-    let state = c.state, detail = local(c.detail), tag = "SNAPSHOT " + hhmm(c.checked_at), cls = "snap";
+    let state = c.state, detail = local(c.detail), tag = "SNAPSHOT " + hhmm(c.checked_at), cls = "snap", conf = c.confidence || "direct";
     if (stale) { state = "stale"; tag = "STALE " + ago(c.checked_at); cls = "old"; }
     else if (runs && c.id === "timer") { [state, detail] = timerFromRuns(runs); tag = "LIVE " + hhmm(Date.now()); cls = "live"; }
     else if (runs && c.id === "lastrun" && runs[0]) {
       const r = runs[0];
       state = r.status !== "completed" ? "warn" : r.conclusion === "success" ? "ok" : "fail";
-      detail = `${WHO[r.event] || r.event}: ${r.conclusion || r.status}, started ${local(r.run_started_at)}`; tag = "LIVE " + hhmm(Date.now()); cls = "live";
+      if (state === "fail" && c.state === "fail") detail = local(c.detail); else detail = `${WHO[r.event] || r.event}: ${r.conclusion || r.status}, started ${local(r.run_started_at)}`;
+      tag = "LIVE " + hhmm(Date.now()); cls = "live";
     } else if (c.id.endsWith(":publicpage") && "api_public" in c && c.state !== "unknown") {
       const jid = c.id.split(":")[0];
       if (jid in liveVid) {
         const live = liveVid[jid];
         if (live === c.api_public) { state = "ok"; detail = `Public page agrees: video is ${live ? "public" : "private"}`; }
-        else if (c.api_public) { state = "warn"; detail = "API says public, oEmbed page did not confirm (not a proven problem)"; }
-        else { state = "fail"; detail = "API says private but the public page serves the video"; }
+        else { state = "warn"; detail = c.api_public ? "API says public, oEmbed page did not confirm" : "API says private, oEmbed page serves it"; }
         tag = "LIVE " + hhmm(Date.now()); cls = "live";
       }
     }
-    return {state, label: c.label, detail, tag, cls, url: c.url, fix: c.fix, raw: state};
+    if (state === "fail" && conf !== "direct") state = "warn";   // red needs direct evidence
+    const word = c.id === "timer" ? TIMER_WORD[state] : null;
+    return {state, label: c.label, detail, tag, cls, conf, url: c.url, fix: c.fix, raw: state, word};
   });
-  $("checks").innerHTML = cells.map(c => row(c.state, c.label, c.detail, c.tag, c.cls, c.url)).join("");
+  // the status job itself: asked of the clock
+  const sj = {state: stale ? "fail" : ageMin > 15 ? "warn" : "ok", label: "Status job", conf: "direct", cls: "live", tag: "LIVE",
+    detail: `Last snapshot ${ago(snap.generated_at)} (should be every ~10 min)`, fix: "Actions > Status lights > Run workflow", raw: "", word: stale ? "STALE" : ageMin > 15 ? "LATE" : "FRESH"};
+  sj.raw = sj.state;
+  cells.splice(Math.min(3, cells.length), 0, sj);
+  $("checks").innerHTML = cells.map(c => tile(stale && c !== sj ? {...c, state: "stale"} : c)).join("") || "<div class='tile'>No checks in the snapshot</div>";
   const bad = cells.filter(c => c.raw !== "ok" && c.raw !== "stale");
   const worst = stale ? "stale" : cells.reduce((w, c) => RANK[c.raw] > RANK[w] ? c.raw : w, "ok");
   let head, sub = "", fix = "";
   if (stale) { head = "STALE: snapshot is " + ago(snap.generated_at); sub = "Lights are not trusted. The 10-minute status job is not running: Actions > Status lights > Run workflow."; }
-  else if (!bad.length) head = `All ${cells.length} lights green`;
+  else if (!bad.length) head = `All ${cells.length} checks green`;
   else {
     const first = bad.sort((a, b) => RANK[b.raw] - RANK[a.raw]);
     head = `${first.filter(c => c.raw === "fail").length ? "RED" : "CHECK"}: ` + first.slice(0, 3).map(c => c.label + (c.raw === "unknown" ? " (can't check)" : "")).join("; ") + (first.length > 3 ? ` +${first.length - 3} more` : "");
@@ -123,7 +148,7 @@ async function refresh() {
   $("clock").textContent = `snapshot ${ago(snap.generated_at)} · live: ${liveOk.length ? liveOk.length + " ok" : "none"}${liveFail.length ? ", " + liveFail.length + " unreachable" : ""}`;
   $("clock").title = `Live OK: ${liveOk.join(", ") || "-"}. Could not reach: ${liveFail.join(", ") || "-"}.`;
   const needs = snap.jobs.filter(j => j.needs_you);
-  $("needs").innerHTML = needs.map(j => `<div class="row need warn"><div class="dot"></div><div class="t"><b>${esc(j.id)} needs you</b><span>${esc(j.needs_you)}</span></div>
+  $("needs").innerHTML = needs.map(j => `<div class="need"><div class="t"><b>${esc(j.id)} needs you</b><span>${esc(j.needs_you)}</span></div>
     ${j.youtube_url ? `<a href="${esc(j.youtube_url)}" target="_blank" rel="noopener">preview</a>` : ""}
     ${j.issue_url ? `<a class="btn" href="${esc(j.issue_url)}" target="_blank" rel="noopener">Reply on issue</a>` : ""}</div>`).join("");
 }

@@ -73,3 +73,22 @@ One-time setup: repo **Settings > Pages > Source: GitHub Actions**, then run the
 Lights (each says when it asked and whom): daily timer fired, latest run result and who started it (timer / your reply / by hand), YouTube sign-in and channel guard, per video: on the channel (within 10 min of upload), right visibility (private until its publish time, public after), and YouTube's public page agreeing with the API. A check that could not ask is grey, never green.
 
 Live vs stale: the page tags every light LIVE (your browser asked just now: GitHub runs, YouTube's public page) or SNAPSHOT (server job, with its time). A snapshot older than 45 minutes turns every light grey with a STALE banner.
+
+### Every check, how it is verified, how sure it is
+
+Red needs **direct** evidence (the source itself). Indirect and estimate checks are capped at amber, so a weak check cannot raise a false alarm.
+
+| Tile | How it is verified | Confidence |
+|---|---|---|
+| Cron run (7 AM ET) | GitHub run list: a `schedule` run started after 12:00 UTC (60 min grace) | direct |
+| Pick issue | GitHub issue list: a `shorts-job` issue opened today; red only if the cron run passed but opened none | direct |
+| Last workflow run | GitHub run list: result, who started it, the failed step name | direct |
+| Status job | Age of the snapshot against the clock | direct |
+| YouTube sign-in | YouTube `channels.list(mine)`: token refreshes, handle is the guarded channel, quota errors named | direct |
+| jobN on channel | YouTube `videos.list`: video exists, on the right channel, upload processed, 10 min window | direct |
+| jobN privacy vs publishAt | YouTube `videos.list` status against the saved publishAt (private before, public after + 15 min grace) | direct |
+| jobN public page | YouTube oEmbed (unofficial endpoint) agrees with the API | indirect |
+| jobN stage | The job record on pipeline-state (failed, stuck over 90 min, no preview, no publishAt, cover not set) | indirect |
+| jobN review checks | The reviewer's checks saved in the job record (includes the Whisper caption check if the reviewer ran it) | indirect |
+
+Not checkable: YouTube API quota (no API exposes it; a quota error shows on the sign-in tile), and whether the tool install in the build passed (the failed step name shows on Last workflow run).
