@@ -581,8 +581,13 @@ class DateLabel:
 class ChartRenderer:
     def __init__(self, series: PriceSeries, brand: dict, demo: bool = False,
                  story: Story | None = None, event: Event | None = None,
-                 mark: Mark | None = None):
+                 mark: Mark | None = None, compact: bool = False):
         self.s = series
+        # compact: for the editor's format layouts, where the chart shares the
+        # frame with a title box and a caption band. The period sits on the
+        # change line and the source lines join into one, so the line itself
+        # keeps its height when a news headline takes two lines.
+        self.compact = compact
         self.demo = demo
         self.story = story or Story()
         self.event = event
@@ -678,13 +683,38 @@ class ChartRenderer:
         # last day without an event), and the period shown matches it.
         period_end = s.dates[self.event.index] if self.event else s.dates[-1]
         period = f"{s.dates[0]:%b %-d, %Y} – {period_end:%b %-d, %Y}"
-        period_text = self._text(left, below(self.change_text, 14), period, 30, self.body_font,
-                                 500, self.fg, va="top", alpha=0.8)
+        period_text = None
+        if self.compact:
+            # Right of the widest change the animation can show, so they never touch.
+            rend = self._renderer()
+            widest = 0.0
+            for c in s.closes:
+                self.change_text.set_text(fmt_pct((c - s.closes[0]) / s.closes[0] * 100))
+                widest = max(widest, self.change_text.get_window_extent(rend).width)
+            self.change_text.set_text(fmt_pct(self.change_pct))
+            cb = self.change_text.get_window_extent(rend)
+            x = left + widest + 32
+            short = period
+            if s.dates[0].year == period_end.year:
+                short = f"{s.dates[0]:%b %-d} – {period_end:%b %-d, %Y}"
+            trial = self._text(x, self.H - cb.y0 - 8, short, 30, self.body_font, 500, self.fg,
+                               va="bottom", alpha=0.8)
+            self._fit_width(trial, right - x, min_size=22)
+            if trial.get_window_extent(rend).x1 <= right:
+                period_text = trial
+                self.period_inline = True
+            else:
+                trial.remove()
+        if period_text is None:
+            period_text = self._text(left, below(self.change_text, 14), period, 30, self.body_font,
+                                     500, self.fg, va="top", alpha=0.8)
+            self.period_inline = False
+        under = self.change_text if self.period_inline else period_text
 
         # Price readout that follows the animation: the exact close of the last
         # fully drawn day, with that day's date on the same baseline.
         self.price_text = self._text(
-            left, below(period_text, 18), fmt_price(s.closes[0]), 54, self.body_font, 700,
+            left, below(under, 18), fmt_price(s.closes[0]), 54, self.body_font, 700,
             self.hl, va="top",
         )
         # Switch the readout to baseline alignment without moving it, so the
@@ -743,7 +773,7 @@ class ChartRenderer:
 
         # Chart area, to the right of the label column.
         chart_top = y + 20
-        source_lines = 2 if self.story.headline else 1
+        source_lines = 2 if self.story.headline and not self.compact else 1
         self.date_y = sb.bottom - 105 - 46 * (source_lines - 1)
         chart_bottom = self.date_y - 22
         chart_left = left + label_w + 18
@@ -808,7 +838,11 @@ class ChartRenderer:
             day_kind += f"; {s.dates[-1]:%b %-d} is intraday"
         lines = [f"Prices: {s.source} · {day_kind}"]
         if self.story.headline:
-            lines.append(f"News: {self.story.headline_source}")
+            news = f"News: {self.story.headline_source}"
+            if self.compact:
+                lines[0] += f" · {news}"
+            else:
+                lines.append(news)
         yb = sb.bottom - pad
         for ln in reversed(lines):
             t = self._text(left, yb, ln, 24, self.body_font, 500, self.fg, va="bottom", alpha=0.75)

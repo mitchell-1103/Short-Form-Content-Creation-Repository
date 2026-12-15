@@ -78,7 +78,7 @@
           "captions",
           "source_line"
         ],
-        "note": "Chart, its price labels and date labels all stay inside main_visual. Big number or title in hook_text."
+        "note": "Chart header (ticker, change, period, price, event callout) starts in hook_text; the line, its price labels and date labels stay inside main_visual; the chart's own price and news source line goes in source_line (chart scenes put nothing else there). The editor draws the chart in compact form here (period on the change line, one source line) so a two-line news headline still leaves the line at least 320 px tall."
       },
       "card": {
         "uses": [
