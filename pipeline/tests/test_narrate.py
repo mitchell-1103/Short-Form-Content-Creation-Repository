@@ -393,3 +393,24 @@ def test_excite_keeps_length_lifts_pitch_and_widens_range():
     assert np.median(semis(fy)) > np.median(semis(fx)) + 0.5     # lifted
     assert np.ptp(semis(fy)) > np.ptp(semis(fx)) * 1.2           # livelier: wider pitch movement
     assert np.max(np.abs(y)) <= 0.99
+
+
+def test_voice_tone_turns_down_vowel_buzz_but_keeps_consonants():
+    sr = nr.SAMPLE_RATE
+    t = np.arange(sr) / sr
+    vowel = (0.5 * np.sin(2 * np.pi * 300 * t) + 0.02 * np.sin(2 * np.pi * 5600 * t)).astype(np.float32)
+    rng = np.random.default_rng(0)
+    from scipy.signal import butter, sosfilt
+    hiss = sosfilt(butter(4, 4000, "high", fs=sr, output="sos"), rng.normal(0, 0.2, sr)).astype(np.float32)
+    s = nr.Settings(warmth_db=0)
+    def level(x, lo, hi):
+        spec = np.abs(np.fft.rfft(x[4000:-4000]))
+        f = np.fft.rfftfreq(len(x) - 8000, 1 / sr)
+        return 20 * np.log10(spec[(f >= lo) & (f < hi)].sum())
+    v = nr.voice_tone(vowel, s)
+    assert level(v, 5500, 5700) - level(vowel, 5500, 5700) < -12      # the vowel's top harmonic: much quieter
+    assert abs(level(v, 250, 350) - level(vowel, 250, 350)) < 0.5      # its body untouched
+    h = nr.voice_tone(hiss, s)
+    assert level(h, 4000, 6000) - level(hiss, 4000, 6000) > 0.5        # an s keeps its hiss (a small lift)
+    off = nr.voice_tone(vowel, nr.Settings(debuzz_db=0, consonant_db=0, warmth_db=0))
+    assert np.allclose(off, vowel, atol=1e-6)
