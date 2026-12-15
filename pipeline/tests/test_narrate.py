@@ -157,7 +157,7 @@ def test_pause_marks_kinds_and_last_mark_skipped():
 
 
 def test_add_pauses_inserts_comma_and_dash_pauses_and_moves_timings():
-    s = nr.Settings(clause_pause=0.14, beat_pause=0.38, sentence_pause=0.24)
+    s = nr.Settings(clause_pause=0.14, beat_pause=0.38, sentence_pause=0.24, humanize=0)
     # "a, b— c": the model ran straight through both marks (no silence at all)
     audio, tl = speech_and_timings([("a", .2, 1), (",", .02, 1), (" ", .03, 1), ("b", .2, 1),
                                     ("—", .02, 1), (" ", .03, 1), ("c", .2, 1)])
@@ -173,7 +173,7 @@ def test_add_pauses_inserts_comma_and_dash_pauses_and_moves_timings():
 
 
 def test_add_pauses_tops_up_existing_gap_and_never_shortens():
-    s = nr.Settings(clause_pause=0.14, sentence_pause=0.24, beat_pause=0.38)
+    s = nr.Settings(clause_pause=0.14, sentence_pause=0.24, beat_pause=0.38, humanize=0)
     audio, tl = speech_and_timings([("a", .2, 1), (".", .02, 1), (" ", .10, 0), ("b", .2, 1),
                                     (",", .02, 1), (" ", .30, 0), ("c", .2, 1)])
     out, moved = nr.add_pauses(audio, tl, s)
@@ -190,12 +190,31 @@ def test_add_pauses_off():
     assert len(out) == len(audio) and [m.start for m in moved] == [t.start for t in tl]
 
 
+def test_human_variation_is_small_repeatable_and_off_at_zero():
+    tl = [T(p, i * .05, (i + 1) * .05) for i, p in enumerate(["a", ",", " ", "b", ",", " ", "c", ".", " ", "d"])]
+    first = nr.human_pause("clause", 0.14, 1, tl, 0.2)
+    second = nr.human_pause("clause", 0.14, 4, tl, 0.2)
+    assert 0.14 * 0.8 <= first <= 0.14 * 1.2 and 0.14 * 0.8 <= second <= 0.14 * 1.2
+    assert first != second                                   # pauses are not all the same length
+    assert nr.human_pause("clause", 0.14, 1, tl, 0.2) == first  # same script, same audio
+    assert nr.human_pause("clause", 0.14, 1, tl, 0) == 0.14
+    assert nr.vary("x", 0) == 1.0 and 0.97 <= nr.vary("pace|x", 0.03) <= 1.03
+
+
+def test_pitch_raising_is_25_percent_below_pr_20_and_21():
+    s = nr.Settings()
+    assert (s.question_rise, s.wh_question_rise, s.exclaim_lift) == (3.0, 1.875, 1.125)
+    assert (s.excited_lift, s.excited_range, s.punch_semitones) == (0.75, 1.375, 1.5)
+    # loudness and speed unchanged
+    assert (s.exclaim_gain_db, s.excited_gain_db, s.punch_gain_db, s.excited_speed) == (2.0, 1.5, 2.5, 1.08)
+
+
 # --- track assembly --------------------------------------------------------
 
 def test_build_track_pauses_and_spans():
     sr = nr.SAMPLE_RATE
     clips = [np.ones(sr, dtype=np.float32) * 0.5, np.ones(sr // 2, dtype=np.float32), np.ones(sr, dtype=np.float32)]
-    s = nr.Settings(scene_pause=0.2, hook_pause=0.3)
+    s = nr.Settings(scene_pause=0.2, hook_pause=0.3, humanize=0)
     track, spans = nr.build_track(clips, s)
     assert spans == [(0.0, 1.0), (1.3, 1.8), (2.0, 3.0)]
     assert len(track) == int(3.0 * sr)
