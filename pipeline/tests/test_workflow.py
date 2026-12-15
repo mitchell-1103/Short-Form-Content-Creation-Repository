@@ -19,3 +19,12 @@ def test_every_job_saves_state():
     wf = yaml.safe_load(WF.read_text())
     for name, job in wf["jobs"].items():
         assert any("tools/state.sh save" in s.get("run", "") for s in job["steps"]), name
+
+
+def test_every_claude_call_uses_the_model_from_the_workflow_env():
+    wf = yaml.safe_load(WF.read_text())
+    assert wf["env"]["ANTHROPIC_MODEL"] == "claude-sonnet-5-5"
+    calls = [(n, s["run"]) for n, j in wf["jobs"].items() for s in j["steps"] if "claude -p" in s.get("run", "")]
+    assert len(calls) == 2
+    for name, run in calls:
+        assert '--model "$ANTHROPIC_MODEL"' in run, name
