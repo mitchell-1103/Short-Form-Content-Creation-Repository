@@ -5,7 +5,7 @@
 :root{--bg:#0b0d12;--card:#151922;--tx:#eef0f6;--mut:#8b93a7;--ok:#2ecc71;--guess:#e08ad0;--unk:#f5d90a;--warn:#ff9f1a;--fail:#ff4d4f}
 *{box-sizing:border-box}html,body{margin:0}
 body{font:15px/1.35 system-ui,-apple-system,sans-serif;background:radial-gradient(1200px 520px at 50% -200px,#1a2140,var(--bg));color:var(--tx);
- padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:1160px;margin:auto;min-height:100vh}
+ padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:1400px;margin:auto;min-height:100vh}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 h1{font-size:20px;margin:0}.chip{font-size:12.5px;color:var(--mut);background:var(--card);border-radius:20px;padding:4px 12px}
 .banner{border-radius:16px;padding:14px 16px;background:var(--card);border:1px solid #2a3042;border-left:7px solid var(--unk);margin-bottom:14px}
@@ -13,8 +13,8 @@ h1{font-size:20px;margin:0}.chip{font-size:12.5px;color:var(--mut);background:va
 .banner.ok{border-left-color:var(--ok)}.banner.guess{border-left-color:var(--guess)}.banner.unknown{border-left-color:var(--unk)}.banner.warn{border-left-color:var(--warn)}.banner.fail,.banner.stale{border-left-color:var(--fail)}
 .need{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#2a2410;border:1px solid var(--warn);border-radius:14px;padding:10px 14px;margin-bottom:14px}
 .need .t{flex:1;min-width:200px}.need span{color:var(--mut);font-size:13px;display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
-.tile{position:relative;background:var(--card);border:1px solid #262c3d;border-radius:16px;padding:14px 14px 10px;min-height:170px;display:flex;flex-direction:column;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px}
+.tile{position:relative;background:var(--card);border:1px solid #262c3d;border-radius:16px;padding:12px 12px 8px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .tile::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--unk)}
 .tile.ok::before{background:var(--ok)}.tile.guess::before{background:var(--guess)}.tile.warn::before{background:var(--warn)}.tile.fail::before{background:var(--fail)}.tile.unknown::before{background:var(--unk)}
 .tile.fail{background:#241519;border-color:#5a2128}.tile.warn{background:#241b10;border-color:#51371a}
@@ -38,14 +38,22 @@ h1{font-size:20px;margin:0}.chip{font-size:12.5px;color:var(--mut);background:va
 .live{background:#12391f;color:var(--ok)}.snap{background:#2a2f3a;color:#aab}.old{background:#4a1d1f;color:var(--fail)}
 .direct{background:#142a44;color:#6cb6ff}.indirect{background:#3a2f12;color:#e6b84d}.estimate{background:#3a1f33;color:var(--guess)}
 a{color:#6cb6ff;font-size:12.5px}.btn{background:#2f6feb;color:#fff;padding:6px 12px;border-radius:9px;text-decoration:none;font-weight:600;font-size:13.5px;white-space:nowrap}
-.legend{color:var(--mut);font-size:12px;margin-top:14px;line-height:1.9}
+.legend{color:var(--mut);font-size:12px;margin-top:10px;line-height:1.9}.legend summary{cursor:pointer;font-weight:600}
+body.dense{padding-top:10px;padding-bottom:8px}body.dense .top{margin-bottom:6px}body.dense .banner{padding:8px 12px;margin-bottom:8px}body.dense .banner b{font-size:16px}body.dense .banner span{font-size:13px;margin-top:1px}
+body.dense .act,body.dense .need{margin-bottom:8px;padding:8px 12px}body.dense .grid{gap:8px}
+body.dense .tile{padding:8px 10px 6px;border-radius:12px}body.dense .word{font-size:19px;margin:1px 0 2px}body.dense .name{font-size:11px}
+body.dense .det{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.dense .fix{font-size:12px;padding:3px 6px;margin-top:3px}body.dense .fix em{display:none}body.dense .foot{margin-top:4px}body.dense .legend{margin-top:6px}
+body.tiny .tile.ok .det,body.tiny .tile.ok .foot a,body.tiny .tile.ok .foot .snap,body.tiny .tile.ok .foot .live{display:none}
+body.tiny .banner span.sub{display:none}body.tiny .act .meta{display:none}body.tiny .cand .t>span{display:none}body.tiny .cand{padding:3px 0}
 .dotkey{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin:0 3px 0 8px}
-.act{background:#1a1f2e;border:1px solid #34406a;border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.act{overflow:hidden;background:#1a1f2e;border:1px solid #34406a;border-radius:16px;padding:12px 14px;margin-bottom:14px}
 .act h2{font-size:15px;margin:0 0 8px}.act .meta{color:var(--mut);font-size:13px}
-.cand{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #2a3042}
-.cand .t{flex:1;min-width:0}.cand b{font-size:14px}.cand .t>span{display:block;color:#aab3c8;font-size:12.5px}
-.rec{background:#12391f;color:var(--ok);font-size:10.5px;border-radius:5px;padding:1px 6px;font-weight:700;margin-left:6px}
-button.b{border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:#2f6feb;min-height:40px}
+.cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:0 22px}
+.cand{display:flex;gap:10px;align-items:center;padding:5px 0;border-top:1px solid #2a3042}
+.cand .t{flex:1;min-width:0}.cand b{font-size:14px}.cand .t>span{display:block;color:#aab3c8;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec{white-space:nowrap;background:#12391f;color:var(--ok);font-size:10.5px;border-radius:5px;padding:1px 6px;font-weight:700;margin-left:6px}
+button.b{border:0;border-radius:10px;padding:7px 16px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:#2f6feb;min-height:36px}
 button.b.go{background:#1f9d55}button.b.no{background:#3a3f4f}button.b:disabled{opacity:.5;cursor:default}
 .row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .sent{color:var(--ok);font-size:13px}
@@ -58,7 +66,9 @@ button.b.go{background:#1f9d55}button.b.no{background:#3a3f4f}button.b:disabled{
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1f9d55;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;display:none;z-index:10;max-width:92vw}
 @media(max-width:600px){
  #modal{align-items:flex-end;padding:0}#modal .box{border-radius:16px 16px 0 0;max-width:none}
- .cand{flex-wrap:wrap}.cand button{width:100%}
+ .cands{grid-template-columns:minmax(0,1fr)}.cand{min-width:0}.cand button{padding:6px 14px}.cand .t>span{font-size:12px}
+ .tile.ok .det{font-size:12px;-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}.tile.ok .foot a,.tile.ok .foot .snap,.tile.ok .foot .live{display:none}
+ .act .meta{display:none}.legend{margin-top:8px}
  body{padding-left:10px;padding-right:10px;font-size:14px}h1{font-size:18px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .tile{min-height:0;padding:11px 10px 8px;border-radius:14px}.word{font-size:19px}.det{font-size:12.5px}.fix{font-size:12px}.name{font-size:10.5px}
@@ -70,10 +80,10 @@ button.b.go{background:#1f9d55}button.b.no{background:#3a3f4f}button.b:disabled{
 <div id="needs"></div>
 <div id="modal"><div class="box" id="modalbox"></div></div><div id="toast"></div>
 <div id="checks" class="grid"></div>
-<div class="legend">
+<details class="legend"><summary>Key</summary>
 <span class="dotkey" style="background:var(--ok)"></span>OK <span class="dotkey" style="background:var(--fail)"></span>Broken, has a Fix <span class="dotkey" style="background:var(--warn)"></span>Needs a look <span class="dotkey" style="background:var(--unk)"></span>Can't reach the source (see action) <span class="dotkey" style="background:var(--guess)"></span>Guess: probably fine, can't verify<br>
 <span class="tag direct">DIRECT</span> asked the source itself <span class="tag indirect">INDIRECT</span> a record or unofficial page (never red) <span class="tag estimate">ESTIMATE</span> a guess (never red)<br>
-<span class="tag live">LIVE</span> your browser checked just now <span class="tag snap">SNAPSHOT</span> server checked then (every ~10 min) <span class="tag old">STALE</span> over 45 min old, not trusted. Pick and approve: reply on the GitHub issue.</div>
+<span class="tag live">LIVE</span> your browser checked just now <span class="tag snap">SNAPSHOT</span> server checked then (every ~10 min) <span class="tag old">STALE</span> over 45 min old, not trusted. Pick and approve: buttons above, or reply on the GitHub issue.</details>
 <script>
 const REPO = "mitchell-1103/Short-Form-Content-Creation-Repository";
 const STALE_MIN = 45, CRON_HOUR = 12, GRACE_MIN = 60;
@@ -179,9 +189,9 @@ function needsHtml(jobs) {
     if (j.actions.includes("pick")) {
       const done = wasSent(j, "pick");
       return `<div class="act"><h2>${esc(j.id)}: pick today's story</h2><div class="meta">${esc(j.candidates.length)} candidates. Green button = top score.</div>
-        ${j.candidates.map(c => `<div class="cand"><div class="t"><b>#${c.rank} ${esc(c.company)} (${esc(c.ticker)}) ${c.move_percent != null ? (c.move_percent > 0 ? "+" : "") + esc(c.move_percent) + "%" : ""}${c.recommended ? '<span class="rec">TOP SCORE</span>' : ""}</b>
+        <div class="cands">${j.candidates.map(c => `<div class="cand"><div class="t"><b>#${c.rank} ${esc(c.company)} (${esc(c.ticker)}) ${c.move_percent != null ? (c.move_percent > 0 ? "+" : "") + esc(c.move_percent) + "%" : ""}${c.recommended ? '<span class="rec">TOP SCORE</span>' : ""}</b>
           <span>Score ${esc(c.score)} · ${c.confirmed ? "cause confirmed" : "cause not confirmed"}${c.hook ? " · " + esc(c.hook) : ""}</span></div>
-          ${on ? `<button class="b ${c.recommended ? "go" : ""}" ${done ? "disabled" : ""} onclick="act('${esc(j.id)}','pick',${c.rank})">Pick</button>` : ""}</div>`).join("")}
+          ${on ? `<button class="b ${c.recommended ? "go" : ""}" ${done ? "disabled" : ""} onclick="act('${esc(j.id)}','pick',${c.rank})">Pick</button>` : ""}</div>`).join("")}</div>
         <div class="row2">${off}${sent("pick")}</div></div>`;
     }
     const what = j.actions.includes("retry") ? "retry" : "approve";
@@ -263,7 +273,7 @@ async function refresh() {
   const sj = {id: "statusjob", state: stale ? "fail" : ageMin > 15 ? "warn" : "ok", label: "Status job", conf: "direct", cls: "live", tag: "LIVE",
     detail: `Server last checked ${ago(snap.generated_at)}. It should run every ~10 min.`, fix: "Actions > Status lights > Run workflow", word: stale ? "STALE" : ageMin > 15 ? "LATE" : "FRESH"};
   cells.splice(Math.min(3, cells.length), 0, sj);
-  const shown = cells.map(c => stale && c !== sj ? {...c, state: "stale"} : c);
+  const shown = cells.map(c => stale && c !== sj ? {...c, state: "stale"} : c).map((c, i) => [c, i]).sort((a, b) => (RANK[b[0].state] ?? 0) - (RANK[a[0].state] ?? 0) || a[1] - b[1]).map(x => x[0]);
   $("checks").innerHTML = shown.map(tile).join("");
 
   // banner: always matches the tiles; red lists only red tiles
@@ -287,6 +297,15 @@ async function refresh() {
   window.__jobs = snap.jobs; keyChip();
   const nh = needsHtml(snap.jobs);
   if ($("needs").dataset.h !== nh && !$("modal").classList.contains("on")) { $("needs").innerHTML = nh; $("needs").dataset.h = nh; }
+  fit();
 }
+// Shrink to fit the screen instead of making you scroll (desktop only; phones scroll)
+function fit() {
+  const b = document.body; b.classList.remove("dense", "tiny");
+  if (innerWidth < 700) return;
+  const over = () => document.documentElement.scrollHeight > innerHeight + 2;
+  if (over()) { b.classList.add("dense"); if (over()) b.classList.add("tiny"); }
+}
+addEventListener("resize", fit);
 refresh(); setInterval(refresh, 60000);
 </script></body></html>
