@@ -1,0 +1,19 @@
+{
+  "about": "When approved videos go public. pipeline/publish.py uploads each approved video as private with a publishAt time: the earliest slot below that is at least min_lead_minutes away and not already taken by another job. YouTube then makes it public at that time. Set enabled to false to upload plain private videos (you make them public yourself in YouTube Studio).",
+  "enabled": true,
+  "timezone": "America/New_York",
+  "slots": ["16:00"],
+  "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+  "min_lead_minutes": 45,
+  "max_days_ahead": 14,
+  "evidence": {
+    "summary": "Weak. No independent study covers finance Shorts. The most concrete data, Adobe Express's look at about 24,000 Shorts from 280 creators (2025), found 4 PM the most common upload time and Tuesday the best day; 2026 roundups (DesignRush, SocialPilot) put weekdays 2 to 4 PM and weekend mornings 9 to 11 AM ahead, mostly from vendor data. 4 PM US Eastern also lands right after the US market closes, when the day's story is fresh, and after school and work for viewers aged 15 to 30. Every source says the channel's own Analytics ('When your viewers are on YouTube') should replace this once there is data.",
+    "checked": "2026-12-15",
+    "sources": [
+      "https://www.adobe.com/express/learn/blog/best-times-to-post-youtube-shorts",
+      "https://www.designrush.com/agency/paid-media-pay-per-click/trends/best-time-to-post-on-youtube",
+      "https://www.socialpilot.co/insights/best-time-to-post-on-youtube",
+      "https://bloggingwizard.com/best-time-post-youtube-shorts/"
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "about": "Title, hashtag and description rules for YouTube uploads. The script writer writes to them, the reviewer checks them, and pipeline/publish.py enforces the hard limits and assembles the description. Change the rules here only, not in agent files.",
+  "evidence": {
+    "summary": "Weak to medium. There is no peer-reviewed study of Shorts titles or hashtags. The numbers below come from tool-vendor and creator blogs (vidIQ, TunePocket's look at 10,000+ trending Shorts, hashtag-tool blogs), which agree on short titles and few hashtags but disagree on hashtag placement. YouTube's own limits (100-character title, 5000-byte description, no < or >) are firm. Treat the rest as a starting point and adjust from our own YouTube Analytics once videos are live.",
+    "checked": "2026-12-15",
+    "sources": [
+      "https://vidiq.com/blog/post/youtube-shorts-titles",
+      "https://www.tunepocket.com/youtube-shorts-video-titles/",
+      "https://hashtagtools.io/blog/youtube-shorts-hashtags-title-vs-description-2026",
+      "https://www.lilachbullock.com/best-hashtags-youtube-shorts/"
+    ]
+  },
+  "title": {
+    "hard_max_chars": 100,
+    "max_chars": 60,
+    "target_chars": [30, 50],
+    "keyword_within_chars": 40,
+    "rules": [
+      "Same promise as the spoken hook: the surprising number, contradiction or question, never a different claim.",
+      "Name the thing people search for (the hype name or company, for example GTA 6 or Take-Two, or the ticker) in the first 40 characters, because the Shorts feed cuts titles near 40 characters.",
+      "Use the exact number from the script when the hook has one (9.4%, not 'almost 10%'). Every number in the title must appear in the script.",
+      "Curiosity without lying: no 'you won't believe', no claim the video doesn't answer, no buy or sell wording.",
+      "No hashtags, no emoji, no ALL CAPS title (one capitalized word for stress is fine), no channel name.",
+      "End with a question mark when the hook is a question."
+    ],
+    "examples_good": [
+      "GTA 6 won big. So why did Take-Two fall 9.4%?",
+      "pattern: <hype name> <did X>. So why did <company> <move> <exact %>?",
+      "pattern: <company> <move> <exact %>. Here's what changed"
+    ],
+    "examples_bad": [
+      "This stock is CRASHING!!! #stocks #shorts (no subject, all caps, hashtags in title)",
+      "Stock market update for December 15, 2026 (no hook, keyword lost after 40 characters)"
+    ]
+  },
+  "hashtags": {
+    "min": 3,
+    "max": 5,
+    "always": ["#shorts"],
+    "order": [
+      "the story's subject or hype name, for example #GTA6",
+      "the company or ticker, for example #TakeTwo or #TTWO",
+      "one broad finance tag: #stocks, #stockmarket or #investing",
+      "#shorts last"
+    ],
+    "rules": [
+      "Put hashtags in the description, not the title (sources disagree; this keeps the title short).",
+      "Only tags about the video itself; never a trending tag the video is not about."
+    ]
+  },
+  "description": {
+    "layout": [
+      "hook: one sentence that restates the title's hook in plain words, with the subject's full name and ticker",
+      "context: one or two sentences with the key numbers, the date and where the numbers come from",
+      "hashtags",
+      "Sources: the data and article sources from the script (added by publish.py from the script's scene sources)",
+      "This is information, not financial advice. (added by publish.py if missing)",
+      "Credits: every credit_line from sources.json (added by publish.py)"
+    ],
+    "first_line_max_chars": 120,
+    "rules": [
+      "The first line shows before 'more', so it carries the subject and the hook.",
+      "No links except the source and credit links publish.py adds.",
+      "Never 'SAMPLE' wording on a real video; a --demo video must keep its SAMPLE DATA label instead."
+    ]
+  }
+}

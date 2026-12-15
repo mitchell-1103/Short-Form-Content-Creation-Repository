@@ -48,13 +48,17 @@ You do this yourself; never paste these files or their contents into a chat.
 Good to know:
 
 - **Weekly sign-in while in Testing.** Google ends a Testing app's sign-in after 7 days, so uploads then fail with "sign-in expired". Run `--auth` again, or set the app to **In production** on the Audience page (still only usable by you; it just stops the 7-day limit).
-- **Uploads stay private until Google audits the project.** Google locks videos uploaded through an unaudited API project to private. That matches our default. To publish public straight from the pipeline later, the project needs YouTube's API compliance audit; until then, switch videos to public in YouTube Studio yourself.
+- **Uploads stay private until Google audits the project.** Google locks videos uploaded through an unaudited API project to private, so a scheduled publish time won't make them public either. To publish on schedule, request YouTube's API compliance audit (free, a form at support.google.com/youtube/contact/yt_api_form, usually a few weeks); until then, switch videos to public in YouTube Studio yourself.
+- **Two permissions.** The sign-in asks to upload videos and to view your channel (read-only, used to wait for YouTube to finish processing before setting the cover).
 - Settings in `.env` (see `.env.example`): `YOUTUBE_PRIVACY` (private by default), `YOUTUBE_CATEGORY_ID`, and the two file paths.
 
 ## What gets uploaded
 
-- Title: the script's `title`. Description: the script's `description`, the hashtags (`#shorts` added if missing), "This is information, not financial advice." if the description doesn't already say it, then a Credits list: every `credit_line` from `assets/<id>/sources.json` whose `credit_required` is true, with its license URL (or source URL when there is no license URL).
+- Title: the script's `title`, checked against `templates/publish-rules.json`. Hard errors stop the upload (over 100 characters, a number in the title that isn't in the script, a SAMPLE script); softer rules (about 60 characters, 3 to 5 hashtags, no hashtags or all caps in the title) are warnings in the job log. Check any job with `python pipeline/publish.py --check <id>`.
+- Description: the script's `description`, the hashtags (`#shorts` added if missing, trimmed to 5), a Sources list from the scenes, "This is information, not financial advice." if the description doesn't already say it, then a Credits list: every `credit_line` from `assets/<id>/sources.json` whose `credit_required` is true, with its license URL (or source URL when there is no license URL).
 - Tags: the hashtags without `#`. Not made for kids. Privacy from `YOUTUBE_PRIVACY`.
-- On success the job gets `outputs.youtube_video_id`, `youtube_url` and `youtube_privacy`, and becomes publish / done.
+- Publish time: with scheduling on (`templates/schedule.json`, on by default), the video goes up private with a `publishAt` time, the next free daily slot at least 45 minutes away (default 4:00 PM New York time), and YouTube makes it public then. `YOUTUBE_SCHEDULE=off` in `.env` uploads plain private videos instead.
+- Cover: `assets/<id>/cover.jpg`, the strongest hook frame picked by `pipeline/cover.py`, sent once YouTube has processed the video. Custom covers need a verified channel ([youtube.com/verify](https://www.youtube.com/verify)); if it fails the upload still counts, and `python pipeline/publish.py --set-cover <id>` retries.
+- On success the job gets `outputs.youtube_video_id`, `youtube_url`, `youtube_privacy` and `youtube_publish_at`, and becomes publish / done.
 
-Tests (offline, no Google account needed): `python -m pytest dashboard/tests pipeline/tests/test_publish.py`
+Tests (offline, no Google account needed): `python -m pytest dashboard/tests pipeline/tests/test_publish.py pipeline/tests/test_cover.py`

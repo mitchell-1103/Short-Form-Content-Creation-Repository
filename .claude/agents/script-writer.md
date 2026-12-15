@@ -10,8 +10,10 @@ Output: scripts/<id>.json containing:
 2. The chosen script as scenes: voiceover line, on-screen text, visual needed, source.
    Visual needed must be one of: price chart, stat card, headline card, stock clip, comparison split.
    No two scenes in a row use the same visual type.
-3. A title under 60 characters that creates curiosity without lying.
-4. A short description and 3-5 hashtags including #shorts.
+3. A title that follows the title rules in templates/publish-rules.json (same promise as the hook, subject in the
+   first 40 characters, exact numbers from the script, curiosity without lying).
+4. A description and 3-5 hashtags including #shorts, following the description and hashtag rules in
+   templates/publish-rules.json. Don't add the sources, not-advice line or credits: publish.py adds them.
 5. An "unverified" list of any claim not backed by supplied data. Remove those claims from the script.
 Only use numbers that appear in topic.json.
 Prices in voiceover lines (Mitch's rule for stock videos): say the nearest whole dollar ("$231.96" is said "$232"); say cents

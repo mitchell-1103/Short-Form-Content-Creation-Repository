@@ -67,7 +67,7 @@ jobs/sample-job.json is only an example of the record format.
 ## Manual approval
 Nothing is published unless the job status is "approved".
 Only the dashboard's Approve button may set "approved". No agent, script, or automation may set it.
-Uploads default to private.
+Uploads default to private. When scheduling is on (templates/schedule.json), an approved video is uploaded private with a publish time at the next free daily slot, and YouTube makes it public then.
 
 ## Folder names
 Never put source code in folders named lib, build, dist, downloads, target, var, parts, env, or site, because .gitignore ignores them. Use src/, tools/, dashboard/, and pipeline/ instead.

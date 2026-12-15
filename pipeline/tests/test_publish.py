@@ -19,7 +19,7 @@ def setup_job(root, status="approved", stage="review", sources=None, script=None
          "logs": [], "checks": []}))
     (root / "scripts").mkdir()
     (root / "scripts/job-0001.json").write_text(json.dumps(script or {
-        "title": "Why did GTA 6's maker just drop?", "description": "Take-Two fell 9.4% on Dec 14.",
+        "title": "Why did GTA 6's maker just drop?", "description": "GTA 6 maker Take-Two fell 9.4% on Dec 14.",
         "hashtags": ["#stocks", "GTA6", "#shorts"]}))
     (root / "output").mkdir()
     (root / "output/job-0001.mp4").write_bytes(b"\0" * 2048)
@@ -65,7 +65,8 @@ def http_error(code):
 
 @pytest.fixture(autouse=True)
 def clean_env(monkeypatch):
-    for k in ("YOUTUBE_PRIVACY", "YOUTUBE_CATEGORY_ID", "YOUTUBE_CLIENT_SECRETS_FILE", "YOUTUBE_TOKEN_FILE"):
+    for k in ("YOUTUBE_PRIVACY", "YOUTUBE_CATEGORY_ID", "YOUTUBE_CLIENT_SECRETS_FILE", "YOUTUBE_TOKEN_FILE",
+              "YOUTUBE_SCHEDULE"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(publish.time, "sleep", lambda s: None)
 
@@ -84,7 +85,7 @@ def test_metadata_private_by_default_with_credits(tmp_path):
     body = publish.build_metadata(tmp_path, "job-0001", publish.settings(tmp_path))
     assert body["status"] == {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
     d = body["snippet"]["description"]
-    assert d.startswith("Take-Two fell 9.4% on Dec 14.")
+    assert d.startswith("GTA 6 maker Take-Two fell 9.4% on Dec 14.")
     assert "#stocks #GTA6 #shorts" in d and publish.DISCLAIMER in d
     assert "Photo: Jane / Wikimedia Commons, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)" in d
     assert "Source: CNBC, Dec 11, 2026 (https://www.cnbc.com/x)" in d
@@ -155,3 +156,154 @@ def test_dry_run_changes_nothing(tmp_path, capsys):
     assert publish.main(["--job", "job-0001", "--dry-run", "--root", str(tmp_path)]) == 0
     assert '"privacyStatus": "private"' in capsys.readouterr().out
     assert (tmp_path / "jobs/job-0001.json").read_text() == before
+
+
+# ---- title/description rules (templates/publish-rules.json) ----
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+def real_cfg(tmp_path):
+    """Settings with the repo's real rules and schedule files."""
+    (tmp_path / "templates").mkdir(exist_ok=True)
+    for name in ("publish-rules.json", "schedule.json"):
+        (tmp_path / "templates" / name).write_text((REPO / "templates" / name).read_text())
+    return publish.settings(tmp_path)
+
+
+def test_title_numbers_must_be_in_the_script():
+    script = {"title": "Take-Two fell 12%?", "description": "Take-Two fell 9.4%.", "hashtags": ["#a", "#b"]}
+    errors, _ = publish.check_metadata(script, {})
+    assert any("12" in e for e in errors)
+    script["title"] = "Take-Two fell 9.4%. Why?"
+    assert publish.check_metadata(script, {})[0] == []
+
+
+def test_sample_script_is_blocked_unless_demo():
+    script = {"title": "Why?", "description": "SAMPLE RENDER, not for publishing."}
+    assert publish.check_metadata(script, {})[0]
+    assert publish.check_metadata(script, {}, demo=True)[0] == []
+
+
+def test_soft_rules_are_warnings(tmp_path):
+    rules = json.loads((REPO / "templates/publish-rules.json").read_text())
+    script = {"title": "THIS STOCK IS CRASHING RIGHT NOW AND NOBODY IS TALKING ABOUT IT #stocks", "description": "x",
+              "hashtags": ["#a"]}
+    errors, warnings = publish.check_metadata(script, rules)
+    assert errors == []
+    text = " ".join(warnings)
+    assert "characters" in text and "hashtag" in text and "capitals" in text
+
+
+def test_hashtags_trimmed_to_max_and_sources_listed(tmp_path):
+    setup_job(tmp_path, script={
+        "title": "GTA 6 won. Why did Take-Two fall 9.4%?", "description": "GTA 6 maker Take-Two fell 9.4%.",
+        "hashtags": ["#GTA6", "#TakeTwo", "#TTWO", "#stocks", "#gaming", "#money", "#shorts"],
+        "scenes": [{"voiceover": "v", "source": "Yahoo Finance daily closes"},
+                   {"voiceover": "w", "source": "Yahoo Finance daily closes"},
+                   {"voiceover": "x", "source": "Yahoo Finance, Dec 11, 2026"}]})
+    cfg = real_cfg(tmp_path)
+    cfg["schedule"]["enabled"] = False
+    body = publish.build_metadata(tmp_path, "job-0001", cfg)
+    d = body["snippet"]["description"]
+    assert "#GTA6 #TakeTwo #TTWO #stocks #shorts" in d
+    assert "Sources:\nYahoo Finance daily closes\nYahoo Finance, Dec 11, 2026" in d
+    assert d.index("Sources:") < d.index(publish.DISCLAIMER)
+
+
+# ---- scheduling (templates/schedule.json) ----
+
+import datetime as dt  # noqa: E402
+
+UTC = dt.timezone.utc
+SCHED = {"enabled": True, "timezone": "America/New_York", "slots": ["16:00"], "days": publish.DAYS,
+         "min_lead_minutes": 45, "max_days_ahead": 14}
+
+
+def test_next_slot_today_tomorrow_and_taken():
+    morning = dt.datetime(2026, 12, 15, 14, 0, tzinfo=UTC)          # 9:00 New York
+    assert publish.next_slot(SCHED, morning, set()) == dt.datetime(2026, 12, 15, 21, 0, tzinfo=UTC)
+    late = dt.datetime(2026, 12, 15, 20, 30, tzinfo=UTC)            # 15:30, inside the 45 min lead
+    assert publish.next_slot(SCHED, late, set()) == dt.datetime(2026, 12, 16, 21, 0, tzinfo=UTC)
+    taken = {dt.datetime(2026, 12, 15, 21, 0, tzinfo=UTC)}
+    assert publish.next_slot(SCHED, morning, taken) == dt.datetime(2026, 12, 16, 21, 0, tzinfo=UTC)
+
+
+def test_next_slot_daylight_saving_and_weekdays_only():
+    summer = dt.datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
+    assert publish.next_slot(SCHED, summer, set()).hour == 20       # 16:00 EDT
+    weekdays = dict(SCHED, days=["mon", "tue", "wed", "thu", "fri"])
+    saturday = dt.datetime(2026, 12, 19, 12, 0, tzinfo=UTC)
+    assert publish.next_slot(weekdays, saturday, set()).date() == dt.date(2026, 12, 21)
+
+
+def test_scheduled_upload_is_private_with_publish_at(tmp_path):
+    setup_job(tmp_path)
+    cfg = real_cfg(tmp_path)
+    now = dt.datetime(2026, 12, 15, 14, 0, tzinfo=UTC)
+    body = publish.build_metadata(tmp_path, "job-0001", cfg, now=now)
+    assert body["status"]["privacyStatus"] == "private"
+    assert body["status"]["publishAt"] == "2026-12-15T21:00:00Z"
+
+
+def test_bad_schedule_file_is_an_error(tmp_path):
+    (tmp_path / "templates").mkdir()
+    (tmp_path / "templates/schedule.json").write_text(json.dumps(dict(SCHED, slots=["4pm"])))
+    with pytest.raises(publish.PublishError, match="16:00"):
+        publish.settings(tmp_path)
+
+
+def test_schedule_off_switch(tmp_path, monkeypatch):
+    real_cfg(tmp_path)
+    monkeypatch.setenv("YOUTUBE_SCHEDULE", "off")
+    assert publish.settings(tmp_path)["schedule"]["enabled"] is False
+
+
+# ---- cover ----
+
+class Exec:
+    def __init__(self, value):
+        self.value = value
+
+    def execute(self):
+        if isinstance(self.value, Exception):
+            raise self.value
+        return self.value
+
+
+class FakeYouTubeWithCover(FakeYouTube):
+    def __init__(self, outcomes, states, thumb=None):
+        super().__init__(outcomes)
+        self.states, self.thumb, self.thumbs = list(states), thumb, []
+
+    def list(self, part, id):
+        return Exec({"items": [{"processingDetails": {"processingStatus": self.states.pop(0)}}]})
+
+    def thumbnails(self):
+        return self
+
+    def set(self, videoId, media_body):
+        self.thumbs.append(videoId)
+        return Exec(self.thumb or {})
+
+
+def test_scheduled_upload_records_time_and_sets_cover(tmp_path):
+    setup_job(tmp_path)
+    real_cfg(tmp_path)
+    (tmp_path / "assets/job-0001").mkdir(parents=True)
+    (tmp_path / "assets/job-0001/cover.jpg").write_bytes(b"\xff\xd8\xff")
+    yt = FakeYouTubeWithCover([{"id": "vid1"}], ["processing", "succeeded"])
+    job = publish.publish_job(tmp_path, "job-0001", youtube=yt, say=lambda m: None)
+    assert (job["stage"], job["status"]) == ("publish", "done")
+    assert job["outputs"]["youtube_publish_at"].endswith(":00Z")
+    assert job["outputs"]["youtube_cover_set"] is True and yt.thumbs == ["vid1"]
+
+
+def test_cover_failure_is_only_a_warning(tmp_path):
+    setup_job(tmp_path)
+    (tmp_path / "assets/job-0001").mkdir(parents=True)
+    (tmp_path / "assets/job-0001/cover.jpg").write_bytes(b"\xff\xd8\xff")
+    yt = FakeYouTubeWithCover([{"id": "vid2"}], ["succeeded"], thumb=http_error(403))
+    job = publish.publish_job(tmp_path, "job-0001", youtube=yt, say=lambda m: None)
+    assert job["status"] == "done" and job["outputs"]["youtube_cover_set"] is False
+    assert job["logs"][-1]["level"] == "warning" and "verified" in job["logs"][-1]["message"]

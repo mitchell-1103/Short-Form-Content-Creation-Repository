@@ -4,12 +4,22 @@
     python pipeline/publish.py --job job-0001 --dry-run   # show the title/description, upload nothing
     python pipeline/publish.py --job job-0001       # upload (only if the job is "approved")
     python pipeline/publish.py --all-approved       # upload every approved job
+    python pipeline/publish.py --set-cover job-0001 # send the cover again for an uploaded job
+    python pipeline/publish.py --check job-0001     # title/description rules only, any status (reviewer)
 
 Rules (CLAUDE.md, .claude/agents/publisher.md):
 - Acts only on jobs whose status is "approved". It never sets "approved" itself.
 - Privacy is private unless YOUTUBE_PRIVACY in .env says otherwise.
-- Title, description and hashtags come from scripts/<id>.json. Every credit_line from
-  assets/<id>/sources.json with credit_required true is appended, with its license URL.
+- Title, description and hashtags come from scripts/<id>.json and must pass the rules in
+  templates/publish-rules.json (YouTube's hard limits and every number in the title found in the
+  script are errors; the softer rules are warnings in the log). The description is assembled as:
+  script description, hashtags, Sources (from the scenes), the not-advice line, Credits (every
+  credit_line from assets/<id>/sources.json with credit_required true, with its license URL).
+- Scheduling (templates/schedule.json): when enabled, the video is uploaded private with a publishAt
+  time, the next free daily slot, and YouTube makes it public then. YOUTUBE_SCHEDULE=off in .env
+  turns it off for one machine.
+- Cover: assets/<id>/cover.jpg (made by pipeline/cover.py if missing) is sent with thumbnails.set
+  once YouTube has processed the video. A cover problem is logged as a warning; the upload still counts.
 - Success: stage publish, status done, video id saved. Failure: stage publish, status failed,
   error in logs. Clicking Approve again in the dashboard retries.
 - Credentials are read from files named in .env and are never printed.
@@ -17,7 +27,10 @@ Rules (CLAUDE.md, .claude/agents/publisher.md):
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import json
 import os
+import re
 import random
 import sys
 import time
@@ -27,7 +40,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import jobrecord  # noqa: E402
 
 REPO = jobrecord.REPO
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+# upload: videos.insert and thumbnails.set. readonly: videos.list, to wait for processing before the cover.
+SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
+          "https://www.googleapis.com/auth/youtube.readonly"]
+RULES_FILE = Path("templates") / "publish-rules.json"
+SCHEDULE_FILE = Path("templates") / "schedule.json"
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+PROCESSING_WAIT_S = 600
+PROCESSING_POLL_S = 15
 PRIVACY_VALUES = ("private", "unlisted", "public")
 DISCLAIMER = "This is information, not financial advice."
 TITLE_MAX = 100          # YouTube limit
@@ -65,12 +85,87 @@ def settings(root: Path) -> dict:
     privacy = (os.environ.get("YOUTUBE_PRIVACY") or "private").strip().lower()
     if privacy not in PRIVACY_VALUES:
         raise PublishError(f"YOUTUBE_PRIVACY must be one of {', '.join(PRIVACY_VALUES)}, not {privacy!r}")
+    schedule = load_schedule(root)
+    if (os.environ.get("YOUTUBE_SCHEDULE") or "").strip().lower() in ("off", "0", "false", "no"):
+        schedule["enabled"] = False
     return {
+        "schedule": schedule,
+        "rules": load_rules(root),
         "client_secrets": path_of("YOUTUBE_CLIENT_SECRETS_FILE", "client_secret.json"),
         "token": path_of("YOUTUBE_TOKEN_FILE", "token-youtube.json"),
         "privacy": privacy,
         "category": (os.environ.get("YOUTUBE_CATEGORY_ID") or "27").strip(),
     }
+
+
+def load_rules(root: Path) -> dict:
+    path = root / RULES_FILE
+    return jobrecord.read_json(path) if path.exists() else {}
+
+
+def load_schedule(root: Path) -> dict:
+    path = root / SCHEDULE_FILE
+    if not path.exists():
+        return {"enabled": False}
+    sched = jobrecord.read_json(path)
+    if sched.get("enabled"):
+        from zoneinfo import ZoneInfo
+        try:
+            ZoneInfo(sched.get("timezone") or "")
+        except Exception:
+            raise PublishError(f"{SCHEDULE_FILE}: unknown timezone {sched.get('timezone')!r}") from None
+        for slot in sched.get("slots") or []:
+            if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(slot)):
+                raise PublishError(f"{SCHEDULE_FILE}: slot {slot!r} must look like 16:00")
+        if not sched.get("slots"):
+            raise PublishError(f"{SCHEDULE_FILE}: enabled but no slots")
+        bad = [d for d in sched.get("days") or DAYS if d not in DAYS]
+        if bad:
+            raise PublishError(f"{SCHEDULE_FILE}: unknown days {bad}")
+    return sched
+
+
+# --------------------------------------------------------------------------
+# Scheduling
+# --------------------------------------------------------------------------
+
+def _parse_utc(text: str) -> dt.datetime | None:
+    try:
+        return dt.datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def taken_slots(root: Path, skip_id: str) -> set:
+    """publishAt times already used by other uploaded jobs (UTC datetimes)."""
+    taken = set()
+    for job in jobrecord.list_jobs(root):
+        if job.get("id") == skip_id:
+            continue
+        t = _parse_utc((job.get("outputs") or {}).get("youtube_publish_at"))
+        if t:
+            taken.add(t)
+    return taken
+
+
+def next_slot(sched: dict, now: dt.datetime, taken: set) -> dt.datetime:
+    """Earliest slot at least min_lead_minutes after now that no other job uses (UTC)."""
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo(sched["timezone"])
+    days = sched.get("days") or DAYS
+    earliest = now + dt.timedelta(minutes=int(sched.get("min_lead_minutes", 45)))
+    local_today = now.astimezone(tz).date()
+    for offset in range(int(sched.get("max_days_ahead", 14)) + 1):
+        day = local_today + dt.timedelta(days=offset)
+        if DAYS[day.weekday()] not in days:
+            continue
+        for slot in sorted(sched["slots"]):
+            h, m = map(int, slot.split(":"))
+            t = dt.datetime(day.year, day.month, day.day, h, m, tzinfo=tz).astimezone(dt.timezone.utc)
+            if t >= earliest and t not in taken:
+                return t
+    raise PublishError(f"no free publish slot in the next {sched.get('max_days_ahead', 14)} days: "
+                       f"add slots in {SCHEDULE_FILE}")
 
 
 # --------------------------------------------------------------------------
@@ -117,22 +212,90 @@ def credit_lines(sources) -> list[str]:
     return lines
 
 
-def build_metadata(root: Path, job_id: str, cfg: dict) -> dict:
+NUMBER_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _numbers(text: str) -> set:
+    return {n.replace(",", "") for n in NUMBER_RE.findall(text or "")}
+
+
+def script_text(script: dict) -> str:
+    parts = [script.get("description") or ""]
+    for sc in script.get("scenes") or []:
+        if isinstance(sc, dict):
+            parts += [str(sc.get("voiceover") or ""), str(sc.get("on_screen_text") or "")]
+    for h in script.get("hooks") or []:
+        parts.append(str(h.get("text") if isinstance(h, dict) else h))
+    return "\n".join(parts)
+
+
+def check_metadata(script: dict, rules: dict, demo: bool = False) -> tuple[list, list]:
+    """Errors (block the upload) and warnings (logged) for the title, hashtags and description."""
+    errors, warnings = [], []
+    t_rules, h_rules = rules.get("title", {}), rules.get("hashtags", {})
+    title = _clean(script.get("title") or "")
+    if not title:
+        errors.append("the script has no title")
+    elif len(title) > TITLE_MAX:
+        errors.append(f"title is {len(title)} characters; YouTube allows {TITLE_MAX}")
+    elif len(title) > t_rules.get("max_chars", TITLE_MAX):
+        warnings.append(f"title is {len(title)} characters; the rule is {t_rules['max_chars']} or fewer")
+    if "#" in title:
+        warnings.append("title has a hashtag; hashtags go in the description")
+    letters = [c for c in re.sub(r"#\w+", "", title) if c.isalpha()]
+    if len(letters) > 8 and all(c.isupper() for c in letters):
+        warnings.append("title is all capitals")
+    missing = _numbers(title) - _numbers(script_text(script))
+    if missing:
+        errors.append(f"title has numbers not found in the script: {', '.join(sorted(missing))}")
+    n = len(hashtags_of(script))
+    lo, hi = h_rules.get("min", 0), h_rules.get("max", 99)
+    if n < lo or n > hi:
+        warnings.append(f"{n} hashtags; the rule is {lo} to {hi} (including #shorts)")
+    desc = script.get("description") or ""
+    if not desc.strip():
+        warnings.append("the script has no description")
+    first_max = rules.get("description", {}).get("first_line_max_chars")
+    if first_max and len(desc.split(". ")[0]) > first_max:
+        warnings.append(f"the description's first sentence is over {first_max} characters")
+    if re.search(r"\bsample\b", desc, re.I) and not demo:
+        errors.append("the description says SAMPLE: this is not a publishable script")
+    return errors, warnings
+
+
+def scene_sources(script: dict) -> list[str]:
+    out, seen = [], set()
+    for sc in script.get("scenes") or []:
+        src = _clean((sc or {}).get("source") or "") if isinstance(sc, dict) else ""
+        if src and src.lower() not in seen:
+            seen.add(src.lower())
+            out.append(src)
+    return out
+
+
+def build_metadata(root: Path, job_id: str, cfg: dict, now: dt.datetime | None = None,
+                   demo: bool = False) -> dict:
     script_path = root / "scripts" / f"{job_id}.json"
     if not script_path.exists():
         raise PublishError(f"missing {script_path.relative_to(root)}")
     script = jobrecord.read_json(script_path)
+    errors, warnings = check_metadata(script, cfg.get("rules", {}), demo=demo)
+    if errors:
+        raise PublishError("; ".join(errors))
     title = _clean(script.get("title") or "")
-    if not title:
-        raise PublishError(f"{script_path.relative_to(root)} has no title")
-    if len(title) > TITLE_MAX:
-        raise PublishError(f"title is {len(title)} characters; YouTube allows {TITLE_MAX}")
 
     tags = hashtags_of(script)
+    max_tags = cfg.get("rules", {}).get("hashtags", {}).get("max")
+    if max_tags and len(tags) > max_tags:   # keep the first ones and #shorts
+        rest = [t for t in tags if t.lower() != "#shorts"][: max_tags - 1]
+        tags = rest + ["#shorts"]
     sources_path = root / "assets" / job_id / "sources.json"
     credits = credit_lines(jobrecord.read_json(sources_path)) if sources_path.exists() else []
 
     parts = [_clean(script.get("description") or ""), " ".join(tags)]
+    srcs = scene_sources(script)
+    if srcs:
+        parts.append("Sources:\n" + "\n".join(srcs))
     if DISCLAIMER.lower() not in parts[0].lower():
         parts.append(DISCLAIMER)
     if credits:
@@ -149,6 +312,14 @@ def build_metadata(root: Path, job_id: str, cfg: dict) -> dict:
         plain_tags.append(t)
         total += len(t) + 1
 
+    status = {"privacyStatus": cfg["privacy"], "selfDeclaredMadeForKids": False}
+    sched = cfg.get("schedule") or {}
+    if sched.get("enabled"):
+        now = now or dt.datetime.now(dt.timezone.utc)
+        when = next_slot(sched, now, taken_slots(root, job_id))
+        status["privacyStatus"] = "private"   # YouTube needs private for publishAt
+        status["publishAt"] = when.strftime("%Y-%m-%dT%H:%M:%SZ")
+
     return {
         "snippet": {
             "title": title,
@@ -156,10 +327,8 @@ def build_metadata(root: Path, job_id: str, cfg: dict) -> dict:
             "tags": plain_tags,
             "categoryId": cfg["category"],
         },
-        "status": {
-            "privacyStatus": cfg["privacy"],
-            "selfDeclaredMadeForKids": False,
-        },
+        "status": status,
+        "_warnings": warnings,
     }
 
 
@@ -205,6 +374,7 @@ def upload(youtube, video: Path, body: dict, say=print) -> str:
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
     media = MediaFileUpload(str(video), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
+    body = {k: v for k, v in body.items() if not k.startswith("_")}
     request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
     response, retries = None, 0
     while response is None:
@@ -241,6 +411,60 @@ def _http_reason(e) -> str:
         return str(e)
 
 
+def wait_until_processed(youtube, video_id: str, say=print) -> None:
+    """Wait for YouTube to finish processing, so the cover sticks (thumbnails.set docs, Shorts)."""
+    waited = 0
+    while True:
+        resp = youtube.videos().list(part="processingDetails", id=video_id).execute()
+        items = resp.get("items") or []
+        state = ((items[0].get("processingDetails") or {}).get("processingStatus")) if items else None
+        if state in ("succeeded", "terminated", "failed"):
+            if state != "succeeded":
+                raise PublishError(f"YouTube processing {state}")
+            return
+        if waited >= PROCESSING_WAIT_S:
+            raise PublishError(f"YouTube was still processing after {PROCESSING_WAIT_S // 60} minutes")
+        say(f"waiting for YouTube to process the video ({state or 'unknown'})")
+        time.sleep(PROCESSING_POLL_S)
+        waited += PROCESSING_POLL_S
+
+
+def set_cover(root: Path, job_id: str, youtube, video_id: str, say=print) -> str:
+    """Make the cover if needed and send it. Returns a log message. Raises PublishError."""
+    cover = root / "assets" / job_id / "cover.jpg"
+    if not cover.exists():
+        import cover as cover_mod
+        try:
+            cover_mod.cover_for_job(root, job_id)
+        except Exception as e:
+            raise PublishError(f"could not make the cover: {e}") from None
+    from googleapiclient.errors import HttpError
+    from googleapiclient.http import MediaFileUpload
+    wait_until_processed(youtube, video_id, say=say)
+    try:
+        youtube.thumbnails().set(videoId=video_id,
+                                 media_body=MediaFileUpload(str(cover), mimetype="image/jpeg")).execute()
+    except HttpError as e:
+        code = getattr(e.resp, "status", None)
+        hint = (" (custom thumbnails need a verified channel: youtube.com/verify)" if code == 403 else "")
+        raise PublishError(f"YouTube API error {code}: {_http_reason(e)}{hint}") from None
+    return f"Cover set from assets/{job_id}/cover.jpg"
+
+
+def cover_step(root: Path, job_id: str, youtube, video_id: str, say=print) -> None:
+    """Send the cover and log the result; a failure is a warning, not a failed job."""
+    try:
+        msg, level, ok = set_cover(root, job_id, youtube, video_id, say=say), "info", True
+    except Exception as e:
+        msg, level, ok = (f"Cover not set: {e}. Retry: python pipeline/publish.py --set-cover {job_id}",
+                          "warning", False)
+    job = jobrecord.load(root, job_id)
+    job.setdefault("outputs", {})["youtube_cover_set"] = ok
+    jobrecord.log(job, msg, level)
+    jobrecord.save(root, job)
+    say(msg)
+
+
 # --------------------------------------------------------------------------
 # Job flow
 # --------------------------------------------------------------------------
@@ -259,10 +483,15 @@ def publish_job(root: Path, job_id: str, youtube=None, dry_run: bool = False, sa
         video = root / "output" / f"{job_id}.mp4"
         if not video.exists() or video.stat().st_size == 0:
             raise PublishError(f"missing or empty output/{job_id}.mp4")
-        body = build_metadata(root, job_id, cfg)
+        demo = bool((job.get("inputs") or {}).get("demo"))
+        body = build_metadata(root, job_id, cfg, demo=demo)
         if dry_run:
             return {"dry_run": True, "video": str(video), "body": body}
-        jobrecord.log(job, f"Publisher: upload started ({cfg['privacy']})")
+        when = body["status"].get("publishAt")
+        jobrecord.log(job, "Publisher: upload started (" + (f"private, goes public at {when}" if when
+                                                             else body["status"]["privacyStatus"]) + ")")
+        for w in body.get("_warnings", []):
+            jobrecord.log(job, f"Title/description rule: {w}", "warning")
         jobrecord.save(root, job)
         if youtube is None:
             youtube = youtube_client(cfg)
@@ -281,10 +510,15 @@ def publish_job(root: Path, job_id: str, youtube=None, dry_run: bool = False, sa
     outputs["youtube_video_id"] = video_id
     outputs["youtube_url"] = f"https://www.youtube.com/shorts/{video_id}"
     outputs["youtube_privacy"] = body["status"]["privacyStatus"]
+    when = body["status"].get("publishAt")
+    if when:
+        outputs["youtube_publish_at"] = when
     jobrecord.set_state(job, "publish", "done",
-                        f"Uploaded to YouTube as {video_id} ({body['status']['privacyStatus']})")
+                        f"Uploaded to YouTube as {video_id} ({body['status']['privacyStatus']}"
+                        + (f", scheduled to go public at {when}" if when else "") + ")")
     jobrecord.save(root, job)
-    return job
+    cover_step(root, job_id, youtube, video_id, say=say)
+    return jobrecord.load(root, job_id)
 
 
 def main(argv=None) -> int:
@@ -293,6 +527,8 @@ def main(argv=None) -> int:
     ap.add_argument("--all-approved", action="store_true", help="upload every job whose status is approved")
     ap.add_argument("--auth", action="store_true", help="sign in to YouTube in the browser and save a token")
     ap.add_argument("--dry-run", action="store_true", help="show what would be uploaded; change nothing")
+    ap.add_argument("--check", metavar="ID", help="check the title, hashtags and description rules; any status")
+    ap.add_argument("--set-cover", metavar="ID", help="send the cover again for a job that is already uploaded")
     ap.add_argument("--root", default=str(REPO), help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     root = Path(a.root)
@@ -301,6 +537,24 @@ def main(argv=None) -> int:
     try:
         if a.auth:
             authorize(settings(root))
+            return 0
+        if a.check:
+            job = jobrecord.load(root, a.check)
+            script = jobrecord.read_json(root / "scripts" / f"{a.check}.json")
+            errors, warnings = check_metadata(script, load_rules(root),
+                                              demo=bool((job.get("inputs") or {}).get("demo")))
+            for e in errors:
+                print(f"error: {e}")
+            for w in warnings:
+                print(f"warning: {w}")
+            print("ok" if not errors else "blocked: fix the errors before upload")
+            return 1 if errors else 0
+        if a.set_cover:
+            job = jobrecord.load(root, a.set_cover)
+            vid = (job.get("outputs") or {}).get("youtube_video_id")
+            if not vid:
+                raise PublishError(f"{a.set_cover} has no uploaded video yet")
+            print(set_cover(root, a.set_cover, youtube_client(settings(root)), vid))
             return 0
         if a.all_approved:
             ids = [j["id"] for j in jobrecord.list_jobs(root) if j.get("status") == "approved"]
@@ -320,11 +574,11 @@ def main(argv=None) -> int:
         try:
             result = publish_job(root, job_id, dry_run=a.dry_run)
             if a.dry_run:
-                import json
                 print(json.dumps(result, indent=2, ensure_ascii=False))
             else:
-                print(f"{job_id}: uploaded {result['outputs']['youtube_url']} "
-                      f"({result['outputs']['youtube_privacy']})")
+                o = result["outputs"]
+                print(f"{job_id}: uploaded {o['youtube_url']} ({o['youtube_privacy']}"
+                      + (f", public at {o['youtube_publish_at']}" if o.get("youtube_publish_at") else "") + ")")
         except (PublishError, ValueError, FileNotFoundError) as e:
             failed += 1
             print(f"{job_id}: {e}", file=sys.stderr)

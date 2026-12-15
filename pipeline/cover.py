@@ -1,0 +1,185 @@
+"""Pick the strongest frame of a rendered Short and save it as the cover (thumbnail).
+
+    python pipeline/cover.py --job job-0001          # output/job-0001.mp4 -> assets/job-0001/cover.jpg
+    python pipeline/cover.py --video in.mp4 --out cover.jpg
+
+Where it looks: the hook (0.5 s to 3 s) first, because that is the frame that shows what the title
+promises (the big number or question, the hype name). Only if no hook frame is usable (too dark or
+too bright) does it pick from the whole video.
+
+How a frame is scored (every frame sampled 4 times a second, each measure ranked among the candidates):
+- sharp: detail and edges (variance of the Laplacian), so text and logos are crisp, not mid-blur
+- colorful: colour strength (Hasler and Suesstrunk), so it pops in the feed
+- contrast: spread of brightness, so the big text stands out
+- settled: little change from the frames 0.25 s before and after, so it is not caught mid-transition
+  or mid-animation (word-pop captions, slides, zooms)
+Frames that are too dark or too bright, and the first 0.5 s and last 1 s, are skipped.
+Tried on the TTWO and Chipotle renders (2026-12-15): a mid-video headline frame often scores a bit
+higher on its own, but the hook frame is the one that matches the title, so the hook comes first.
+
+publish.py makes the cover if it is missing and sends it to YouTube after the upload.
+Writes assets/<id>/cover.json with the chosen time and scores. Needs ffmpeg, numpy and Pillow.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import jobrecord  # noqa: E402
+
+REPO = jobrecord.REPO
+SAMPLE_FPS = 4
+SMALL_W, SMALL_H = 270, 480
+SKIP_START, SKIP_END = 0.5, 1.0
+HOOK_END = 3.0
+WEIGHTS = {"sharp": 0.30, "colorful": 0.20, "contrast": 0.20, "settled": 0.30}
+JPEG_MAX_BYTES = 2 * 1024 * 1024   # YouTube's thumbnail limit in older docs; stay under it
+
+
+class CoverError(Exception):
+    pass
+
+
+def video_duration(video: Path) -> float:
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                          "-of", "default=nw=1:nk=1", str(video)], capture_output=True, text=True)
+    try:
+        return float(out.stdout.strip())
+    except ValueError:
+        raise CoverError(f"can't read the length of {video}") from None
+
+
+def sample_frames(video: Path) -> np.ndarray:
+    """Small RGB frames, SAMPLE_FPS per second: array (n, H, W, 3) uint8."""
+    cmd = ["ffmpeg", "-v", "error", "-i", str(video), "-vf",
+           f"fps={SAMPLE_FPS},scale={SMALL_W}:{SMALL_H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    out = subprocess.run(cmd, capture_output=True)
+    if out.returncode != 0:
+        raise CoverError(f"ffmpeg could not read {video}: {out.stderr.decode(errors='replace')[-300:]}")
+    size = SMALL_W * SMALL_H * 3
+    n = len(out.stdout) // size
+    if n == 0:
+        raise CoverError(f"no frames in {video}")
+    return np.frombuffer(out.stdout[: n * size], np.uint8).reshape(n, SMALL_H, SMALL_W, 3)
+
+
+def _luma(rgb: np.ndarray) -> np.ndarray:
+    rgb = rgb.astype(np.float32)
+    return 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
+
+
+def measures(frames: np.ndarray) -> list[dict]:
+    lum = [_luma(f) for f in frames]
+    rows = []
+    for i, (f, y) in enumerate(zip(frames, lum)):
+        lap = (-4 * y[1:-1, 1:-1] + y[:-2, 1:-1] + y[2:, 1:-1] + y[1:-1, :-2] + y[1:-1, 2:])
+        rgb = f.astype(np.float32)
+        rg = rgb[..., 0] - rgb[..., 1]
+        yb = 0.5 * (rgb[..., 0] + rgb[..., 1]) - rgb[..., 2]
+        colorful = float(np.hypot(rg.std(), yb.std()) + 0.3 * np.hypot(rg.mean(), yb.mean()))
+        diffs = [float(np.abs(y - lum[j]).mean()) for j in (i - 1, i + 1) if 0 <= j < len(lum)]
+        rows.append({"t": round(i / SAMPLE_FPS, 2), "sharp": float(lap.var()), "colorful": colorful,
+                     "contrast": float(y.std()), "change": max(diffs) if diffs else 0.0,
+                     "brightness": float(y.mean())})
+    return rows
+
+
+def _rank(values: list[float]) -> list[float]:
+    """0 for the lowest value in the video, 1 for the highest."""
+    order = np.argsort(np.argsort(values))
+    return [float(r) / max(1, len(values) - 1) for r in order]
+
+
+def usable(rows: list[dict], duration: float) -> list[dict]:
+    return [r for r in rows if SKIP_START <= r["t"] <= max(SKIP_START, duration - SKIP_END)
+            and 35 <= r["brightness"] <= 220]
+
+
+def candidates(rows: list[dict], duration: float) -> tuple[str, list[dict]]:
+    ok = usable(rows, duration)
+    hook = [r for r in ok if r["t"] <= HOOK_END]
+    if hook:
+        return "hook", hook
+    return "whole video", ok or rows
+
+
+def score(keep: list[dict]) -> list[dict]:
+    ranks = {k: _rank([r[k] for r in keep]) for k in ("sharp", "colorful", "contrast")}
+    ranks["settled"] = _rank([-r["change"] for r in keep])
+    for i, r in enumerate(keep):
+        r["score"] = round(sum(WEIGHTS[k] * ranks[k][i] for k in WEIGHTS), 4)
+    return sorted(keep, key=lambda r: r["score"], reverse=True)
+
+
+def save_frame(video: Path, t: float, out: Path) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    for q in (2, 4, 6, 9):
+        cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", str(video), "-frames:v", "1",
+               "-q:v", str(q), str(out)]
+        res = subprocess.run(cmd, capture_output=True)
+        if res.returncode != 0 or not out.exists():
+            raise CoverError(f"ffmpeg could not save the frame at {t:.2f} s")
+        if out.stat().st_size <= JPEG_MAX_BYTES:
+            return
+    raise CoverError(f"cover is still over {JPEG_MAX_BYTES} bytes")
+
+
+def pick_cover(video: Path, out: Path) -> dict:
+    if not video.exists() or video.stat().st_size == 0:
+        raise CoverError(f"missing or empty {video}")
+    duration = video_duration(video)
+    pool, keep = candidates(measures(sample_frames(video)), duration)
+    ranked = score(keep)
+    best = ranked[0]
+    save_frame(video, best["t"], out)
+    info = {"video": str(video), "cover": str(out), "time_s": best["t"], "score": best["score"],
+            "picked_from": pool, "weights": WEIGHTS,
+            "runners_up": [{"time_s": r["t"], "score": r["score"]} for r in ranked[1:4]]}
+    out.with_suffix(".json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+    return info
+
+
+def cover_for_job(root: Path, job_id: str) -> dict:
+    video = root / "output" / f"{job_id}.mp4"
+    out = root / "assets" / job_id / "cover.jpg"
+    info = pick_cover(video, out)
+    try:
+        job = jobrecord.load(root, job_id)
+    except (FileNotFoundError, ValueError):
+        return info
+    job.setdefault("outputs", {})["cover"] = f"assets/{job_id}/cover.jpg"
+    jobrecord.log(job, f"Cover: picked the frame at {info['time_s']:.2f} s (score {info['score']:.2f}, "
+                       f"from the {info['picked_from']})")
+    jobrecord.save(root, job)
+    return info
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--job", help="job id: reads output/<id>.mp4, writes assets/<id>/cover.jpg")
+    ap.add_argument("--video", help="any MP4 (with --out)")
+    ap.add_argument("--out", help="where to save the JPEG (with --video)")
+    ap.add_argument("--root", default=str(REPO), help=argparse.SUPPRESS)
+    a = ap.parse_args(argv)
+    try:
+        if a.job:
+            info = cover_for_job(Path(a.root), a.job)
+        elif a.video and a.out:
+            info = pick_cover(Path(a.video), Path(a.out))
+        else:
+            ap.error("give --job ID, or --video and --out")
+    except CoverError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    print(f"cover: {info['cover']} (frame at {info['time_s']:.2f} s, score {info['score']:.2f})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
