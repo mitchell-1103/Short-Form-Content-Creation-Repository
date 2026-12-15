@@ -21,7 +21,7 @@ def test_timer_not_due_yet_is_green():
 
 def test_timer_missed_is_red():
     st, d = sc.judge_timer([run("schedule", "2026-12-15T12:01:00Z")], NOW)
-    assert st == "fail" and "No automatic run" in d
+    assert st == "fail" and "never started" in d
 
 
 def test_manual_run_does_not_count_as_the_timer():
@@ -116,3 +116,30 @@ def test_build_report_end_to_end(tmp_path: Path):
     rep = sc.build_report(tmp_path, "o/r", NOW, fetch=fetch)
     assert rep["jobs"][0]["needs_you"].startswith("Watch") and rep["jobs"][0]["issue_url"].endswith("/issues/7")
     assert rep["overall"] == "unknown"  # no YouTube sign-in: honest grey, not green
+
+
+def test_api_public_but_page_unconfirmed_is_amber_not_red():
+    j = job(youtube_video_id="v", youtube_publish_at="2026-12-16T12:00:00Z")
+    assert states(sc.judge_video(j, item("public"), False, "C1", NOW))["publicpage"] == "warn"
+
+
+def test_oembed_tries_watch_url_then_shorts_and_unknown_on_odd_errors():
+    import io
+    import urllib.error
+    seen = []
+
+    class Ok:
+        status = 200
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def opener(req, timeout=0):
+        seen.append(req.full_url)
+        if "watch" in req.full_url:
+            raise urllib.error.HTTPError(req.full_url, 404, "nf", {}, io.BytesIO())
+        return Ok()
+    assert sc.oembed_public("v", opener) is True and "watch" in seen[0] and "shorts" in seen[1]
+
+    def limited(req, timeout=0):
+        raise urllib.error.HTTPError(req.full_url, 429, "slow", {}, io.BytesIO())
+    assert sc.oembed_public("v", limited) is None

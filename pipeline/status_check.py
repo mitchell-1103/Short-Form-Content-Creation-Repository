@@ -50,9 +50,11 @@ def iso(t: dt.datetime) -> str:
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def check(cid, group, label, state, detail, source, now, url=None) -> dict:
+def check(cid, group, label, state, detail, source, now, url=None, fix=None) -> dict:
+    """label = short name shown on the page; detail = one plain sentence; fix = what to do (only when not ok)."""
     return {"id": cid, "group": group, "label": label, "state": state, "detail": detail,
-            "source": source, "checked_at": iso(now), **({"url": url} if url else {})}
+            "source": source, "checked_at": iso(now), **({"url": url} if url else {}),
+            **({"fix": fix} if fix and state != "ok" else {})}
 
 
 # --------------------------------------------------------------------------
@@ -81,16 +83,15 @@ def judge_timer(runs: list, now: dt.datetime) -> tuple[str, str]:
     today = [r for r in auto if (parse(r["started"]) or due) >= due - dt.timedelta(minutes=5)] if now >= due else []
     if now < due + dt.timedelta(minutes=CRON_GRACE_MIN) and not today:
         last = auto[0]["started"] if auto else None
-        return "ok", f"Not due yet (runs at {CRON_UTC_HOUR}:00 UTC). Last automatic run: {last or 'none seen'}"
+        return "ok", f"Not due yet (cron runs {CRON_UTC_HOUR}:00 UTC). Last cron run: {last or 'none seen'}"
     if not today:
-        return "fail", (f"No automatic run has started since {CRON_UTC_HOUR}:00 UTC today. "
-                        "GitHub's timer can skip or run late; start it by hand if needed")
+        return "fail", f"Today's cron run never started ({CRON_UTC_HOUR}:00 UTC + {CRON_GRACE_MIN} min passed)"
     r = today[0]
     if r["status"] != "completed":
-        return "warn", f"Today's automatic run is {r['status']} (started {r['started']})"
+        return "warn", f"Today's cron run is {r['status']}, started {r['started']}"
     if r["conclusion"] == "success":
-        return "ok", f"Today's automatic run finished OK (started {r['started']})"
-    return "fail", f"Today's automatic run ended '{r['conclusion']}' (started {r['started']})"
+        return "ok", f"Today's cron run passed, started {r['started']}"
+    return "fail", f"Today's cron run {r['conclusion']}, started {r['started']}"
 
 
 def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_get) -> tuple[list, list]:
@@ -99,20 +100,21 @@ def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_g
         data = fetch(repo, f"/actions/workflows/{WORKFLOW}/runs?per_page=15", token)
         runs = [run_summary(r) for r in data.get("workflow_runs", [])]
     except Exception as e:
-        msg = f"could not ask GitHub ({type(e).__name__}: {e})"
-        return [check("timer", "Daily run", "Daily timer fired", "unknown", msg, "GitHub API", now),
-                check("lastrun", "Daily run", "Latest run result", "unknown", msg, "GitHub API", now)], []
+        msg = f"Could not reach GitHub ({type(e).__name__})"
+        return [check("timer", "Daily run", "Cron run (7 AM ET)", "unknown", msg, "GitHub API", now),
+                check("lastrun", "Daily run", "Last workflow run", "unknown", msg, "GitHub API", now)], []
     url = f"https://github.com/{repo}/actions/workflows/{WORKFLOW}"
     st, detail = judge_timer(runs, now)
-    out.append(check("timer", "Daily run", "Daily timer fired (7 AM ET)", st, detail, "GitHub API", now, url))
+    out.append(check("timer", "Daily run", "Cron run (7 AM ET)", st, detail, "GitHub API", now, url,
+                     fix="Actions > Daily Shorts > Run workflow (starts research now)"))
     if runs:
         r = runs[0]
         st = ("warn" if r["status"] != "completed" else "ok" if r["conclusion"] == "success" else "fail")
-        out.append(check("lastrun", "Daily run", "Latest run result", st,
-                         f"{r['who']}: {r['status']}{'/' + str(r['conclusion']) if r['conclusion'] else ''}, started {r['started']}",
-                         "GitHub API", now, r["url"]))
+        out.append(check("lastrun", "Daily run", "Last workflow run", st,
+                         f"{r['who']}: {r['conclusion'] or r['status']}, started {r['started']}",
+                         "GitHub API", now, r["url"], fix="Open the run and read the red step"))
     else:
-        out.append(check("lastrun", "Daily run", "Latest run result", "unknown", "No runs yet", "GitHub API", now, url))
+        out.append(check("lastrun", "Daily run", "Last workflow run", "unknown", "No runs yet", "GitHub API", now, url))
     return out, runs
 
 
@@ -122,14 +124,20 @@ def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_g
 
 def oembed_public(video_id: str, opener=urllib.request.urlopen):
     """True/False if YouTube's public oEmbed page serves the video (needs no sign-in); None if it could not ask."""
-    url = f"https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/shorts/{video_id}"
-    try:
-        with opener(urllib.request.Request(url, headers={"User-Agent": "shorts-status"}), timeout=20) as r:
-            return r.status == 200
-    except urllib.error.HTTPError as e:
-        return False if e.code in (401, 403, 404) else None
-    except Exception:
-        return None
+    # Try the watch URL first (the form oEmbed documents); the /shorts/ form is only a second chance.
+    answers = []
+    for target in (f"https://www.youtube.com/watch?v={video_id}", f"https://www.youtube.com/shorts/{video_id}"):
+        url = f"https://www.youtube.com/oembed?format=json&url={target}"
+        try:
+            with opener(urllib.request.Request(url, headers={"User-Agent": "shorts-status"}), timeout=20) as r:
+                if r.status == 200:
+                    return True
+                answers.append(None)
+        except urllib.error.HTTPError as e:
+            answers.append(False if e.code in (401, 403, 404) else None)
+        except Exception:
+            answers.append(None)
+    return False if all(a is False for a in answers) else None
 
 
 def expected_state(job_outputs: dict, now: dt.datetime) -> tuple[str, str | None]:
@@ -153,39 +161,43 @@ def judge_video(job: dict, item: dict | None, public: bool | None, channel_id: s
     if item is None:
         age = (now - uploaded).total_seconds() / 60 if uploaded else None
         if age is not None and age <= UPLOAD_WINDOW_MIN:
-            out.append(("onchannel", "warn", f"Not visible yet, uploaded {age:.0f} min ago (window {UPLOAD_WINDOW_MIN} min)"))
+            out.append(("onchannel", "warn", f"Not found yet, uploaded {age:.0f} min ago (limit {UPLOAD_WINDOW_MIN} min)"))
         else:
-            out.append(("onchannel", "fail", "YouTube does not know this video id: deleted, wrong account, or never uploaded"))
+            out.append(("onchannel", "fail", f"YouTube has no video with id {vid}: deleted, wrong account, or never uploaded"))
         return out
     cid = item.get("snippet", {}).get("channelId")
     if channel_id and cid and cid != channel_id:
-        out.append(("onchannel", "fail", f"Video is on a different channel ({cid})"))
+        out.append(("onchannel", "fail", f"Video is on the wrong channel ({cid})"))
     else:
         seen = parse(item.get("snippet", {}).get("publishedAt"))
         lag = f", appeared {abs((seen - uploaded).total_seconds()) / 60:.0f} min after upload" if seen and uploaded else ""
         us = item.get("status", {}).get("uploadStatus")
         out.append(("onchannel", "ok" if us in ("uploaded", "processed") else "warn",
-                    f"On the channel, upload status '{us}'{lag}"))
+                    f"Found on the channel, upload {us}{lag}"))
     privacy, pat = item.get("status", {}).get("privacyStatus"), item.get("status", {}).get("publishAt")
     want, why = expected_state(o, now)
     if want == "either":
-        out.append(("visibility", "warn", f"Is {privacy}; {why}"))
+        out.append(("visibility", "warn", f"{privacy.capitalize()} now; {why}"))
     elif want == "private":
         ok = privacy == "private"
         extra = "" if not o.get("youtube_publish_at") or parse(pat) == parse(o.get("youtube_publish_at")) or o.get("youtube_preview") \
             else f" but YouTube's publish time is {pat}, record says {o.get('youtube_publish_at')}"
         out.append(("visibility", "ok" if ok and not extra else "warn" if ok else "fail",
-                    f"Is {privacy}, expected private ({why}){extra}"))
+                    f"{privacy.capitalize()}, as expected ({why}){extra}" if ok and not extra else f"{privacy.capitalize()}, expected private ({why}){extra}"))
     else:
         out.append(("visibility", "ok" if privacy == "public" else "fail",
-                    f"Is {privacy}, expected public ({why})" + ("" if privacy == "public" else
-                    ". If it stays private after publish time, YouTube may be locking it until the API audit passes")))
+                    (f"Public, as expected ({why})" if privacy == "public" else
+                     f"{privacy.capitalize()}, expected public ({why})")))
     if public is None:
-        out.append(("publicpage", "unknown", "Could not ask YouTube's public page"))
+        out.append(("publicpage", "unknown", "Could not reach YouTube's public page"))
     else:
         should = privacy in ("public", "unlisted")
-        out.append(("publicpage", "ok" if public == should else "fail",
-                    f"Public page {'serves' if public else 'does not serve'} the video; API says {privacy}"))
+        if public == should:
+            out.append(("publicpage", "ok", f"Public page agrees: video is {privacy}"))
+        elif should:  # API says public, page says no: could be our query, so only amber
+            out.append(("publicpage", "warn", "API says public but the oEmbed page did not confirm it (maybe a lookup limit)"))
+        else:
+            out.append(("publicpage", "fail", f"API says {privacy} but the public page serves the video"))
     return out
 
 
@@ -193,19 +205,19 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
     out = []
     G = "YouTube"
     if yt is None:
-        return [check("token", G, "Sign-in works", "unknown", "No YouTube sign-in available to this check", "YouTube API", now)]
+        return [check("token", G, "YouTube sign-in", "unknown", "No YouTube token available to this check", "YouTube API", now)]
     try:
         chan = yt.channels().list(part="snippet", mine=True).execute()["items"][0]
         handle = chan["snippet"].get("customUrl")
         good = not want_handle or str(handle).lstrip("@").lower() == want_handle.lstrip("@").lower()
-        out.append(check("token", G, "Sign-in works, right channel", "ok" if good else "fail",
-                         f"Signed in as {chan['snippet'].get('title')} ({handle})" + ("" if good else f", expected {want_handle}"),
-                         "YouTube API", now))
+        out.append(check("token", G, "YouTube sign-in", "ok" if good else "fail",
+                         f"Signed in as {handle}" + ("" if good else f", must be {want_handle}"),
+                         "YouTube API", now, fix="Run tools/sign-in-youtube.bat, update YOUTUBE_TOKEN_JSON"))
         channel_id = chan["id"]
     except Exception as e:
-        return [check("token", G, "Sign-in works, right channel", "fail",
-                      f"YouTube refused the saved sign-in ({type(e).__name__}); sign in again with tools/sign-in-youtube.bat",
-                      "YouTube API", now)]
+        return [check("token", G, "YouTube sign-in", "fail",
+                      f"YouTube refused the saved token ({type(e).__name__})",
+                      "YouTube API", now, fix="Run tools/sign-in-youtube.bat, update YOUTUBE_TOKEN_JSON")]
     with_video = [j for j in jobs if (j.get("outputs") or {}).get("youtube_video_id")]
     ids = [j["outputs"]["youtube_video_id"] for j in with_video]
     items = {}
@@ -220,10 +232,15 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
         vid = j["outputs"]["youtube_video_id"]
         item = items.get(vid)
         for key, st, detail in judge_video(j, item, oembed(vid) if item else None, channel_id, now):
-            label = {"onchannel": "On the channel", "visibility": "Right visibility", "publicpage": "Public page agrees"}[key]
+            label = {"onchannel": "on channel", "visibility": "privacy vs publishAt", "publicpage": "public page"}[key]
+            fix = {"onchannel": "Open Studio, check the video and the channel", "publicpage": "Open the video link in a private window",
+                   "visibility": "Open Studio > Visibility: check publishAt, or YouTube may keep it private until the API audit passes"}[key]
             src = "YouTube public page + API" if key == "publicpage" else "YouTube API"
-            out.append(check(f"{j['id']}:{key}", G, f"{j['id']} · {label}", st, detail, src, now,
-                             j["outputs"].get("youtube_url")))
+            c = check(f"{j['id']}:{key}", G, f"{j['id']} {label}", st, detail, src, now,
+                      j["outputs"].get("youtube_url"), fix=fix)
+            if key == "publicpage":  # the page re-asks live and compares against what the API said
+                c["api_public"] = item.get("status", {}).get("privacyStatus") in ("public", "unlisted")
+            out.append(c)
     return out
 
 
