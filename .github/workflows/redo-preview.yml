@@ -1,0 +1,63 @@
+# Upload the private preview of an already built video again (for example after fixing the YouTube sign-in).
+# Run it by hand: Actions, "Redo preview", Run workflow, type the job id (for example job-0001).
+# It reuses the saved video from the build run (kept 14 days). It never approves or publishes anything.
+name: Redo preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Job id, for example job-0001"
+        required: true
+
+permissions:
+  contents: write
+  issues: write
+  actions: read
+
+env:
+  APPROVER_LOGIN: ${{ vars.APPROVER_LOGIN || github.repository_owner }}
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  redo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency: { group: shorts-state, cancel-in-progress: false }
+    env:
+      JOB: ${{ inputs.job }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with: { full: "false" }
+      - name: Secrets (prints only set / not set)
+        run: tools/write_secrets.sh
+        env:
+          YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+      - run: tools/state.sh restore
+      - name: Find the build run
+        id: run
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          o = json.load(open(f"jobs/{os.environ['JOB']}.json")).get("outputs") or {}
+          print("build_run_id=" + str(o.get("build_run_id") or ""))
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: video-${{ env.JOB }}
+          run-id: ${{ steps.run.outputs.build_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Who is signed in (the channel guard runs again at upload)
+        run: python pipeline/publish.py --whoami
+      - name: Private preview on YouTube
+        run: python pipeline/publish.py --preview "$JOB" --again
+      - name: Ask Mitch to review
+        run: python pipeline/issuebot.py preview-comment --job "$JOB"
+      - name: Tell Mitch it failed
+        if: failure()
+        run: python pipeline/issuebot.py failure-comment --job "$JOB" --stage build
+      - name: Save state
+        if: always()
+        run: tools/state.sh save "Redo preview $JOB"
