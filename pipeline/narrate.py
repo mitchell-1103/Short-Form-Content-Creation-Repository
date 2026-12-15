@@ -62,6 +62,17 @@ DEFAULT_QUESTION_RISE = 4.0    # semitones the last word of a yes/no question ri
 DEFAULT_WH_QUESTION_RISE = 2.5 # "why/what/how..." questions rise a little less
 DEFAULT_EXCLAIM_LIFT = 1.5     # semitones an exclamation is raised, and it ends level
 DEFAULT_EXCLAIM_GAIN_DB = 2.0  # and a little louder
+# Excited delivery: the hook, any line ending in "!", and scenes the script marks
+# "delivery": "excited". The model has no excitement control, so the line is
+# spoken a little faster, its pitch range is widened and lifted (an animated
+# voice moves more), the key number gets a pitch and volume punch, and the
+# line is a touch louder. Timing beyond the faster speed is untouched.
+DEFAULT_EXCITED_SPEED = 1.08   # x the normal speed
+DEFAULT_EXCITED_LIFT = 1.0     # semitones higher overall
+DEFAULT_EXCITED_RANGE = 1.5    # pitch movement widened 1.5x around the line's median
+DEFAULT_EXCITED_GAIN_DB = 1.5
+DEFAULT_PUNCH_SEMITONES = 2.0  # extra rise on the key number
+DEFAULT_PUNCH_GAIN_DB = 2.5
 DEFAULT_SCENE_PAUSE = 0.18   # seconds of silence between scenes
 DEFAULT_HOOK_PAUSE = 0.30    # a beat after the hook lands
 MIN_SECONDS, MAX_SECONDS = 25.0, 45.0
@@ -572,6 +583,97 @@ def add_intonation(audio, text: str, timings, settings: "Settings", sr: int = SA
 
 
 # ---------------------------------------------------------------------------
+# Excited delivery: hook and shocking lines
+# ---------------------------------------------------------------------------
+
+UNIT_WORDS = {"percent", "dollars", "dollar", "cents", "billion", "million", "trillion", "thousand"}
+
+
+def scene_deliveries(script: dict, lines: list[str]) -> list[str]:
+    """ "excited" or "normal" for each scene. The hook (first scene, or beat
+    "hook") is always excited, so is a line with "!" and any scene the script
+    marks "delivery": "excited"; "delivery": "normal" turns it off for a scene."""
+    scenes = script.get("scenes")
+    if scenes is None and isinstance(script.get("script"), dict):
+        scenes = script["script"].get("scenes")
+    if scenes is None and isinstance(script.get("script"), list):
+        scenes = script["script"]
+    out = []
+    for i, line in enumerate(lines):
+        sc = scenes[i] if scenes and i < len(scenes) and isinstance(scenes[i], dict) else {}
+        mark = str(sc.get("delivery", "")).lower()
+        if mark in ("normal", "calm", "neutral"):
+            out.append("normal")
+        elif mark in ("excited", "shocking", "hype") or i == 0 or sc.get("beat") == "hook" or "!" in line:
+            out.append("excited")
+        else:
+            out.append("normal")
+    return out
+
+
+def key_word_span(word_times: list[dict]) -> tuple[float, float] | None:
+    """When the line's key number is said: its first number, with a unit word
+    after it ("9.4 percent", "3.5 billion dollars"). None if it has no number."""
+    for i, w in enumerate(word_times):
+        if re.search(r"\d", w["word"]):
+            j = i
+            while j + 1 < len(word_times) and re.sub(r"\W", "", word_times[j + 1]["word"]).lower() in UNIT_WORDS:
+                j += 1
+            return word_times[i]["start"], word_times[j]["end"]
+    return None
+
+
+def excite(audio, word_times: list[dict] | None, settings: "Settings", sr: int = SAMPLE_RATE):
+    """Livelier pitch (lifted, wider range), a punch on the key number, a touch
+    louder. Pitch-only changes keep every sound at its time."""
+    import numpy as np
+    from scipy.ndimage import median_filter
+    audio = np.asarray(audio, dtype=np.float32)
+    if len(audio) < int(0.2 * sr):
+        return audio
+    f, h = f0_track(audio, sr)
+    good = np.isfinite(f)
+    span = key_word_span(word_times) if word_times else None
+    n = len(audio)
+    if good.sum() >= 4:
+        idx = np.arange(len(f))
+        smooth = median_filter(np.interp(idx, idx[good], f[good]), 9)
+        med = float(np.median(f[good]))
+        lift = 2 ** (settings.excited_lift / 12)
+        k = settings.excited_range - 1.0
+        ramp = 0.03 * sr
+
+        def punch_env(i: int) -> float:
+            if not span:
+                return 0.0
+            a, b = span[0] * sr, span[1] * sr
+            if i < a or i > b:
+                return 0.0
+            x = (i - a) / max(b - a, 1)
+            return float(np.sin(np.pi * min(1.0, x * 1.6)) if x < 0.625 else 1.0)  # up fast, hold
+
+        def ratio_at(i: int) -> float:
+            fi = smooth[min(i // h, len(smooth) - 1)]
+            r = lift * float(np.clip((fi / med) ** k, 0.85, 1.25))
+            r *= 2 ** (settings.punch_semitones * punch_env(i) / 12)
+            edge = min(np.clip(i / ramp, 0, 1), np.clip((n - i) / ramp, 0, 1))
+            return min(1 + (r - 1) * edge, MAX_RATIO)
+
+        audio = psola(audio, ratio_at, sr)
+    gain = np.full(n, 10 ** (settings.excited_gain_db / 20), dtype=np.float32)
+    if span and settings.punch_gain_db:
+        a, b = int(span[0] * sr), min(int(span[1] * sr), n)
+        if b > a:
+            env = np.sin(np.linspace(0, np.pi, b - a)) ** 0.5
+            gain[a:b] *= (1 + (10 ** (settings.punch_gain_db / 20) - 1) * env).astype(np.float32)
+    out = audio * gain
+    peak = float(np.max(np.abs(out)))
+    if peak > 0.99:  # soft-limit instead of clipping
+        out = np.tanh(out / peak * 1.2) / np.tanh(1.2) * 0.99
+    return out.astype(np.float32)
+
+
+# ---------------------------------------------------------------------------
 # Synthesis
 # ---------------------------------------------------------------------------
 
@@ -588,6 +690,13 @@ class Settings:
     wh_question_rise: float = DEFAULT_WH_QUESTION_RISE
     exclaim_lift: float = DEFAULT_EXCLAIM_LIFT
     exclaim_gain_db: float = DEFAULT_EXCLAIM_GAIN_DB
+    excited: bool = True       # False: every line in the normal delivery
+    excited_speed: float = DEFAULT_EXCITED_SPEED
+    excited_lift: float = DEFAULT_EXCITED_LIFT
+    excited_range: float = DEFAULT_EXCITED_RANGE
+    excited_gain_db: float = DEFAULT_EXCITED_GAIN_DB
+    punch_semitones: float = DEFAULT_PUNCH_SEMITONES
+    punch_gain_db: float = DEFAULT_PUNCH_GAIN_DB
     lang: str = "en-us"
     extras: dict = field(default_factory=dict)
 
@@ -651,25 +760,31 @@ def build_track(clips: list, settings: Settings, sr: int = SAMPLE_RATE):
     return track.astype(np.float32), spans
 
 
-def synthesize(lines: list[str], settings: Settings, model_path: Path, voices_path: Path):
+def synthesize(lines: list[str], settings: Settings, model_path: Path, voices_path: Path,
+               deliveries: list[str] | None = None):
     """Speak each line; return [(audio, spoken words, each word's phonemes, timings)]."""
     from kokoro_onnx import Kokoro
     kokoro = Kokoro(str(model_path), str(voices_path))
     if settings.voice not in kokoro.get_voices():
         raise SystemExit(f"unknown voice {settings.voice!r}. Try: {', '.join(sorted(kokoro.get_voices()))}")
+    deliveries = deliveries or ["normal"] * len(lines)
     out = []
-    for line in lines:
+    for line, delivery in zip(lines, deliveries):
         text = spoken(line)
+        excited = settings.excited and delivery == "excited"
+        speed = settings.speed * (settings.excited_speed if excited else 1.0)
         # the model's own pause handling is off: add_pauses() does it per mark
         audio, sr, timings = kokoro.create_timed(
-            text, voice=settings.voice, speed=settings.speed, lang=settings.lang,
+            text, voice=settings.voice, speed=speed, lang=settings.lang,
             sentence_pause=0.0, clause_pause=0.0)
         assert sr == SAMPLE_RATE
-        if timings:
-            audio = add_intonation(audio, text, timings, settings)
-            audio, timings = add_pauses(audio, timings, settings)
         words = WORD_RE.findall(text)
         word_phonemes = [kokoro.tokenizer.phonemize(w, settings.lang) for w in words]
+        if timings:
+            if excited:
+                audio = excite(audio, timed_word_times(words, word_phonemes, timings, 0.0), settings)
+            audio = add_intonation(audio, text, timings, settings)
+            audio, timings = add_pauses(audio, timings, settings)
         out.append((audio, words, word_phonemes, timings))
     return out
 
@@ -699,7 +814,8 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
     script = json.loads(script_path.read_text())
     lines = scene_lines(script)
     model_path, voices_path = ensure_models(download)
-    spoken_lines = synthesize(lines, settings, model_path, voices_path)
+    deliveries = scene_deliveries(script, lines)
+    spoken_lines = synthesize(lines, settings, model_path, voices_path, deliveries)
     track, spans = build_track([c[0] for c in spoken_lines], settings)
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -711,7 +827,7 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
     for i, (line, (start, end), (_, words, word_phonemes, timings)) in enumerate(zip(lines, spans, spoken_lines)):
         timed = timed_word_times(words, word_phonemes, timings, start) if timings else None
         methods.add("model" if timed else "estimate")
-        scenes.append({"scene": i + 1, "text": line, "spoken": " ".join(words),
+        scenes.append({"scene": i + 1, "text": line, "spoken": " ".join(words), "delivery": deliveries[i],
                        "start": start, "end": end,
                        "words": timed or estimate_word_times(" ".join(words), start, end)})
     method = methods.pop() if len(methods) == 1 else "mixed"
@@ -726,6 +842,9 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
                    "beat": settings.beat_pause},
         "intonation": {"question_rise": settings.question_rise, "wh_question_rise": settings.wh_question_rise,
                        "exclaim_lift": settings.exclaim_lift, "exclaim_gain_db": settings.exclaim_gain_db},
+        "excited": {"on": settings.excited, "speed": settings.excited_speed, "lift": settings.excited_lift,
+                    "range": settings.excited_range, "gain_db": settings.excited_gain_db,
+                    "punch_semitones": settings.punch_semitones, "punch_gain_db": settings.punch_gain_db},
         "word_timing": method,
         "scenes": scenes,
         "files": {"wav": str(wav), "mp3": str(out_dir / "narration.mp3") if mp3_ok else None},
@@ -761,6 +880,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--exclaim-lift", type=float, default=DEFAULT_EXCLAIM_LIFT,
                    help="semitones an exclamation is raised (0 = off)")
     p.add_argument("--exclaim-gain-db", type=float, default=DEFAULT_EXCLAIM_GAIN_DB)
+    p.add_argument("--no-excited", action="store_true",
+                   help="speak the hook and shocking lines in the normal delivery")
+    p.add_argument("--excited-speed", type=float, default=DEFAULT_EXCITED_SPEED)
+    p.add_argument("--excited-lift", type=float, default=DEFAULT_EXCITED_LIFT)
+    p.add_argument("--excited-range", type=float, default=DEFAULT_EXCITED_RANGE)
+    p.add_argument("--excited-gain-db", type=float, default=DEFAULT_EXCITED_GAIN_DB)
+    p.add_argument("--punch-semitones", type=float, default=DEFAULT_PUNCH_SEMITONES)
+    p.add_argument("--punch-gain-db", type=float, default=DEFAULT_PUNCH_GAIN_DB)
     p.add_argument("--download-models", action="store_true",
                    help="fetch the Kokoro model files into models/kokoro/ if missing")
     a = p.parse_args(argv)
@@ -780,7 +907,10 @@ def main(argv: list[str] | None = None) -> int:
                         sentence_pause=a.sentence_pause, clause_pause=a.clause_pause,
                         beat_pause=a.beat_pause, question_rise=a.question_rise,
                         wh_question_rise=a.wh_question_rise, exclaim_lift=a.exclaim_lift,
-                        exclaim_gain_db=a.exclaim_gain_db)
+                        exclaim_gain_db=a.exclaim_gain_db, excited=not a.no_excited,
+                        excited_speed=a.excited_speed, excited_lift=a.excited_lift,
+                        excited_range=a.excited_range, excited_gain_db=a.excited_gain_db,
+                        punch_semitones=a.punch_semitones, punch_gain_db=a.punch_gain_db)
     result = narrate(script_path, out_dir, settings, a.download_models)
     print(f"{result['files']['wav']}: {result['duration']:.1f} s, voice {result['voice']}, "
           f"word timing {result['word_timing']}")

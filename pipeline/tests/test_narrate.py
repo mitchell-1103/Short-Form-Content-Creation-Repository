@@ -293,3 +293,32 @@ def test_add_intonation_raises_a_falling_question_and_keeps_length():
     assert np.nanmedian(fn) > np.nanmedian(fo) * 1.2   # the end now goes up instead of down
     off = nr.add_intonation(audio, "Is over?", tl, nr.Settings(question_rise=0, wh_question_rise=0))
     assert np.allclose(off, audio, atol=1e-5)
+
+
+# --- excited delivery ------------------------------------------------------
+
+def test_scene_deliveries():
+    script = {"scenes": [{"voiceover": "Hook."}, {"voiceover": "Calm line."}, {"voiceover": "Huge!"},
+                         {"voiceover": "Marked.", "delivery": "excited"},
+                         {"voiceover": "No hype!", "delivery": "normal"}]}
+    lines = nr.scene_lines(script)
+    assert nr.scene_deliveries(script, lines) == ["excited", "normal", "excited", "excited", "normal"]
+
+
+def test_key_word_span_takes_number_and_unit():
+    words = [{"word": w, "start": i * 0.2, "end": i * 0.2 + 0.18} for i, w in
+             enumerate(["Take-Two", "lost", "9.4", "percent", "today."])]
+    assert nr.key_word_span(words) == (0.4, 0.6 + 0.18)
+    assert nr.key_word_span(words[:2]) is None
+
+
+def test_excite_keeps_length_lifts_pitch_and_widens_range():
+    x = np.concatenate([tone([120, 140]), tone([140, 100])])
+    y = nr.excite(x, None, nr.Settings())
+    assert len(y) == len(x)
+    fx, _ = nr.f0_track(x)
+    fy, _ = nr.f0_track(y)
+    semis = lambda f: 12 * np.log2(f[np.isfinite(f)])
+    assert np.median(semis(fy)) > np.median(semis(fx)) + 0.5     # lifted
+    assert np.ptp(semis(fy)) > np.ptp(semis(fx)) * 1.2           # livelier: wider pitch movement
+    assert np.max(np.abs(y)) <= 0.99
