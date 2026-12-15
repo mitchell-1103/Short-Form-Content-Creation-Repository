@@ -4,8 +4,8 @@
     python pipeline/status_check.py --out s.json --no-youtube          # skip the YouTube checks
 
 Every check asks the source itself (GitHub's API, YouTube's API, YouTube's public oEmbed page) and
-records WHEN it asked and WHAT it asked. A check that could not ask is "unknown" (grey), never green.
-States: ok (green), warn (amber), fail (red), unknown (grey).
+records WHEN it asked and WHAT it asked. A check that could not ask is "unknown" (yellow), never green; a guess is pink.
+States: ok, guess, unknown, warn, fail (see RANK).
 Nothing here changes a job or a video; it only reads.
 """
 from __future__ import annotations
@@ -30,7 +30,9 @@ UPLOAD_WINDOW_MIN = 10      # a fresh upload must show on the channel within thi
 PUBLISH_GRACE_MIN = 15      # after publishAt, YouTube may take a few minutes to flip it public
 TRIGGER_NAMES = {"schedule": "Automatic (daily timer)", "issue_comment": "Your issue reply",
                  "workflow_dispatch": "Run by hand"}
-RANK = {"ok": 0, "unknown": 1, "warn": 2, "fail": 3}
+# States: ok green | guess pink (probably fine, not verified) | unknown yellow (could not reach the source)
+#         | warn amber (needs a look) | fail red (broken, direct evidence)
+RANK = {"ok": 0, "guess": 1, "unknown": 2, "warn": 3, "fail": 4}
 
 
 def now_utc() -> dt.datetime:
@@ -53,7 +55,7 @@ def iso(t: dt.datetime) -> str:
 CONFIDENCE = ("direct", "indirect", "estimate")
 
 
-def check(cid, group, label, state, detail, source, now, url=None, fix=None, confidence="direct") -> dict:
+def check(cid, group, label, state, detail, source, now, url=None, fix=None, confidence="direct", word=None) -> dict:
     """label = short name shown on the page; detail = one plain sentence; fix = what to do (only when not ok).
 
     confidence: direct = asked the source of truth itself; indirect = a record or an unofficial endpoint;
@@ -64,7 +66,8 @@ def check(cid, group, label, state, detail, source, now, url=None, fix=None, con
         state, detail = "warn", detail + " (not proven: " + confidence + " check)"
     return {"id": cid, "group": group, "label": label, "state": state, "detail": detail, "confidence": confidence,
             "source": source, "checked_at": iso(now), **({"url": url} if url else {}),
-            **({"fix": fix} if fix and state != "ok" else {})}
+            **({"fix": fix} if fix and state not in ("ok", "guess") else {}),
+            **({"word": word} if word else {})}
 
 
 # --------------------------------------------------------------------------
@@ -87,21 +90,39 @@ def run_summary(run: dict) -> dict:
 
 
 def judge_timer(runs: list, now: dt.datetime) -> tuple[str, str]:
-    """Did today's automatic run happen? Pure function of the run list and the clock."""
+    """Did today's 7 AM cron run happen? Pure function of the run list and the clock."""
     due = now.replace(hour=CRON_UTC_HOUR, minute=0, second=0, microsecond=0)
+    since = due - dt.timedelta(minutes=5)
     auto = [r for r in runs if r.get("trigger") == "schedule"]
-    today = [r for r in auto if (parse(r["started"]) or due) >= due - dt.timedelta(minutes=5)] if now >= due else []
-    if now < due + dt.timedelta(minutes=CRON_GRACE_MIN) and not today:
-        last = auto[0]["started"] if auto else None
-        return "ok", f"Not due yet (cron runs {CRON_UTC_HOUR}:00 UTC). Last cron run: {last or 'none seen'}"
+    today = [r for r in auto if (parse(r["started"]) or due) >= since] if now >= due else []
+    hand = [r for r in runs if r.get("trigger") == "workflow_dispatch" and (parse(r["started"]) or due) >= since] \
+        if now >= due else []
     if not today:
-        return "fail", f"Today's cron run never started ({CRON_UTC_HOUR}:00 UTC + {CRON_GRACE_MIN} min passed)"
+        if now < due + dt.timedelta(minutes=CRON_GRACE_MIN):
+            return "ok", "Not due yet. It runs every day at 7 AM ET."
+        if hand:
+            return "warn", f"The 7 AM auto-run was skipped today. You ran it by hand at {hand[-1]['started']}."
+        return "fail", "The 7 AM auto-run did not start today (GitHub skipped it)."
     r = today[0]
     if r["status"] != "completed":
-        return "warn", f"Today's cron run is {r['status']}, started {r['started']}"
+        return "warn", f"Today's auto-run is {r['status'].replace('_', ' ')} (started {r['started']})."
     if r["conclusion"] == "success":
-        return "ok", f"Today's cron run passed, started {r['started']}"
-    return "fail", f"Today's cron run {r['conclusion']}, started {r['started']}"
+        return "ok", f"Today's auto-run passed (started {r['started']})."
+    return "fail", f"Today's auto-run ended '{r['conclusion']}' (started {r['started']})."
+
+
+TIMER_FIX = {"MISSED": "Open Actions > Daily Shorts > Run workflow (it finds today's stories)",
+             "SKIPPED": "Nothing needed today. Tomorrow's 7 AM run is the next test.",
+             "RUNNING": "Wait for it to finish (a few minutes)",
+             "FAILED": "Open the run, read the red step"}
+
+
+def timer_word(state: str, detail: str) -> str:
+    if state == "ok":
+        return "ON TIME" if "passed" in detail else "WAITING"
+    if "skipped" in detail:
+        return "SKIPPED"
+    return {"warn": "RUNNING", "fail": "MISSED"}.get(state, "?")
 
 
 def failed_step(repo, token, run, fetch) -> str | None:
@@ -126,20 +147,20 @@ def issue_check(repo, token, now, runs, fetch) -> dict:
             raise ValueError("unexpected answer")
     except Exception as e:
         return check("issue", "Daily run", "Pick issue", "unknown", f"Could not reach GitHub ({type(e).__name__})",
-                     "GitHub API", now, url)
+                     "GitHub API", now, url, fix="Check the Status lights run log; GitHub may be down")
     today = [i for i in issues if (parse(i.get("created_at")) or due) >= due - dt.timedelta(minutes=5)] if now >= due else []
     if today:
         return check("issue", "Daily run", "Pick issue", "ok", f"Issue #{today[0]['number']} opened {today[0]['created_at']}",
                      "GitHub API", now, today[0].get("html_url"))
     if now < due + dt.timedelta(minutes=CRON_GRACE_MIN):
-        return check("issue", "Daily run", "Pick issue", "ok", "Not due yet", "GitHub API", now, url)
+        return check("issue", "Daily run", "Pick issue", "ok", "Not due yet.", "GitHub API", now, url)
     auto_ok = any(r.get("trigger") == "schedule" and r.get("conclusion") == "success"
                   and (parse(r["started"]) or due) >= due - dt.timedelta(minutes=5) for r in runs)
     if auto_ok:
-        return check("issue", "Daily run", "Pick issue", "fail", "Cron run passed but opened no pick issue today",
-                     "GitHub API", now, url, fix="Open the cron run's log, step 'Open the pick issue'")
-    return check("issue", "Daily run", "Pick issue", "warn", "No pick issue today (no passing cron run either)",
-                 "GitHub API", now, url, fix="Run the Daily Shorts workflow by hand")
+        return check("issue", "Daily run", "Pick issue", "fail", "The auto-run passed but opened no pick issue",
+                     "GitHub API", now, url, fix="Open the auto-run log, step 'Open the pick issue'")
+    return check("issue", "Daily run", "Pick issue", "warn", "No pick issue today (no passing auto-run)",
+                 "GitHub API", now, url, fix="Actions > Daily Shorts > Run workflow")
 
 
 def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_get) -> tuple[list, list]:
@@ -148,13 +169,15 @@ def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_g
         data = fetch(repo, f"/actions/workflows/{WORKFLOW}/runs?per_page=15", token)
         runs = [run_summary(r) for r in data.get("workflow_runs", [])]
     except Exception as e:
-        msg = f"Could not reach GitHub ({type(e).__name__})"
-        return [check("timer", "Daily run", "Cron run (7 AM ET)", "unknown", msg, "GitHub API", now),
-                check("lastrun", "Daily run", "Last workflow run", "unknown", msg, "GitHub API", now)], []
+        msg = f"Could not reach GitHub ({type(e).__name__})."
+        fix_gh = "Open the Status lights run log; GitHub may be down"
+        return [check("timer", "Daily run", "7 AM auto-run", "unknown", msg, "GitHub API", now, fix=fix_gh),
+                check("lastrun", "Daily run", "Last workflow run", "unknown", msg, "GitHub API", now, fix=fix_gh)], []
     url = f"https://github.com/{repo}/actions/workflows/{WORKFLOW}"
     st, detail = judge_timer(runs, now)
-    out.append(check("timer", "Daily run", "Cron run (7 AM ET)", st, detail, "GitHub API", now, url,
-                     fix="Actions > Daily Shorts > Run workflow (starts research now)"))
+    out.append(check("timer", "Daily run", "7 AM auto-run", st, detail, "GitHub API", now, url,
+                     fix=TIMER_FIX[timer_word(st, detail)] if timer_word(st, detail) in TIMER_FIX else TIMER_FIX["MISSED"],
+                     word=timer_word(st, detail)))
     out.append(issue_check(repo, token, now, runs, fetch))
     if runs:
         r = runs[0]
@@ -163,7 +186,7 @@ def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_g
         out.append(check("lastrun", "Daily run", "Last workflow run", st,
                          f"{r['who']}: {r['conclusion'] or r['status']}, started {r['started']}"
                          + (f". Failed step: {step}" if step else ""),
-                         "GitHub API", now, r["url"], fix="Open the run and read the red step"))
+                         "GitHub API", now, r["url"], fix="Open the run, read the red step"))
     else:
         out.append(check("lastrun", "Daily run", "Last workflow run", "unknown", "No runs yet", "GitHub API", now, url))
     return out, runs
@@ -240,13 +263,13 @@ def judge_video(job: dict, item: dict | None, public: bool | None, channel_id: s
                     (f"Public, as expected ({why})" if privacy == "public" else
                      f"{privacy.capitalize()}, expected public ({why})")))
     if public is None:
-        out.append(("publicpage", "unknown", "Could not reach YouTube's public page"))
+        out.append(("publicpage", "unknown", "Could not reach YouTube's public page. Fix: allow www.youtube.com in the checker"))
     else:
         should = privacy in ("public", "unlisted")
         if public == should:
             out.append(("publicpage", "ok", f"Public page agrees: video is {privacy}"))
-        elif should:  # API says public, page says no: could be our query, so only amber
-            out.append(("publicpage", "warn", "API says public but the oEmbed page did not confirm it (maybe a lookup limit)"))
+        elif should:  # API says public, page says no: most likely fine, but it is a guess
+            out.append(("publicpage", "guess", "Probably fine: the API says public. Guess only: YouTube's public page did not confirm it."))
         else:
             out.append(("publicpage", "fail", f"API says {privacy} but the public page serves the video"))
     return out
@@ -263,12 +286,12 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
         good = not want_handle or str(handle).lstrip("@").lower() == want_handle.lstrip("@").lower()
         out.append(check("token", G, "YouTube sign-in", "ok" if good else "fail",
                          f"Signed in as {handle}" + ("" if good else f", must be {want_handle}"),
-                         "YouTube API", now, fix="Run tools/sign-in-youtube.bat, update YOUTUBE_TOKEN_JSON"))
+                         "YouTube API", now, fix="Run tools/sign-in-youtube.bat, then update the YOUTUBE_TOKEN_JSON secret"))
         channel_id = chan["id"]
     except Exception as e:
         why = "API quota used up" if "quotaExceeded" in str(e) else f"YouTube refused the saved token ({type(e).__name__})"
         return [check("token", G, "YouTube sign-in", "fail", why,
-                      "YouTube API", now, fix="Run tools/sign-in-youtube.bat, update YOUTUBE_TOKEN_JSON")]
+                      "YouTube API", now, fix="Run tools/sign-in-youtube.bat, then update the YOUTUBE_TOKEN_JSON secret")]
     with_video = [j for j in jobs if (j.get("outputs") or {}).get("youtube_video_id")]
     ids = [j["outputs"]["youtube_video_id"] for j in with_video]
     items = {}
@@ -284,12 +307,12 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
         item = items.get(vid)
         for key, st, detail in judge_video(j, item, oembed(vid) if item else None, channel_id, now):
             label = {"onchannel": "on channel", "visibility": "privacy vs publishAt", "publicpage": "public page"}[key]
-            fix = {"onchannel": "Open Studio, check the video and the channel", "publicpage": "Open the video link in a private window",
-                   "visibility": "Open Studio > Visibility: check publishAt, or YouTube may keep it private until the API audit passes"}[key]
+            fix = {"onchannel": "Open Studio, check the video and the channel", "publicpage": "Make sure the checker can reach www.youtube.com",
+                   "visibility": "In Studio > Visibility, check publishAt (YouTube can keep API uploads private until the API audit passes)"}[key]
             src = "YouTube public page + API" if key == "publicpage" else "YouTube API"
             c = check(f"{j['id']}:{key}", G, f"{j['id']} {label}", st, detail, src, now,
                       j["outputs"].get("youtube_url"), fix=fix,
-                      confidence="indirect" if key == "publicpage" else "direct")
+                      confidence=("estimate" if st == "guess" else "indirect") if key == "publicpage" else "direct")
             if key == "publicpage":  # the page re-asks live and compares against what the API said
                 c["api_public"] = item.get("status", {}).get("privacyStatus") in ("public", "unlisted")
             out.append(c)

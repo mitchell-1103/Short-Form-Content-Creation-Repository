@@ -21,12 +21,12 @@ def test_timer_not_due_yet_is_green():
 
 def test_timer_missed_is_red():
     st, d = sc.judge_timer([run("schedule", "2026-12-15T12:01:00Z")], NOW)
-    assert st == "fail" and "never started" in d
+    assert st == "fail" and "did not start" in d
 
 
 def test_manual_run_does_not_count_as_the_timer():
     st, _ = sc.judge_timer([run("workflow_dispatch", "2026-12-16T12:30:00Z")], NOW)
-    assert st == "fail"
+    assert st == "warn"  # skipped timer, covered by hand: not a clean pass
 
 
 def test_timer_fired_and_passed():
@@ -120,7 +120,7 @@ def test_build_report_end_to_end(tmp_path: Path):
 
 def test_api_public_but_page_unconfirmed_is_amber_not_red():
     j = job(youtube_video_id="v", youtube_publish_at="2026-12-16T12:00:00Z")
-    assert states(sc.judge_video(j, item("public"), False, "C1", NOW))["publicpage"] == "warn"
+    assert states(sc.judge_video(j, item("public"), False, "C1", NOW))["publicpage"] == "guess"
 
 
 def test_oembed_tries_watch_url_then_shorts_and_unknown_on_odd_errors():
@@ -193,3 +193,16 @@ def test_job_stage_and_review_lights_are_indirect():
     assert all(c["state"] == "warn" and c["confidence"] == "indirect" for c in out)
     stuck = {"id": "j", "stage": "assets", "status": "running", "outputs": {}, "timestamps": {"assets_running": "2026-12-16T09:00:00Z"}}
     assert "stuck" in sc.job_checks([stuck], NOW)[0]["detail"]
+
+
+def test_cron_skipped_but_run_by_hand_is_amber_not_red():
+    st, d = sc.judge_timer([run("workflow_dispatch", "2026-12-16T22:25:00Z")], T("2026-12-16T23:00:00Z"))
+    assert st == "warn" and "skipped" in d and sc.timer_word(st, d) == "SKIPPED"
+
+
+def test_api_public_page_unconfirmed_is_a_pink_guess_without_fix():
+    j = job(youtube_video_id="v", youtube_publish_at="2026-12-16T12:00:00Z")
+    r = sc.judge_video(j, item("public"), False, "C1", NOW)
+    assert states(r)["publicpage"] == "guess"
+    c = sc.check("p", "g", "l", "guess", "d", "s", NOW, fix="x", confidence="estimate")
+    assert "fix" not in c and sc.overall([{"state": "ok"}, {"state": "guess"}]) == "guess"
