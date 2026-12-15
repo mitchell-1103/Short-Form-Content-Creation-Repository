@@ -14,6 +14,11 @@ Output: scripts/<id>.json containing:
 4. A short description and 3-5 hashtags including #shorts.
 5. An "unverified" list of any claim not backed by supplied data. Remove those claims from the script.
 Only use numbers that appear in topic.json.
+Prices in voiceover lines (Mitch's rule for stock videos): say the nearest whole dollar ("$231.96" is said "$232"); say cents
+only when the price is under $40 ("$12.05"). For big prices round further: nearest $10 from $1,000 ("$1,234.56" is "$1,230"),
+nearest $100 from $10,000. Don't add "about" or "roughly"; just say the amount. Write the voiceover with the rounded amount so
+the captions match the voice, and keep the exact price in on_screen_text, cards and the chart. Percent moves and other
+numbers are said exactly as in topic.json. (narrate.py rounds a price the same way if one slips through.)
 
 ## Spoken-word style (every voiceover line)
 Write each voiceover line as a spoken-word script meant to be read aloud naturally, with realistic human pacing,

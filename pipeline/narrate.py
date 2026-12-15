@@ -135,6 +135,17 @@ def ordinal(n: int) -> str:
     return f"{n}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th') }"
 
 
+CENTS_BELOW = 40.0  # Mitch (2026-12-15): say cents only for prices under about $40
+
+
+def spoken_dollars(value: float) -> int:
+    """The whole-dollar amount a viewer hears for a price (Mitch, 2026-12-15):
+    nearest dollar, nearest 10 from $1,000 and nearest 100 from $10,000.
+    Prices under CENTS_BELOW keep their cents and don't come through here."""
+    step = 100 if value >= 10_000 else 10 if value >= 1_000 else 1
+    return int((value / step) + 0.5) * step
+
+
 def _money(m: re.Match) -> str:
     sign, whole, cents, scale = m.group(1), m.group(2).replace(",", ""), m.group(3), m.group(4)
     prefix = "minus " if sign == "-" else ""
@@ -142,10 +153,13 @@ def _money(m: re.Match) -> str:
         word = SCALE.get(scale.lower(), scale.lower())
         num = whole + (f".{cents}" if cents else "")
         return f"{prefix}{num} {word} dollars"
-    if cents and int(cents) != 0:
-        cents = cents.ljust(2, "0")
-        return f"{prefix}{whole} dollars and {int(cents)} cents"
-    return f"{prefix}{whole} dollars"
+    value = float(f"{whole}.{cents}" if cents else whole)
+    if cents and int(cents) != 0 and value < CENTS_BELOW:
+        cents = cents.ljust(2, "0")[:2]
+        unit = "dollar" if whole == "1" else "dollars"
+        return f"{prefix}{whole} {unit} and {int(cents)} cents"
+    dollars = spoken_dollars(value) if value >= CENTS_BELOW else int(whole)
+    return f"{prefix}{dollars} {'dollar' if dollars == 1 else 'dollars'}"
 
 
 def spoken(text: str) -> str:

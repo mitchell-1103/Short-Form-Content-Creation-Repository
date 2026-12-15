@@ -9,7 +9,7 @@
       "source": "Yahoo Finance, close Dec 14, 2026"
     },
     {
-      "voiceover": "Take-Two makes GTA. It closed at $210.15 today, down from $231.96.",
+      "voiceover": "Take-Two makes GTA. It closed at $210 today, down from $232.",
       "on_screen_text": "$210.15",
       "visual": "price chart",
       "source": "Yahoo Finance daily closes"
@@ -21,7 +21,7 @@
       "source": "Yahoo Finance, Dec 11, 2026"
     },
     {
-      "voiceover": "The wild part? On launch day, Nov 19, it closed at $208.65. Almost the same.",
+      "voiceover": "The wild part? On launch day, Nov 19, it closed at $209. Almost the same.",
       "on_screen_text": "BACK TO LAUNCH DAY",
       "visual": "stat card",
       "source": "Yahoo Finance daily closes"

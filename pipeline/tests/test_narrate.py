@@ -17,7 +17,16 @@ import narrate as nr  # noqa: E402
 # --- spoken text -----------------------------------------------------------
 
 @pytest.mark.parametrize("text, said", [
-    ("It closed at $210.15 today", "It closed at 210 dollars and 15 cents today"),
+    ("It closed at $210.15 today", "It closed at 210 dollars today"),
+    ("down from $231.96", "down from 232 dollars"),
+    ("at $39.50", "at 39 dollars and 50 cents"),
+    ("at $12.05", "at 12 dollars and 5 cents"),
+    ("at $1.25", "at 1 dollar and 25 cents"),
+    ("at $40.49", "at 40 dollars"),
+    ("at $999.60", "at 1000 dollars"),
+    ("at $1,234.56", "at 1230 dollars"),
+    ("at $12,345.67", "at 12300 dollars"),
+    ("-$4", "minus 4 dollars"),
     ("up to $3.5B in bookings", "up to 3.5 billion dollars in bookings"),
     ("up to $3.5 billion", "up to 3.5 billion dollars"),
     ("a $4 fee", "a 4 dollars fee"),
