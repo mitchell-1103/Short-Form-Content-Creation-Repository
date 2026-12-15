@@ -107,6 +107,9 @@ DEFAULT_LAYOUT = {
     "chart_replay_from": 0.55,  # later chart scenes replay the event from here
     "chart_min_px": 320,       # the chart's line area must be at least this tall
     "overlay_s": 3.0,
+    # "end": the headline cutout joins for the scene's last overlay_s seconds, so it
+    # shares the screen with the card that is already up (no swap of half-screens).
+    "overlay_align": "end",
     "tail_s": 0.12,
     # Audio.
     "voice_lufs": -16,       # narration level before the master gain
@@ -309,6 +312,7 @@ class Element:
     preroll: float = 0.0  # 0..1: how far into its pop the element is on its first frame
     slam: float = 0.0     # >1: start this much bigger and land at 1.0 (hook number)
     punch: float | None = None  # a quick bump at this time (when the number is said)
+    until: float | None = None  # gone from this time on (a headline cutout takes its place)
 
     MAX_SCALE = 1.06     # pop overshoot; layout is checked at this scale
 
@@ -324,7 +328,7 @@ class Element:
         return (self.x, cy - h * s / 2, self.x + w * s, cy + h * s / 2)
 
     def draw(self, frame: Image.Image, rel: float, pop_s: float):
-        if rel < self.appear:
+        if rel < self.appear or (self.until is not None and rel >= self.until):
             return
         p = (rel - self.appear) / pop_s + self.preroll
         if self.punch is not None and p >= 1 and 0 <= rel - self.punch < 0.3:
@@ -696,7 +700,8 @@ class CardBuilder:
         return self.colors.get(tone, self.colors["highlight"])
 
     def build(self, scene: Scene, spec: dict, top: float, tokens: list[Token], hook: bool,
-              bottom_anchor: bool = False, source: str | None = None, credit: str | None = None) -> list[Element]:
+              bottom_anchor: bool = False, source: str | None = None, credit: str | None = None,
+              body_anchor: float | None = None) -> list[Element]:
         """Card elements for one scene. `top` is the first free row (below an
         overlay, if one is showing). With format boxes, the title goes in the
         hook_text box, everything else in main_visual, and source lines in
@@ -863,10 +868,11 @@ class CardBuilder:
             if head and height(head) > hz_h:
                 raise EditError(f"scene {scene.index}: the title does not fit the hook_text box; shorten it")
             stacks.append((head, head_zone[1], head_zone[3], 0.5))
-            stacks.append((body, body_zone[1], body_zone[3], 0.5))
+            stacks.append((body, body_zone[1], body_zone[3], 0.5 if body_anchor is None else body_anchor))
         else:
             blocks = title_blocks(L["title_px"], width) + body
-            stacks.append((blocks, body_zone[1], body_zone[3], 1.0 if bottom_anchor else L["card_anchor"]))
+            anchor = 1.0 if bottom_anchor else L["card_anchor"]
+            stacks.append((blocks, body_zone[1], body_zone[3], anchor if body_anchor is None else body_anchor))
 
         elements: list[Element] = []
         t_next = 0.0
@@ -1364,8 +1370,12 @@ class Editor:
                     cols = np.where(alpha.max(axis=0) > 40)[0]
                     scene.overlay = img
                     scene.overlay_box = (float(cols.min()), float(rows.min()), float(cols.max() + 1), float(rows.max() + 1))
-                    on = min(scene.length - 0.15, L["overlay_s"])
-                    scene.overlay_window = (0.0, max(0.5, on))
+                    on = max(0.5, min(scene.length - 0.15, L["overlay_s"]))
+                    if L.get("overlay_align") == "end" and scene.length > on:
+                        # Joins the card for the scene's last seconds and leaves with the cut.
+                        scene.overlay_window = (scene.length - on, scene.length)
+                    else:
+                        scene.overlay_window = (0.0, on)
                     top = scene.overlay_box[3] + 16
                 elif not ov.exists():
                     self.warnings.append(f"scene {idx}: article screenshot logged but {ov.name} is missing; "
@@ -1403,13 +1413,35 @@ class Editor:
                     raise EditError(f"scene {idx}: {scene.media['file']} needs a credit but has no credit_line")
             if kind == "headline" and scene.overlay is not None:
                 spec.pop("headline", None)  # the real headline is on screen already
+            # A sharp photo or themed card in the tallest empty stretch: a "spotlight"
+            # entry if the scene has one, else the backdrop photo itself. With one, the
+            # card's body sits at the top of its area so the free space is in one piece.
+            spot_media = None
+            if self.style["media"].get("spotlight"):
+                spot_media = self.pick_media(entries, ("spotlight",))
+                if spot_media is None and scene.media_role == "backdrop":
+                    spot_media = scene.media
+                if spot_media is not None and Path(spot_media["file"]).suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
+                    spot_media = None  # videos stay behind the card
+            if spot_media is not None and spot_media is not scene.media and spot_media.get("credit_required"):
+                if not spot_media.get("credit_line"):
+                    raise EditError(f"scene {idx}: {spot_media['file']} needs a credit but has no credit_line")
+                if spot_media["credit_line"] != credit:
+                    credit = "  |  ".join(c for c in (credit, spot_media["credit_line"]) if c)
             big = spec.get("big")
             scene.tone = big.get("tone", "highlight") if big else "highlight"
             scene.elements = builder.build(scene, spec, top, tokens, hook=(i == 0),
                                            bottom_anchor=(scene.media_role == "main"),
-                                           source=sc.get("source"), credit=credit)
-            if scene.media_role == "backdrop" and self.style["media"].get("spotlight"):
-                spot = self.spotlight(scene, top)
+                                           source=sc.get("source"), credit=credit,
+                                           body_anchor=0.0 if spot_media is not None else None)
+            if spot_media is not None:
+                spot = self.spotlight(scene, top, spot_media)
+                if spot is None and scene.overlay_window and scene.overlay_window[0] >= 1.0:
+                    # No room under the cutout: the photo holds the cutout's spot until
+                    # it arrives, so the top of the screen is never empty.
+                    spot = self.spotlight(scene, f.content[1], spot_media, bottom=top - 16, alone=True)
+                    if spot:
+                        spot.until = scene.overlay_window[0] + L["transition_s"]
                 if spot:
                     scene.elements.append(spot)
             scenes.append(scene)
@@ -1418,17 +1450,18 @@ class Editor:
 
     MEDIA_EXT = (".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mov", ".webm", ".m4v")
 
-    def spotlight(self, scene: Scene, top: float) -> Element | None:
-        """The scene's backdrop photo shown sharp, framed, in the tallest empty
-        stretch between the card's elements and the caption band. None if there
-        is no stretch tall enough or the media is a video."""
+    def spotlight(self, scene: Scene, top: float, media: dict | None = None,
+                  bottom: float | None = None, alone: bool = False) -> Element | None:
+        """A photo (the scene's backdrop, or a "spotlight" entry) shown sharp,
+        framed, in the tallest empty stretch between the card's elements and the
+        caption band. None if there is no stretch tall enough or it is a video."""
         m, f = self.style["media"], self.frame
-        path = resolve_path(self.p.root, scene.media["file"])
+        path = resolve_path(self.p.root, (media or scene.media)["file"])
         if path.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
             return None
         pad = float(m.get("spotlight_pad_px", 28))
-        lo, hi = top + pad, f.band[0] - pad
-        taken = sorted((b[1] - pad, b[3] + pad) for b in (el.max_box() for el in scene.elements))
+        lo, hi = top + pad, (f.band[0] if bottom is None else bottom) - pad
+        taken = [] if alone else sorted((b[1] - pad, b[3] + pad) for b in (el.max_box() for el in scene.elements))
         gaps, y = [], lo
         for a, b in taken:
             if a > y:
@@ -1530,7 +1563,8 @@ class Editor:
                 if boxes_overlap(sc.overlay_box, band):
                     problems.append(f"scene {sc.index}: the headline overlay reaches the caption band")
                 for el, box in boxes:
-                    if boxes_overlap(box, sc.overlay_box):
+                    gone = el.until is not None and el.until <= sc.overlay_window[0] + self.layout["transition_s"] + 1e-6
+                    if boxes_overlap(box, sc.overlay_box) and not gone:
                         problems.append(f"scene {sc.index}: {el.name} {el.text!r} is under the headline overlay")
             if sc.kind == "chart":
                 cb = self.chart.chart_box
@@ -1660,6 +1694,7 @@ class Editor:
         for sc in self.scenes:
             events.append(sc.start)
             events += [sc.start + el.appear for el in sc.elements]
+            events += [sc.start + el.until for el in sc.elements if el.until is not None]
             events += [sc.start + el.punch for el in sc.elements if el.punch is not None]
             if sc.overlay_window:
                 events += [sc.start + sc.overlay_window[0], sc.start + sc.overlay_window[1]]
@@ -1807,7 +1842,9 @@ class Editor:
         if sc.overlay is not None:
             a, b = sc.overlay_window
             if a <= rel < b:
-                k = min(1.0, (rel - a) / L["transition_s"], (b - rel) / L["transition_s"])
+                k = min(1.0, (rel - a) / L["transition_s"])
+                if b < sc.length - 1e-6:  # a cutout that ends with the scene leaves with the cut
+                    k = min(k, (b - rel) / L["transition_s"])
                 ov = sc.overlay
                 if k < 1:
                     arr = np.asarray(ov).copy()

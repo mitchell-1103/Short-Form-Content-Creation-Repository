@@ -460,3 +460,72 @@ def test_card_photo_also_shows_sharp_in_the_empty_space(tmp_path):
     off = editor_for(tmp_path, jid, edit_style="E01")
     off.style["media"]["spotlight"] = False
     assert not any(el.name == "spotlight photo" for el in off.plan()[0].elements)
+
+
+def _overlay(assets, name="article-test", scrim_h=600):
+    from PIL import Image
+    ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    ov.paste((15, 19, 40, 255), (0, 0, 1080, scrim_h))
+    ov.paste((255, 255, 255, 255), (60, 160, 940, scrim_h - 80))
+    ov.save(assets / f"{name}-overlay.png")
+    Image.new("RGB", (64, 64)).save(assets / f"{name}.png")
+
+
+def test_headline_cutout_joins_the_card_at_the_end_of_the_scene(tmp_path):
+    # Mitch (2026-12-15): elements should share the screen, not swap halves.
+    jid = make_job(tmp_path)
+    assets = tmp_path / "assets" / jid
+    _overlay(assets)
+    (assets / "sources.json").write_text(json.dumps([
+        {"file": f"assets/{jid}/article-test.png", "scene": 4, "type": "article screenshot"}]))
+    e = editor_for(tmp_path, jid, edit_style="E01")
+    sc = e.plan()[3]
+    a, b = sc.overlay_window
+    assert b == pytest.approx(sc.length) and b - a <= e.layout["overlay_s"] + 1e-9
+    assert any(el.appear <= a for el in sc.elements if el.name.startswith("title"))  # card is up first
+    e.check()
+    e2 = editor_for(tmp_path, jid, edit_style="E01")
+    e2.layout["overlay_align"] = "start"
+    assert e2.plan()[3].overlay_window[0] == 0.0
+
+
+def test_spotlight_entry_fills_the_gap_on_any_card_scene(tmp_path):
+    from PIL import Image
+    jid = make_job(tmp_path)
+    assets = tmp_path / "assets" / jid
+    Image.new("RGB", (1200, 800), (200, 60, 120)).save(assets / "card.jpg")
+    (assets / "sources.json").write_text(json.dumps([
+        {"source": "own design", "license": "own work", "credit_required": True, "credit_line": "Logo: Test Co",
+         "file": f"assets/{jid}/card.jpg", "scene": 1, "role": "spotlight", "type": "photo"}]))
+    e = editor_for(tmp_path, jid, edit_style="E01")
+    sc = e.plan()[0]
+    assert sc.media is None  # a spotlight entry is never used as the background
+    spots = [el for el in sc.elements if el.name == "spotlight photo"]
+    assert len(spots) == 1
+    assert any("Logo: Test Co" in el.text for el in sc.elements if el.name in ("source", "credit"))
+    e.check()
+
+
+def test_photo_holds_the_cutout_spot_until_the_cutout_arrives(tmp_path):
+    from PIL import Image
+    jid = make_job(tmp_path)
+    assets = tmp_path / "assets" / jid
+    _overlay(assets, scrim_h=820)  # tall cutout: no room for the photo under the card
+    Image.new("RGB", (1200, 800), (90, 40, 40)).save(assets / "photo.jpg")
+    (assets / "sources.json").write_text(json.dumps([
+        {"file": f"assets/{jid}/article-test.png", "scene": 3, "type": "article screenshot"},
+        {"source": "Pexels", "license": "Pexels License", "credit_required": False,
+         "file": f"assets/{jid}/photo.jpg", "scene": 3, "role": "backdrop", "type": "photo"}]))
+    e = editor_for(tmp_path, jid, edit_style="E01")
+    sc = e.plan()[2]
+    spots = [el for el in sc.elements if el.name == "spotlight photo"]
+    if sc.overlay_window[0] < 1.0:
+        pytest.skip("scene too short for a held photo")
+    assert len(spots) == 1
+    sp = spots[0]
+    assert sp.max_box()[3] <= sc.overlay_box[3]  # it sits where the cutout will be
+    assert sp.until == pytest.approx(sc.overlay_window[0] + e.layout["transition_s"])
+    e.check()  # under the cutout only before it arrives: allowed
+    frame = Image.new("RGBA", (1080, 1920))
+    sp.draw(frame, sp.until + 0.01, 0.28)
+    assert frame.getbbox() is None
