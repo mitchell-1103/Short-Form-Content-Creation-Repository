@@ -165,7 +165,7 @@ DEFAULT_EDIT_STYLE = {
     "sfx": {"hit_at_start": True, "whoosh_on_cuts": False, "hit_on_numbers": False,
             "whoosh_gain": 0.16, "hit_gain": 0.35, "min_gap_s": 0.6},
     "media": {"backdrop_behind_cards": True, "backdrop_dim": 0.62, "backdrop_blur_px": 7,
-              "chart_intro_s": 0.9, "min_real_visuals": 0,
+              "chart_intro_s": 0, "min_real_visuals": 0,
               # Mitch (2026-12-15): "way too much space not used". A card scene's photo
               # is also shown sharp in the biggest empty stretch of the card, when
               # that stretch is at least spotlight_min_px tall.
@@ -407,8 +407,20 @@ def card_spec(scene: dict) -> dict:
             spec["title"].append(p)
     if scene.get("headline"):
         spec["headline"] = {"text": scene["headline"],
-                            "source": scene.get("headline_source") or scene.get("source")}
+                            "source": clean_source(scene.get("headline_source") or scene.get("source"))}
     return spec
+
+
+# Mitch (2026-12-15): "the plain language source is never needed". A definition,
+# general knowledge or our own explanation is not a data source, so no line is drawn.
+NOT_A_SOURCE = re.compile(r"plain[- ]?(language|english|words)|definition|general knowledge|our own|explainer", re.I)
+
+
+def clean_source(source: str | None) -> str | None:
+    """The on-screen source, or None when the script's source is only a definition."""
+    if not source or NOT_A_SOURCE.search(source):
+        return None
+    return source
 
 
 def visual_kind(visual: str) -> str:
@@ -741,6 +753,7 @@ class CardBuilder:
 
         # source and credit lines
         foot: list[Element] = []
+        source = clean_source(source)
         lines = [(n, ln) for n, ln in (("source", f"Source: {source}" if source else None), ("credit", credit)) if ln]
         if boxes:
             fz = boxes["source_line"]
@@ -867,8 +880,11 @@ class CardBuilder:
                 head = title_blocks(px, hw)
             if head and height(head) > hz_h:
                 raise EditError(f"scene {scene.index}: the title does not fit the hook_text box; shorten it")
-            stacks.append((head, head_zone[1], head_zone[3], 0.5))
-            stacks.append((body, body_zone[1], body_zone[3], 0.5 if body_anchor is None else body_anchor))
+            # One stack from the top of hook_text to the bottom of main_visual (Mitch,
+            # 2026-12-15: "space used bad"): a short title and a short body used to sit in
+            # their own boxes with a hole between them. Together they are centered, and
+            # the checks still hold because nothing else shares the stack's zone.
+            stacks.append((head + body, head_zone[1], body_zone[3], 0.5 if body_anchor is None else body_anchor))
         else:
             blocks = title_blocks(L["title_px"], width) + body
             anchor = 1.0 if bottom_anchor else L["card_anchor"]
@@ -1383,10 +1399,8 @@ class Editor:
             if kind == "chart":
                 if self.chart is None:
                     self._build_chart(sc.get("chart"))
-                intro = self.pick_media(entries, ("chart_intro",))
-                want = float(self.style["media"].get("chart_intro_s", 0) or 0)
-                if intro and want > 0 and scene.length > want + 2.0:
-                    scene.media, scene.media_role, scene.intro_s = intro, "chart_intro", want
+                # Mitch (2026-12-15): never a stock clip before a chart (it showed a generic,
+                # zoomed line chart). A "chart_intro" entry in sources.json is ignored.
                 if chart_seen == 0:
                     scene.chart_range = (0.0, 1.0)
                 else:

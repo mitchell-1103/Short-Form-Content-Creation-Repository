@@ -13,8 +13,8 @@ Most videos should show several real pictures. Each beat in the job's format (te
 - "backdrop": behind a stat or headline card; the editor dims and blurs it. Pick calm, on-topic pictures.
 - "spotlight": shown sharp, framed, in the card's empty space (the editor also does this with a backdrop
   photo). Use it for a themed title card or logo on scenes whose background is a clip or another photo.
-- "chart_intro": plays for under a second before a price chart. It must show no prices, tickers or numbers
-  (an abstract red/green chart animation or a trading-floor shot is fine), so nothing looks like real data.
+- NEVER "chart_intro" (Mitch, 2026-12-15): no generic chart or trading clip before a price chart. The real data
+  chart, topic visuals and designed cards are all a video shows. The editor ignores chart_intro entries.
 Skip a beat rather than use an off-topic or unlicensed picture.
 Prefer pictures of the story's actual subject over generic stock (Mitch, 2026-12-15): when the story is about a
 specific game, product or event, first look for the owner's official images (see CLAUDE.md "Official imagery").

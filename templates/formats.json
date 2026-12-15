@@ -23,7 +23,7 @@
     "scaling": "Beat times are for target_s. If narration runs longer or shorter, scale every beat by the same factor; stay within min_s..max_s and keep every visual under 3 s by adding visual_changes_inside (zoom step, highlight, number pop, new chart annotation).",
     "consistency": "Same format = same beat order, same voice and on-screen templates. Before writing, read the most recent scripts/<id>.json with the same format and keep its rhythm and phrasing pattern (never copy its facts).",
     "spoken_style": "Voiceover lines follow the spoken-word rules in .claude/agents/script-writer.md: commas where a speaker breathes, at most two ellipses or em-dashes per script for beats, short fragments mixed with medium sentences, contractions and everyday words, no visual formatting. narrate.py pauses at that punctuation. Tone is the format's 'tone' (casual or professional), always natural and slightly exciting.",
-    "media": "Most videos should show several real pictures. Each beat's \"media\" says what a licensed photo or clip from sources.json (logged with that scene and role) does there: \"main\" fills a stock-clip beat, \"backdrop\" sits dimmed and blurred behind a card, \"chart_intro\" plays for under a second before a chart (no prices or numbers in it). The asset finder looks for one per beat that has \"media\"; a beat without one falls back to the brand background.",
+    "media": "Most videos should show several real pictures. Each beat's \"media\" says what a licensed photo or clip from sources.json (logged with that scene and role) does there: \"main\" fills a stock-clip beat, \"backdrop\" sits dimmed and blurred behind a card, The asset finder looks for one per beat that has \"media\"; a beat without one falls back to the brand background.",
     "edit_style": "\"edit_style\" names an entry in templates/edit-styles.json: captions, cut rate, zooms, transitions, sound hits and loop ending."
   },
   "layouts": {
@@ -259,8 +259,7 @@
           "visual_changes_inside": 1,
           "words_max": 16,
           "voice_template": "It closed at {close}, from {prev_close} the day before.",
-          "on_screen_template": "{close}",
-          "media": "chart_intro"
+          "on_screen_template": "{close}"
         },
         {
           "id": "cause",
@@ -298,8 +297,7 @@
           "visual_changes_inside": 1,
           "words_max": 16,
           "voice_template": "{what it means, no advice}, and that's how {company} {lost|gained}",
-          "on_screen_template": "{pct} / {date}",
-          "media": "chart_intro"
+          "on_screen_template": "{pct} / {date}"
         }
       ],
       "script_pattern": "Number first, then who, then the chart, then why, then scale, then a payoff whose last words lead back into the hook line.",
@@ -360,8 +358,7 @@
           "visual_changes_inside": 0,
           "words_max": 8,
           "voice_template": "Why did {company} just {crash|jump} {pct}?",
-          "on_screen_template": "WHY {pct}?",
-          "media": "chart_intro"
+          "on_screen_template": "WHY {pct}?"
         },
         {
           "id": "context",
@@ -412,8 +409,7 @@
           "visual_changes_inside": 1,
           "words_max": 16,
           "voice_template": "{how the price reacted, exact closes}.",
-          "on_screen_template": "{prev_close} > {close}",
-          "media": "chart_intro"
+          "on_screen_template": "{prev_close} > {close}"
         },
         {
           "id": "payoff",
@@ -500,8 +496,7 @@
           "visual_changes_inside": 1,
           "words_max": 9,
           "voice_template": "{company} makes {product}. It closed at {close}, down from {prev_close}.",
-          "on_screen_template": "{close}",
-          "media": "chart_intro"
+          "on_screen_template": "{close}"
         },
         {
           "id": "the_good",
@@ -551,8 +546,7 @@
           "visual_changes_inside": 2,
           "words_max": 21,
           "voice_template": "{the resolution}, which is how {good thing}",
-          "on_screen_template": "{RESOLUTION}",
-          "media": "chart_intro"
+          "on_screen_template": "{RESOLUTION}"
         }
       ],
       "script_pattern": "State the good news and the opposite move in one breath, give the price, prove the good news, reveal the twist, show it side by side, resolve and loop.",
@@ -650,8 +644,7 @@
           "visual_changes_inside": 2,
           "words_max": 18,
           "voice_template": "{exact move and closes, date of the hype event marked}.",
-          "on_screen_template": "{prev_close} > {close}",
-          "media": "chart_intro"
+          "on_screen_template": "{prev_close} > {close}"
         },
         {
           "id": "caveat",
@@ -676,8 +669,7 @@
           "visual_changes_inside": 2,
           "words_max": 21,
           "voice_template": "{what the hype did and did not do}, because {hype thing}",
-          "on_screen_template": "{TAKEAWAY}",
-          "media": "chart_intro"
+          "on_screen_template": "{TAKEAWAY}"
         }
       ],
       "script_pattern": "Lead with the hype name viewers already care about, connect it to the company in one line, size the hype, show the exact move, be honest about what is confirmed, loop back to the hype name.",
@@ -774,8 +766,7 @@
           "visual_changes_inside": 1,
           "words_max": 16,
           "voice_template": "{B}: {sourced reason, exact closes}.",
-          "on_screen_template": "{B}: {REASON}",
-          "media": "chart_intro"
+          "on_screen_template": "{B}: {REASON}"
         },
         {
           "id": "gap",
@@ -861,8 +852,7 @@
           "visual_changes_inside": 0,
           "words_max": 8,
           "voice_template": "{company} is back where it was on {date}.",
-          "on_screen_template": "BACK TO {DATE}",
-          "media": "chart_intro"
+          "on_screen_template": "BACK TO {DATE}"
         },
         {
           "id": "context",
@@ -900,8 +890,7 @@
           "visual_changes_inside": 2,
           "words_max": 21,
           "voice_template": "{the peak or crash, exact close}.",
-          "on_screen_template": "{DATE 2}: {price}",
-          "media": "chart_intro"
+          "on_screen_template": "{DATE 2}: {price}"
         },
         {
           "id": "now",
@@ -1000,8 +989,7 @@
           "visual_changes_inside": 1,
           "words_max": 10,
           "voice_template": "{company} closed at {close}, from {prev_close}.",
-          "on_screen_template": "{close}",
-          "media": "chart_intro"
+          "on_screen_template": "{close}"
         },
         {
           "id": "define",
@@ -1051,8 +1039,7 @@
           "visual_changes_inside": 2,
           "words_max": 21,
           "voice_template": "{what to remember about the word}, and that's how one word",
-          "on_screen_template": "{TAKEAWAY}",
-          "media": "chart_intro"
+          "on_screen_template": "{TAKEAWAY}"
         }
       ],
       "script_pattern": "Name the word and the cost, show the price, define it in plain words, what happened, expected vs actual, loop back to 'one word'.",
