@@ -156,20 +156,40 @@ def test_pause_marks_kinds_and_last_mark_skipped():
     assert nr.pause_marks(tl) == [(1, "clause"), (6, "beat"), (9, "beat"), (12, "sentence")]
 
 
-def test_add_pauses_inserts_comma_and_dash_pauses_and_moves_timings():
+def test_add_pauses_cuts_a_soft_beat_at_a_dash_but_never_chops_a_comma():
     s = nr.Settings(clause_pause=0.14, beat_pause=0.38, sentence_pause=0.24)
     # "a, b— c": the model ran straight through both marks (no silence at all)
     audio, tl = speech_and_timings([("a", .2, 1), (",", .02, 1), (" ", .03, 1), ("b", .2, 1),
                                     ("—", .02, 1), (" ", .03, 1), ("c", .2, 1)])
     out, moved = nr.add_pauses(audio, tl, s)
-    assert len(out) / nr.SAMPLE_RATE == pytest.approx(len(audio) / nr.SAMPLE_RATE + 0.52, abs=0.002)
-    assert [g[1] for g in gaps(out)] == pytest.approx([0.14, 0.38], abs=0.011)
-    # words after each pause move by the pause; "a" keeps its time
-    assert moved[0].start == 0.0
-    assert moved[3].start == pytest.approx(tl[3].start + 0.14, abs=0.002)
-    assert moved[6].start == pytest.approx(tl[6].start + 0.52, abs=0.002)
-    # the pause is never inside the word before the mark
-    assert gaps(out)[0][0] >= tl[0].end - 0.011
+    # only the dash gets a pause: silence cut into running sound at a comma sounded choppy
+    assert len(out) / nr.SAMPLE_RATE == pytest.approx(len(audio) / nr.SAMPLE_RATE + 0.38, abs=0.002)
+    assert [g[1] for g in gaps(out)] == pytest.approx([0.38], abs=0.011)
+    assert moved[3].start == pytest.approx(tl[3].start, abs=0.002)
+    assert moved[6].start == pytest.approx(tl[6].start + 0.38, abs=0.002)
+    # the beat fades out and back in over 25 ms instead of stopping dead
+    g0 = int(gaps(out)[0][0] * nr.SAMPLE_RATE)
+    before = out[g0 - int(0.012 * nr.SAMPLE_RATE): g0]
+    assert np.max(np.abs(before)) < 0.6 * np.max(np.abs(out[: int(0.15 * nr.SAMPLE_RATE)]))
+
+
+def test_split_pieces_at_sentence_ends_ellipses_and_dashes():
+    assert nr.split_pieces("Why? One article points to it... but that's not confirmed.") == [
+        ("Why?", "sentence"), ("One article points to it...", "beat"), ("but that's not confirmed.", None)]
+    assert nr.split_pieces("It fell 9.4 percent, and yeah,") == [("It fell 9.4 percent, and yeah,", None)]
+    assert nr.split_pieces("Big—then gone!") == [("Big—", "beat"), ("then gone!", None)]
+
+
+def test_clean_end_keeps_the_release_then_fades():
+    sr = nr.SAMPLE_RATE
+    t = np.arange(int(1.2 * sr)) / sr   # a word, its release dying away, then 0.6 s of silence
+    audio = (np.sin(2 * np.pi * 150 * t) * np.exp(-np.clip(t - 0.3, 0, None) * 30)).astype(np.float32)
+    audio[int(0.6 * sr):] = 0
+    tl = [T("a", 0.0, 0.3), T(".", 0.3, 0.32), T(" ", 0.32, 1.2)]
+    out, moved = nr.clean_end(audio, tl)
+    assert 0.3 + 0.1 < len(out) / sr < 0.56  # the decay is kept, not cut at the word end, but the silence after is not
+    assert abs(out[-1]) < 1e-3                                       # and it fades to nothing
+    assert all(m.end <= len(out) / sr + 1e-9 for m in moved)
 
 
 def test_add_pauses_tops_up_existing_gap_and_never_shortens():
@@ -269,6 +289,14 @@ def test_psola_unchanged_at_ratio_one_and_shifts_pitch():
     assert shift == pytest.approx(4, abs=0.6)
 
 
+def test_psola_leaves_silence_silent():
+    # Praat's resynthesis left a constant offset in silent stretches, which thumped where a clip ended
+    x = np.concatenate([tone([120, 120], secs=0.6), np.zeros(int(0.4 * nr.SAMPLE_RATE), dtype=np.float32)])
+    y = nr.psola(x, lambda i: 2 ** (1 / 12))
+    tail = y[int(0.75 * nr.SAMPLE_RATE):]
+    assert np.max(np.abs(tail)) < 1e-4
+
+
 def test_intonation_marks_finds_questions_and_exclamations():
     text = "Why the drop? It fell 9.4 percent! Is it over? No."
     tl = [T(p, i * .05, (i + 1) * .05) for i, p in enumerate(
@@ -344,7 +372,8 @@ def test_scene_deliveries():
                          {"voiceover": "Marked.", "delivery": "excited"},
                          {"voiceover": "No hype!", "delivery": "normal"}]}
     lines = nr.scene_lines(script)
-    assert nr.scene_deliveries(script, lines) == ["excited", "normal", "excited", "excited", "normal"]
+    # Mitch (2026-12-15): the hook's excited voice, ALWAYS
+    assert nr.scene_deliveries(script, lines) == ["excited"] * 5
 
 
 def test_key_word_span_takes_number_and_unit():

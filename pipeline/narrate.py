@@ -303,7 +303,7 @@ _QUIET_DB = -40      # a frame this far below the loudest frame is silence
 _BEFORE = 0.12       # look this far before a mark for the gap after its word,
 _BEFORE_WORD_END = 0.01  # but no earlier than this before the word's last phoneme ends
 _AFTER = 0.06        # and this far after it (never into the next word)
-_FADE = 0.006        # fade around a pause cut into sound, so it never clicks
+_FADE = 0.025        # fade around a beat cut into sound: a soft release, never a chop
 
 
 def pause_marks(timings) -> list[tuple[int, str]]:
@@ -394,7 +394,11 @@ def add_pauses(audio, timings, settings: "Settings", sr: int = SAMPLE_RATE):
                 continue
             cuts.append((((s + e + 1) // 2) * frame, missing, k, False))
             floor = e + 1
-        else:
+        elif kind == "beat":
+            # the model ran straight through a dash: cut a beat in at the quietest point.
+            # A comma or full stop it ran through is left alone: silence cut into
+            # running sound is what made the joins sound choppy (Mitch, 2026-12-15).
+            # Full stops never get here: each sentence is spoken on its own (speak_line).
             at = min(window, key=lambda f: loud[f])
             cuts.append((at * frame, target, k, True))
             floor = at + 1
@@ -497,8 +501,21 @@ def psola(x, ratio_at, sr: int = SAMPLE_RATE):
     call([bent, manip], "Replace pitch tier")
     y = np.asarray(call(manip, "Get resynthesis (overlap-add)").values[0], dtype=np.float64)
     y = y[:n] if len(y) >= n else np.pad(y, (0, n - len(y)))
+    # Praat's overlap-add can leave a constant offset (DC) in silent stretches,
+    # measured up to -28 dB below the peak on a sentence's silent tail; where the
+    # clip then ends it steps back to zero with a thump (Mitch: choppy between
+    # sentences). So: high-pass it out, and keep the original wherever the
+    # original is silent.
+    from scipy.signal import butter, sosfiltfilt
+    from scipy.ndimage import uniform_filter1d, maximum_filter1d
+    if n > 64:
+        y = sosfiltfilt(butter(2, 30.0, "highpass", fs=sr, output="sos"), y)
+    win = max(1, int(0.01 * sr))
+    level = np.sqrt(np.maximum(uniform_filter1d(x ** 2, size=win), 0.0))
+    peak = float(level.max()) or 1.0
+    voiced = uniform_filter1d(maximum_filter1d((level > peak * 10 ** (-45 / 20)).astype(np.float64), size=3 * win), size=2 * win)
     # keep the original where nothing is bent; full Praat output from a quarter semitone up
-    w = np.interp(np.arange(n), grid, np.clip(semis / 0.25, 0.0, 1.0))
+    w = np.interp(np.arange(n), grid, np.clip(semis / 0.25, 0.0, 1.0)) * voiced
     return (x * (1 - w) + y * w).astype(np.float32)
 
 
@@ -606,25 +623,10 @@ UNIT_WORDS = {"percent", "dollars", "dollar", "cents", "billion", "million", "tr
 
 
 def scene_deliveries(script: dict, lines: list[str]) -> list[str]:
-    """ "excited" or "normal" for each scene. The hook (first scene, or beat
-    "hook") is always excited, so is a line with "!" and any scene the script
-    marks "delivery": "excited"; "delivery": "normal" turns it off for a scene."""
-    scenes = script.get("scenes")
-    if scenes is None and isinstance(script.get("script"), dict):
-        scenes = script["script"].get("scenes")
-    if scenes is None and isinstance(script.get("script"), list):
-        scenes = script["script"]
-    out = []
-    for i, line in enumerate(lines):
-        sc = scenes[i] if scenes and i < len(scenes) and isinstance(scenes[i], dict) else {}
-        mark = str(sc.get("delivery", "")).lower()
-        if mark in ("normal", "calm", "neutral"):
-            out.append("normal")
-        elif mark in ("excited", "shocking", "hype") or i == 0 or sc.get("beat") == "hook" or "!" in line:
-            out.append("excited")
-        else:
-            out.append("normal")
-    return out
+    """ "excited" for every scene. Mitch (2026-12-15): the hook's delivery is
+    THE voice, use it ALWAYS; the plain delivery sounded robotic next to it.
+    (--no-excited still turns it off everywhere, for tests and comparisons.)"""
+    return ["excited"] * len(lines)
 
 
 def key_word_span(word_times: list[dict]) -> tuple[float, float] | None:
@@ -840,6 +842,99 @@ def clean_start(audio, timings, sr: int = SAMPLE_RATE):
     return out, moved
 
 
+_PIECE_RE = re.compile(r"(\.\.\.|…|[.!?]+|—)(?=\s|$)|—")
+TAIL_FLOOR_DB = -45.0  # a piece ends where its voice falls this far below its loudest 10 ms
+TAIL_KEEP = 0.04       # plus this much of the dying-away release
+TAIL_FADE = 0.03
+
+
+def split_pieces(text: str) -> list[tuple[str, str | None]]:
+    """Cut a line into pieces at each full stop, ?, !, ellipsis and dash, with
+    the pause kind that follows each piece ("sentence", "beat", None for the last)."""
+    pieces, start = [], 0
+    for m in _PIECE_RE.finditer(text):
+        piece = text[start:m.end()].strip()
+        if piece:
+            kind = "beat" if m.group(0) in ("...", "…", "—") else "sentence"
+            pieces.append([piece, kind])
+        start = m.end()
+    rest = text[start:].strip()
+    if rest:
+        pieces.append([rest, None])
+    if pieces:
+        pieces[-1][1] = None
+    return [(p, k) for p, k in pieces]
+
+
+def clean_end(audio, timings, sr: int = SAMPLE_RATE):
+    """End a piece where its voice has died away: the last 10 ms stretch above
+    TAIL_FLOOR_DB, plus TAIL_KEEP of release, then a short fade, so a sentence
+    never stops dead and the pause after it is only the set pause. (The model's
+    last phoneme timing runs past the sound, so it is not used for this.)"""
+    import numpy as np
+    from scipy.ndimage import uniform_filter1d
+    audio = np.asarray(audio, dtype=np.float32)
+    if len(audio) == 0:
+        return audio, list(timings)
+    win = max(1, int(0.01 * sr))
+    level = np.sqrt(np.maximum(uniform_filter1d(audio.astype(np.float64) ** 2, size=win), 0.0))
+    peak = float(level.max()) or 1.0
+    loud = np.nonzero(level > peak * 10 ** (TAIL_FLOOR_DB / 20))[0]
+    if len(loud) == 0:
+        return audio, list(timings)
+    e = min(len(audio), int(loud[-1] + TAIL_KEEP * sr))
+    out = audio[:e].copy()
+    n = min(int(TAIL_FADE * sr), len(out))
+    if n:
+        out[-n:] *= np.linspace(1.0, 0.0, n, dtype=np.float32)
+    end = len(out) / sr
+    return out, [type(t)(t.phoneme, min(t.start, end), min(t.end, end)) for t in timings]
+
+
+def speak_line(kokoro, text: str, settings: "Settings", speed: float, excited: bool = False):
+    """Speak one line sentence by sentence. Each sentence is said on its own,
+    after a lead-in (clean_start) and with its natural release kept (clean_end),
+    then the sentences are joined with the sentence or beat pause. Kokoro said a
+    whole line in one breath and often ran straight through full stops, and the
+    pauses cut into that running sound made the joins choppy (Mitch, 2026-12-15).
+    Excited pieces get excite() first, as before; only the line's first number
+    gets the punch. Returns (audio, timings) for the whole line."""
+    import numpy as np
+    want = {"sentence": settings.sentence_pause, "beat": settings.beat_pause}
+    parts, timings, t0, punched = [], [], 0.0, False
+    for piece, after in split_pieces(text):
+        phonemes = " ".join(kokoro.tokenizer.phonemize(piece, settings.lang).split())
+        if not phonemes.strip():
+            continue
+        audio, sr, tl = kokoro.create_timed(
+            LEAD_IN + phonemes, voice=settings.voice, speed=speed, lang=settings.lang,
+            is_phonemes=True, trim=False, sentence_pause=0.0, clause_pause=0.0)
+        assert sr == SAMPLE_RATE
+        audio, tl = clean_start(audio, tl)
+        audio, tl = clean_end(audio, tl)
+        if tl:
+            if excited:
+                words = WORD_RE.findall(piece)
+                wt = timed_word_times(words, [kokoro.tokenizer.phonemize(w, settings.lang) for w in words], tl, 0.0)
+                if wt and (punched or key_word_span(wt) is None):
+                    wt = None  # no punch here: the line's number was earlier, or this piece has none
+                punched = punched or wt is not None
+                audio = excite(audio, wt, settings)
+            audio = add_intonation(audio, piece, tl, settings)
+            audio, tl = add_pauses(audio, tl, settings)
+        timings += [type(t)(t.phoneme, t.start + t0, t.end + t0) for t in tl]
+        parts.append(np.asarray(audio, dtype=np.float32))
+        t0 += len(audio) / SAMPLE_RATE
+        gap = want.get(after, 0.0) if after else 0.0
+        if gap > 0:
+            parts.append(np.zeros(int(round(gap * SAMPLE_RATE)), dtype=np.float32))
+            if timings:
+                timings.append(type(timings[-1])(" ", t0, t0 + gap))
+            t0 += gap
+    audio = np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
+    return audio, timings
+
+
 def synthesize(lines: list[str], settings: Settings, model_path: Path, voices_path: Path,
                deliveries: list[str] | None = None):
     """Speak each line; return [(audio, spoken words, each word's phonemes, timings)]."""
@@ -853,21 +948,9 @@ def synthesize(lines: list[str], settings: Settings, model_path: Path, voices_pa
         text = spoken(line)
         excited = settings.excited and delivery == "excited"
         speed = settings.speed * (settings.excited_speed if excited else 1.0)
-        # the model's own pause handling is off: add_pauses() does it per mark.
-        # LEAD_IN in front, cut off again below: see clean_start()
-        phonemes = " ".join(kokoro.tokenizer.phonemize(text, settings.lang).split())
-        audio, sr, timings = kokoro.create_timed(
-            LEAD_IN + phonemes, voice=settings.voice, speed=speed, lang=settings.lang,
-            is_phonemes=True, sentence_pause=0.0, clause_pause=0.0)
-        assert sr == SAMPLE_RATE
-        audio, timings = clean_start(audio, timings)
+        audio, timings = speak_line(kokoro, text, settings, speed, excited)
         words = WORD_RE.findall(text)
         word_phonemes = [kokoro.tokenizer.phonemize(w, settings.lang) for w in words]
-        if timings:
-            if excited:
-                audio = excite(audio, timed_word_times(words, word_phonemes, timings, 0.0), settings)
-            audio = add_intonation(audio, text, timings, settings)
-            audio, timings = add_pauses(audio, timings, settings)
         out.append((audio, words, word_phonemes, timings))
     return out
 

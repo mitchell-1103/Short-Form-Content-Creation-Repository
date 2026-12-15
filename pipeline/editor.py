@@ -162,7 +162,12 @@ DEFAULT_EDIT_STYLE = {
     "sfx": {"hit_at_start": True, "whoosh_on_cuts": False, "hit_on_numbers": False,
             "whoosh_gain": 0.16, "hit_gain": 0.35, "min_gap_s": 0.6},
     "media": {"backdrop_behind_cards": True, "backdrop_dim": 0.62, "backdrop_blur_px": 7,
-              "chart_intro_s": 0.9, "min_real_visuals": 0},
+              "chart_intro_s": 0.9, "min_real_visuals": 0,
+              # Mitch (2026-12-15): "way too much space not used". A card scene's photo
+              # is also shown sharp in the biggest empty stretch of the card, when
+              # that stretch is at least spotlight_min_px tall.
+              "spotlight": True, "spotlight_min_px": 240, "spotlight_max_px": 620,
+              "spotlight_pad_px": 28, "spotlight_radius_px": 30, "spotlight_appear_s": 0.12},
     "loop": {"end_blend_s": 0.0},
 }
 
@@ -1403,11 +1408,58 @@ class Editor:
             scene.elements = builder.build(scene, spec, top, tokens, hook=(i == 0),
                                            bottom_anchor=(scene.media_role == "main"),
                                            source=sc.get("source"), credit=credit)
+            if scene.media_role == "backdrop" and self.style["media"].get("spotlight"):
+                spot = self.spotlight(scene, top)
+                if spot:
+                    scene.elements.append(spot)
             scenes.append(scene)
         self.scenes = scenes
         return scenes
 
     MEDIA_EXT = (".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mov", ".webm", ".m4v")
+
+    def spotlight(self, scene: Scene, top: float) -> Element | None:
+        """The scene's backdrop photo shown sharp, framed, in the tallest empty
+        stretch between the card's elements and the caption band. None if there
+        is no stretch tall enough or the media is a video."""
+        m, f = self.style["media"], self.frame
+        path = resolve_path(self.p.root, scene.media["file"])
+        if path.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
+            return None
+        pad = float(m.get("spotlight_pad_px", 28))
+        lo, hi = top + pad, f.band[0] - pad
+        taken = sorted((b[1] - pad, b[3] + pad) for b in (el.max_box() for el in scene.elements))
+        gaps, y = [], lo
+        for a, b in taken:
+            if a > y:
+                gaps.append((y, min(a, hi)))
+            y = max(y, b)
+        if y < hi:
+            gaps.append((y, hi))
+        gaps = [g for g in gaps if g[1] - g[0] > 0]
+        if not gaps:
+            return None
+        g0, g1 = max(gaps, key=lambda g: g[1] - g[0])
+        s = Element.MAX_SCALE  # it pops in: size it so it still fits at full overshoot
+        h = min((g1 - g0) / s, float(m.get("spotlight_max_px", 620)))
+        if h < float(m.get("spotlight_min_px", 300)):
+            return None
+        left, right = f.safe[0] + 6, f.safe[2] - 6
+        w = min((right - left) / s, h * 1.5)
+        im = Image.open(path).convert("RGB")
+        k = max(w / im.width, h / im.height)
+        im = im.resize((math.ceil(im.width * k), math.ceil(im.height * k)), Image.LANCZOS)
+        x0, y0 = (im.width - int(w)) // 2, (im.height - int(h)) // 2
+        im = im.crop((x0, y0, x0 + int(w), y0 + int(h))).convert("RGBA")
+        r = int(m.get("spotlight_radius_px", 30))
+        mask = Image.new("L", im.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, im.width - 1, im.height - 1), r, fill=255)
+        im.putalpha(mask)
+        ImageDraw.Draw(im).rounded_rectangle((0, 0, im.width - 1, im.height - 1), r,
+                                             outline=(255, 255, 255, 70), width=3)
+        x = left + ((right - left) - im.width * s) / 2
+        y = g0 + ((g1 - g0) - im.height * s) / 2 + im.height * (s - 1) / 2
+        return Element("spotlight photo", "", im, x, y, appear=float(m.get("spotlight_appear_s", 0.12)))
 
     def pick_media(self, entries: list[dict], roles: tuple) -> dict | None:
         """The scene's first licensed photo or clip in sources.json with one of
