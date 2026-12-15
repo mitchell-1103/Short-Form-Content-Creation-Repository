@@ -11,6 +11,8 @@ Most videos should show several real pictures. Each beat in the job's format (te
 "media" key wants one photo or clip, logged with that scene number and a "role":
 - "main": the stock-clip beat itself (full screen, card at the bottom).
 - "backdrop": behind a stat or headline card; the editor dims and blurs it. Pick calm, on-topic pictures.
+- "spotlight": shown sharp, framed, in the card's empty space (the editor also does this with a backdrop
+  photo). Use it for a themed title card or logo on scenes whose background is a clip or another photo.
 - "chart_intro": plays for under a second before a price chart. It must show no prices, tickers or numbers
   (an abstract red/green chart animation or a trading-floor shot is fine), so nothing looks like real data.
 Skip a beat rather than use an off-topic or unlicensed picture.
@@ -20,6 +22,16 @@ Generic photos (a controller, a trading screen) are the fallback, not the defaul
 Web images found through search are allowed for a couple of seconds under CLAUDE.md "Web images for
 commentary" (credit on screen, no agency or watermarked photos). Headline screenshots from approved outlets
 (article-screenshot skill) come first for news beats: aim for 2 per video when the outlets have the story.
+
+Be creative so no video looks generic (Mitch, 2026-12-15, his favorite part of the best test video): for each
+subject the script names (a game, product, company, rival), design our own themed title card in that subject's
+look, for example "GTA VI" on a Vice City style sunset with the Rockstar logo, a Take-Two card with its logo,
+or an "AI VIDEO" card with the OpenAI symbol. Make it 1200x800 with Pillow: our own background and text in
+Montserrat ExtraBold, plus the real logo when Wikimedia Commons marks it public domain (many text logos are;
+render the SVG with Playwright using article_shot.chromium_path()). Log it as "own work; logo: public domain
+(Wikimedia Commons File:...), news commentary" with credit_line "Logo: <owner>". Use it as the scene's
+"backdrop" (it then also shows sharp in the empty space) or as a "spotlight". Never copy the owner's own key
+art into a card, and never imply the owner made or endorses the video.
 
 ## What to make yourself
 - Price charts: generate from price data, vertical 1080x1920, green up and red down, large readable numbers.
