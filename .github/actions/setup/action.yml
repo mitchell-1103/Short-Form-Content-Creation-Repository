@@ -21,7 +21,8 @@ runs:
       if: inputs.full == 'true'
       shell: bash
       run: |
-        sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+        sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fontconfig >/dev/null
+        ffmpeg -hide_banner -filters | grep -qw ass || { echo 'ffmpeg has no libass'; exit 1; }
         python -m playwright install --with-deps chromium >/dev/null
         npm install -g -s @anthropic-ai/claude-code
     - name: Voice model cache

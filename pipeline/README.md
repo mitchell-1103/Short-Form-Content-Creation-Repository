@@ -192,3 +192,9 @@ python pipeline/formats.py check                          # lengths, 3 s visual 
 python pipeline/formats.py script scripts/job-0002.json   # scene per beat, visual types, word budgets, length
 ```
 Tests: `python -m pytest pipeline/tests/test_formats.py` (no extra packages).
+
+## Captions: libass and the Whisper check
+
+`editor.py` burns the word-pop captions in with FFmpeg's libass (`pipeline/ass_captions.py`) by default: same words, timing, colors and caption band as before, with a smoother outline, soft shadow and eased pop. `--captions pil` draws them with the editor's own sprites instead (also the automatic fallback if FFmpeg has no libass). The layout checks are unchanged.
+
+`python pipeline/caption_check.py --job <id>` listens to narration.wav with faster-whisper (MIT, model tiny.en from huggingface.co) and reports caption words that are off by more than 0.35 s or not heard. Advisory: it writes output/<id>.captioncheck.json and never blocks a render.

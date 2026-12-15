@@ -268,6 +268,14 @@ def inside(box, area, tol: float = 0.5) -> bool:
             and box[2] <= area[2] + tol and box[3] <= area[3] + tol)
 
 
+def _has_libass() -> bool:
+    try:
+        out = subprocess.run([pc.require_ffmpeg(), "-hide_banner", "-filters"], capture_output=True, text=True).stdout
+    except Exception:
+        return False
+    return bool(re.search(r"\bass\b", out))
+
+
 # ---------------------------------------------------------------------- fonts
 
 class Fonts:
@@ -1339,7 +1347,10 @@ class Editor:
     def __init__(self, paths: JobPaths, brand: dict, demo: bool = False, music: Path | None = None,
                  fps: int = 30, today: dt.date | None = None, formats_path: Path = FORMATS_PATH,
                  format_id: str | None = None, edit_style: str | None = None,
-                 styles_path: Path = EDIT_STYLES_PATH):
+                 styles_path: Path = EDIT_STYLES_PATH, caption_mode: str = "pil"):
+        if caption_mode == "libass" and not _has_libass():
+            caption_mode = "pil"
+        self.caption_mode = caption_mode
         self.p, self.brand, self.demo, self.music, self.fps = paths, brand, demo, music, fps
         self.today = today or dt.datetime.now(pc.MARKET_TZ).date()
         self.fonts = Fonts()
@@ -2053,7 +2064,8 @@ class Editor:
                     arr[..., 3] = (arr[..., 3] * k).astype(np.uint8)
                     ov = Image.fromarray(arr, "RGBA")
                 img.alpha_composite(ov)
-        self.captions.draw(img, t)
+        if self.caption_mode != "libass":
+            self.captions.draw(img, t)
         if self.demo and sc.kind != "chart":
             lab = self.sample_label()
             if self.frame.boxes and "sample_label" in self.frame.boxes:
@@ -2077,9 +2089,15 @@ class Editor:
                    "-i", str(self.narration_wav()), "-i", str(hit)]
             if self.music:
                 cmd += ["-stream_loop", "-1", "-i", str(self.music)]
-            cmd += ["-filter_complex", audio_filter(self.duration, bool(self.music), L["music_lufs"], L["target_lufs"],
-                                                   L["voice_lufs"]),
-                    "-map", "0:v", "-map", "[aout]",
+            vmap, vgraph = "0:v", ""
+            if self.caption_mode == "libass":
+                import ass_captions
+                ass = ass_captions.write_ass(self.captions, self.fonts, Path(td) / "captions.ass", self.duration)
+                vgraph = f"[0:v]{ass_captions.ffmpeg_filter(ass, Path(self.fonts.paths['Montserrat-ExtraBold.ttf']).parent)}[vout];"
+                vmap = "[vout]"
+            cmd += ["-filter_complex", vgraph + audio_filter(self.duration, bool(self.music), L["music_lufs"],
+                                                             L["target_lufs"], L["voice_lufs"]),
+                    "-map", vmap, "-map", "[aout]",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "18",
                     "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
                     "-t", f"{self.duration:.3f}", "-movflags", "+faststart", str(tmp)]
@@ -2194,6 +2212,9 @@ def parse_args(argv=None):
                                                       "(default: the script's or topic.json's \"format\")")
     p.add_argument("--edit-style", dest="edit_style", help="edit style id from templates/edit-styles.json "
                                                           "(default: the format's \"edit_style\")")
+    p.add_argument("--captions", choices=["pil", "libass"], default="libass",
+                   help="libass (default): the same captions as an ASS file burned in by FFmpeg "
+                        "(smoother outline, soft shadow, eased pop). pil: captions drawn by the editor (fallback)")
     p.add_argument("--demo", action="store_true", help="made-up chart prices and a SAMPLE DATA label on every frame")
     p.add_argument("--out", type=Path, help="default: output/<id>.mp4")
     p.add_argument("--fps", type=int, default=30)
@@ -2228,7 +2249,7 @@ def main(argv=None, today: dt.date | None = None) -> int:
                 raise EditError("log the music file (source, license) in assets/<id>/sources.json before using it")
         brand = json.loads(BRAND_PATH.read_text())
         ed = Editor(paths, brand, demo=a.demo, music=a.music, fps=a.fps, today=today, format_id=a.format_id,
-                    edit_style=a.edit_style)
+                    edit_style=a.edit_style, caption_mode=a.captions)
         ed.plan()
         ed.check()
         ed.render(out, music_entry)
