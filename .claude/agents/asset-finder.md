@@ -33,6 +33,16 @@ render the SVG with Playwright using article_shot.chromium_path()). Log it as "o
 "backdrop" (it then also shows sharp in the empty space) or as a "spotlight". Never copy the owner's own key
 art into a card, and never imply the owner made or endorses the video.
 
+## Filling empty space (Mitch, 2026-12-15, permanent)
+The editor scales card text up first, then measures each scene's tallest empty vertical band against
+templates/brand.json composition.max_empty_band_percent (20 percent of the content area, between the top of the
+hook box and the caption band). It warns "empty space (max empty band)" for scenes that stay over it. For each
+such scene (and for any scene whose card has only a few words) make or find a relevant visual for the empty
+stretch: a themed title card (like the GTA VI card), a logo, product art, an official or web image under the
+rules above, or an article cutout. Log it with role "spotlight". Make cards 3:2, 1200x800, designed so the subject
+reads in one glance. Some empty space is fine; do not pad with generic stock. Everything is centered on the
+column axis (composition.center_shift_left_percent), so design images with their subject in the middle.
+
 ## What to make yourself
 - Price charts: generate from price data, vertical 1080x1920, green up and red down, large readable numbers.
 - Stat cards and headline cards: generate in brand style. Headlines show the source name.

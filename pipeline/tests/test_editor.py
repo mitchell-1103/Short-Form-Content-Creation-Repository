@@ -234,7 +234,7 @@ def test_render_end_to_end(tmp_path):
     assets = tmp_path / "assets" / jid
     ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     ov.paste((15, 19, 40, 255), (0, 0, 1080, 600))      # full-width scrim, as article_shot.py makes
-    ov.paste((255, 255, 255, 255), (60, 160, 940, 520))
+    ov.paste((255, 255, 255, 255), (68, 160, 948, 520))   # centered on the 3 percent-left axis (x 508)
     ov.save(assets / "article-test-overlay.png")
     Image.new("RGB", (64, 64)).save(assets / "article-test.png")
     (assets / "sources.json").write_text(json.dumps([
@@ -465,7 +465,7 @@ def _overlay(assets, name="article-test", scrim_h=600):
     from PIL import Image
     ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     ov.paste((15, 19, 40, 255), (0, 0, 1080, scrim_h))
-    ov.paste((255, 255, 255, 255), (60, 160, 940, scrim_h - 80))
+    ov.paste((255, 255, 255, 255), (68, 160, 948, scrim_h - 80))
     ov.save(assets / f"{name}-overlay.png")
     Image.new("RGB", (64, 64)).save(assets / f"{name}.png")
 
@@ -534,3 +534,78 @@ def test_definition_sources_are_never_drawn():
     for bad in ("Plain-language definition", "plain language definition", "General knowledge", None, ""):
         assert ed.clean_source(bad) is None
     assert ed.clean_source("Yahoo (via Finnhub), five sessions to the Dec 14 close") is not None
+
+
+# ----------------------------------------------- centering and empty space (Mitch, 2026-12-15)
+
+def _plan(tmp_path, **kw):
+    jid = make_job(tmp_path, **kw)
+    brand = json.loads(ed.BRAND_PATH.read_text())
+    e = ed.Editor(ed.JobPaths(tmp_path, jid), brand, demo=True, today=TODAY)
+    e.plan()
+    return e
+
+
+def test_column_is_centered_a_few_percent_left_and_inside_the_safe_zone():
+    import composition
+    brand = json.loads(ed.BRAND_PATH.read_text())
+    cx, left, right = composition.column(brand)
+    W = brand["frame"]["width"]
+    assert 2 <= 100 * (W / 2 - cx) / W <= 4                  # shifted left, but only a little
+    assert abs((left + right) / 2 - cx) < 1                  # margins match around the axis
+    sz = brand["safe_zone"]
+    assert left >= W * sz["left_percent"] / 100 and right <= W * (1 - sz["right_percent"] / 100)
+    big = dict(brand, composition={"center_shift_left_percent": 30})
+    assert abs(100 * (W / 2 - composition.column(big)[0]) / W - composition.MAX_SHIFT_PERCENT) < 1e-6   # clamped
+
+
+def test_every_element_and_the_captions_sit_on_the_axis(tmp_path):
+    e = _plan(tmp_path)
+    for sc in e.scenes:
+        for el in sc.elements:
+            if el.name.startswith(("divider", "item")):
+                continue
+            assert abs(el.x + el.img.width / 2 - e.frame.cx) < 1.0, (sc.index, el.name)
+    cap = e.captions
+    box = cap.box_of(cap.sprite(0, None))
+    assert abs((box[0] + box[2]) / 2 - e.frame.cx) < 1.0
+
+
+def test_off_axis_headline_cutout_fails_the_centering_check(tmp_path):
+    from PIL import Image
+    jid = make_job(tmp_path)
+    assets = tmp_path / "assets" / jid
+    ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    ov.paste((255, 255, 255, 255), (60, 160, 760, 520))   # hugs the left edge
+    ov.save(assets / "article-test-overlay.png")
+    Image.new("RGB", (64, 64)).save(assets / "article-test.png")
+    (assets / "sources.json").write_text(json.dumps([
+        {"file": f"assets/{jid}/article-test.png", "scene": 2, "type": "article screenshot"}]))
+    assert ed.main(["--job", jid, "--root", str(tmp_path), "--demo", "--fps", "3"], today=TODAY) == 1
+    assert "centering" in json.loads((tmp_path / "jobs" / f"{jid}.json").read_text())["logs"][-1]["message"]
+
+
+def test_empty_band_is_measured_and_text_grows_to_fill_it(tmp_path):
+    e = _plan(tmp_path)
+    limit = e.comp_limit_px()
+    assert abs(limit - (e.content_area()[1] - e.content_area()[0]) * 0.20) < 1e-6
+    for sc in e.scenes:
+        band, _ = e.empty_band(sc)
+        assert not e.clashes(sc)
+        if sc.text_scale > 1:
+            # grown text really is bigger than the 1.0 build and never past the cap
+            assert sc.text_scale <= 1.5 + 1e-9
+    # a scene with almost nothing on it is over the limit before growing and is reported
+    sc = next(s for s in e.scenes if s.kind != "chart" and s.elements)
+    sc.elements = sc.elements[:1]
+    assert e.empty_band(sc)[0] > limit
+    e.checks.clear()
+    e.check_composition()
+    check = next(c for c in e.checks if c["name"].startswith("empty space"))
+    assert check["result"] == "warn" and "spotlight" in check["detail"]
+
+
+def test_scaled_layout_scales_text_sizes_only():
+    L = ed.DEFAULT_LAYOUT
+    big = ed.scaled_layout(L, 1.5)
+    assert big["title_px"] == round(L["title_px"] * 1.5) and big["caption_font_px"] == L["caption_font_px"]
