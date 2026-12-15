@@ -111,11 +111,11 @@ def test_build_report_end_to_end(tmp_path: Path):
     (tmp_path / "jobs" / "job-0001.json").write_text(json.dumps(
         {"id": "job-0001", "topic": "T", "stage": "review", "status": "awaiting", "created_at": "2026-12-16T12:30:00Z",
          "outputs": {"github_issue": 7}}))
-    fetch = lambda *a, **k: {"workflow_runs": [{"id": 1, "event": "schedule", "status": "completed", "conclusion": "success",
+    fetch = lambda repo, path, *a, **k: [] if "/issues" in path else {"workflow_runs": [{"id": 1, "event": "schedule", "status": "completed", "conclusion": "success",
                                                 "run_started_at": "2026-12-16T12:20:00Z", "html_url": "u"}]}
     rep = sc.build_report(tmp_path, "o/r", NOW, fetch=fetch)
     assert rep["jobs"][0]["needs_you"].startswith("Watch") and rep["jobs"][0]["issue_url"].endswith("/issues/7")
-    assert rep["overall"] == "unknown"  # no YouTube sign-in: honest grey, not green
+    assert rep["overall"] != "ok"  # no YouTube sign-in and no preview: honest grey/amber, never green
 
 
 def test_api_public_but_page_unconfirmed_is_amber_not_red():
@@ -143,3 +143,53 @@ def test_oembed_tries_watch_url_then_shorts_and_unknown_on_odd_errors():
     def limited(req, timeout=0):
         raise urllib.error.HTTPError(req.full_url, 429, "slow", {}, io.BytesIO())
     assert sc.oembed_public("v", limited) is None
+
+
+def test_only_direct_checks_can_be_red():
+    c = sc.check("x", "g", "l", "fail", "bad", "s", NOW, confidence="indirect")
+    assert c["state"] == "warn" and "not proven" in c["detail"] and c["confidence"] == "indirect"
+    assert sc.check("x", "g", "l", "fail", "bad", "s", NOW)["state"] == "fail"
+
+
+def test_public_page_check_is_never_red():
+    j = job(youtube_video_id="v", youtube_preview=True)
+    yt = FakeYT()
+    out = sc.youtube_checks([dict(j, id="job-1")], NOW, yt, None, oembed=lambda v: True)
+    page = [c for c in out if c["id"].endswith(":publicpage")][0]
+    assert page["state"] == "warn" and page["confidence"] == "indirect"
+
+
+class FakeYT:
+    def channels(self):
+        return self
+    def videos(self):
+        return self
+    def list(self, **k):
+        self.k = k
+        return self
+    def execute(self):
+        if "mine" in self.k:
+            return {"items": [{"id": "C1", "snippet": {"title": "T", "customUrl": "@h"}}]}
+        return {"items": [dict(item("private"), id="v")]}
+
+
+def test_pick_issue_checks():
+    due_ok = T("2026-12-16T13:00:00Z")
+    runs = [run("schedule", "2026-12-16T12:20:00Z")]
+    mk = lambda issues: (lambda *a, **k: {"x": 1} if False else issues)
+    ok = sc.issue_check("o/r", None, due_ok, runs, mk([{"number": 5, "created_at": "2026-12-16T12:25:00Z", "html_url": "u"}]))
+    assert ok["state"] == "ok"
+    bad = sc.issue_check("o/r", None, due_ok, runs, mk([{"number": 4, "created_at": "2026-12-15T12:25:00Z"}]))
+    assert bad["state"] == "fail"
+    nocron = sc.issue_check("o/r", None, due_ok, [], mk([]))
+    assert nocron["state"] == "warn"
+
+
+def test_job_stage_and_review_lights_are_indirect():
+    j = {"id": "job-1", "stage": "edit", "status": "failed", "outputs": {}, "logs": [{"level": "error", "message": "boom"}],
+         "checks": [{"check": "safe zone", "result": "fail"}, {"check": "len", "ok": True}]}
+    out = sc.job_checks([j], NOW)
+    assert [c["id"] for c in out] == ["jobstage", "review"]
+    assert all(c["state"] == "warn" and c["confidence"] == "indirect" for c in out)
+    stuck = {"id": "j", "stage": "assets", "status": "running", "outputs": {}, "timestamps": {"assets_running": "2026-12-16T09:00:00Z"}}
+    assert "stuck" in sc.job_checks([stuck], NOW)[0]["detail"]
