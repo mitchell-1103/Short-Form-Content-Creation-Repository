@@ -20,3 +20,9 @@ Length check (required): the spoken script must run 25-45 seconds. After every d
 with "REJECTED" if the script is too short or too long. Rewrite until it passes; never hand a rejected script to the next stage.
 Aim for about 30-42 seconds (roughly 75-100 words; numbers take longer to say) so narration has room. Add the result to the job's checks as
 { "check": "script_length", "seconds": <estimate>, "ok": true }.
+
+Format: read "format" (a format id) from topic.json and that format in templates/formats.json (format-library skill).
+- Put "format" (the same id) at the top of the script and one scene per beat, in order, with "beat" set to the beat id and the beat's visual type.
+- Write the hooks and lines from the format's hook spec and voice/on-screen templates, inside each beat's word budget, so the video lands within the format's min_s..max_s.
+- For consistency, read the latest scripts/<id>.json with the same format and match its rhythm and phrasing pattern (never its facts).
+- Run python pipeline/formats.py script scripts/<id>.json and fix every FAIL before finishing.

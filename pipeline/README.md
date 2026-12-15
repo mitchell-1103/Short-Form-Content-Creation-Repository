@@ -171,3 +171,16 @@ Writes `assets/<id>/music.wav` (44.1 kHz stereo, exactly the video length, peak 
 - **Network:** incompetech needs `incompetech.com` allowed. Openverse needs `api.openverse.org` plus the hosts the files live on (`freesound.org`, `cdn.freesound.org`, `www.jamendo.com`, `prod-1.storage.jamendo.com`, `upload.wikimedia.org`). Downloads are cached in `models/music-cache/` (gitignored). Wikimedia and Openverse rate-limit shared cloud IPs; the tool backs off and retries, then moves on.
 
 Tests (offline): `python -m pytest pipeline/tests/test_music.py`
+
+# pipeline/formats.py
+
+Checks the Shorts format library in `templates/formats.json` (F01-shock-number ... F07-one-word-explainer) and
+checks a script against its format. See `.claude/skills/format-library/SKILL.md`.
+
+```
+python pipeline/formats.py list
+python pipeline/formats.py show F03
+python pipeline/formats.py check                          # lengths, 3 s visual rule, layout boxes inside the safe zone and not overlapping
+python pipeline/formats.py script scripts/job-0002.json   # scene per beat, visual types, word budgets, length
+```
+Tests: `python -m pytest pipeline/tests/test_formats.py` (no extra packages).
