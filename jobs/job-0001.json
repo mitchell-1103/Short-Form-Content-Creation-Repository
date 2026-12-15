@@ -18,9 +18,9 @@
     "video": "output/job-0001.mp4",
     "cover": "assets/job-0001/cover.jpg",
     "build_run_id": "49554036552",
-    "youtube_video_id": "Me2eyNa9lzw",
-    "youtube_url": "https://www.youtube.com/shorts/Me2eyNa9lzw",
-    "youtube_studio_url": "https://studio.youtube.com/video/Me2eyNa9lzw/edit",
+    "youtube_video_id": "rX-MOXg3GQo",
+    "youtube_url": "https://www.youtube.com/shorts/rX-MOXg3GQo",
+    "youtube_studio_url": "https://studio.youtube.com/video/rX-MOXg3GQo/edit",
     "youtube_privacy": "private",
     "youtube_preview": true,
     "youtube_cover_set": true,
@@ -163,6 +163,16 @@
       "time": "2026-12-15T14:52:36Z",
       "level": "info",
       "message": "Cover set from assets/job-0001/cover.jpg"
+    },
+    {
+      "time": "2026-12-15T15:42:48Z",
+      "level": "info",
+      "message": "Preview uploaded private as rX-MOXg3GQo to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-15T15:43:21Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0001/cover.jpg"
     }
   ],
   "checks": [
@@ -233,7 +243,7 @@
     }
   ],
   "created_at": "2026-12-15T00:00:00-05:00",
-  "updated_at": "2026-12-15T14:52:36Z",
+  "updated_at": "2026-12-15T15:43:21Z",
   "timestamps": {
     "research_done": "2026-12-15T13:43:25Z",
     "script_queued": "2026-12-15T13:43:25Z",
