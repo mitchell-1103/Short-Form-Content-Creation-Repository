@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "updated": "2026-12-14",
+  "version": 2,
+  "updated": "2026-12-15",
   "about": "Format library for the stock Shorts channel. Researcher suggests a format id per candidate (candidates.json format_id, then format in topic.json and the script); script-writer follows its beats, length and word budgets; editor follows its layouts and timings; reviewer checks against it. Validate with: python pipeline/formats.py check",
   "honesty": "No public dataset ranks finance Shorts formats by views. Evidence below is YouTube's own statements (reported second-hand), creator-tool guides and observed finance-media patterns. Every format starts 'unvalidated'; it becomes 'proven' only from this channel's own YouTube Studio numbers in 'performance'. Never claim a format 'wins' without that.",
   "words_per_second": 2.7,
@@ -322,7 +322,10 @@
         "videos": [],
         "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
       },
-      "edit_style": "E01"
+      "edit_style": "E01",
+      "story_types": [
+        "big_move"
+      ]
     },
     {
       "id": "F02",
@@ -447,7 +450,11 @@
         "videos": [],
         "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
       },
-      "edit_style": "E01"
+      "edit_style": "E01",
+      "story_types": [
+        "unexplained_move",
+        "big_move"
+      ]
     },
     {
       "id": "F03",
@@ -569,7 +576,10 @@
         "videos": [],
         "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
       },
-      "edit_style": "E01"
+      "edit_style": "E01",
+      "story_types": [
+        "good_news_bad_stock"
+      ]
     },
     {
       "id": "F04",
@@ -692,7 +702,10 @@
         "videos": [],
         "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
       },
-      "edit_style": "E02"
+      "edit_style": "E02",
+      "story_types": [
+        "hype"
+      ]
     },
     {
       "id": "F05",
@@ -815,7 +828,10 @@
         "videos": [],
         "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
       },
-      "edit_style": "E02"
+      "edit_style": "E02",
+      "story_types": [
+        "versus"
+      ]
     },
     {
       "id": "F06",
@@ -940,7 +956,10 @@
         "videos": [],
         "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
       },
-      "edit_style": "E03"
+      "edit_style": "E03",
+      "story_types": [
+        "round_trip"
+      ]
     },
     {
       "id": "F07",
@@ -1063,7 +1082,10 @@
         "videos": [],
         "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
       },
-      "edit_style": "E03"
+      "edit_style": "E03",
+      "story_types": [
+        "explainer"
+      ]
     }
   ]
 }

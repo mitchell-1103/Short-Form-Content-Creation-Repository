@@ -4,6 +4,11 @@ against its format.
     python pipeline/formats.py check                 # validate the whole library
     python pipeline/formats.py show F03              # print one format
     python pipeline/formats.py script scripts/job-0002.json   # check a script
+    python pipeline/formats.py proposals             # list proposed formats (F08+)
+    python pipeline/formats.py approve F08           # Mitch approved: move into the library
+    python pipeline/formats.py reject F08            # Mitch rejected: keep on record, reset streak
+    python pipeline/formats.py fit data/research/<date>/candidates.json [--write]
+                                                     # pick and check a format per candidate
 
 Checks (library): lengths inside 25-45 s, beats back to back from 0.0 to target_s,
 no visual held over 3 s, no same visual type twice in a row, layout boxes inside
@@ -23,6 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FORMATS = ROOT / "templates" / "formats.json"
+PROPOSALS = ROOT / "templates" / "format-proposals.json"
 BRAND = ROOT / "templates" / "brand.json"
 VISUALS = {"price chart", "stat card", "headline card", "stock clip", "comparison split"}
 VISUAL_LAYOUT = {"price chart": "chart", "stat card": "card", "headline card": "card",
@@ -93,7 +99,7 @@ def check_format(f: dict, lib: dict) -> list[str]:
             errs.append(f"{fid}: hook.{k} missing")
     if len(f["hook"]["sample"].split()) > f["hook"]["max_words"]:
         errs.append(f"{fid}: hook sample longer than max_words")
-    for k in ("use_when", "beats", "script_pattern", "music_mood", "evidence", "confidence"):
+    for k in ("use_when", "beats", "script_pattern", "music_mood", "evidence", "confidence", "story_types"):
         if not f.get(k):
             errs.append(f"{fid}: {k} missing")
     src_ids = {s["id"] for s in lib["sources"]}
@@ -192,6 +198,196 @@ def check_script(script: dict, lib: dict) -> list[str]:
     return errs
 
 
+# ---------------------------------------------------------------- proposals
+
+CONF_RANK = {"proven": 3, "high": 3, "medium": 2, "low": 1}
+AUTO_APPLY_AFTER = 3  # Mitch's approval-confidence rule: 3 approvals in a row
+
+
+def load_proposals(path: Path = PROPOSALS) -> dict:
+    return json.loads(Path(path).read_text())
+
+
+def check_proposals(props: dict, lib: dict, brand: dict) -> list[str]:
+    """Proposals use the library's schema and checks. Ids continue the library's
+    (F08, F09, ...), status is 'proposed', and every evidence id is a known source."""
+    errs = []
+    merged = {**lib, "sources": lib["sources"] + props.get("sources", [])}
+    nxt = len(lib["formats"]) + 1
+    seen = set()
+    for f in props.get("proposals", []):
+        fid = f.get("id", "?")
+        if f.get("status") == "rejected":
+            continue
+        if fid in seen or fid in {x["id"] for x in lib["formats"]}:
+            errs.append(f"{fid}: id already used")
+        seen.add(fid)
+        if f.get("status") not in ("proposed", "approved"):
+            errs.append(f"{fid}: status must be proposed (got {f.get('status')!r})")
+        if f.get("confidence") not in ("low", "medium"):
+            errs.append(f"{fid}: a proposal cannot claim confidence above medium")
+        if not f.get("observed_on"):
+            errs.append(f"{fid}: observed_on (where the format was seen) missing")
+        errs += check_format(f, merged)
+    ids = sorted(seen)
+    for off, fid in enumerate(ids):
+        if fid < f"F{nxt:02d}":
+            errs.append(f"{fid}: proposal ids must start at F{nxt:02d}")
+    for s in props.get("sources", []):
+        if not s.get("url", "").startswith("http") or not s.get("quality"):
+            errs.append(f"source {s.get('id')}: needs a url and a quality note")
+    return errs
+
+
+def approval_streak(props: dict) -> int:
+    n = 0
+    for e in reversed(props["approvals"]["log"]):
+        if e["decision"] != "approved":
+            break
+        n += 1
+    return n
+
+
+def decide(format_id: str, decision: str, props_path: Path = PROPOSALS, lib_path: Path = FORMATS,
+           today: str | None = None) -> str:
+    """Record Mitch's decision. 'approved' moves the proposal into formats.json as
+    F-next with status 'unvalidated'; 'rejected' keeps it on record. Only call this
+    after Mitch's own approval, or once approval_streak() has reached
+    AUTO_APPLY_AFTER (his approval-confidence rule)."""
+    import datetime as dt
+    props = load_proposals(props_path)
+    key = format_id.split("-")[0].upper()
+    prop = next((f for f in props["proposals"] if f["id"] == key and f.get("status") == "proposed"), None)
+    if prop is None:
+        raise KeyError(f"no proposed format {format_id!r}")
+    props["approvals"]["log"].append({"id": key, "decision": decision,
+                                      "date": today or dt.date.today().isoformat()})
+    if decision == "approved":
+        lib = load(lib_path)
+        entry = {k: v for k, v in prop.items() if k != "observed_on"}
+        entry["status"] = "unvalidated"
+        entry["observed_on"] = prop["observed_on"]
+        lib["formats"].append(entry)
+        used = {e for f in [entry] for e in f["evidence"]}
+        have = {s["id"] for s in lib["sources"]}
+        lib["sources"] += [s for s in props.get("sources", []) if s["id"] in used and s["id"] not in have]
+        Path(lib_path).write_text(json.dumps(lib, indent=2, ensure_ascii=False) + "\n")
+        props["proposals"] = [f for f in props["proposals"] if f["id"] != key]
+    else:
+        prop["status"] = "rejected"
+    Path(props_path).write_text(json.dumps(props, indent=2, ensure_ascii=False) + "\n")
+    return key
+
+
+# ---------------------------------------------------------------- fit check
+
+def candidate_inventory(c: dict) -> dict:
+    """What a candidate can show, from fields the researcher already records.
+    Optional 'inventory' on the candidate overrides: price_data (bool), headlines,
+    stats (sourced numbers), photos, comparison (bool)."""
+    inv = c.get("inventory") or {}
+    return {
+        "price_data": inv.get("price_data", c.get("move_percent") is not None),
+        "headlines": inv.get("headlines", len(c.get("sources") or [])),
+        "stats": inv.get("stats", 2 + len(c.get("facts") or [])),  # move % and price, plus extra sourced facts
+        "photos": inv.get("photos", 0),
+        "comparison": inv.get("comparison", False),
+    }
+
+
+def fit_format(c: dict, f: dict, lib: dict, previous_hook_type: str | None = None) -> dict:
+    """Does format f fit candidate c? Returns {ok, issues, warnings, est_length_s}.
+    issues block the pick; warnings (for example a repeated hook type) do not.
+    Checks: 25-45 s window (and the candidate's estimated spoken time, if known),
+    price data for each chart beat, enough distinct headlines and sourced numbers
+    for the headline and stat beats, a comparison pair for split beats, a confirmed
+    cause when the format's beats lean on one."""
+    lo, hi = lib["rules"]["length_bounds_s"]
+    L = f["length"]
+    issues, warns = [], []
+    if not (lo <= L["min_s"] and L["max_s"] <= hi):
+        issues.append(f"format length {L['min_s']}-{L['max_s']} s is outside {lo}-{hi} s")
+    est = c.get("est_spoken_s")
+    if est is not None and not (L["min_s"] - 1 <= est <= L["max_s"] + 1):
+        issues.append(f"story needs about {est:.0f} s, format wants {L['min_s']}-{L['max_s']} s")
+    inv = candidate_inventory(c)
+    beats = f["beats"]
+    n = lambda v: sum(1 for b in beats if b["visual"] == v)
+    if n("price chart") and not inv["price_data"]:
+        issues.append("no price data for the chart beats")
+    heads = n("headline card")
+    if heads and inv["headlines"] < -(-heads // 2):
+        issues.append(f"{heads} headline beats need at least {-(-heads // 2)} sourced headline(s), have {inv['headlines']}")
+    stats = n("stat card")
+    if stats and inv["stats"] < stats:
+        issues.append(f"{stats} number cards need {stats} sourced numbers, have {inv['stats']}")
+    if n("comparison split") and not inv["comparison"]:
+        issues.append("comparison split beats need a second company or period with its own sourced numbers")
+    if heads and c.get("cause_confirmed") is False and f["id"] == "F10":
+        issues.append("rapid-response format needs a confirmed cause")
+    media = sum(1 for b in beats if b.get("media"))
+    if media > inv["photos"]:
+        warns.append(f"{media} beats can show a photo or card, {inv['photos']} found so far "
+                     "(the asset finder fills the rest with themed cards, never generic stock)")
+    if previous_hook_type and f["hook_type"] == previous_hook_type:
+        warns.append(f"same hook type as the previous video ({previous_hook_type})")
+    return {"ok": not issues, "issues": issues, "warnings": warns, "est_length_s": L["target_s"]}
+
+
+def choose_format(c: dict, lib: dict, previous_hook_type: str | None = None) -> dict:
+    """Best fitting format for a candidate. Order: format fits (no issues), then
+    story_type match, then a different hook type than last time, then higher
+    confidence, then fewer warnings. Returns {format_id, format_reason, format_fit,
+    alternatives}. If nothing fits, format_id is None and the reasons say why."""
+    st = c.get("story_type")
+    rows = []
+    for f in lib["formats"]:
+        r = fit_format(c, f, lib, previous_hook_type)
+        key = (r["ok"], bool(st and st in f.get("story_types", [])),
+               f["hook_type"] != previous_hook_type, CONF_RANK.get(f["confidence"], 0), -len(r["warnings"]))
+        rows.append((key, f, r))
+    rows.sort(key=lambda x: x[0], reverse=True)
+    best_key, best, fit = rows[0]
+    alts = [{"format_id": full_id(f), "ok": r["ok"], "issues": r["issues"]} for _, f, r in rows[1:4]]
+    if not fit["ok"]:
+        return {"format_id": None, "format_reason": "no format fits: " + "; ".join(fit["issues"]),
+                "format_fit": fit, "alternatives": alts}
+    why = f"{best['name']} fits: {best['length']['min_s']}-{best['length']['max_s']} s window"
+    if best_key[1]:
+        why += f", story type {st}"
+    why += f", {len(best['beats'])} beats covered by the candidate's data"
+    return {"format_id": full_id(best), "format_reason": why, "format_fit": fit, "alternatives": alts}
+
+
+def previous_hook_type(lib: dict, jobs_dir: Path | None = None) -> str | None:
+    """Hook type of the most recent job that has a format in data/<id>/topic.json."""
+    base = ROOT / "data"
+    topics = sorted(base.glob("job-*/topic.json"), reverse=True) if base.exists() else []
+    for t in topics:
+        try:
+            fid = json.loads(t.read_text()).get("format")
+            if fid:
+                return get_format(lib, fid["id"] if isinstance(fid, dict) else fid)["hook_type"]
+        except (KeyError, ValueError):
+            continue
+    return None
+
+
+def fit_candidates(path: Path, lib: dict, write: bool = False, prev: str | None = None) -> list[str]:
+    data = json.loads(Path(path).read_text())
+    lines = []
+    for c in data["candidates"]:
+        if c.get("rejected"):
+            continue
+        r = choose_format(c, lib, prev)
+        lines.append(f"{c.get('ticker', '?'):6} {r['format_id'] or 'NONE':28} {r['format_reason']}")
+        if write:
+            c.update(r)
+    if write:
+        Path(path).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    return lines
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -199,10 +395,17 @@ def main(argv=None) -> int:
     p = sub.add_parser("show"); p.add_argument("format_id")
     p = sub.add_parser("script"); p.add_argument("path")
     p = sub.add_parser("list")
+    sub.add_parser("proposals")
+    for name in ("approve", "reject"):
+        p = sub.add_parser(name); p.add_argument("format_id")
+    p = sub.add_parser("fit"); p.add_argument("path"); p.add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
     lib = load()
     if a.cmd == "check":
-        errs = check_library(lib, json.loads(BRAND.read_text()))
+        brand = json.loads(BRAND.read_text())
+        errs = check_library(lib, brand)
+        if PROPOSALS.exists():
+            errs += check_proposals(load_proposals(), lib, brand)
     elif a.cmd == "show":
         print(json.dumps(get_format(lib, a.format_id), indent=2, ensure_ascii=False))
         return 0
@@ -210,6 +413,21 @@ def main(argv=None) -> int:
         for f in lib["formats"]:
             print(f"{full_id(f):28} {f['hook_type']:16} {f['length']['target_s']:>3} s  "
                   f"confidence {f['confidence']:6}  {f['status']}")
+        return 0
+    elif a.cmd == "proposals":
+        props = load_proposals()
+        for f in props["proposals"]:
+            print(f"{full_id(f):28} {f['hook_type']:16} {f['length']['target_s']:>3} s  "
+                  f"confidence {f['confidence']:6}  {f['status']}")
+        print(f"approval streak: {approval_streak(props)} (auto-apply at {AUTO_APPLY_AFTER})")
+        return 0
+    elif a.cmd in ("approve", "reject"):
+        key = decide(a.format_id, "approved" if a.cmd == "approve" else "rejected")
+        print(f"{key} {a.cmd}d")
+        errs = check_library(load(), json.loads(BRAND.read_text()))
+    elif a.cmd == "fit":
+        for line in fit_candidates(Path(a.path), lib, a.write, previous_hook_type(lib)):
+            print(line)
         return 0
     else:
         errs = check_script(json.loads(Path(a.path).read_text()), lib)
