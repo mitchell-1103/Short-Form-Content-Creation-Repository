@@ -49,6 +49,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import price_chart as pc  # noqa: E402
+import composition  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 BRAND_PATH = REPO / "templates" / "brand.json"
@@ -117,6 +118,20 @@ DEFAULT_LAYOUT = {
     "hit_gain": 0.35,
     "target_lufs": -14,      # YouTube plays Shorts at about -14 LUFS
 }
+
+
+TEXT_SIZE_KEYS = ("kicker_px", "title_px", "title_min_px", "big_px", "big_min_px", "sub_px", "item_label_px",
+                  "item_value_px", "headline_px", "hook_big_px", "hook_sub_px")
+
+
+def scaled_layout(layout: dict, k: float) -> dict:
+    """The layout with the card text sizes scaled by k (fit_size still shrinks anything too wide)."""
+    out = dict(layout)
+    for key in TEXT_SIZE_KEYS:
+        if key in out:
+            out[key] = int(round(out[key] * k))
+    out["gap_px"] = int(round(out["gap_px"] * k))
+    return out
 
 
 def format_name(*sources) -> str | None:
@@ -211,6 +226,8 @@ class Frame:
     band: tuple[float, float]                 # caption band top, bottom
     content: tuple[float, float, float, float]  # where cards may draw
     boxes: dict | None = None  # the format library's layout boxes, when a format is used
+    cx: float = 0.0            # the vertical axis everything is centered on (brand composition)
+    col: tuple[float, float] = (0.0, 0.0)  # the centered column's left and right edge
 
     BOX_KEYS = ("hook_text", "main_visual", "captions", "source_line")
 
@@ -219,6 +236,7 @@ class Frame:
         W, H = brand["frame"]["width"], brand["frame"]["height"]
         sb = pc.SafeBox.from_brand(brand)
         safe = (sb.left, sb.top, sb.right, sb.bottom)
+        cx, cl, cr = composition.column(brand)
         if boxes:
             missing = [k for k in cls.BOX_KEYS if k not in boxes]
             if missing:
@@ -229,10 +247,10 @@ class Frame:
             cap = boxes["captions"]
             mv, ht = boxes["main_visual"], boxes["hook_text"]
             content = (mv[0], ht[1], mv[2], mv[3])
-            return cls(W, H, safe, (cap[1], cap[3]), content, {k: tuple(v) for k, v in boxes.items()})
+            return cls(W, H, safe, (cap[1], cap[3]), content, {k: tuple(v) for k, v in boxes.items()}, cx, (cl, cr))
         band_top = sb.bottom - layout["caption_band_px"]
         content = (sb.left + 6, sb.top + 6, sb.right - 6, band_top - layout["band_gap_px"])
-        return cls(W, H, safe, (band_top, sb.bottom), content)
+        return cls(W, H, safe, (band_top, sb.bottom), content, None, cx, (cl, cr))
 
 
 def rgb(hex_color: str) -> tuple[int, int, int]:
@@ -324,8 +342,8 @@ class Element:
         w, h = self.img.size
         cx, cy = self.x + w / 2, self.y + h / 2
         s = max(self.MAX_SCALE, self.slam) if self.pop else 1.0
-        # elements grow from their left edge (cards are left-aligned)
-        return (self.x, cy - h * s / 2, self.x + w * s, cy + h * s / 2)
+        # elements grow from their center (cards are centered on the column axis)
+        return (cx - w * s / 2, cy - h * s / 2, cx + w * s / 2, cy + h * s / 2)
 
     def draw(self, frame: Image.Image, rel: float, pop_s: float):
         if rel < self.appear or (self.until is not None and rel >= self.until):
@@ -336,7 +354,7 @@ class Element:
             w, h = self.img.size
             sc = 1 + (self.MAX_SCALE - 1) * k
             im = self.img.resize((max(1, int(w * sc)), max(1, int(h * sc))), Image.BILINEAR)
-            frame.alpha_composite(im, (int(round(self.x)), int(round(self.y + (h - im.height) / 2))))
+            frame.alpha_composite(im, (int(round(self.x + (w - im.width) / 2)), int(round(self.y + (h - im.height) / 2))))
             return
         if not self.pop or p >= 1:
             frame.alpha_composite(self.img, (int(round(self.x)), int(round(self.y))))
@@ -359,7 +377,7 @@ class Element:
             a = np.asarray(im).copy()
             a[..., 3] = (a[..., 3] * alpha).astype(np.uint8)
             im = Image.fromarray(a, "RGBA")
-        x = self.x
+        x = self.x + (w - sw) / 2
         frame.alpha_composite(im, (int(round(x)), int(round(self.y + (h - sh) / 2))))
 
 
@@ -538,7 +556,7 @@ class Captions:
     def max_width(frame: Frame, style: dict | None) -> float:
         """Room for a caption line, leaving space for the bigger active word."""
         scale = float((style or {}).get("active_scale", 1.0) or 1.0)
-        return (frame.safe[2] - frame.safe[0] - 60) / max(1.0, scale)
+        return (frame.col[1] - frame.col[0] - 60) / max(1.0, scale)
 
     def shown(self, word: str) -> str:
         w = display(word)
@@ -637,9 +655,8 @@ class Captions:
         return img
 
     def box_of(self, img: Image.Image) -> tuple[float, float, float, float]:
-        l, _, r, _ = self.frame.safe
         bt, bb = self.frame.band
-        x = (l + r) / 2 - img.width / 2
+        x = self.frame.cx - img.width / 2
         y = (bt + bb) / 2 - img.height / 2
         return (x, y, x + img.width, y + img.height)
 
@@ -693,6 +710,7 @@ class Scene:
     intro_s: float = 0.0             # chart_intro: seconds the clip plays before the chart
     chart_range: tuple[float, float] | None = None
     tone: str = "highlight"
+    text_scale: float = 1.0          # how much the card text was scaled up to fill empty space
 
     @property
     def length(self) -> float:
@@ -729,7 +747,11 @@ class CardBuilder:
         else:
             head_zone = None
             body_zone = [f.content[0], top, f.content[2], f.content[3]]
-        left, right = body_zone[0], body_zone[2]
+        # Everything is centered on the frame's axis (composition in brand.json); the zone's
+        # x range is narrowed to the column so left and right margins match.
+        cx = f.cx
+        half = min(cx - max(body_zone[0], f.col[0]), min(body_zone[2], f.col[1]) - cx)
+        left, right = cx - half, cx + half
         width = (right - left) / Element.MAX_SCALE - 2  # room for the pop overshoot
 
         def at_number(text: str) -> float | None:
@@ -758,7 +780,7 @@ class CardBuilder:
         if boxes:
             fz = boxes["source_line"]
             y = fz[1]
-            room = fz[2] - fz[0] - 4  # text_sprite adds 4 px around the text
+            room = 2 * min(cx - max(fz[0], f.col[0]), min(fz[2], f.col[1]) - cx) - 4  # text_sprite adds 4 px around the text
             if len(lines) > 1:
                 # The source_line box holds one line: a photo credit joins the source on it.
                 joined = "  |  ".join(ln for _, ln in lines)
@@ -768,7 +790,7 @@ class CardBuilder:
             for name, line in lines:
                 size = fit_size(line, self.fonts, "body", L["source_px"], 16, room)
                 img = text_sprite(line, self.fonts.get("body", size), self.colors["text"], 0.78)
-                foot.append(Element(name, line, img, fz[0], y, 0.0, pop=False))
+                foot.append(Element(name, line, img, cx - img.width / 2, y, 0.0, pop=False))
                 y += img.height + 8
         else:
             y_foot = body_zone[3]
@@ -776,7 +798,7 @@ class CardBuilder:
                 size = fit_size(line, self.fonts, "body", L["source_px"], 16, width)
                 img = text_sprite(line, self.fonts.get("body", size), self.colors["text"], 0.78)
                 y_foot -= img.height
-                foot.append(Element(name, line, img, left, y_foot, 0.0, pop=False))
+                foot.append(Element(name, line, img, cx - img.width / 2, y_foot, 0.0, pop=False))
                 y_foot -= 10
             body_zone[3] = y_foot - 14
 
@@ -871,7 +893,7 @@ class CardBuilder:
         # Place the stacks.
         stacks = []  # (blocks, top, bottom, anchor)
         if head_zone:
-            hw = (head_zone[2] - head_zone[0]) / Element.MAX_SCALE - 2
+            hw = width
             hz_h = head_zone[3] - head_zone[1]
             px = L["title_px"]
             head = title_blocks(px, hw)
@@ -913,7 +935,7 @@ class CardBuilder:
                     appear = t_next
                     t_next += L["stagger_s"] * (0.4 if name.startswith(("title", "kicker")) else 1)
                 if img is not None:
-                    el = Element(name, text, img, left, y, appear, preroll=0.45 if hook else 0.0)
+                    el = Element(name, text, img, cx - img.width / 2, y, appear, preroll=0.45 if hook else 0.0)
                     if hook and name == "big number":
                         el.slam, el.preroll = L["hook_slam_scale"], 0.0
                         said = at_number(text)
@@ -927,6 +949,7 @@ class CardBuilder:
                 prev_ap = None
                 for ci, (col, it) in enumerate(zip(item_cols, items)):
                     x = left + ci * (col_w + 40)
+                    mid = x + col_w / 2
                     cy = y
                     at_i = at_number(it["value"])
                     if hook:
@@ -941,7 +964,7 @@ class CardBuilder:
                         ap = max(ap, prev_ap + 0.15)  # left to right, always in order
                     prev_ap = ap
                     for (nm, tx, im) in col:
-                        elements.append(Element(f"{nm} {ci + 1}", tx, im, x, cy, ap, preroll=0.45 if hook else 0.0))
+                        elements.append(Element(f"{nm} {ci + 1}", tx, im, mid - im.width / 2, cy, ap, preroll=0.45 if hook else 0.0))
                         cy += im.height + 10
                     if ci:
                         bar = Image.new("RGBA", (3, int(items_h)), (*self.colors["text"], 60))
@@ -1444,23 +1467,140 @@ class Editor:
                     credit = "  |  ".join(c for c in (credit, spot_media["credit_line"]) if c)
             big = spec.get("big")
             scene.tone = big.get("tone", "highlight") if big else "highlight"
-            scene.elements = builder.build(scene, spec, top, tokens, hook=(i == 0),
-                                           bottom_anchor=(scene.media_role == "main"),
-                                           source=sc.get("source"), credit=credit,
-                                           body_anchor=0.0 if spot_media is not None else None)
-            if spot_media is not None:
-                spot = self.spotlight(scene, top, spot_media)
-                if spot is None and scene.overlay_window and scene.overlay_window[0] >= 1.0:
-                    # No room under the cutout: the photo holds the cutout's spot until
-                    # it arrives, so the top of the screen is never empty.
-                    spot = self.spotlight(scene, f.content[1], spot_media, bottom=top - 16, alone=True)
+            def make(scale: float, *, spec=spec, top=top, tokens=tokens, i=i, scene=scene, credit=credit,
+                     sc=sc, spot_media=spot_media) -> list[Element]:
+                b = builder if scale == 1.0 else CardBuilder(f, self.fonts, self.brand, scaled_layout(L, scale))
+                els = b.build(scene, spec, top, tokens, hook=(i == 0),
+                              bottom_anchor=(scene.media_role == "main"),
+                              source=sc.get("source"), credit=credit,
+                              body_anchor=0.0 if spot_media is not None else None)
+                if spot_media is not None:
+                    scene.elements = els
+                    spot = self.spotlight(scene, top, spot_media)
+                    if spot is None and scene.overlay_window and scene.overlay_window[0] >= 1.0:
+                        # No room under the cutout: the photo holds the cutout's spot until
+                        # it arrives, so the top of the screen is never empty.
+                        spot = self.spotlight(scene, f.content[1], spot_media, bottom=top - 16, alone=True)
+                        if spot:
+                            spot.until = scene.overlay_window[0] + L["transition_s"]
                     if spot:
-                        spot.until = scene.overlay_window[0] + L["transition_s"]
-                if spot:
-                    scene.elements.append(spot)
+                        els = els + [spot]
+                return els
+
+            scene.elements = make(1.0)
+            # Fill the screen (Mitch, 2026-12-15): a big empty band is first filled by
+            # making the text bigger; a photo or themed card (spotlight) is the other way.
+            if scene.media_role != "main":
+                self.grow_text(scene, make)
             scenes.append(scene)
         self.scenes = scenes
         return scenes
+
+    def content_area(self) -> tuple[float, float]:
+        """The vertical stretch a scene's visuals may fill: top of the safe content to the caption band."""
+        f = self.frame
+        return f.content[1], f.band[0] - self.layout["band_gap_px"]
+
+    def occupied(self, sc: Scene, elements: list[Element] | None = None, at: float | None = None
+                 ) -> list[tuple[float, float]]:
+        """Vertical spans (top, bottom) that hold something at time `at` seconds into the scene
+        (None: everything the scene ever shows): card text, a photo or card, the headline cutout."""
+        spans = []
+        for el in (sc.elements if elements is None else elements):
+            if el.name.startswith(("divider", "spacer", "source", "credit")):
+                continue
+            if at is not None and (el.appear > at or (el.until is not None and at >= el.until)):
+                continue
+            spans.append((el.box[1], el.box[3]))
+        if sc.overlay_box and (at is None or (sc.overlay_window and sc.overlay_window[0] <= at <= sc.overlay_window[1])):
+            spans.append((sc.overlay_box[1], sc.overlay_box[3]))
+        return spans
+
+    def _band_at(self, spans: list[tuple[float, float]]) -> tuple[float, float]:
+        top, bottom = self.content_area()
+        bands, y = [], top
+        for a, b in sorted(spans):
+            if a > y:
+                bands.append(min(a, bottom) - y)
+            y = max(y, b)
+        if y < bottom:
+            bands.append(bottom - y)
+        bands = [b for b in bands if b > 0]
+        return (max(bands, default=0.0), float(sum(bands)))
+
+    def empty_band(self, sc: Scene, elements: list[Element] | None = None) -> tuple[float, float]:
+        """(tallest empty band, total empty height) in px inside the content area, worst moment of
+        the scene (when its lines are in, and just before the cut). A chart or a full-screen clip fills its scene; the
+        photo or clip dimmed behind a card does not count."""
+        if sc.kind == "chart" or sc.media_role == "main":
+            return 0.0, 0.0
+        els = sc.elements if elements is None else elements
+        last_in = max((e.appear for e in els if not e.name.startswith(("divider", "spacer", "source", "credit"))),
+                      default=0.0)
+        # once the lines are in (lines pop in on their spoken words), or at 60 percent of the scene if
+        # they come later, and again just before the cut (the headline cutout has joined by then)
+        times = sorted({min(last_in + self.layout["pop_s"], sc.length * 0.6), max(0.0, sc.length - 0.2)})
+        worst = (0.0, 0.0)
+        for t in times:
+            r = self._band_at(self.occupied(sc, elements, t))
+            if r[0] > worst[0]:
+                worst = r
+        return worst
+
+    def grow_text(self, sc: Scene, make) -> None:
+        """Scale the card's text up (never past composition.max_text_scale, never into
+        another element or the caption band) while the tallest empty band is over the limit."""
+        top, bottom = self.content_area()
+        limit = self.comp_limit_px()
+        cap = float((self.brand.get("composition") or {}).get("max_text_scale", 1.5))
+        band, _ = self.empty_band(sc)
+        if band <= limit or any(el.name == "spotlight photo" for el in sc.elements):
+            return
+        best, best_band, best_scale = sc.elements, band, 1.0
+        k = 1.0
+        while k < cap - 1e-9:
+            k = min(cap, round(k + 0.1, 3))
+            try:
+                els = make(k)
+            except EditError:
+                break  # no longer fits its area
+            sc.elements = els
+            if self.clashes(sc):
+                break
+            nb, _ = self.empty_band(sc, els)
+            if nb < best_band - 1:
+                best, best_band, best_scale = els, nb, k
+            if nb <= limit:
+                break
+        sc.elements = best
+        sc.text_scale = best_scale
+
+    def comp_limit_px(self) -> float:
+        top, bottom = self.content_area()
+        pct = float((self.brand.get("composition") or {}).get("max_empty_band_percent", 20))
+        return (bottom - top) * pct / 100
+
+    def clashes(self, sc: Scene) -> list[str]:
+        """Elements that leave the safe zone, enter the caption band or overlap each other (at max pop scale)."""
+        f = self.frame
+        band = (f.safe[0], f.band[0], f.safe[2], f.band[1])
+        out, boxes = [], []
+        for el in sc.elements:
+            b = el.max_box()
+            if not inside(b, f.safe) or boxes_overlap(b, band):
+                out.append(el.name)
+            boxes.append((el, b))
+        for i, (a, ba) in enumerate(boxes):
+            for b, bb in boxes[i + 1:]:
+                if a.name.startswith(("divider", "spacer")) or b.name.startswith(("divider", "spacer")):
+                    continue
+                if boxes_overlap(ba, bb):
+                    out.append(f"{a.name}/{b.name}")
+        if sc.overlay_box:
+            for el, b in boxes:
+                if boxes_overlap(b, sc.overlay_box) and not (el.until is not None and el.until <= sc.overlay_window[0] + 0.2):
+                    out.append(f"{el.name}/overlay")
+        return out
 
     MEDIA_EXT = (".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mov", ".webm", ".m4v")
 
@@ -1491,7 +1631,7 @@ class Editor:
         h = min((g1 - g0) / s, float(m.get("spotlight_max_px", 620)))
         if h < float(m.get("spotlight_min_px", 300)):
             return None
-        left, right = f.safe[0] + 6, f.safe[2] - 6
+        left, right = f.col[0] + 6, f.col[1] - 6
         w = min((right - left) / s, h * 1.5)
         im = Image.open(path).convert("RGB")
         k = max(w / im.width, h / im.height)
@@ -1504,7 +1644,7 @@ class Editor:
         im.putalpha(mask)
         ImageDraw.Draw(im).rounded_rectangle((0, 0, im.width - 1, im.height - 1), r,
                                              outline=(255, 255, 255, 70), width=3)
-        x = left + ((right - left) - im.width * s) / 2
+        x = f.cx - im.width / 2
         y = g0 + ((g1 - g0) - im.height * s) / 2 + im.height * (s - 1) / 2
         return Element("spotlight photo", "", im, x, y, appear=float(m.get("spotlight_appear_s", 0.12)))
 
@@ -1537,11 +1677,12 @@ class Editor:
             ht, mv, sl = f.boxes["hook_text"], f.boxes["main_visual"], f.boxes["source_line"]
             sz["top_percent"] = 100 * ht[1] / f.H
             sz["bottom_percent"] = 100 * (f.H - max(mv[3], sl[3])) / f.H
-            sz["left_percent"] = 100 * mv[0] / f.W
-            sz["right_percent"] = 100 * (f.W - mv[2]) / f.W
         else:
             clear_from = f.band[0] - L["band_gap_px"]
             sz["bottom_percent"] = 100 * (f.H - clear_from) / f.H
+        # the chart sits in the centered column like every other element
+        sz["left_percent"] = 100 * f.col[0] / f.W
+        sz["right_percent"] = 100 * (f.W - f.col[1]) / f.W
         try:
             self.chart = pc.ChartRenderer(series, chart_brand, demo=self.demo, story=story, event=event,
                                             compact=bool(f.boxes))
@@ -1596,6 +1737,7 @@ class Editor:
                     f"{len(self.scenes)} scenes, {len(self.captions.groups)} captions; captions in their own band "
                     f"y {f.band[0]:.0f}-{f.band[1]:.0f}, clear of charts, cards and overlays")
         self.check_hook()
+        self.check_composition()
         # every number on screen comes from the job's data
         known: list[float] = []
         data_numbers(self.topic, known)
@@ -1649,6 +1791,49 @@ class Editor:
                             "instead (numbers on screen must always be exact)")
             self._check(f"format {fe.get('id')} ({fe.get('name')})", "warn" if note else "pass",
                         "; ".join(note) if note else "layout boxes, length and hook rules applied")
+
+    def check_composition(self) -> None:
+        """Mitch, 2026-12-15: (1) everything stacked vertically is centered on one axis, shifted
+        left by at most a few percent; (2) no big empty band: text is scaled up or a themed
+        visual fills it. Centering is a hard fail; empty space is a warning."""
+        f = self.frame
+        shift = composition.shift_percent(self.brand)
+        off = []
+        for sc in self.scenes:
+            for el in sc.elements:
+                if el.name.startswith(("divider", "item")) or el.name == "sample label":
+                    continue  # items sit in columns around the axis
+                c = el.x + el.img.width / 2
+                if abs(c - f.cx) > 2.0:
+                    off.append(f"scene {sc.index} {el.name} {el.text!r} is {c - f.cx:+.0f} px off the axis")
+            if sc.overlay_box:
+                pb = self._panel_box(sc)  # the white panel; the scrim behind it spans the full width
+                c = (pb[0] + pb[2]) / 2
+                if abs(c - f.cx) > 6.0:
+                    off.append(f"scene {sc.index} headline cutout is {c - f.cx:+.0f} px off the axis")
+        true_shift = 100 * (f.W / 2 - f.cx) / f.W
+        if not 0 <= shift <= composition.MAX_SHIFT_PERCENT:
+            off.append(f"center shift {shift} percent is outside 0-{composition.MAX_SHIFT_PERCENT}")
+        if off:
+            self._check("centering", "fail", "; ".join(off))
+            raise EditError("centering check failed:\n  " + "\n  ".join(off))
+        self._check("centering", "pass",
+                    f"everything centered on x={f.cx:.0f} px ({true_shift:.1f} percent left of true center, "
+                    f"column {f.col[0]:.0f}-{f.col[1]:.0f} px)")
+        top, bottom = self.content_area()
+        limit = self.comp_limit_px()
+        over, notes = [], []
+        for sc in self.scenes:
+            band, total = self.empty_band(sc)
+            if sc.text_scale > 1:
+                notes.append(f"scene {sc.index} text x{sc.text_scale:.1f}")
+            if band > limit + 0.5:
+                over.append(f"scene {sc.index}: {band:.0f} px empty band ({100 * band / (bottom - top):.0f} percent of the "
+                            f"{bottom - top:.0f} px content area, limit {limit:.0f} px)")
+        self._check("empty space (max empty band)", "warn" if over else "pass",
+                    ("; ".join(over) + "; log a themed card, logo or photo for these scenes in sources.json with role "
+                     "spotlight (see asset-finder.md)") if over else
+                    f"no empty band over {limit:.0f} px" + (f"; {', '.join(notes)}" if notes else ""))
 
     def check_hook(self) -> None:
         """The first 3 seconds: text on frame 1, voice at 0.0 s, the on-screen

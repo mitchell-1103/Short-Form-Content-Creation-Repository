@@ -51,6 +51,12 @@ the facts and the rhythm, never from hype words that overstate them or from advi
 Pauses take time: every comma, beat and sentence counts toward the 25-45 s limit, and the length check below adds them.
 Read each line out loud in your head; if a person would stumble, breathe in a different place or sound stiff, rewrite it.
 
+Viewer interaction (Mitch, 2026-12-15: likes and watch-through come first): hook in the first second, a loopable last line, and,
+where it fits the story, end the payoff with one short opinion question that also runs into the hook (for example "Will the hype
+last?"). One question at most, never about buying or selling, never "smash the like button" begging. A like prompt is optional, at
+most 6 spoken words, only if the loop still reads. No data proves any of this for our channel yet: it is advice from creator guides,
+unvalidated until our YouTube Studio numbers say otherwise. Never invent statistics. The voice and delivery settings stay as they are.
+
 Length check (required): the spoken script must run 25-45 seconds. After every draft and every edit, save it and run
 `python pipeline/script_length.py --job <id>`. It estimates the spoken length with the narration voice's pacing and exits 1
 with "REJECTED" if the script is too short or too long, or if a voiceover line has brackets, stage directions or markdown.

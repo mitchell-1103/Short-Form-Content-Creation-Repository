@@ -9,6 +9,12 @@
   "fonts": { "headline": "Montserrat", "body": "Inter" },
   "frame": { "width": 1080, "height": 1920 },
   "safe_zone": { "top_percent": 8, "bottom_percent": 20, "right_percent": 12, "left_percent": 5 },
+  "composition": {
+    "note": "Everything that lines up vertically (title, number, card text, chart, photo, headline cutout, captions) is centered on one vertical axis, shifted left of the true center by this share of the frame width, because viewers' thumbs and YouTube's like/comment/share buttons are on the right. Keep it between 2 and 4. The safe zone above is unchanged.",
+    "center_shift_left_percent": 3,
+    "max_empty_band_percent": 20,
+    "max_text_scale": 1.5
+  },
   "captions": {
     "position": "bottom_band",
     "band_height_px": 190,

@@ -322,6 +322,8 @@ def overlay_layout(shot_w: int, shot_h: int, brand: dict) -> dict:
     """Where the panel goes on the 1080x1920 frame: full safe-zone width at the
     top of the safe zone, ending above the middle third where captions sit.
     The panel is only as tall as the headline block plus the credit line."""
+    import composition  # the panel is centered on the same axis as every other element
+    brand = composition.centered_brand(brand)
     W, H = brand["frame"]["width"], brand["frame"]["height"]
     sz = brand["safe_zone"]
     # whole pixels inside the safe zone (950.4 -> 950), so the panel's last column is inside too
