@@ -64,6 +64,14 @@ button.b.go{background:#1f9d55}button.b.no{background:#3a3f4f}button.b:disabled{
 #modal input{width:100%;padding:10px;border-radius:8px;border:1px solid #34406a;background:#0f1320;color:var(--tx);font-size:14px;margin-bottom:10px}
 #modal ol{margin:0 0 12px;padding-left:20px;color:#c3c8d6;font-size:13.5px}#modal .err{color:var(--fail);font-size:13px;margin-bottom:8px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1f9d55;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;display:none;z-index:10;max-width:92vw}
+.flow{position:relative;border-radius:16px;padding:14px 44px 14px 16px;margin-bottom:12px;background:#10243a;border:2px solid #2f6feb}
+.flow.ok{background:#0f2a1c;border-color:var(--ok)}.flow.err{background:#2a1216;border-color:var(--fail)}
+.flow b.h{font-size:18px;display:block}.flow p{margin:4px 0;color:#d5dae6;font-size:14px}
+.flow .next{margin-top:8px;background:#ffffff18;border-radius:10px;padding:9px 12px;font-size:15px;font-weight:600;color:#fff}
+.flow .next small{display:block;font-weight:400;color:#c3c8d6;font-size:12.5px;margin-top:2px}
+.flow .x{position:absolute;right:10px;top:8px;background:none;border:0;color:#c3c8d6;font-size:24px;cursor:pointer;line-height:1;padding:6px}
+.flow .row2 a.b{display:inline-flex;align-items:center;text-decoration:none;color:#fff;font-size:14px;background:#2f6feb;padding:7px 16px;border-radius:10px;font-weight:700;min-height:36px}.flow .row2 a.b.no{background:#3a3f4f}
+body.dense .flow{padding:9px 40px 9px 14px;margin-bottom:8px}body.dense .flow b.h{font-size:16px}body.dense .flow .next{padding:6px 10px;font-size:14px}body.dense .flow .next small{display:none}
 @media(max-width:600px){
  #modal{align-items:flex-end;padding:0}#modal .box{border-radius:16px 16px 0 0;max-width:none}
  .cands{grid-template-columns:minmax(0,1fr)}.cand{min-width:0}.cand button{padding:6px 14px}.cand .t>span{font-size:12px}
@@ -76,6 +84,7 @@ button.b.go{background:#1f9d55}button.b.no{background:#3a3f4f}button.b:disabled{
 }
 </style></head><body>
 <div class="top"><h1>Shorts status</h1><span><span id="keychip" class="chip btnchip"></span> <span id="clock" class="chip">…</span></span></div>
+<div id="flow"></div>
 <div id="banner" class="banner"><b>Loading…</b></div>
 <div id="needs"></div>
 <div id="modal"><div class="box" id="modalbox"></div></div><div id="toast"></div>
@@ -157,33 +166,107 @@ function connectPanel() {
     } catch (e) { $("kerr").textContent = e.message; $("ksave").disabled = false; }
   };
 }
-async function sendReply(job, text) {
-  const k = "sent:" + job.id + ":" + text.split(" ")[0];
+// ---------- What happens after a click: a card that stays until you close it ----------
+const FLOW = "shorts_flow";
+const getFlow = () => { try { return JSON.parse(localStorage.getItem(FLOW)); } catch (e) { return null; } };
+const setFlow = f => { localStorage.setItem(FLOW, JSON.stringify(f)); renderFlow(); };
+window.dismissFlow = () => { localStorage.removeItem(FLOW); renderFlow(); refresh(); };
+const ISOLOCAL = s => local(String(s || ""));
+function analyze(flow, comments) {
+  // newest pipeline comment (not yours) that we recognise decides the state
+  const mine = c => (c.user?.login || "").toLowerCase() === OWNER;
+  const list = comments.filter(c => !mine(c) && new Date(c.created_at) >= new Date(flow.since - 5000)).reverse();
+  for (const c of list) {
+    const t = c.body || "";
+    if (/^Can't do that/.test(t)) return {type: "err", kind: "cant", text: t};
+    if (/step failed for/.test(t)) return {type: "err", kind: /^The publish step/.test(t) ? "publish" : "build", text: t};
+    if (/is ready for your review/.test(t)) return {type: "preview", text: t, at: c.created_at};
+    if (/^Done\./.test(t)) return {type: "done", text: t};
+    if (/^Rejected\./.test(t)) return {type: "rejected", text: t};
+    if (/^Approved\./.test(t)) return {type: "approving", text: t};
+    if (/^Picked #|Building/.test(t)) return {type: "building", text: t};
+  }
+  return {type: "waiting"};
+}
+async function pollFlow() {
+  const f = getFlow(); if (!f || !f.issue || !tok() || ["done", "rejected", "err"].includes(f.last?.type)) return;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/issues/${f.issue}/comments?per_page=100`, {headers: {Authorization: "Bearer " + tok()}, cache: "no-store"});
+    if (!r.ok) return;
+    const a = analyze(f, await r.json()); a.checked = Date.now();
+    f.last = a; localStorage.setItem(FLOW, JSON.stringify(f)); renderFlow();
+  } catch (e) {}
+}
+function flowHtml(f) {
+  const L = f.last || {type: "waiting"}, jid = f.job;
+  const btn = (kind, label, cls) => `<button class="b ${cls || ""}" onclick="act('${esc(jid)}','${kind}',0,${esc(JSON.stringify({title: f.title || ""})).replace(/"/g, "&quot;")})">${label}</button>`;
+  const x = `<button class="x" title="Close" onclick="dismissFlow()">×</button>`;
+  const step = (n, t) => `<div class="next">${n}<small>${t}</small></div>`;
+  const wait = `Checked ${L.checked ? ago(L.checked) : "just now"}, again every 20 seconds.`;
+  const m = (re) => (L.text || "").match(re);
+  const url = m(/https:\/\/www\.youtube\.com\/shorts\/[\w-]+/)?.[0];
+  const title = m(/\*\*Title:\*\* (.+)/)?.[1] || f.title || "";
+  if (f.error) return `<div class="flow err">${x}<b class="h">${esc(f.error.title)}</b><p>${esc(f.error.body)}</p>${step("Next: " + esc(f.error.next), "")}</div>`;
+  if (L.type === "preview") return `<div class="flow ok">${x}<b class="h">Preview is ready: ${esc(title)}</b>
+    <p>Private, only you can see it.</p>${step("Next: 1) Watch the preview. 2) Tap Approve or Reject.", "Approve gives it its publishAt time (next 4 PM ET slot).")}
+    <div class="row2">${url ? `<a class="b" href="${esc(url)}" target="_blank" rel="noopener">1. Watch preview</a>` : ""}${btn("approve", "2. Approve", "go")}${btn("reject", "Reject", "no")}</div></div>`;
+  if (L.type === "done") { const when = m(/goes public at ([^ ]+) \(UTC\)/)?.[1];
+    return `<div class="flow ok">${x}<b class="h">Approved and scheduled${when ? ": public at " + esc(ISOLOCAL(when)) : ""}</b><p>${esc((L.text || "").split("\n")[0])}</p>${step("Next: nothing to do now.", "After it goes public, pin your first comment in YouTube Studio.")}</div>`; }
+  if (L.type === "rejected") return `<div class="flow ok">${x}<b class="h">Rejected. Nothing will be published.</b>${step("Next: nothing to do.", "New stories: tomorrow 7 AM, or Actions > Daily Shorts > Run workflow.")}</div>`;
+  if (L.type === "err") {
+    const last = m(/Last error: (.+)/)?.[1], run = m(/Run log: (\S+)/)?.[1];
+    if (L.kind === "cant") return `<div class="flow err">${x}<b class="h">The pipeline said no</b><p>${esc(L.text)}</p>${step("Next: nothing changed. Check the job on the issue.", "")}</div>`;
+    return `<div class="flow err">${x}<b class="h">The ${L.kind} step failed</b>${last ? `<p>${esc(last)}</p>` : ""}
+      ${step(L.kind === "build" ? "Next: tap Retry. If it fails again, open the run log." : "Next: tap Approve again to retry the upload.", "")}
+      <div class="row2">${L.kind === "build" ? btn("retry", "Retry", "go") : btn("approve", "Approve again", "go")}${run ? `<a class="b no" href="${esc(run)}" target="_blank" rel="noopener">Open run log</a>` : ""}</div></div>`;
+  }
+  if (L.type === "approving") return `<div class="flow">${x}<b class="h">Approved. Scheduling it on YouTube…</b>${step("Next: nothing to do.", "This card updates when the publish time is set. " + wait)}</div>`;
+  // waiting / building
+  const what = f.kind === "pick" ? `Sent: picked ${esc(f.label)}. Building the video…` : f.kind === "retry" ? "Sent: retry. Building again…" : f.kind === "approve" ? "Sent: approve. Waiting for the pipeline…" : "Sent: reject. Waiting for the pipeline…";
+  const nxt = f.kind === "pick" || f.kind === "retry" ? "Next: nothing to do yet. When the preview is ready, Watch and Approve buttons appear here." : "Next: nothing to do. This card updates when it finishes.";
+  return `<div class="flow">${x}<b class="h">${what}</b>${step(nxt, wait + " Progress also shows on the Last workflow run tile.")}</div>`;
+}
+function renderNeeds() {
+  if (!window.__jobs) return;
+  const nh = needsHtml(window.__jobs);
+  if ($("needs").dataset.h !== nh && !$("modal").classList.contains("on")) { $("needs").innerHTML = nh; $("needs").dataset.h = nh; }
+}
+function renderFlow() {
+  const f = getFlow(), el = $("flow");
+  const h = f ? flowHtml(f) : "";
+  if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
+  renderNeeds(); fit();
+}
+async function sendReply(job, text, label) {
+  const kind = text.split(" ")[0];
+  const fail = (title, body, next) => { setFlow({job: job.id, issue: job.issue, kind, label, since: Date.now(), error: {title, body, next}}); scrollTo({top: 0, behavior: "smooth"}); };
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/issues/${job.issue}/comments`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({body: text})});
-    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); throw new Error("The token stopped working (expired or revoked). Tap Buttons: off to connect a new one."); }
-    if (!r.ok) throw new Error("GitHub said " + r.status + ". The token may lack Issues: Read and write on this repo.");
-    sessionStorage.setItem(k, String(Date.now()));
-    toast(`Sent "${text}". The workflow starts in seconds; this page updates within a minute.`);
-    setTimeout(refresh, 15000); refresh();
-  } catch (e) { toast(e.message, 9000); }
+    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return fail("Not sent: the token stopped working", "It expired or was revoked.", "Tap 'Buttons: off' at the top and connect a new token."); }
+    if (!r.ok) return fail(`Not sent: GitHub said ${r.status}`, "The token may lack Issues: Read and write on this repo.", "Make a new token with Issues: Read and write, or reply on the GitHub issue.");
+    sessionStorage.setItem("sent:" + job.id + ":" + kind, String(Date.now()));
+    setFlow({job: job.id, issue: job.issue, kind, label, since: Date.now(), title: job.title || ""});
+    scrollTo({top: 0, behavior: "smooth"}); setTimeout(pollFlow, 4000);
+  } catch (e) { fail("Not sent: no connection", "Could not reach GitHub.", "Check your internet, then tap the button again."); }
 }
 const wasSent = (job, word) => { const t = +sessionStorage.getItem("sent:" + job.id + ":" + word); return t && Date.now() - t < 5 * 60000 ? t : 0; };
-window.act = async (jid, kind, n) => {
+window.act = async (jid, kind, n, extra) => {
   const job = window.__jobs.find(j => j.id === jid); if (!job) return;
   if (!tok()) return connectPanel();
-  let text, ok;
-  if (kind === "pick") { const c = job.candidates.find(c => c.rank === n);
-    ok = await ask(`Pick #${n}: ${c.company} (${c.ticker})?`, "This starts building the video for that story. You will get the private preview to watch before anything goes public.", "Yes, pick it", "go"); text = "pick " + n; }
-  else if (kind === "approve") ok = await ask("Approve this video?", `<b>${esc(job.title || job.id)}</b><br>It gets its publishAt time (next 4 PM ET slot) and YouTube makes it public then.`, "Yes, approve", "go"), text = "approve";
+  const title = (extra && extra.title) || job.title || job.id;
+  let text, ok, label = "";
+  if (kind === "pick") { const c = job.candidates.find(c => c.rank === n); label = `#${n} ${c.company}`;
+    ok = await ask(`Pick #${n}: ${c.company} (${c.ticker})?`, "This starts building the video for that story. You get a private preview to watch before anything goes public.", "Yes, pick it", "go"); text = "pick " + n; }
+  else if (kind === "approve") ok = await ask("Approve this video?", `<b>${esc(title)}</b><br>It gets its publishAt time (next 4 PM ET slot) and YouTube makes it public then.`, "Yes, approve", "go"), text = "approve";
   else if (kind === "reject") ok = await ask("Reject this video?", "Nothing will be published. The private preview stays private.", "Yes, reject", "no"), text = "reject";
   else ok = await ask("Retry the build?", "Runs the failed build step again.", "Yes, retry", "go"), text = "retry";
-  if (ok) sendReply(job, text);
+  if (ok) sendReply({...job, title}, text, label);
 };
 function needsHtml(jobs) {
   const on = !!tok();
-  return jobs.filter(j => (j.actions || []).length && j.issue).map(j => {
+  const fl = getFlow();
+  return jobs.filter(j => (j.actions || []).length && j.issue && !(fl && fl.job === j.id)).map(j => {
     const sent = w => { const t = wasSent(j, w); return t ? `<span class="sent">Sent ${hhmm(t)}, waiting for the workflow…</span>` : ""; };
     const off = !on ? `<button class="b" onclick="connectPanel()">Connect to use buttons</button> <a href="${esc(j.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : "";
     if (j.actions.includes("pick")) {
@@ -294,10 +377,7 @@ async function refresh() {
   $("clock").textContent = `Server checked ${ago(snap.generated_at)} · Browser live checks: ${liveOk} of ${liveTotal} working`;
   $("clock").title = "Server checked = when the 10-minute status job last asked GitHub and YouTube. Browser live checks = questions this page asked itself just now (GitHub runs, YouTube's public page); 'working' means it got an answer.";
 
-  window.__jobs = snap.jobs; keyChip();
-  const nh = needsHtml(snap.jobs);
-  if ($("needs").dataset.h !== nh && !$("modal").classList.contains("on")) { $("needs").innerHTML = nh; $("needs").dataset.h = nh; }
-  fit();
+  window.__jobs = snap.jobs; keyChip(); renderNeeds();
 }
 // Shrink to fit the screen instead of making you scroll (desktop only; phones scroll)
 function fit() {
@@ -307,5 +387,5 @@ function fit() {
   if (over()) { b.classList.add("dense"); if (over()) b.classList.add("tiny"); }
 }
 addEventListener("resize", fit);
-refresh(); setInterval(refresh, 60000);
+renderFlow(); refresh(); pollFlow(); setInterval(refresh, 60000); setInterval(pollFlow, 20000);
 </script></body></html>
