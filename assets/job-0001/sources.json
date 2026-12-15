@@ -1,0 +1,206 @@
+[
+  {
+    "file": "assets/job-0001/gamestop-card.png",
+    "scene": 1,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-15T13:46:55Z",
+    "data_source": "none (illustration; no prices or numbers)",
+    "description": "themed GameStop title card, text only, no logo"
+  },
+  {
+    "file": "assets/job-0001/chart-intro-down.png",
+    "scene": 2,
+    "role": "chart_intro",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-15T13:46:55Z",
+    "data_source": "none (illustration; no prices or numbers)",
+    "description": "abstract falling line, no prices"
+  },
+  {
+    "file": "assets/job-0001/dilution-pie-card.png",
+    "scene": 3,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-15T13:46:55Z",
+    "data_source": "none (illustration; no prices or numbers)",
+    "description": "one pie cut into more slices"
+  },
+  {
+    "file": "assets/job-0001/new-shares-card.png",
+    "scene": 4,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-15T13:46:55Z",
+    "data_source": "none (illustration; no prices or numbers)",
+    "description": "stack of share certificates"
+  },
+  {
+    "file": "assets/job-0001/chart-intro-down.png",
+    "scene": 6,
+    "role": "chart_intro",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-15T13:46:55Z",
+    "data_source": "none (illustration; no prices or numbers)",
+    "description": "abstract falling line, no prices"
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Kokoro-82M v1.0 via kokoro-onnx",
+    "source": "https://github.com/hexgrad/kokoro (weights: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1)",
+    "license": "Apache-2.0 (model and voices); kokoro-onnx MIT",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "am_fenrir"
+  },
+  {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0001/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Chill%20Wave.mp3",
+    "title": "Chill Wave",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Chill Wave\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 32.9 s from 0.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1600048",
+    "feels": [
+      "grooving",
+      "relaxed"
+    ],
+    "collection": "Disco and Lounge",
+    "bpm": 100.0,
+    "instruments": "synths, bass, drum, guitar",
+    "mood": "minimal",
+    "track_seconds": 240.0,
+    "seconds": 32.904,
+    "start_in_track": 0.0,
+    "modified": "cut to 32.9 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-15T13:49:48Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0001.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 1,
+        "visual": "stat",
+        "data_source": "Yahoo (via Finnhub), Dec 14, 2026 close"
+      },
+      {
+        "scene": 3,
+        "visual": "stat",
+        "data_source": "Plain-language definition"
+      },
+      {
+        "scene": 4,
+        "visual": "headline",
+        "data_source": "Yahoo (via Finnhub): 'GameStop's 600 Million Share Plan Raises Fresh Concerns'"
+      },
+      {
+        "scene": 5,
+        "visual": "comparison",
+        "data_source": "Yahoo (via Finnhub), five sessions to the Dec 14 close"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 3.192,
+        "sound": "whoosh"
+      },
+      {
+        "time": 3.992,
+        "sound": "whoosh"
+      },
+      {
+        "time": 7.411,
+        "sound": "whoosh"
+      },
+      {
+        "time": 14.128,
+        "sound": "whoosh"
+      },
+      {
+        "time": 21.33,
+        "sound": "whoosh"
+      },
+      {
+        "time": 27.004,
+        "sound": "whoosh"
+      },
+      {
+        "time": 27.804,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]

@@ -1,0 +1,113 @@
+{
+  "id": "job-0001",
+  "format": "F07",
+  "hooks": [
+    {
+      "rank": 1,
+      "text": "One word just cost GameStop 21%: dilution.",
+      "reason": "Bold claim with the exact number and a jargon word that makes people wonder what it means."
+    },
+    {
+      "rank": 2,
+      "text": "GameStop sank 21% in a week. Why?",
+      "reason": "Direct question with a surprising number."
+    },
+    {
+      "rank": 3,
+      "text": "GameStop wants 600 million new shares.",
+      "reason": "Big number, and it's more than the company has now."
+    },
+    {
+      "rank": 4,
+      "text": "More shares, lower stock? Here's why.",
+      "reason": "Contradiction: a company with more shares looks bigger, yet the price fell."
+    },
+    {
+      "rank": 5,
+      "text": "Dilution: the word behind GameStop's 21% slide.",
+      "reason": "Names the jargon and the number together."
+    }
+  ],
+  "scenes": [
+    {
+      "beat": "hook",
+      "voiceover": "One word just cost GameStop 21%: dilution.",
+      "on_screen_text": "\"DILUTION\" = -21%",
+      "visual": "stat card",
+      "source": "Yahoo (via Finnhub), Dec 14, 2026 close",
+      "delivery": "excited"
+    },
+    {
+      "beat": "context",
+      "voiceover": "Closed at $20.17, down 3.03%.",
+      "on_screen_text": "$20.17",
+      "visual": "price chart",
+      "source": "Yahoo Finance daily closes, Dec 14, 2026"
+    },
+    {
+      "beat": "define",
+      "voiceover": "Dilution just means a company makes more shares, so each old share owns a smaller slice, like cutting a pizza into more pieces.",
+      "on_screen_text": "DILUTION / MORE SHARES = SMALLER SLICES",
+      "visual": "stat card",
+      "source": "Plain-language definition"
+    },
+    {
+      "beat": "what_happened",
+      "voiceover": "Yahoo reports GameStop filed to sell up to 600 million new shares. That's more than it has right now, and it raised fresh concerns.",
+      "on_screen_text": "UP TO 600 MILLION NEW SHARES",
+      "visual": "headline card",
+      "source": "Yahoo (via Finnhub): 'GameStop's 600 Million Share Plan Raises Fresh Concerns'",
+      "card": {
+        "kicker": "REPORTED",
+        "title": "UP TO 600 MILLION / NEW SHARES",
+        "headline": {
+          "text": "GameStop's 600 Million Share Plan Raises Fresh Concerns",
+          "source": "Yahoo (via Finnhub)"
+        }
+      },
+      "delivery": "excited"
+    },
+    {
+      "beat": "why_it_hurts",
+      "voiceover": "Same company, but more slices to share. So the stock fell 21% in a week, as the plan hit the news.",
+      "on_screen_text": "FEWER SHARES / MORE SHARES",
+      "visual": "comparison split",
+      "source": "Yahoo (via Finnhub), five sessions to the Dec 14 close",
+      "card": {
+        "title": "SAME COMPANY",
+        "items": [
+          {
+            "label": "Before",
+            "value": "FEWER",
+            "tone": "up"
+          },
+          {
+            "label": "Plan",
+            "value": "MORE SHARES",
+            "tone": "down"
+          }
+        ]
+      }
+    },
+    {
+      "beat": "payoff",
+      "voiceover": "So, more shares means a smaller slice for everyone. Just math, not a prediction. That's dilution, and that's exactly how",
+      "on_screen_text": "",
+      "visual": "price chart",
+      "source": "Yahoo Finance daily closes, Dec 14, 2026"
+    }
+  ],
+  "title": "One word cost GameStop (GME) 21% in a week",
+  "description": "One word, dilution, sits behind GameStop (GME)'s 21% slide in a week. GameStop closed at $20.17 on Dec 14, 2026, down 3.03% that day, after a Yahoo-reported filing to sell up to 600 million new shares.\n\n#GameStop #GME #stocks #shorts",
+  "hashtags": [
+    "#GameStop",
+    "#GME",
+    "#stocks",
+    "#shorts"
+  ],
+  "unverified": [
+    "The SEC filing itself was not checked (sec.gov blocks this environment); the 600 million shares and 'more than it has outstanding' rest on Yahoo's reporting, so the script attributes them to Yahoo.",
+    "That the money could fund a takeover bid for eBay (one outlet only): removed from the script.",
+    "That dilution alone caused the 21% slide: the script says the stock fell after the plan, and does not claim a sure cause beyond the headline."
+  ]
+}

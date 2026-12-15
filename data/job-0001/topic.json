@@ -18,7 +18,7 @@
   ],
   "hook_idea": "One word cost GameStop 21%: dilution.",
   "visual_idea": "Five-day price line falling to 20.17 with the word 'DILUTION' typed over it and a simple pie that gets cut into more slices.",
-  "format_id": "F07-one-word-explainer",
+  "format_id": "F07",
   "format_reason": "One piece of jargon (dilution) explains a 21.5% five-day slide, and it can be explained in two short sentences.",
   "scores": {
     "hook": 20,
@@ -44,5 +44,13 @@
   "risks": "Feed: -21.52% over five trading sessions to the Dec 14 close; the day itself was only -3.03% (do not call it a one-day drop). The eBay takeover detail comes from one outlet. Avoid anything that reads as a call to buy or sell a meme stock.",
   "job": "job-0001",
   "research_date": "2026-12-15",
-  "picked_from": "data/research/2026-12-15/candidates.json"
+  "picked_from": "data/research/2026-12-15/candidates.json",
+  "format": "F07",
+  "chart": {
+    "ticker": "GME",
+    "kind": "drop",
+    "event_date": "2026-12-14",
+    "start": "2026-12-07",
+    "end": "2026-12-14"
+  }
 }

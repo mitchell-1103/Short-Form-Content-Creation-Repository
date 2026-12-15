@@ -1,8 +1,8 @@
 {
   "id": "job-0001",
   "topic": "GameStop (GME) -3.03%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-15",
     "candidates_file": "data/research/2026-12-15/candidates.json",
@@ -13,7 +13,17 @@
   "outputs": {
     "candidates": "data/research/2026-12-15/candidates.json",
     "github_issue": 33,
-    "topic": "data/job-0001/topic.json"
+    "topic": "data/job-0001/topic.json",
+    "script": "scripts/job-0001.json",
+    "video": "output/job-0001.mp4",
+    "cover": "assets/job-0001/cover.jpg",
+    "build_run_id": "49554036552",
+    "youtube_video_id": "A6_WjSVInfQ",
+    "youtube_url": "https://www.youtube.com/shorts/A6_WjSVInfQ",
+    "youtube_studio_url": "https://studio.youtube.com/video/A6_WjSVInfQ/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_cover_set": true
   },
   "logs": [
     {
@@ -46,13 +56,184 @@
       "time": "2026-12-15T13:43:25Z",
       "level": "info",
       "message": "Script stage queued"
+    },
+    {
+      "time": "2026-12-15T13:45:39Z",
+      "level": "info",
+      "message": "script writer started"
+    },
+    {
+      "time": "2026-12-15T13:46:13Z",
+      "level": "info",
+      "message": "script written (F07, ~35.5 s est.), formats.py OK; SEC filing not reachable, claims attributed to Yahoo"
+    },
+    {
+      "time": "2026-12-15T13:46:13Z",
+      "level": "info",
+      "message": "asset finder started"
+    },
+    {
+      "time": "2026-12-15T13:48:03Z",
+      "level": "info",
+      "message": "assets: 4 own-work cards, chart intro, narration (am_fenrir, 31.9 s), music MTA (Kevin MacLeod, CC BY 4.0); no headline screenshots (feed gives only finnhub redirect URLs)"
+    },
+    {
+      "time": "2026-12-15T13:48:04Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-15T13:48:04Z",
+      "stage": "edit",
+      "message": "editor failed: music file not found: assets/job-0001/music.mp3"
+    },
+    {
+      "time": "2026-12-15T13:48:06Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-15T13:48:07Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 1: source \"Source: Yahoo (via Finnhub): 'GameStop Sinks 21% in a Week on Plan to Sell Up to 600 Million Shares'; close Dec 14, 2026\" leaves the safe zone or enters the caption band\n  scene 5: item value 2 'UP TO 600M MORE' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-15T13:48:10Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-15T13:48:50Z",
+      "stage": "edit",
+      "message": "rendered output/job-0001.mp4 (32.0 s); warnings: format 'F07-one-word-explainer' not found in formats.json; used the default layout"
+    },
+    {
+      "time": "2026-12-15T13:48:58Z",
+      "level": "info",
+      "message": "script edited: lengthened payoff to meet the format's 33 s minimum"
+    },
+    {
+      "time": "2026-12-15T13:49:51Z",
+      "level": "info",
+      "message": "script final, F07 OK"
+    },
+    {
+      "time": "2026-12-15T13:49:51Z",
+      "level": "info",
+      "message": "narration and music refreshed after script edit"
+    },
+    {
+      "time": "2026-12-15T13:49:51Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-15T13:50:31Z",
+      "stage": "edit",
+      "message": "rendered output/job-0001.mp4 (33.0 s)"
+    },
+    {
+      "time": "2026-12-15T13:50:34Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.00 s (score 0.77, from the hook)"
+    },
+    {
+      "time": "2026-12-15T13:50:57Z",
+      "level": "info",
+      "message": "Reviewer checks saved; waiting for Mitch to approve or reject"
+    },
+    {
+      "time": "2026-12-15T13:51:07Z",
+      "level": "info",
+      "message": "Preview uploaded private as A6_WjSVInfQ (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-15T13:51:41Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0001/cover.jpg"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 36.9,
+      "ok": true
+    },
+    {
+      "check": "1 hook text visible within 1.5 s",
+      "result": "pass",
+      "note": "text and number on frame 1, voice at 0.0 s"
+    },
+    {
+      "check": "2 safe zone",
+      "result": "pass",
+      "note": "editor layout check passed: all elements inside safe zone, captions in their own band"
+    },
+    {
+      "check": "3 captions legible",
+      "result": "pass",
+      "note": "word-pop captions on dark pill, contact sheet checked"
+    },
+    {
+      "check": "4 no black or empty frames",
+      "result": "pass",
+      "note": "frames sampled at 0,5,10,15,20,25,30,32.5 s all lit; frame 1 has content"
+    },
+    {
+      "check": "5 visual change every 3 s",
+      "result": "pass",
+      "note": "longest gap 2.7 s"
+    },
+    {
+      "check": "6 length 25-45 s",
+      "result": "pass",
+      "note": "33.0 s"
+    },
+    {
+      "check": "7 voice above music",
+      "result": "pass",
+      "note": "speech windows about -17 dB mean vs music-only gaps about -28 dB; music ducked under voice; mix -14.7 LUFS"
+    },
+    {
+      "check": "8 numbers match data",
+      "result": "pass",
+      "note": "editor traced every number to topic.json/chart prices. Chart shows -21.5% (data 21.52%), voice says 21% as in the Yahoo headline"
+    },
+    {
+      "check": "9 format F07 beats and layout",
+      "result": "pass",
+      "note": "formats.py OK; editor format check passed; no overlaps"
+    },
+    {
+      "check": "10 title/hashtags/description",
+      "result": "pass",
+      "note": "publish.py --check: ok"
+    },
+    {
+      "check": "11 cover",
+      "result": "pass",
+      "note": "assets/job-0001/cover.jpg (frame at 2.00 s) shows the hook"
+    },
+    {
+      "check": "notes",
+      "result": "warn",
+      "note": "SEC filing not reachable (sec.gov 403): the 600 million share and 'more than it has' claims are attributed to Yahoo; eBay takeover claim removed (single outlet). Scene 5 split card is plain, with no backdrop photo. No headline screenshots (only finnhub redirect URLs available)."
+    }
+  ],
   "created_at": "2026-12-15T00:00:00-05:00",
-  "updated_at": "2026-12-15T13:43:25Z",
+  "updated_at": "2026-12-15T13:51:41Z",
   "timestamps": {
     "research_done": "2026-12-15T13:43:25Z",
-    "script_queued": "2026-12-15T13:43:25Z"
+    "script_queued": "2026-12-15T13:43:25Z",
+    "script_running": "2026-12-15T13:48:58Z",
+    "script_done": "2026-12-15T13:49:51Z",
+    "assets_queued": "2026-12-15T13:46:13Z",
+    "assets_running": "2026-12-15T13:48:03Z",
+    "edit_running": "2026-12-15T13:49:51Z",
+    "edit_failed": "2026-12-15T13:48:07Z",
+    "assets_done": "2026-12-15T13:49:51Z",
+    "edit_queued": "2026-12-15T13:49:51Z",
+    "edit_done": "2026-12-15T13:50:31Z",
+    "review_awaiting": "2026-12-15T13:50:57Z"
   }
 }
