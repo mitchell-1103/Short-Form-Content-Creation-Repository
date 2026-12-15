@@ -23,3 +23,5 @@ Any changes to this policy will be posted at this same address with a new "Last 
 
 ## Contact
 Through the StockSimple YouTube channel: https://www.youtube.com/@stocksimple-n7h
+
+https://github.com/mitchell-1103/Short-Form-Content-Creation-Repository/blob/3329fd72e8869d007590bcf427c3386a939a91d8/privacy-policy.md
