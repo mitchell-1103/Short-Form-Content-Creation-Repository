@@ -337,11 +337,13 @@ def load_jobs(root: Path, limit: int = 4) -> list:
 def needs_you(job: dict, repo: str) -> str | None:
     o, stage, status = job.get("outputs") or {}, job.get("stage"), job.get("status")
     if stage == "research" and status == "awaiting":
-        return "Pick a story: reply `pick N` on the issue"
+        return "Pick a story"
     if stage == "review" and status == "awaiting":
-        return "Watch the private preview, then reply `approve` or `reject` on the issue"
+        return "Watch the private preview, then approve or reject"
     if stage == "publish" and status == "failed":
-        return "Upload failed: reply `approve` again to retry"
+        return "Upload failed: approve again to retry"
+    if status == "failed" and stage in RETRY_STAGES:
+        return f"{stage} failed: retry the build"
     return None
 
 
@@ -384,7 +386,47 @@ def job_checks(jobs: list, now: dt.datetime) -> list:
     return out
 
 
-def job_rows(jobs: list, repo: str) -> list:
+RETRY_STAGES = ("script", "assets", "edit", "review")
+
+
+def pick_candidates(root: Path, job: dict) -> list:
+    """The day's candidates the page offers as Pick buttons (never the rejected ones). Text only, no secrets."""
+    date = (job.get("inputs") or {}).get("research_date")
+    if not date:
+        return []
+    try:
+        data = jobrecord.read_json(root / "data" / "research" / str(date) / "candidates.json")
+    except Exception:
+        return []
+    cands = data.get("candidates", []) if isinstance(data, dict) else data
+    ok = sorted([c for c in cands if isinstance(c, dict) and not c.get("rejected") and c.get("rank") is not None],
+                key=lambda c: c["rank"])
+    return [{"rank": c["rank"], "company": c.get("company"), "ticker": c.get("ticker"),
+             "move_percent": c.get("move_percent"), "score": c.get("total_score"),
+             "confirmed": bool(c.get("cause_confirmed")), "hook": c.get("hook_idea"),
+             "format": c.get("format_id"), "recommended": i == 0} for i, c in enumerate(ok)]
+
+
+def job_actions(job: dict) -> list:
+    """Which buttons make sense now: the same replies the issue bot understands."""
+    stage, status = job.get("stage"), job.get("status")
+    if stage == "research" and status == "awaiting":
+        return ["pick"]
+    if (stage == "review" and status == "awaiting") or (stage == "publish" and status == "failed"):
+        return ["approve", "reject"]
+    if status == "failed" and stage in RETRY_STAGES:
+        return ["retry"]
+    return []
+
+
+def script_title(root: Path, job: dict):
+    try:
+        return jobrecord.read_json(root / "scripts" / f"{job['id']}.json").get("title")
+    except Exception:
+        return None
+
+
+def job_rows(jobs: list, repo: str, root: Path | None = None) -> list:
     rows = []
     for j in jobs:
         o = j.get("outputs") or {}
@@ -394,7 +436,10 @@ def job_rows(jobs: list, repo: str) -> list:
                      "state": st, "needs_you": needs_you(j, repo),
                      "issue_url": f"https://github.com/{repo}/issues/{issue}" if issue else None,
                      "youtube_url": o.get("youtube_url"), "publish_at": o.get("youtube_publish_at"),
-                     "updated": (j.get("timestamps") or {}).get(f"{j.get('stage')}_{j.get('status')}")})
+                     "updated": (j.get("timestamps") or {}).get(f"{j.get('stage')}_{j.get('status')}"),
+                     "issue": issue, "actions": job_actions(j),
+                     "candidates": pick_candidates(root, j) if root and "pick" in job_actions(j) else [],
+                     "title": script_title(root, j) if root and job_actions(j) and "pick" not in job_actions(j) else None})
     return rows
 
 
@@ -409,7 +454,7 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
     yc = youtube_checks(jobs, now, yt, want_handle, oembed)
     checks = gh + yc + job_checks(jobs, now)
     return {"generated_at": iso(now), "repo": repo, "overall": overall(checks), "checks": checks,
-            "runs": runs[:8], "jobs": job_rows(jobs, repo),
+            "runs": runs[:8], "jobs": job_rows(jobs, repo, root),
             "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."}
 
 
