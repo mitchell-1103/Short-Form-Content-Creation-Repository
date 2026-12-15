@@ -236,3 +236,89 @@ def test_narrate_end_to_end(tmp_path):
     assert data["warnings"]  # a 2-line test is far under 25 s
     assert data["pauses"] == {"sentence": 0.24, "clause": 0.14, "beat": 0.38}
     assert json.loads((out / "sources.json").read_text())[0]["license"].startswith("Apache-2.0")
+
+
+# --- intonation ------------------------------------------------------------
+
+def tone(freqs, sr=nr.SAMPLE_RATE, secs=0.6):
+    """A voiced-like buzz whose pitch glides through `freqs`."""
+    n = int(secs * sr)
+    f = np.interp(np.arange(n), np.linspace(0, n, len(freqs)), freqs)
+    ph = 2 * np.pi * np.cumsum(f) / sr
+    return (0.4 * np.sin(ph) + 0.2 * np.sin(2 * ph) + 0.1 * np.sin(3 * ph)).astype(np.float32)
+
+
+def test_psola_unchanged_at_ratio_one_and_shifts_pitch():
+    x = tone([120, 120])
+    assert np.allclose(nr.psola(x, lambda i: 1.0), x, atol=1e-5)
+    y = nr.psola(x, lambda i: 2 ** (4 / 12))
+    assert len(y) == len(x)
+    fx, _ = nr.f0_track(x)
+    fy, _ = nr.f0_track(y)
+    mid = slice(len(fx) // 4, 3 * len(fx) // 4)
+    shift = 12 * np.log2(np.nanmedian(fy[mid]) / np.nanmedian(fx[mid]))
+    assert shift == pytest.approx(4, abs=0.6)
+
+
+def test_intonation_marks_finds_questions_and_exclamations():
+    text = "Why the drop? It fell 9.4 percent! Is it over? No."
+    tl = [T(p, i * .05, (i + 1) * .05) for i, p in enumerate(
+        "wˈaɪ ðə dɹˈɑːp? ɪt fˈɛl nˈaɪn pˈɔɪnt fˈɔːɹ pɚsˈɛnt! ɪz ɪt ˈoʊvɚ? nˈoʊ.")]
+    spots = nr.intonation_marks(text, tl)
+    assert [s["kind"] for s in spots] == ["wh_question", "exclaim", "question"]
+    for s in spots:
+        assert tl[s["mark"]].phoneme in "?!"
+        assert s["sentence_start"] <= s["word_start"] < s["word_end"] <= tl[s["mark"]].start + 1e-9
+    # the question's last word is "over": it starts after the last space before "?"
+    q = spots[2]
+    first_sound_of_over = next(t for t in tl if t.phoneme == "o")
+    assert q["word_start"] == pytest.approx(first_sound_of_over.start)
+
+
+def test_intonation_marks_skip_when_text_and_phonemes_disagree():
+    tl = [T(p, i * .05, (i + 1) * .05) for i, p in enumerate("ɪz ɪt ˈoʊvɚ")]
+    assert nr.intonation_marks("Is it over?", tl) == []
+
+
+def test_add_intonation_raises_a_falling_question_and_keeps_length():
+    sr = nr.SAMPLE_RATE
+    # "is it over?": steady, then the last word falls from 120 to 85 Hz like the model does
+    audio = np.concatenate([tone([120, 120], secs=0.5), tone([120, 85], secs=0.5)])
+    tl = [T("ɪ", 0.0, 0.25), T(" ", 0.25, 0.5), T("ˈ", 0.5, 0.55), T("o", 0.55, 0.99), T("?", 0.99, 1.0)]
+    out = nr.add_intonation(audio, "Is over?", tl, nr.Settings())
+    assert len(out) == len(audio)
+    assert np.allclose(out[:int(0.25 * sr)], audio[:int(0.25 * sr)], atol=1e-5)  # before the rise: untouched
+    fo, _ = nr.f0_track(audio[int(0.85 * sr):int(0.97 * sr)])
+    fn, _ = nr.f0_track(out[int(0.85 * sr):int(0.97 * sr)])
+    assert np.nanmedian(fn) > np.nanmedian(fo) * 1.2   # the end now goes up instead of down
+    off = nr.add_intonation(audio, "Is over?", tl, nr.Settings(question_rise=0, wh_question_rise=0))
+    assert np.allclose(off, audio, atol=1e-5)
+
+
+# --- excited delivery ------------------------------------------------------
+
+def test_scene_deliveries():
+    script = {"scenes": [{"voiceover": "Hook."}, {"voiceover": "Calm line."}, {"voiceover": "Huge!"},
+                         {"voiceover": "Marked.", "delivery": "excited"},
+                         {"voiceover": "No hype!", "delivery": "normal"}]}
+    lines = nr.scene_lines(script)
+    assert nr.scene_deliveries(script, lines) == ["excited", "normal", "excited", "excited", "normal"]
+
+
+def test_key_word_span_takes_number_and_unit():
+    words = [{"word": w, "start": i * 0.2, "end": i * 0.2 + 0.18} for i, w in
+             enumerate(["Take-Two", "lost", "9.4", "percent", "today."])]
+    assert nr.key_word_span(words) == (0.4, 0.6 + 0.18)
+    assert nr.key_word_span(words[:2]) is None
+
+
+def test_excite_keeps_length_lifts_pitch_and_widens_range():
+    x = np.concatenate([tone([120, 140]), tone([140, 100])])
+    y = nr.excite(x, None, nr.Settings())
+    assert len(y) == len(x)
+    fx, _ = nr.f0_track(x)
+    fy, _ = nr.f0_track(y)
+    semis = lambda f: 12 * np.log2(f[np.isfinite(f)])
+    assert np.median(semis(fy)) > np.median(semis(fx)) + 0.5     # lifted
+    assert np.ptp(semis(fy)) > np.ptp(semis(fx)) * 1.2           # livelier: wider pitch movement
+    assert np.max(np.abs(y)) <= 0.99

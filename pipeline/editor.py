@@ -109,7 +109,8 @@ DEFAULT_LAYOUT = {
     "overlay_s": 3.0,
     "tail_s": 0.12,
     # Audio.
-    "music_lufs": -30,
+    "voice_lufs": -16,       # narration level before the master gain
+    "music_lufs": -30,       # music bed: ~26 dB under the voice while words are spoken, ~18 dB in pauses
     "hit_gain": 0.35,
     "target_lufs": -14,      # YouTube plays Shorts at about -14 LUFS
 }
@@ -1066,26 +1067,6 @@ def untraced_numbers(texts: list[str], known: list[float]) -> list[str]:
 
 # ---------------------------------------------------------------------- audio
 
-def make_hit(path: Path, sr: int = 48000, gain: float = 0.35) -> None:
-    """A short low 'thump' made here from a sine sweep and a click (our own
-    sound, no license needed) for the cut at 0.0 s."""
-    n = int(0.22 * sr)
-    t = np.arange(n) / sr
-    freq = 95 * np.exp(-t * 9) + 42
-    phase = 2 * np.pi * np.cumsum(freq) / sr
-    body = np.sin(phase) * np.exp(-t * 16)
-    rng = np.random.default_rng(7)
-    click = rng.standard_normal(n) * np.exp(-t * 180) * 0.35
-    sig = (body + click)
-    sig = sig / np.max(np.abs(sig)) * gain
-    data = (np.clip(sig, -1, 1) * 32767).astype(np.int16)
-    with wave.open(str(path), "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(sr)
-        w.writeframes(data.tobytes())
-
-
 def _hit_wave(sr: int) -> np.ndarray:
     """Low thump: a falling sine sweep plus a short click. Peak 1.0."""
     n = int(0.22 * sr)
@@ -1158,18 +1139,24 @@ def make_sfx(path: Path, duration: float, events: list[tuple[float, str]], sfx: 
     return kept
 
 
-def audio_filter(duration: float, music: bool, music_lufs: float, target_lufs: float = -14) -> str:
+def audio_filter(duration: float, music: bool, music_lufs: float, target_lufs: float = -14,
+                 voice_lufs: float = -16) -> str:
+    """Voice on top, always. The voice is set to a fixed level, the music sits far
+    under it and ducks another ~10 dB while words are spoken. The master is a fixed
+    gain plus a peak limiter: a dynamic loudnorm on the full mix would lift the
+    music back up in every pause between sentences."""
     d = f"{duration:.3f}"
-    master = f"loudnorm=I={target_lufs}:TP=-1.5:LRA=11,aresample=48000"
-    voice = f"[1:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur={d}[voice]"
+    master = f"volume={target_lufs - voice_lufs:.1f}dB,alimiter=limit=0.84:attack=5:release=50:level=0,aresample=48000"
+    voice = (f"[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I={voice_lufs}:TP=-3:LRA=7,"
+             f"apad=whole_dur={d}[voice]")
     hit = f"[2:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur={d}[hit]"
     if not music:
         return f"{voice};{hit};[voice][hit]amix=inputs=2:normalize=0:duration=first,{master}[aout]"
     return (f"{voice};{hit};"
-            f"[3:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I={music_lufs}:TP=-6:LRA=11,"
+            f"[3:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I={music_lufs}:TP=-9:LRA=7,"
             f"atrim=0:{d},asetpts=N/SR/TB,apad=whole_dur={d}[music];"
             "[voice]asplit=2[v][key];"
-            "[music][key]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=350:makeup=1[duck];"
+            "[music][key]sidechaincompress=threshold=0.03:ratio=4:attack=10:release=400:makeup=1[duck];"
             f"[v][duck][hit]amix=inputs=3:normalize=0:duration=first,{master}[aout]")
 
 
@@ -1762,7 +1749,8 @@ class Editor:
                    "-i", str(self.narration_wav()), "-i", str(hit)]
             if self.music:
                 cmd += ["-stream_loop", "-1", "-i", str(self.music)]
-            cmd += ["-filter_complex", audio_filter(self.duration, bool(self.music), L["music_lufs"], L["target_lufs"]),
+            cmd += ["-filter_complex", audio_filter(self.duration, bool(self.music), L["music_lufs"], L["target_lufs"],
+                                                   L["voice_lufs"]),
                     "-map", "0:v", "-map", "[aout]",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "18",
                     "-c:a", "aac", "-b:a", "192k", "-ar", "48000",

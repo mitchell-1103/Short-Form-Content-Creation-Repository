@@ -78,7 +78,10 @@ def test_format_layout_override(tmp_path):
 def test_audio_filter_ducks_music_under_voice():
     assert "sidechaincompress" not in ed.audio_filter(30, False, -30)
     f = ed.audio_filter(30, True, -30)
-    assert "[music][key]sidechaincompress" in f and "loudnorm=I=-14" in f
+    assert "[music][key]sidechaincompress" in f
+    assert "loudnorm=I=-30" in f and "volume=2.0dB" in f and "alimiter" in f
+    # No dynamic loudness on the full mix: it would lift the music in every pause.
+    assert f.count("loudnorm") == 2
 
 
 # --- a small job -------------------------------------------------------------
