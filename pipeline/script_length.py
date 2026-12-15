@@ -40,7 +40,7 @@ import narrate  # noqa: E402  (spoken-text rules and pacing defaults)
 
 REPO = narrate.REPO
 MIN_SECONDS, MAX_SECONDS = narrate.MIN_SECONDS, narrate.MAX_SECONDS
-SECONDS_PER_SYLLABLE = 0.211  # am_fenrir at speed 1.2, pauses excluded
+SECONDS_PER_SYLLABLE = 0.226  # am_michael at speed 1.2, pauses excluded (am_fenrir was 0.211; am_michael reads the same script 7.1% slower, measured 2026-12-15)
 REFERENCE_SPEED = 1.2
 SYLLABLES_PER_WORD = 1.45     # for the "about N words" hint only
 NEAR_LIMIT = 1.5              # seconds: warn when this close to a limit

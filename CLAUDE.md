@@ -28,6 +28,12 @@ The title, description, hashtags, pinned first comment and the spoken/on-screen 
 ## Formats (Mitch, 2026-12-15)
 The researcher keeps the format library fresh and fits a format to each story: new formats are proposed in templates/format-proposals.json and used only after Mitch approves them, and every candidate gets a format that fits the 25-45 s window and its own data (see .claude/skills/format-library/SKILL.md). Evidence stays honest: never "proven" without our own YouTube Studio numbers.
 
+## Helpful content (Mitch, 2026-12-15, permanent)
+Winning formats and a strong hook pull viewers in; being helpful makes them like, comment, share and follow. Every video should leave the viewer with something useful (what a move means, what to watch next, how to check it, a simple rule of thumb), and stock explainers can be mostly helpful. Information only, never buy or sell advice, and every number still comes from the data source.
+
+## Voice (Mitch, 2026-12-15, locked)
+The narration voice is Kokoro am_michael (best), am_eric second best. Do not change voice or delivery settings without Mitch's ask. Defaults live in pipeline/narrate.py.
+
 ## Language
 Simple and conversational. Explain any jargon in a few words.
 
