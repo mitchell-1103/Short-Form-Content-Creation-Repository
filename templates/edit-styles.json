@@ -34,7 +34,8 @@
         "ken_burns_pan_px": 36,
         "punch_in_scale": 1.07,
         "punch_in_every_s": 1.8,
-        "punch_settle_s": 0.16
+        "punch_settle_s": 0.16,
+        "continuous": true
       },
       "transition": {
         "type": "cut_flash",
@@ -59,7 +60,8 @@
         "backdrop_dim": 0.66,
         "backdrop_blur_px": 9,
         "chart_intro_s": 0,
-        "min_real_visuals": 3
+        "min_real_visuals": 3,
+        "spotlight_style": "collage"
       },
       "loop": {
         "end_blend_s": 0.3,
@@ -100,7 +102,8 @@
         "ken_burns_pan_px": 48,
         "punch_in_scale": 1.09,
         "punch_in_every_s": 1.5,
-        "punch_settle_s": 0.14
+        "punch_settle_s": 0.14,
+        "continuous": true
       },
       "transition": {
         "type": "cut_flash",
@@ -123,7 +126,8 @@
         "backdrop_dim": 0.66,
         "backdrop_blur_px": 9,
         "chart_intro_s": 0,
-        "min_real_visuals": 4
+        "min_real_visuals": 4,
+        "spotlight_style": "collage"
       },
       "loop": {
         "end_blend_s": 0.3,
@@ -163,7 +167,8 @@
         "ken_burns_pan_px": 24,
         "punch_in_scale": 1.04,
         "punch_in_every_s": 2.6,
-        "punch_settle_s": 0.22
+        "punch_settle_s": 0.22,
+        "continuous": true
       },
       "transition": {
         "type": "cut_flash",

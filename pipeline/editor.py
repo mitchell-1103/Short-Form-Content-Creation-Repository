@@ -45,7 +45,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import price_chart as pc  # noqa: E402
@@ -217,6 +217,45 @@ def load_edit_style(name: str | None, path: Path = EDIT_STYLES_PATH) -> tuple[di
         else:
             style[k] = v
     return style, notes
+
+
+def collage_sprite(photo: Image.Image, accent_hex: str, side: int, max_w: int, max_h: int) -> Image.Image:
+    """Paper-collage look for a photo: white paper border, a slight tilt, a torn
+    accent-colored sheet behind it and a hard offset shadow. Returned as one RGBA
+    sprite no bigger than max_w x max_h (the tilt is included, so the layout
+    checks see the real size)."""
+    import random
+    rnd = random.Random(7 + side)
+    border, tilt = 14, 2.6 * side
+    inner = photo.convert("RGB")
+    # posterize a touch and add paper grain: a printed, cut-out feel without changing the picture
+    inner = ImageOps.autocontrast(inner, cutoff=1)
+    grain = Image.effect_noise(inner.size, 14).convert("RGB")
+    inner = Image.blend(inner, ImageChops.multiply(inner, grain), 0.06)
+    paper = Image.new("RGBA", (inner.width + 2 * border, inner.height + 2 * border), (248, 244, 232, 255))
+    paper.paste(inner, (border, border))
+    accent = Image.new("RGBA", paper.size, (*rgb(accent_hex), 255))
+    # torn edge on the accent sheet: ragged polygon mask
+    mask = Image.new("L", paper.size, 0)
+    d = ImageDraw.Draw(mask)
+    w, h = paper.size
+    pts = [(0, 0)] + [(x, rnd.randint(0, 7)) for x in range(0, w, 18)] + [(w, 0)]
+    pts += [(w - rnd.randint(0, 7), y) for y in range(0, h, 18)] + [(w, h)]
+    pts += [(x, h - rnd.randint(0, 7)) for x in range(w, 0, -18)] + [(0, h)]
+    pts += [(rnd.randint(0, 7), y) for y in range(h, 0, -18)]
+    d.polygon(pts, fill=255)
+    accent.putalpha(mask)
+    pad = 36
+    canvas = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
+    shadow = Image.new("RGBA", paper.size, (0, 0, 0, 150))
+    canvas.alpha_composite(accent.rotate(-tilt * 2.2, resample=Image.BICUBIC, expand=False), (pad + 10 * side, pad + 8))
+    canvas.alpha_composite(shadow, (pad + 9, pad + 10))
+    canvas.alpha_composite(paper, (pad, pad))
+    canvas = canvas.rotate(tilt, resample=Image.BICUBIC, expand=True)
+    k = min(1.0, max_w / canvas.width, max_h / canvas.height)
+    if k < 1.0:
+        canvas = canvas.resize((max(1, int(canvas.width * k)), max(1, int(canvas.height * k))), Image.LANCZOS)
+    return canvas
 
 
 @dataclass
@@ -1260,6 +1299,7 @@ class MediaSource:
         cam = dict(DEFAULT_EDIT_STYLE["camera"], **(camera or {}))
         self.kb_zoom = max(1.0, float(cam["ken_burns_zoom"]))
         self.pan = float(cam["ken_burns_pan_px"]) * direction
+        self.reverse = bool(cam.get("continuous")) and direction < 0   # even scenes play the move backwards
         self.punch = max(1.0, float(cam["punch_in_scale"]))
         self.every = float(cam["punch_in_every_s"] or 0)
         self.settle = max(0.01, float(cam["punch_settle_s"]))
@@ -1298,6 +1338,8 @@ class MediaSource:
 
     def zoom_at(self, rel: float) -> float:
         p = min(1.0, rel / max(self.seconds, 0.1))
+        if self.reverse:
+            p = 1.0 - p
         z = 1.0 + (self.kb_zoom - 1.0) * (p * p * (3 - 2 * p))  # smooth slow push-in
         steps = [t for t in self.punch_times() if t <= rel]
         if steps:
@@ -1313,7 +1355,9 @@ class MediaSource:
         z = self.zoom_at(rel)
         w, h = self.W * self.zmax / z, self.H * self.zmax / z
         p = min(1.0, rel / max(self.seconds, 0.1))
-        cx = src.width / 2 + self.pan * (p - 0.5)
+        if self.reverse:
+            p = 1.0 - p
+        cx = src.width / 2 + abs(self.pan) * (p - 0.5) if self.reverse else src.width / 2 + self.pan * (p - 0.5)
         cy = src.height / 2
         box = (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
         return src.resize((self.W, self.H), Image.BILINEAR, box=box)
@@ -1652,6 +1696,12 @@ class Editor:
         im = im.resize((math.ceil(im.width * k), math.ceil(im.height * k)), Image.LANCZOS)
         x0, y0 = (im.width - int(w)) // 2, (im.height - int(h)) // 2
         im = im.crop((x0, y0, x0 + int(w), y0 + int(h))).convert("RGBA")
+        if m.get("spotlight_style") == "collage":
+            sprite = collage_sprite(im, self.colors["highlight"], 1 if scene.index % 2 else -1,
+                                    int(w), int(h))
+            x = f.cx - sprite.width / 2
+            y = g0 + ((g1 - g0) - sprite.height * s) / 2 + sprite.height * (s - 1) / 2
+            return Element("spotlight photo", "", sprite, x, y, appear=float(m.get("spotlight_appear_s", 0.12)))
         r = int(m.get("spotlight_radius_px", 30))
         mask = Image.new("L", im.size, 0)
         ImageDraw.Draw(mask).rounded_rectangle((0, 0, im.width - 1, im.height - 1), r, fill=255)
