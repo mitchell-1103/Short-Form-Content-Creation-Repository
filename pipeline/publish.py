@@ -21,7 +21,8 @@ Rules (CLAUDE.md, .claude/agents/publisher.md):
 - Privacy is private unless YOUTUBE_PRIVACY in .env says otherwise.
 - Title, description and hashtags come from scripts/<id>.json and must pass the rules in
   templates/publish-rules.json (YouTube's hard limits and every number in the title found in the
-  script are errors; the softer rules are warnings in the log). The description is assembled as:
+  script, banned advice/spam wording and more than 15 hashtags are errors; the softer rules and the
+  script's "packaging" block are warnings in the log; the pattern fields are saved to outputs.packaging). The description is assembled as:
   script description, hashtags, Sources (from the scenes), the not-advice line, Credits (every
   credit_line from assets/<id>/sources.json with credit_required true, with its license URL).
 - Scheduling (templates/schedule.json): when enabled, the video is uploaded private with a publishAt
@@ -281,7 +282,90 @@ def check_metadata(script: dict, rules: dict, demo: bool = False) -> tuple[list,
         warnings.append(f"the description's first sentence is over {first_max} characters")
     if re.search(r"\bsample\b", desc, re.I) and not demo:
         errors.append("the description says SAMPLE: this is not a publishable script")
+    errors2, warnings2 = check_packaging(script, rules, title, demo)
+    return errors + errors2, warnings + warnings2
+
+
+def _all_text(*parts) -> str:
+    return "\n".join(str(p) for p in parts if p)
+
+
+def check_packaging(script: dict, rules: dict, title: str, demo: bool = False) -> tuple[list, list]:
+    """Policy and packaging-block checks (templates/publish-rules.json: policy, packaging_block,
+    first_comment, cta, hashtags.hard_cap_official). Errors block the upload; warnings are logged."""
+    errors, warnings = [], []
+    pk = script.get("packaging")
+    pol = rules.get("policy", {})
+    cap = rules.get("hashtags", {}).get("hard_cap_official")
+    raw_tags = hashtags_of(script)
+    if cap and len(raw_tags) > cap:
+        errors.append(f"{len(raw_tags)} hashtags; YouTube ignores all hashtags past {cap}")
+    pk_obj = pk if isinstance(pk, dict) else {}
+    fc = str(pk_obj.get("first_comment") or "")
+    cta = pk_obj.get("cta_text") or ""
+    text = _all_text(title, script.get("description"), fc, cta).lower()
+    for phrase in pol.get("banned_phrases", []):
+        if phrase.lower() in text:
+            errors.append(f"banned or advice/spam wording: '{phrase.strip()}'")
+    if not rules.get("packaging_block"):
+        return errors, warnings
+    if not pk_obj:
+        warnings.append("the script has no packaging block (keyword, title_pattern, hook_type, hashtag_set, "
+                        "cta_type, first_comment, comment_type)")
+        return errors, warnings
+    for key in rules["packaging_block"].get("required", []):
+        if not pk_obj.get(key):
+            warnings.append(f"packaging.{key} is missing")
+    kw = str(pk_obj.get("keyword") or "").strip()
+    within = rules.get("title", {}).get("keyword_within_chars", 40)
+    if kw and kw.lower() not in title[:within].lower():
+        warnings.append(f"the keyword '{kw}' is not in the first {within} characters of the title")
+    pattern = pk_obj.get("title_pattern")
+    patterns = rules.get("title", {}).get("patterns", {})
+    if pattern and patterns and pattern not in patterns:
+        warnings.append(f"packaging.title_pattern '{pattern}' is not one of: {', '.join(patterns)}")
+    hset = pk_obj.get("hashtag_set")
+    sets = rules.get("hashtags", {}).get("sets", {})
+    if hset and sets and hset not in sets:
+        warnings.append(f"packaging.hashtag_set '{hset}' is not one of: {', '.join(sets)}")
+    cta_type = pk_obj.get("cta_type")
+    ctas = rules.get("cta", {}).get("types", [])
+    if cta_type and ctas and cta_type not in ctas:
+        warnings.append(f"packaging.cta_type '{cta_type}' is not one of: {', '.join(ctas)}")
+    ctype = pk_obj.get("comment_type")
+    ctypes = rules.get("first_comment", {}).get("types", [])
+    if ctype and ctypes and ctype not in ctypes:
+        warnings.append(f"packaging.comment_type '{ctype}' is not one of: {', '.join(ctypes)}")
+    if fc:
+        mx = rules.get("first_comment", {}).get("max_chars")
+        if mx and len(fc) > mx:
+            warnings.append(f"the first comment is {len(fc)} characters; the rule is {mx} or fewer")
+        if fc.count("?") > 1:
+            warnings.append("the first comment asks more than one question")
+    if pk_obj.get("part") and not pk_obj.get("series"):
+        warnings.append("packaging.part is set without a series name")
     return errors, warnings
+
+
+def packaging_record(script: dict, body: dict, format_id=None) -> dict:
+    """The pattern fields saved in the job record at upload, for pipeline/packaging_loop.py (learning loop)."""
+    pk = script.get("packaging") if isinstance(script.get("packaging"), dict) else {}
+    sn = body.get("snippet", {})
+    hook = pk.get("hook_type")
+    if not hook:
+        hooks = script.get("hooks")
+        if isinstance(hooks, list) and hooks and isinstance(hooks[0], dict):
+            hook = hooks[0].get("type") or hooks[0].get("hook_type")
+    return {
+        "title": sn.get("title"), "title_chars": len(sn.get("title") or ""),
+        "title_pattern": pk.get("title_pattern"), "hook_type": hook,
+        "format": script.get("format") or format_id,
+        "hashtag_set": pk.get("hashtag_set"),
+        "hashtags": [t for t in (sn.get("tags") or [])],
+        "cta_type": pk.get("cta_type"), "comment_type": pk.get("comment_type"),
+        "series": pk.get("series"), "first_comment": pk.get("first_comment"),
+        "publish_at": (body.get("status") or {}).get("publishAt"),
+    }
 
 
 # A script "source" that is only a definition is never shown (Mitch, 2026-12-15): same pattern as
@@ -611,6 +695,13 @@ def publish_job(root: Path, job_id: str, youtube=None, dry_run: bool = False, sa
     if when:
         outputs["youtube_publish_at"] = when
     outputs["youtube_preview"] = False
+    try:
+        script = jobrecord.read_json(root / "scripts" / f"{job_id}.json")
+        outputs["packaging"] = packaging_record(script, body)
+        if outputs["packaging"].get("first_comment"):
+            jobrecord.log(job, "First comment to pin in YouTube Studio: " + outputs["packaging"]["first_comment"])
+    except (OSError, ValueError):
+        pass
     outputs["youtube_channel_id"], outputs["youtube_channel"] = channel.get("id"), channel.get("handle")
     jobrecord.set_state(job, "publish", "done",
                         ("Scheduled the approved preview video " if preview_id else "Uploaded to YouTube as ")
@@ -696,6 +787,9 @@ def main(argv=None) -> int:
                 print(f"error: {e}")
             for w in warnings:
                 print(f"warning: {w}")
+            fc = (script.get("packaging") or {}).get("first_comment") if isinstance(script.get("packaging"), dict) else None
+            if fc:
+                print(f"first comment to pin: {fc}")
             print("ok" if not errors else "blocked: fix the errors before upload")
             return 1 if errors else 0
         if a.whoami:

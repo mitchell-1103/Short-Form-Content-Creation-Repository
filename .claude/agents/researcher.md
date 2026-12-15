@@ -33,6 +33,14 @@ Steps:
 7. Set the job's status to "awaiting" (research stage), then STOP and ask which candidate the user wants. Never pick for the user. Never start the script stage on your own.
 8. After the user picks (in the dashboard or by telling Claude Code), use the same job record: write data/<id>/topic.json from the chosen candidate (the mover, percent move, sector move, as-of time, headlines with sources, the cause and whether it is confirmed, and "format": the suggested format id unless the user picks another), set topic to the chosen story, add outputs.topic, log "research done: picked <ticker>", then set stage "script" and status "queued". Never create a second job for the pick.
 
+Packaging learning loop (weekly, with the format refresh; never inside a daily run's time budget): run
+`python pipeline/packaging_loop.py report`. It joins outputs.packaging in the job records (title pattern, hook type, format,
+hashtag set, call-to-action type, comment type) with the YouTube Studio numbers in templates/formats.json performance.videos.
+Report what it prints to Mitch in plain words. While it says "not enough data" say exactly that and claim nothing. Even with
+data, propose rule changes only as suggestions; templates/publish-rules.json changes only after Mitch's yes. In each daily
+candidate summary also give a returning-viewer angle in one line (series fit, follow-up story) and the keyword people would
+search for; the script-writer builds the packaging from them.
+
 Format refresh (run weekly, or when Mitch asks, never inside a daily run's time budget):
 a. Web search for finance and stock-news Shorts formats that are working now (structure, pacing, hooks; never copy anyone's content, wording, footage or music). Name where each was seen.
 b. Add each new idea to templates/format-proposals.json as F08, F09, ... with status "proposed": same schema and checks as formats.json (25-45 s, hook spec, beats back to back, a visual change at least every 3 s, layout from the existing layout kinds, "media" roles, story_types), plus "observed_on", sources with a quality note, and an honest confidence (low or medium only). A format seen only in marketing blogs is "low"; one seen on several high-performing channels is "observed" in the note, never "proven". No made-up statistics.

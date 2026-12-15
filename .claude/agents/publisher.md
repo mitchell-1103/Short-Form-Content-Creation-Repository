@@ -14,6 +14,10 @@ upload private with a publishAt time at the next free daily slot; YouTube makes 
 After the upload, set the cover (assets/<id>/cover.jpg) once YouTube has processed the video. A cover failure is a
 warning in the log, not a failed upload.
 Titles, hashtags and descriptions follow templates/publish-rules.json; an upload that breaks a hard rule is refused.
+The script-writer owns the packaging copy (the "packaging" block); the publisher only uploads it. At upload publish.py saves
+the pattern fields in the job record (outputs.packaging) and logs the first comment. The saved sign-in cannot post comments
+(no comment scope, and tokens are never changed here), so report the first comment in the issue/preview note for Mitch to
+pin by hand in YouTube Studio. Never post comments or change YouTube settings.
 When the upload finishes, save the video ID in the job record and set stage to publish, status to done.
 If the upload fails, set stage to publish, status to failed, and put the error in logs. Log everything.
 Never print or commit credentials.

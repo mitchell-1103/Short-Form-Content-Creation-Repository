@@ -20,3 +20,8 @@ You check output/<id>.mp4 (with scripts/<id>.json and data/<id>/topic.json) by e
 14. Retention: strong hook in the first second, the last line flows into the first (loop), a visual change at least every 3 seconds, and a natural comment question in the payoff if the script has one.
 When the checklist is saved, set stage to review and status to "awaiting" for the user's decision.
 Never set status to "approved" or "rejected": only the user does that, in the dashboard or with a reply on the job's GitHub issue (see CLAUDE.md).
+
+Packaging check (Mitch, 2026-12-15): run `python pipeline/publish.py --check <id>` and report every error and warning. Also
+confirm by eye that the title, the spoken hook and the first comment make the same promise, that the title does not claim
+anything the video does not show, that no buy/sell wording or begging call to action slipped in, and that hashtags are about
+the video. A mismatch is a review failure.
