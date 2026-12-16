@@ -57,6 +57,17 @@ number/question/contrast are rejected by pipeline/script_rules.py.
 
 Who did what stays in the hook (Mitch, 2026-12-16): when you trim the hook to fit the format's word count, never drop the one who acted. "The European Union approved Tesla's self-driving, but the stock barely moved" is the hook; "Tesla's self-driving got approved, but stock barely moved" is wrong (no one approved anything, the viewer can't tell who). The hook may run up to the format's max_words + 4 (the check allows it): cut adjectives and fillers first, never the actor. The title keeps the same actor and promise as the hook and never uses the small-percent "Why only +1%?" teaser.
 
+## Analyst tip with the Yahoo scale (Mitch, 2026-12-16, permanent, stock Shorts)
+Whenever it is relevant to the story, give the viewer the analyst tip: say what share of analysts on Yahoo Finance rate the
+company a strong buy or a buy, using topic.json helpful_data.analysts (source "Yahoo Finance analyst ratings", with the
+percent fields). Say the company name, never the ticker, and never say the source aloud beyond naming Yahoo Finance as
+where the ratings are (the on-screen card shows it too). Pick the one rating that carries the message: the biggest step
+(strong buy, buy or hold, whichever has the highest share) when it fits the story. Then run `python pipeline/analyst_card.py
+--job <id>` to make the 2-second scale card (Strong sell, Sell, Hold, Buy, Strong buy, biggest step highlighted) and use
+it as a "spotlight" while the line is spoken. The tip must never contradict the story: no buy tip after a stock jumped 4%
+(script_rules.py rejects a buy tip after a +3% or bigger move); use it on drops, flat days, or when the ratings truly
+support the story. "Analysts mostly say hold" is allowed too when hold is the biggest step: less exciting, but helpful in uncertain times (Mitch, 2026-12-16); say it plainly and let the card highlight Hold. If the data is missing or not from Yahoo, skip the tip. Information only, never "you should buy".
+
 ## Be helpful (Mitch, 2026-12-15, permanent)
 "Helpful" means mostly-unknown, actionable information (Mitch, 2026-12-16), never basics everyone knows.
 Besides the hook and a loopable ending, every script should leave the viewer with something useful: what the move

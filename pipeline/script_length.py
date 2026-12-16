@@ -131,7 +131,7 @@ CONTRACTABLE_RE = re.compile(r"\b(it is|do not|does not|did not|we are|they are|
 
 
 def style_check(lines: list[str], ticker: str | None = None,
-                company: str | None = None) -> tuple[list[str], list[str]]:
+                company: str | None = None, move_pct: float | None = None) -> tuple[list[str], list[str]]:
     """Spoken-word rules from .claude/agents/script-writer.md.
 
     Returns (errors, warnings). Errors are things the voice would read out or
@@ -153,7 +153,7 @@ def style_check(lines: list[str], ticker: str | None = None,
             warnings.append(f"scene {i}: \"{m.group(0)}\" reads stiff; use the contraction")
     if beats > MAX_BEATS:
         warnings.append(f"{beats} ellipses/dashes; use at most {MAX_BEATS} per script, for real dramatic beats")
-    rule_errors, rule_warnings = script_rules.check([l for l in lines if l.strip()], ticker, company)
+    rule_errors, rule_warnings = script_rules.check([l for l in lines if l.strip()], ticker, company, move_pct)
     return errors + rule_errors, warnings + rule_warnings
 
 
@@ -169,7 +169,8 @@ def estimate(script: dict, speed: float = narrate.DEFAULT_SPEED, topic: dict | N
         total += narrate.DEFAULT_HOOK_PAUSE + narrate.DEFAULT_SCENE_PAUSE * (len(lines) - 2)
     total = round(total, 1)
     words = sum(s["words"] for s in scenes)
-    style_errors, style_warnings = style_check(lines, (topic or {}).get("ticker"), (topic or {}).get("company"))
+    style_errors, style_warnings = style_check(lines, (topic or {}).get("ticker"), (topic or {}).get("company"),
+                                                  script_rules._topic_move(topic or {}))
     result = {"seconds": total, "words": words, "speed": speed, "scenes": scenes,
               "min_seconds": MIN_SECONDS, "max_seconds": MAX_SECONDS, "ok": True, "message": "",
               "style_errors": style_errors, "style_warnings": style_warnings}

@@ -87,3 +87,10 @@ def test_eu_full_first_then_short():
     assert not any("EU" in m for m in e) and any("first mention" in m for m in w)
     e, _ = sr.check(["The European Union approved it, but the stock barely moved.", "The European Union said more."])
     assert any("again" in m for m in e)
+
+
+def test_buy_tip_after_a_jump_is_an_error():
+    lines = ["Tesla jumped 5% today.", "Now 60% of analysts on Yahoo Finance say it is a strong buy."]
+    assert any("contradicts" in e for e in sr.check(lines, move_pct=5.0)[0])
+    assert not any("contradicts" in e for e in sr.check(lines, move_pct=-5.0)[0])
+    assert not any("contradicts" in e for e in sr.check(lines)[0])

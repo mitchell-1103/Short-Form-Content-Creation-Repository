@@ -27,3 +27,19 @@ def test_unfetched_items_are_unverified(monkeypatch):
     d = hd.build("NVDA", -4.0, None)
     assert "analysts" not in d and any("analyst" in u for u in d["unverified"])
     assert any("similar" in u for u in d["unverified"])
+
+
+def test_analyst_percentages_and_source():
+    rows = [{"period": "2026-12-01", "strongBuy": 10, "buy": 10, "hold": 20, "sell": 0, "strongSell": 0}]
+    b = hd.analyst_block(rows, "Yahoo Finance analyst ratings")
+    assert b["source"] == "Yahoo Finance analyst ratings"
+    assert b["now"]["pct_buy_or_strong_buy"] == 50 and b["now"]["pct_strong_buy"] == 25 and b["now"]["pct_hold"] == 50
+
+
+def test_yahoo_first_then_finnhub(monkeypatch):
+    monkeypatch.setattr(hd, "fetch_closes", lambda t: [])
+    monkeypatch.setattr(hd, "fetch_yahoo_analysts", lambda t: (_ for _ in ()).throw(RuntimeError("x")))
+    monkeypatch.setattr(hd, "fetch_analysts", lambda t, k: [{"period": "2026-12-01", "strongBuy": 1, "buy": 1, "hold": 1, "sell": 0, "strongSell": 0}])
+    monkeypatch.setattr(hd, "fetch_target", lambda t, k: None)
+    d = hd.build("TSLA", -4.0, "k")
+    assert d["analysts"]["source"] == "Finnhub analyst recommendations"
