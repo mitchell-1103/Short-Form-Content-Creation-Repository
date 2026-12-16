@@ -1,0 +1,39 @@
+{
+  "id": "job-0004",
+  "topic": "Research 2026-12-15",
+  "stage": "research",
+  "status": "awaiting",
+  "inputs": {
+    "research_date": "2026-12-15"
+  },
+  "outputs": {
+    "candidates": "data/research/2026-12-15/candidates.json",
+    "github_issue": 77
+  },
+  "logs": [
+    {
+      "time": "2026-12-16T02:02:43Z",
+      "message": "job created, research started (status running). Earlier runs for 2026-12-15 (job-0002, job-0003) were picked and rejected; previous candidates.json copied to candidates-job-0003.json before this run overwrites it"
+    },
+    {
+      "time": "2026-12-16T02:04:32Z",
+      "message": "step 1: yfinance Dec 15 session (as of 2026-12-15 16:00 ET) and Finnhub company news gathered (FINNHUB_KEY set)"
+    },
+    {
+      "time": "2026-12-16T02:04:32Z",
+      "message": "step 2-3: 10 candidates filtered and scored; 8 pass, 2 rejected (UBER, HOOD); formats fitted with formats.py fit"
+    },
+    {
+      "time": "2026-12-16T02:04:32Z",
+      "message": "step 4-7: saved data/research/2026-12-15/candidates.json; awaiting the user's pick (recommended MSTR, runner-up TTWO)"
+    },
+    {
+      "time": "2026-12-16T02:04:47Z",
+      "level": "info",
+      "message": "Pick requested on GitHub issue #77"
+    }
+  ],
+  "checks": [],
+  "created_at": "2026-12-16T02:02:43Z",
+  "updated_at": "2026-12-16T02:04:47Z"
+}
