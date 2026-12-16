@@ -256,7 +256,8 @@ def judge_video(job: dict, item: dict | None, public: bool | None, channel_id: s
     elif want == "private":
         ok = privacy == "private"
         extra = "" if not o.get("youtube_publish_at") or parse(pat) == parse(o.get("youtube_publish_at")) or o.get("youtube_preview") \
-            else f" but YouTube's publish time is {pat}, record says {o.get('youtube_publish_at')}"
+            else (f" but YouTube's publish time is {pat}, record says {o.get('youtube_publish_at')}" if pat else
+                  f" but the API shows no publish time (record says {o.get('youtube_publish_at')}); Studio can show Scheduled anyway, so check it there")
         out.append(("visibility", "ok" if ok and not extra else "warn" if ok else "fail",
                     f"{privacy.capitalize()}, as expected ({why}){extra}" if ok and not extra else f"{privacy.capitalize()}, expected private ({why}){extra}"))
     else:
@@ -313,7 +314,7 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
         for key, st, detail in judge_video(j, item, oembed(vid) if item else None, channel_id, now):
             label = {"onchannel": "on channel", "visibility": "privacy vs publishAt", "publicpage": "public page"}[key]
             fix = {"onchannel": "Open Studio, check the video and the channel", "publicpage": "Make sure the checker can reach www.youtube.com",
-                   "visibility": "In Studio > Visibility, check publishAt (YouTube can keep API uploads private until the API audit passes)"}[key]
+                   "visibility": "In Studio > Visibility, check the schedule. The API sometimes leaves publishAt out even when Studio shows Scheduled."}[key]
             src = "YouTube public page + API" if key == "publicpage" else "YouTube API"
             c = check(f"{j['id']}:{key}", G, f"{j['id']} {label}", st, detail, src, now,
                       j["outputs"].get("youtube_url"), fix=fix,

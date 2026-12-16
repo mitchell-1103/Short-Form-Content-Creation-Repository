@@ -22,7 +22,7 @@ Never paste a secret into a chat. The workflow prints only whether each secret i
 
 1. **YouTube API**: follow "YouTube upload setup" in [dashboard/README.md](../dashboard/README.md) on your PC, including setting the app to **In production** (a Testing app's sign-in ends after 7 days, which would stop the daily run). You end up with `client_secret.json` and `token-youtube.json`.
 2. **Verify the channel** with a phone number at <https://www.youtube.com/verify>, so custom covers work.
-3. **Request the YouTube API audit** (free): <https://support.google.com/youtube/contact/yt_api_form>. Until Google approves it, every API upload stays private, so scheduled videos don't go public on their own; switch them to public in YouTube Studio meanwhile.
+3. **Request the YouTube API audit** (free): <https://support.google.com/youtube/contact/yt_api_form>. Google may keep API uploads private until it approves it. Scheduling itself works (Studio showed the NVIDIA video as Scheduled on 2026-12-16), but watch that the first scheduled video really goes public; if one doesn't, switch it in YouTube Studio meanwhile.
 4. **Claude token**: on your PC, with Claude Code installed and signed in to your Claude plan, run `claude setup-token`. The runs then use your plan, not a paid API key, and count against its usage limits.
 5. **GitHub secrets**: the repo > Settings > Secrets and variables > Actions > New repository secret:
 

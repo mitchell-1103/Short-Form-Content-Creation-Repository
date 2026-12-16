@@ -150,7 +150,7 @@ function closeModal() { $("modal").classList.remove("on"); }
 function ask(title, body, okLabel, cls) {
   return new Promise(res => {
     modal(`<h3>${esc(title)}</h3><p>${body}</p><div class="row2"><button class="b ${cls || ""}" id="mok">${esc(okLabel)}</button><button class="b no" id="mno">Go back</button></div>`);
-    $("mok").onclick = () => { closeModal(); res(true); }; $("mno").onclick = () => { closeModal(); res(false); };
+    $("mok").onclick = () => { window.__askval = ($("aptime") || {}).value || ""; closeModal(); res(true); }; $("mno").onclick = () => { closeModal(); res(false); };
   });
 }
 function keyChip() {
@@ -397,7 +397,7 @@ window.act = async (jid, kind, n) => {
   }
   if (kind === "pick") { const c = job.candidates.find(c => c.rank === n); label = `#${n} ${c.company}`;
     ok = await ask(`Pick #${n}: ${c.company} (${c.ticker})?`, "This starts building the video for that story. You get a private preview to watch before anything goes public.", "Yes, pick it", "go"); text = "pick " + n; }
-  else if (kind === "approve") ok = await ask("Approve this video?", `<b>${esc(title)}</b><br>It gets its publishAt time (next 4 PM ET slot) and YouTube makes it public then.`, "Yes, approve", "go"), text = "approve";
+  else if (kind === "approve") ok = await ask("Approve this video?", `<b>${esc(title)}</b><br>It gets its publishAt time and YouTube makes it public then. Usual slot: 4 PM ET.<br><label>Different time (New York time)? <input type="time" id="aptime" step="900"></label><br><small>Leave empty for the usual slot. If that time already passed today, it uses tomorrow.</small>`, "Yes, approve", "go"), text = "approve" + (/^\d\d:\d\d$/.test(window.__askval || "") ? " " + window.__askval : "");
   else if (kind === "reject") ok = await ask("Reject this video?", "Nothing will be published. The private preview stays private.", "Yes, reject", "no"), text = "reject";
   else if (kind === "cancel") {
     const st = m.step, what = st === 2 ? "Nothing is built or uploaded yet. The job ends and its issue closes."
