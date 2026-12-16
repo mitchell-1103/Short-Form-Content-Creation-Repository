@@ -67,7 +67,7 @@ shown as fine text on screen (Mitch, 2026-12-16), and the scale card carries the
 --job <id>` to make the 2-second scale card (Strong sell, Sell, Hold, Buy, Strong buy, biggest step highlighted) and use
 it as a "spotlight" while the line is spoken. The tip must never contradict the story: no buy tip after a stock jumped 4%
 (script_rules.py rejects a buy tip after a +3% or bigger move); use it on drops, flat days, or when the ratings truly
-support the story. "Analysts mostly say hold" is allowed too when hold is the biggest step: less exciting, but helpful in uncertain times (Mitch, 2026-12-16); say it plainly and let the card highlight Hold. If the data is missing or not from Yahoo, skip the tip. Information only, never "you should buy".
+support the story. "Analysts mostly say hold" is allowed too when hold is the biggest step: less exciting, but helpful in uncertain times (Mitch, 2026-12-16); say it plainly and let the card highlight Hold. Say only the biggest step's share aloud ("45% of analysts rate Tesla a buy"), never how many analysts picked each step: the scale card shows the full split (Mitch, 2026-12-16; script_rules.py rejects several analyst percentages in one line). If the data is missing or not from Yahoo, skip the tip. Information only, never "you should buy".
 
 ## Be helpful (Mitch, 2026-12-15, permanent)
 "Helpful" means mostly-unknown, actionable information (Mitch, 2026-12-16), never basics everyone knows.
