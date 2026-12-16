@@ -1,0 +1,135 @@
+{
+  "id": "job-0002",
+  "format": "F02-why-did-it-move",
+  "hooks": [
+    {
+      "rank": 1,
+      "text": "Why did Nvidia just drop 3.56%?",
+      "reason": "Direct question with the exact number; matches the format and the viewer wants the answer."
+    },
+    {
+      "rank": 2,
+      "text": "Nvidia just hit its lowest since May 2025.",
+      "reason": "Shocking fact about a brand everyone knows."
+    },
+    {
+      "rank": 3,
+      "text": "Nvidia is down 8.19% in five days.",
+      "reason": "Exact number, shows a slide not a blip."
+    },
+    {
+      "rank": 4,
+      "text": "A report just shook Nvidia. Is it true?",
+      "reason": "Contradiction between a loud report and no confirmation."
+    },
+    {
+      "rank": 5,
+      "text": "Did China just hurt Nvidia's stock?",
+      "reason": "Question linking a big country to a familiar stock, but it implies cause, so it ranks last."
+    }
+  ],
+  "scenes": [
+    {
+      "beat": "hook",
+      "voiceover": "Why did Nvidia just drop 3.56%?",
+      "on_screen_text": "WHY -3.56%?",
+      "visual": "price chart",
+      "source": "Yahoo (via Finnhub), Dec 15, 2026 close",
+      "delivery": "excited"
+    },
+    {
+      "beat": "context",
+      "voiceover": "Nvidia makes the chips that power AI.",
+      "on_screen_text": "$119.22",
+      "visual": "stat card",
+      "source": "Yahoo (via Finnhub), Dec 15, 2026 close"
+    },
+    {
+      "beat": "reason1",
+      "voiceover": "Reuters reportedly says Nvidia halted shipments of China-compliant AI chips. Nvidia hasn't confirmed it.",
+      "on_screen_text": "REPORTED, UNCONFIRMED",
+      "visual": "headline card",
+      "source": "Yahoo (via Finnhub), relaying Reuters",
+      "card": {
+        "kicker": "REPORTED, UNCONFIRMED",
+        "title": "CHINA CHIP SHIPMENTS HALTED?",
+        "headline": {
+          "text": "Nvidia Stocks Fall After Reuters Reports Halt to China-Compliant AI Chip Shipments",
+          "source": "Yahoo (via Finnhub), relaying Reuters"
+        }
+      }
+    },
+    {
+      "beat": "number",
+      "voiceover": "Yahoo says it's the lowest since May 2025. Down 8.19% in five days.",
+      "on_screen_text": "-8.19% IN 5 DAYS",
+      "visual": "stat card",
+      "source": "Yahoo (via Finnhub): 'Nvidia stock hits lowest level since May 2025'; Yahoo Finance daily closes"
+    },
+    {
+      "beat": "reaction",
+      "voiceover": "It closed at $119, down 3.56%. To check, wait for Nvidia's own word.",
+      "on_screen_text": "CLOSE $119.22 (-3.56%)",
+      "visual": "price chart",
+      "source": "Yahoo Finance daily closes, Dec 15, 2026"
+    },
+    {
+      "beat": "payoff",
+      "voiceover": "So the story's a reported halt, still unconfirmed. Will Nvidia answer it? Why did",
+      "on_screen_text": "REPORTED, NOT CONFIRMED",
+      "visual": "headline card",
+      "source": "Yahoo (via Finnhub), relaying Reuters",
+      "card": {
+        "kicker": "UNCONFIRMED",
+        "title": "REPORTED, NOT CONFIRMED",
+        "headline": {
+          "text": "Stock Market Today: Dow Wipes Out 2026 Gains As Nvidia Shares Drop On More China Chip News",
+          "source": "Yahoo (via Finnhub)"
+        }
+      }
+    }
+  ],
+  "title": "Why did Nvidia (NVDA) just drop 3.56%?",
+  "description": "Nvidia (NVDA) fell 3.56%. Why? A reported chip halt, still unconfirmed.\n\nA Reuters report, relayed by Yahoo, says Nvidia halted shipments of China-compliant AI chips. Nvidia hasn't confirmed it.\n\nNvidia closed at $119.22 on Dec 15, 2026, down 3.56% on the day and 8.19% over five days, its lowest level since May 2025 per Yahoo. Numbers from Yahoo Finance and Finnhub.\n\n#Nvidia #NVDA #stockmarket #shorts",
+  "hashtags": [
+    "#Nvidia",
+    "#NVDA",
+    "#stockmarket",
+    "#shorts"
+  ],
+  "packaging": {
+    "keyword": "nvidia",
+    "title_pattern": "direct_question",
+    "hook_type": "direct question",
+    "hashtag_set": "mover",
+    "cta_type": "end_question",
+    "cta_text": "Will Nvidia answer it?",
+    "first_comment": "Do you think Nvidia will answer the China report this week? Nvidia watch: follow-up when it's confirmed or denied.",
+    "comment_type": "prediction_not_advice",
+    "series": "Nvidia watch",
+    "returning_viewer_angle": "Nvidia watch: we follow up when the shipment report is confirmed or denied.",
+    "title_alternatives": [
+      {
+        "title": "Nvidia (NVDA) -3.56%: a report, not a fact",
+        "reason": "Number first, flags the unconfirmed cause."
+      },
+      {
+        "title": "Nvidia lowest since May 2025: why?",
+        "reason": "Leads with the record-low fact."
+      }
+    ]
+  },
+  "unverified": [
+    "Cause: a Reuters report of a halt to China-compliant chip shipments, seen only via Yahoo headlines; Nvidia has not confirmed it in the feed. Narrated and shown as reported, unconfirmed.",
+    "That the report caused the 3.56% drop: not stated as fact; the script only says the report exists and the stock fell.",
+    "Headline's 2.69% is intraday and differs from the feed close; not used.",
+    "Previous close not in topic.json; not used."
+  ],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 31.0,
+      "ok": true
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "id": "job-0002",
   "topic": "Nvidia (NVDA) -3.56%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-15",
     "candidates_file": "data/research/2026-12-15/candidates.json",
@@ -13,7 +13,21 @@
   "outputs": {
     "candidates": "data/research/2026-12-15/candidates.json",
     "github_issue": 59,
-    "topic": "data/job-0002/topic.json"
+    "topic": "data/job-0002/topic.json",
+    "script": "scripts/job-0002.json",
+    "assets": "assets/job-0002/",
+    "video": "output/job-0002.mp4",
+    "cover": "assets/job-0002/cover.jpg",
+    "build_run_id": "49678107834",
+    "youtube_video_id": "JV3v7HXrocQ",
+    "youtube_url": "https://www.youtube.com/shorts/JV3v7HXrocQ",
+    "youtube_studio_url": "https://studio.youtube.com/video/JV3v7HXrocQ/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_uploaded_at": "2026-12-16T00:00:34Z",
+    "youtube_cover_set": true,
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h"
   },
   "logs": [
     {
@@ -46,13 +60,267 @@
       "time": "2026-12-15T23:53:36Z",
       "level": "info",
       "message": "Script stage queued"
+    },
+    {
+      "time": "2026-12-15T23:55:31Z",
+      "message": "script written (F02, cause labeled reported/unconfirmed); length, formats and publish checks run"
+    },
+    {
+      "time": "2026-12-15T23:56:59Z",
+      "message": "assets done: narration (28.2 s, am_michael defaults), NVDA price chart Nov 30-Dec 15 from Yahoo Finance, 2 themed text-only cards (no logos, no web images, no screenshots)"
+    },
+    {
+      "time": "2026-12-15T23:57:08Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-15T23:57:08Z",
+      "stage": "edit",
+      "message": "editor failed: the chart needs start and end dates, or an event"
+    },
+    {
+      "time": "2026-12-15T23:57:15Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-15T23:57:17Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 3: source \"Source: Yahoo (via Finnhub), relaying Reuters: 'Nvidia Stocks Fall After Reuters Reports Halt to China-Compliant AI Chip Shipments'\" leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-15T23:57:21Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-15T23:57:59Z",
+      "stage": "edit",
+      "message": "rendered output/job-0002.mp4 (28.3 s); warnings: format 'F02-why-did-it-move' not found in formats.json; used the default layout"
+    },
+    {
+      "time": "2026-12-15T23:58:04Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-15T23:58:43Z",
+      "stage": "edit",
+      "message": "rendered output/job-0002.mp4 (28.3 s)"
+    },
+    {
+      "time": "2026-12-15T23:59:03Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-15T23:59:43Z",
+      "stage": "edit",
+      "message": "rendered output/job-0002.mp4 (28.3 s)"
+    },
+    {
+      "time": "2026-12-15T23:59:47Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 3.00 s (score 1.00, from the hook)"
+    },
+    {
+      "time": "2026-12-16T00:00:18Z",
+      "stage": "review",
+      "message": "review done: 1 fail (hook text missing on screen), 6 warn; sent to the user's decision"
+    },
+    {
+      "time": "2026-12-16T00:00:34Z",
+      "level": "info",
+      "message": "Preview uploaded private as JV3v7HXrocQ to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-16T00:01:06Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0002/cover.jpg"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 31.0,
+      "ok": true
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 29 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "the hook is a chart; open on a hook card with the key number"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=508 px (3.0 percent left of true center, column 88-928 px)"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no empty band over 182 px; scene 6 text x1.1"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest gap 3.4 s, from 7.9 s"
+    },
+    {
+      "name": "edit style E01 (Punchy news)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest still stretch 3.4 s is over the style's 2.5 s; add a photo or clip behind a card, or split the scene; 0 scenes with a real photo or clip (style wants 3); log more in sources.json with role backdrop or chart_intro"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "28.3 s"
+    },
+    {
+      "name": "format F02 (Why did it move?)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "item": 1,
+      "name": "hook visible within 1.5 s",
+      "stage": "review",
+      "result": "fail",
+      "detail": "Frames at 0.6 s and 1.5 s show only the chart plus the caption 'WHY DID NVIDIA'. The format's big on-screen text 'WHY -3.56%?' never appears over the chart (script on_screen_text had it). Spoken hook is at 0.0 s."
+    },
+    {
+      "item": 2,
+      "name": "safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "Content ends above y 1382 (28% bottom); captions y 1232-1382; text inside left/right limits."
+    },
+    {
+      "item": 3,
+      "name": "captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": "White bold caption with dark outline and yellow highlight on dark navy."
+    },
+    {
+      "item": 4,
+      "name": "no black/empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": "blackdetect found none."
+    },
+    {
+      "item": 5,
+      "name": "visual change every 3 s",
+      "stage": "review",
+      "result": "warn",
+      "detail": "Scene 3 (5.0-11.3 s) and scene 4 (11.3-16.9 s) change inside the card but the longest gap is 3.4 s from 7.9 s (over 3 s); matches editor warning."
+    },
+    {
+      "item": 6,
+      "name": "length 25-45 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "28.3 s."
+    },
+    {
+      "item": 7,
+      "name": "voice above music",
+      "stage": "review",
+      "result": "warn",
+      "detail": "No music track (edit.json music null), only whooshes/hit; loudness -14.3 LUFS. Nothing to compare; voice not masked."
+    },
+    {
+      "item": 8,
+      "name": "numbers match data",
+      "stage": "review",
+      "result": "pass",
+      "detail": "3.56%, $119.22, 8.19%, May 2025 match topic.json. Chart-derived -21.8% (152.55 to 119.22 in the CSV) is not in topic.json or the script but is correct from the CSV; '-3.6% in one day' on the chart is a rounding of 3.56. Chart header shows interim animated values (-17.7%, -14.9%, $129.86) during the draw."
+    },
+    {
+      "item": 9,
+      "name": "format F02 beats/layout",
+      "stage": "review",
+      "result": "warn",
+      "detail": "Length 28.3 s and 6 beats in order, no overlaps. But F02 says avoid when the cause is unconfirmed (use F01 and label it); this job uses F02 with an UNCONFIRMED label. Hook on-screen text missing (see 1). Payoff card shows a different Yahoo headline (Dow wipes out 2026 gains) than the reported-halt claim; it supports 'China chip news' but not the halt itself."
+    },
+    {
+      "item": 10,
+      "name": "publish.py --check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "Result 'ok', no errors or warnings. Pinned comment printed for Mitch."
+    },
+    {
+      "item": 11,
+      "name": "cover",
+      "stage": "review",
+      "result": "warn",
+      "detail": "assets/job-0002/cover.jpg exists (frame at 3.0 s). It was picked from the hook but the hook has no big text, so check by eye that it shows the question."
+    },
+    {
+      "item": 12,
+      "name": "centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "Axis x=508 px (3% left of center)."
+    },
+    {
+      "item": 13,
+      "name": "empty space",
+      "stage": "review",
+      "result": "pass",
+      "detail": "Editor: no empty band over 182 px."
+    },
+    {
+      "item": 14,
+      "name": "retention",
+      "stage": "review",
+      "result": "warn",
+      "detail": "Loop works ('Why did' flows into 'Why did Nvidia just drop...') and the payoff has the question 'Will Nvidia answer it?'. Hook is weak without on-screen text, cards only (E01 wants 3 real photos, none used), 3.4 s gap."
+    },
+    {
+      "item": "pkg",
+      "name": "packaging",
+      "stage": "review",
+      "result": "pass",
+      "detail": "Title 'Why did Nvidia (NVDA) just drop 3.56%?', spoken hook and first comment all promise the same: why it fell / will Nvidia answer. Title implies a cause is explained; the video says reported and unconfirmed, which is honest. No buy/sell wording or begging CTA; hashtags #Nvidia #NVDA #stockmarket #shorts fit the video."
+    }
+  ],
   "created_at": "2026-12-15T23:47:52Z",
-  "updated_at": "2026-12-15T23:53:36Z",
+  "updated_at": "2026-12-16T00:01:06Z",
   "timestamps": {
     "research_done": "2026-12-15T23:53:36Z",
-    "script_queued": "2026-12-15T23:53:36Z"
+    "script_queued": "2026-12-15T23:53:36Z",
+    "script_done": "2026-12-15T23:55:31Z",
+    "edit_running": "2026-12-15T23:59:03Z",
+    "edit_failed": "2026-12-15T23:57:17Z",
+    "edit_done": "2026-12-15T23:59:43Z",
+    "review_awaiting": "2026-12-16T00:00:18Z"
   }
 }

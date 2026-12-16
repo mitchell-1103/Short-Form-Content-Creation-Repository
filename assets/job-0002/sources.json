@@ -1,0 +1,143 @@
+[
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Kokoro-82M v1.0 via kokoro-onnx",
+    "source": "https://github.com/hexgrad/kokoro (weights: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1)",
+    "license": "Apache-2.0 (model and voices); kokoro-onnx MIT",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "am_michael"
+  },
+  {
+    "file": "assets/job-0002/chart_NVDA_2026-11-30_2026-12-15.mp4",
+    "asset": "chart:chart_NVDA_2026-11-30_2026-12-15.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_NVDA_2026-11-30_2026-12-15.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2026-12-15T23:56:48+00:00"
+  },
+  {
+    "file": "assets/job-0002/nvidia-card.png",
+    "scene": 2,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-15T23:56:59Z",
+    "data_source": "none (illustration; no prices or numbers)",
+    "description": "themed Nvidia title card, text only, no logo"
+  },
+  {
+    "file": "assets/job-0002/china-chips-card.png",
+    "scene": 3,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-15T23:56:59Z",
+    "data_source": "none (illustration; no prices or numbers)",
+    "description": "themed China chip shipments card, text only, no logo"
+  },
+  {
+    "file": "assets/job-0002/lowest-card.png",
+    "scene": 4,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-15T23:59:00Z",
+    "data_source": "Yahoo (via Finnhub) headline 'Nvidia stock hits lowest level since May 2025' in topic.json",
+    "description": "themed 'lowest since May 2025' card, text only, no logo"
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0002.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 2,
+        "visual": "stat",
+        "data_source": "Yahoo (via Finnhub), Dec 15, 2026 close"
+      },
+      {
+        "scene": 3,
+        "visual": "headline",
+        "data_source": "Yahoo (via Finnhub), relaying Reuters"
+      },
+      {
+        "scene": 4,
+        "visual": "stat",
+        "data_source": "Yahoo (via Finnhub): 'Nvidia stock hits lowest level since May 2025'; Yahoo Finance daily closes"
+      },
+      {
+        "scene": 6,
+        "visual": "headline",
+        "data_source": "Yahoo (via Finnhub), relaying Reuters"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 2.824,
+        "sound": "whoosh"
+      },
+      {
+        "time": 4.978,
+        "sound": "whoosh"
+      },
+      {
+        "time": 11.319,
+        "sound": "whoosh"
+      },
+      {
+        "time": 16.895,
+        "sound": "whoosh"
+      },
+      {
+        "time": 23.09,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]
