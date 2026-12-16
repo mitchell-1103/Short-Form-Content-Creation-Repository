@@ -1210,6 +1210,32 @@ def _spoken_price(value: float) -> float | None:
     return float(narrate.spoken_dollars(value)) if value >= narrate.CENTS_BELOW else None
 
 
+WHOLE_DOLLAR_MIN = 100.0   # only prices of $100 or more are rounded to whole dollars; a $15 stock keeps its cents
+
+
+def round_tiny_price_gaps(text: str, closes: list[float]) -> str:
+    """A dollar amount with cents that is a hair off a chart close ($366.24 beside a $366.18 close) is shown
+    as the whole-dollar price both round to ($366), so the screen never shows one price two ways
+    (Mitch, 2026-12-16). Only for large prices (WHOLE_DOLLAR_MIN, $100): a $15 stock keeps its cents. Exact closes and real differences are left alone."""
+    def fix(m):
+        v = float(m.group(1).replace(",", ""))
+        if v < WHOLE_DOLLAR_MIN or any(abs(v - c) < 0.005 for c in closes):
+            return m.group(0)
+        near = [c for c in closes if c and abs(v - c) / c < 0.0025 and round(v) == round(c)]
+        return f"${round(v):,}" if near else m.group(0)
+    return re.sub(r"\$([\d,]+\.\d{2})\b", fix, text or "")
+
+
+def _round_strings(obj, closes):
+    if isinstance(obj, str):
+        return round_tiny_price_gaps(obj, closes)
+    if isinstance(obj, list):
+        return [_round_strings(x, closes) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _round_strings(v, closes) for k, v in obj.items()}
+    return obj
+
+
 def price_mismatches(texts: list[str], closes: list[float]) -> list[str]:
     """Dollar amounts with cents that sit within 1 percent of a chart close without being one of them:
     the same price shown two ways (for example $366.24 on a card, $366.18 on the chart)."""
@@ -1477,6 +1503,23 @@ class Editor:
         self.chart_series = None
         self._bg_cache: dict = {}
 
+    def _round_screen_prices(self):
+        """Round a price on a card that is a hair off the chart's close to the whole dollar (see
+        round_tiny_price_gaps). Only fetches the chart data when some on-screen text has a price with cents."""
+        shown = [(sc.get("on_screen_text") or "", sc.get("card") or {}) for sc in self.scenes_in]
+        if not re.search(r"\$[\d,]+\.\d{2}", json.dumps(shown)):
+            return
+        try:
+            series, _, _ = chart_series(self.topic, None, self.demo, self.today)
+        except Exception:
+            return
+        closes = list(series.closes)
+        for sc in self.scenes_in:
+            if sc.get("on_screen_text"):
+                sc["on_screen_text"] = round_tiny_price_gaps(sc["on_screen_text"], closes)
+            if sc.get("card"):
+                sc["card"] = _round_strings(sc["card"], closes)
+
     # ------------------------------------------------------------- planning
     def plan(self) -> list[Scene]:
         L, f = self.layout, self.frame
@@ -1485,6 +1528,7 @@ class Editor:
             raise EditError(f"the narration makes a {dur:.1f} s video; it must be "
                             f"{MIN_SECONDS:.0f}-{MAX_SECONDS:.0f} s. Shorten or lengthen the script")
         self.duration = dur
+        self._round_screen_prices()
         starts = [0.0] + [max(0.0, s["start"] - L["lead_s"]) for s in self.narration["scenes"][1:]]
         ends = starts[1:] + [dur]
         self.captions = Captions.build(self.narration, self.scenes_in, f, self.fonts, self.brand, L,
