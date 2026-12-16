@@ -11,6 +11,9 @@ on:
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
+  push:     # a merged change to the page or the checks goes live in ~2-3 min instead of waiting for the timer
+    branches: [main]
+    paths: ["dashboard/status/**", "pipeline/status_check.py", "pipeline/flowstep.py", ".github/workflows/status.yml"]
   workflow_run:
     workflows: ["Daily Shorts"]
     types: [completed]

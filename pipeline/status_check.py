@@ -487,7 +487,7 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
     for r, j in zip(rows, jobs):   # the title for the current-job bar, whatever step it is on
         r["title"] = r.get("title") or script_title(root, j)
         r["step"] = flowstep.daily_step(j, now, privacy_map.get(j.get("id")))
-    return {"generated_at": iso(now), "repo": repo, "overall": overall(checks), "checks": checks,
+    return {"generated_at": iso(now), "build": {"sha": os.environ.get("GITHUB_SHA", "")[:12]}, "repo": repo, "overall": overall(checks), "checks": checks,
             "current": current_job(jobs, rows, privacy_map, now), "runs": runs[:8], "jobs": rows,
             "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."}
 
