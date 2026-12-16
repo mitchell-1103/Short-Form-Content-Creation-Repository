@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import publish  # noqa: E402
+import jobrecord  # noqa: E402
 
 pytest.importorskip("googleapiclient")
 from googleapiclient.errors import HttpError  # noqa: E402
@@ -257,6 +258,18 @@ def test_scheduled_upload_is_private_with_publish_at(tmp_path):
     body = publish.build_metadata(tmp_path, "job-0001", cfg, now=now)
     assert body["status"]["privacyStatus"] == "private"
     assert body["status"]["publishAt"] == "2026-12-15T21:00:00Z"
+
+
+def test_chosen_publish_time_replaces_the_default_slot(tmp_path):
+    setup_job(tmp_path)
+    cfg = real_cfg(tmp_path)
+    job = jobrecord.load(tmp_path, "job-0001")
+    job.setdefault("inputs", {})["publish_time"] = "18:00"
+    jobrecord.save(tmp_path, job)
+    now = dt.datetime(2026, 12, 15, 14, 0, tzinfo=UTC)
+    assert publish.build_metadata(tmp_path, "job-0001", cfg, now=now)["status"]["publishAt"] == "2026-12-15T23:00:00Z"
+    late = dt.datetime(2026, 12, 15, 23, 30, tzinfo=UTC)   # 6 PM already passed: next day
+    assert publish.build_metadata(tmp_path, "job-0001", cfg, now=late)["status"]["publishAt"] == "2026-12-16T23:00:00Z"
 
 
 def test_bad_schedule_file_is_an_error(tmp_path):

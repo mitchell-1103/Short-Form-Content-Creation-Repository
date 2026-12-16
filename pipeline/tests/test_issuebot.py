@@ -265,7 +265,8 @@ def test_cancel_private_preview_stays_private(tmp_path, no_channel_check):
     issuebot.cancel_job(tmp_path, event("cancel"), gh, "mitchell-1103", youtube=yt)
     j = jobrecord.load(tmp_path, "job-0005")
     assert j["status"] == "rejected" and j["outputs"]["cancelled_at"]
-    assert yt.updates == [] and gh.closed == [7]
+    # always sent: the API can hide publishAt for a video Studio shows as Scheduled (job-0002), so a missing value proves nothing
+    assert yt.updates == [{"id": "v", "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}] and gh.closed == [7]
     import flowstep
     assert flowstep.daily_step(j)["label"].startswith("Cancelled")
 
@@ -349,3 +350,26 @@ def test_restart_topic_is_refused_before_a_topic_is_picked_and_after_going_publi
     gh = FakeGH()
     assert issuebot.cancel_check(tmp_path, event("restart topic"), gh, "mitchell-1103")["ok"] is False
     assert issuebot.cancel_check(tmp_path, event("restart all"), gh, "mitchell-1103")["ok"] is True
+
+
+def test_parse_approve_with_time():
+    pc = issuebot.parse_command
+    assert pc("approve 6pm") == ("approve", "18:00")
+    assert pc("Approve at 9:30 am") == ("approve", "09:30")
+    assert pc("approve 18:00") == ("approve", "18:00")
+    assert pc("approve 12am") == ("approve", "00:00") and pc("approve 12pm") == ("approve", "12:00")
+    assert pc("approve 6") == ("approve", "bad") and pc("approve 25:00") == ("approve", "bad") and pc("approve 13pm") == ("approve", "bad")
+    assert pc("approve") == ("approve", None) and pc("approve thanks") == ("approve", None)
+
+
+def test_approve_with_time_saves_it_and_bad_time_approves_nothing(tmp_path):
+    setup(tmp_path)
+    job = jobrecord.load(tmp_path, "job-0005")
+    jobrecord.set_state(job, "review", "awaiting")
+    jobrecord.save(tmp_path, job)
+    res = issuebot.handle_comment(tmp_path, event("approve 99:99"), FakeGH(), "mitchell-1103")
+    assert res["action"] == "none" and "Can't read that time" in res["reply"]
+    assert jobrecord.load(tmp_path, "job-0005")["status"] == "awaiting"
+    res = issuebot.handle_comment(tmp_path, event("approve 6pm"), FakeGH(), "mitchell-1103")
+    j = jobrecord.load(tmp_path, "job-0005")
+    assert res["action"] == "publish" and j["status"] == "approved" and j["inputs"]["publish_time"] == "18:00"

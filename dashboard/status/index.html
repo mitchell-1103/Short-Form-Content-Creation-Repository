@@ -19,6 +19,27 @@ h1{font-size:20px;margin:0}.chip{font-size:12.5px;color:var(--mut);background:va
 .tile.ok::before{background:var(--ok)}.tile.guess::before{background:var(--guess)}.tile.warn::before{background:var(--warn)}.tile.fail::before{background:var(--fail)}.tile.unknown::before{background:var(--unk)}
 .tile.fail{background:#241519;border-color:#5a2128}.tile.warn{background:#241b10;border-color:#51371a}
 .tile.guess{background:#261529;border-color:#5a2f55}.tile.unknown{background:#222010;border:1px dashed #6b6410}
+.crew{background:var(--card);border:1px solid #262c3d;border-radius:16px;padding:10px 12px 8px;min-width:0}
+.crew .agents{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-around;margin-top:6px}
+.ag{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:#7d879f;opacity:.55}.ag.on{opacity:1;color:#e8ecf6}
+.ag svg .ln,.ag svg .wr{fill:#4b5676}.ag svg .ph{fill:#2a3350}.ag.on svg .wr{fill:#ffd166}.ag.on svg .ln{fill:#7cc4ff}
+.ag svg .st{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+.ag.on .mag{animation:mag 2.4s ease-in-out infinite}.ag.on .l1,.ag.on .l2{animation:blink 1.2s steps(2) infinite}.ag.on .l2{animation-delay:.6s}
+.ag.on .wr{transform-box:fill-box;transform-origin:left;animation:type 2.4s ease-in-out infinite}.ag.on .w2{animation-delay:.5s}.ag.on .w3{animation-delay:1s}
+.ag.on .pen{animation:pen 1.2s ease-in-out infinite}
+.ag.on .ph{animation:ph 2.4s ease-in-out infinite;fill:#2a3350}.ag.on .p2{animation-delay:.6s}.ag.on .p3{animation-delay:1.2s}.ag.on .p4{animation-delay:1.8s}
+.ag.on .gear{transform-box:fill-box;transform-origin:center;animation:spin 3s linear infinite}.ag.on .st{animation:steam 2s ease-out infinite}.ag.on .s2{animation-delay:.6s}.ag.on .s3{animation-delay:1.2s}
+.ag svg .ck{stroke-dasharray:20;stroke-dashoffset:20}.ag.on .ck{animation:ck 3s ease-in-out infinite}.ag.on .c2{animation-delay:.8s}.ag.on .c3{animation-delay:1.6s}
+.ag.on .up{animation:up 1.6s ease-in-out infinite}}
+@media (prefers-reduced-motion:reduce){.ag.on .ck{stroke-dashoffset:0}.ag.on .st{opacity:.6}}
+@keyframes mag{0%,100%{transform:translate(0,0)}50%{transform:translate(10px,8px)}}
+@keyframes blink{50%{opacity:.2}}@keyframes type{0%{transform:scaleX(.1)}60%,100%{transform:scaleX(1)}}
+@keyframes pen{0%,100%{transform:translate(0,0)}50%{transform:translate(-6px,4px)}}
+@keyframes ph{0%,100%{fill:#2a3350}30%{fill:#4ee08a}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes ck{0%{stroke-dashoffset:20}35%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:20}}@keyframes up{0%{transform:translateY(8px);opacity:0}40%{opacity:1}100%{transform:translateY(-8px);opacity:0}}
+@media (max-width:700px){.crew .agents{gap:4px 6px;flex-wrap:nowrap}.ag{font-size:9px;min-width:0}.ag svg{width:38px;height:38px}}
 .tile.stale{opacity:.55;background:repeating-linear-gradient(45deg,var(--card),var(--card) 8px,#12151d 8px,#12151d 16px)}
 .name{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
 .word{font-size:26px;font-weight:800;margin:3px 0 4px;display:flex;align-items:center;gap:8px;line-height:1.1}
@@ -150,7 +171,7 @@ function closeModal() { $("modal").classList.remove("on"); }
 function ask(title, body, okLabel, cls) {
   return new Promise(res => {
     modal(`<h3>${esc(title)}</h3><p>${body}</p><div class="row2"><button class="b ${cls || ""}" id="mok">${esc(okLabel)}</button><button class="b no" id="mno">Go back</button></div>`);
-    $("mok").onclick = () => { closeModal(); res(true); }; $("mno").onclick = () => { closeModal(); res(false); };
+    $("mok").onclick = () => { window.__askval = ($("aptime") || {}).value || ""; closeModal(); res(true); }; $("mno").onclick = () => { closeModal(); res(false); };
   });
 }
 function keyChip() {
@@ -338,6 +359,7 @@ async function updateLive() {
   if ($("cur").dataset.h !== bar && !$("modal").classList.contains("on")) { $("cur").innerHTML = bar; $("cur").dataset.h = bar; }
   const c = cur && m && cur.step !== 8 ? candHtml(cur, m) : "";
   if ($("needs").dataset.h !== c && !$("modal").classList.contains("on")) { $("needs").innerHTML = c; $("needs").dataset.h = c; }
+  try { crew(); } catch (e) {}
   fit();
 }
 function renderNeeds() { updateLive(); }
@@ -397,7 +419,7 @@ window.act = async (jid, kind, n) => {
   }
   if (kind === "pick") { const c = job.candidates.find(c => c.rank === n); label = `#${n} ${c.company}`;
     ok = await ask(`Pick #${n}: ${c.company} (${c.ticker})?`, "This starts building the video for that story. You get a private preview to watch before anything goes public.", "Yes, pick it", "go"); text = "pick " + n; }
-  else if (kind === "approve") ok = await ask("Approve this video?", `<b>${esc(title)}</b><br>It gets its publishAt time (next 4 PM ET slot) and YouTube makes it public then.`, "Yes, approve", "go"), text = "approve";
+  else if (kind === "approve") ok = await ask("Approve this video?", `<b>${esc(title)}</b><br>It gets its publishAt time and YouTube makes it public then. Usual slot: 4 PM ET.<br><label>Different time (New York time)? <input type="time" id="aptime" step="900"></label><br><small>Leave empty for the usual slot. If that time already passed today, it uses tomorrow.</small>`, "Yes, approve", "go"), text = "approve" + (/^\d\d:\d\d$/.test(window.__askval || "") ? " " + window.__askval : "");
   else if (kind === "reject") ok = await ask("Reject this video?", "Nothing will be published. The private preview stays private.", "Yes, reject", "no"), text = "reject";
   else if (kind === "cancel") {
     const st = m.step, what = st === 2 ? "Nothing is built or uploaded yet. The job ends and its issue closes."
@@ -513,6 +535,7 @@ async function refresh() {
   cells.splice(Math.min(3, cells.length), 0, sj);
   const shown = cells.map(c => stale && c !== sj ? {...c, state: "stale"} : c).map((c, i) => [c, i]).sort((a, b) => (RANK[b[0].state] ?? 0) - (RANK[a[0].state] ?? 0) || a[1] - b[1]).map(x => x[0]);
   $("checks").innerHTML = shown.map(tile).join("");
+  crew();
 
   // banner: always matches the tiles; red lists only red tiles
   const by = s => cells.filter(c => c.state === s);
@@ -536,6 +559,45 @@ async function refresh() {
   window.__snap = snap; window.__jobs = snap.jobs; keyChip(); await updateLive();
 }
 // Shrink to fit the screen instead of making you scroll (desktop only; phones scroll)
+// ---------- Agent crew: small looping animations for whoever is busy (pure CSS/SVG; any failure hides only this panel) ----------
+const AGENTS = [
+  {id: "researcher", name: "Researcher", stage: ["research"], svg: `<g class="mag"><circle cx="30" cy="24" r="10" fill="none" stroke="#7cc4ff" stroke-width="3"/><path d="M37 31l9 9" stroke="#7cc4ff" stroke-width="4" stroke-linecap="round"/></g><rect x="6" y="38" width="30" height="18" rx="3" fill="#2a3350"/><rect x="10" y="42" width="22" height="2.5" rx="1" class="ln l1"/><rect x="10" y="48" width="16" height="2.5" rx="1" class="ln l2"/>`},
+  {id: "script", name: "Script writer", stage: ["script"], svg: `<rect x="12" y="8" width="38" height="48" rx="4" fill="#2a3350"/><rect x="18" y="18" width="26" height="3" rx="1.5" class="wr w1"/><rect x="18" y="27" width="26" height="3" rx="1.5" class="wr w2"/><rect x="18" y="36" width="18" height="3" rx="1.5" class="wr w3"/><g class="pen"><path d="M44 40l8-8 5 5-8 8-6 1z" fill="#ffd166"/></g>`},
+  {id: "assets", name: "Asset finder", stage: ["assets"], svg: `<rect x="8" y="10" width="22" height="18" rx="3" class="ph p1"/><rect x="34" y="10" width="22" height="18" rx="3" class="ph p2"/><rect x="8" y="34" width="22" height="18" rx="3" class="ph p3"/><rect x="34" y="34" width="22" height="18" rx="3" class="ph p4"/>`},
+  {id: "editor", name: "Editor", stage: ["edit"], svg: `<g class="gear"><circle cx="32" cy="38" r="11" fill="#2a3350" stroke="#ffb86b" stroke-width="4" stroke-dasharray="5 3.2"/><circle cx="32" cy="38" r="3.5" fill="#ffb86b"/></g><path class="st s1" d="M22 22q-4-5 0-9t0-8" fill="none" stroke="#9fb0d0" stroke-width="2.5" stroke-linecap="round"/><path class="st s2" d="M32 20q-4-5 0-9t0-8" fill="none" stroke="#9fb0d0" stroke-width="2.5" stroke-linecap="round"/><path class="st s3" d="M42 22q-4-5 0-9t0-8" fill="none" stroke="#9fb0d0" stroke-width="2.5" stroke-linecap="round"/>`},
+  {id: "reviewer", name: "Reviewer", stage: ["review"], svg: `<rect x="10" y="8" width="44" height="48" rx="4" fill="#2a3350"/><path class="ck c1" d="M17 20l4 4 7-8" fill="none" stroke="#4ee08a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path class="ck c2" d="M17 33l4 4 7-8" fill="none" stroke="#4ee08a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path class="ck c3" d="M17 46l4 4 7-8" fill="none" stroke="#4ee08a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="19" width="14" height="3" rx="1.5" class="ln"/><rect x="34" y="32" width="14" height="3" rx="1.5" class="ln"/><rect x="34" y="45" width="14" height="3" rx="1.5" class="ln"/>`},
+  {id: "publisher", name: "Publisher", stage: ["publish"], svg: `<rect x="10" y="44" width="44" height="10" rx="3" fill="#2a3350"/><g class="up"><path d="M32 12l-12 14h8v14h8V26h8z" fill="#ff7b7b"/></g>`},
+];
+// Who is busy: only from what the server snapshot says (stage + status). Unknown = nobody animates; never guessed.
+function busyAgents(cur) {
+  if (!cur) return [];
+  const gen = window.__snap && Date.parse(window.__snap.generated_at);
+  if (!gen || Date.now() - gen > STALE_MIN * 60000) return [];   // a stale snapshot proves nothing: nobody animates
+  const st = String(cur.stage || ""), run = ["running", "queued"].includes(cur.status);
+  if (cur.step === 1) return ["researcher"];
+  if (cur.step === 5 && st === "publish") return ["publisher"];
+  if (!run) return [];
+  const a = AGENTS.find(x => x.stage.includes(st));
+  return a ? [a.id] : [];
+}
+function crew() {
+  const old = document.getElementById("crew"); if (old) old.remove();
+  try {
+    const grid = $("checks"); if (!grid) return;
+    const busy = busyAgents(window.__cur || (window.__snap && window.__snap.current));
+    const el = document.createElement("div"); el.id = "crew"; el.className = "crew";
+    el.innerHTML = `<div class="name">AGENTS ${busy.length ? "· working" : "· all idle"}</div><div class="agents">` + AGENTS.map(a => {
+      const on = busy.includes(a.id);
+      return `<div class="ag ${on ? "on" : ""}" title="${esc(a.name)}${on ? " is working" : " is idle"}"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">${a.svg}</svg><span>${esc(a.name)}</span></div>`;
+    }).join("") + `</div>`;
+    grid.appendChild(el);
+    // fill the empty cells of the last row: span the leftover columns (at least 2, at most all)
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+    const n = grid.children.length - 1, left = cols - (n % cols || cols);
+    el.style.gridColumn = "span " + Math.min(cols, Math.max(left < 2 ? left + cols : left, 2));
+  } catch (e) { const c = document.getElementById("crew"); if (c) c.remove(); }
+}
+addEventListener("resize", () => { try { crew(); } catch (e) {} });
 function fit() {
   const b = document.body; b.classList.remove("dense", "tiny");
   if (innerWidth < 700) return;

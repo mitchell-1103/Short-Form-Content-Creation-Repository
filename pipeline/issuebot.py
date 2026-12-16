@@ -209,7 +209,32 @@ def parse_command(text: str):
         return None
     if m.group(1):
         return ("pick", int(m.group(2)))
-    return (m.group(3).lower(), None)
+    cmd = m.group(3).lower()
+    if cmd == "approve":
+        rest = first[m.end():].strip()
+        if rest and re.match(r"(?:at\s+)?\d", rest, re.I):
+            return ("approve", parse_time(rest) or "bad")
+    return (cmd, None)
+
+
+TIME_RE = re.compile(r"^(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", re.I)
+
+
+def parse_time(text: str):
+    """'6pm', '6:30 pm', '18:00', 'at 9am' -> 'HH:MM' (24 h, in the schedule's time zone), or None if it isn't a time."""
+    m = TIME_RE.match((text or "").strip())
+    if not m:
+        return None
+    h, mi, ap = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or "").lower()
+    if mi > 59 or (ap and not 1 <= h <= 12) or h > 23:
+        return None
+    if ap == "pm" and h != 12:
+        h += 12
+    if ap == "am" and h == 12:
+        h = 0
+    if not ap and not m.group(2):
+        return None   # a bare number like "approve 6" is a guess
+    return f"{h:02d}:{mi:02d}"
 
 
 STOP_RE = re.compile(r"^\s*/?(cancel|restart)\b(?:\s+(all|topic|pick))?", re.I)
@@ -377,9 +402,18 @@ def handle_comment(root: Path, event: dict, gh: GitHub, approver: str) -> dict:
                 jobrecord.save(root, job)
             return {"action": "build", "job": job_id, "reply": "Building it again. I'll post the preview here."}
         if cmd[0] == "approve":
+            if cmd[1] == "bad":
+                return {"action": "none", "job": job_id, "reply": "Can't read that time, so nothing was approved. "
+                        "Reply `approve` for the usual slot, or `approve 6pm` / `approve 18:00` (New York time)."}
             server.approve(root, job_id, via=via)
+            if cmd[1]:
+                job = jobrecord.load(root, job_id)
+                job.setdefault("inputs", {})["publish_time"] = cmd[1]
+                jobrecord.log(job, f"Publish time {cmd[1]} chosen in the approve reply")
+                jobrecord.save(root, job)
             note_streak(root, "approve", True)
-            return {"action": "publish", "job": job_id, "reply": "Approved. Scheduling it now."}
+            return {"action": "publish", "job": job_id,
+                    "reply": "Approved. Scheduling it now" + (f" for {cmd[1]} (next time that is at least 45 min away)." if cmd[1] else ".")}
         server.reject(root, job_id, via=via)
         note_streak(root, "approve", False)
         return {"action": "none", "job": job_id,

@@ -41,3 +41,24 @@ def test_jargon_explainer_still_allowed():
 
 def test_hook_without_punch_warns():
     assert sr.check(["Oracle moved on Monday."], "ORCL")[1]
+
+
+def test_last_name_only_person_rejected():
+    e = errs("Strategy fell 6%.", "Saylor's bitcoin company holds 640,000 coins.", ticker="MSTR")
+    assert any("Saylor" in x for x in e)
+    assert errs("Strategy fell 6%.", "Michael Saylor's company holds 640,000 coins.", ticker="MSTR") == []
+    assert errs("Tesla fell 6%.", "Musk's company missed deliveries.", ticker="TSLA") == []
+
+
+def test_shorthand_and_advice_rejected():
+    assert errs("Nvidia fell 4%.", "The Street still loves it.")
+    assert errs("Nvidia fell 4%.", "You should buy the dip.")
+    assert errs("Nvidia fell 4%.", "Now is a great time to buy.")
+
+
+def test_analyst_facts_pass_and_missing_helpful_warns():
+    lines = ["Nvidia fell 4% in one day.", "Now 38 analysts rate it a strong buy, up from 29 last month."]
+    errors, warns = sr.check(lines, "NVDA", "Nvidia")
+    assert errors == [] and not any("useful" in w for w in warns)
+    _, warns = sr.check(["Nvidia fell 4% in one day.", "It closed at $180."], "NVDA", "Nvidia")
+    assert any("useful" in w for w in warns)
