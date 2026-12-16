@@ -15,7 +15,10 @@ runs:
     - name: Python packages
       shell: bash
       run: |
-        if [ "${{ inputs.full }}" = "true" ]; then pip install -q -r pipeline/requirements.txt; fi
+        if [ "${{ inputs.full }}" = "true" ]; then
+          pip install -q -r pipeline/requirements.txt
+          pip install -q -r pipeline/requirements-voice.txt || echo "Chatterbox not installed: narration falls back to Kokoro"
+        fi
         pip install -q -r pipeline/requirements-publish.txt
     - name: ffmpeg, Chromium, Claude Code
       if: inputs.full == 'true'
@@ -31,6 +34,12 @@ runs:
       with:
         path: models
         key: kokoro-model-files-v1.1
+    - name: Chatterbox weights cache
+      if: inputs.full == 'true'
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/huggingface
+        key: chatterbox-weights-v1
     - name: Voice model
       if: inputs.full == 'true'
       shell: bash

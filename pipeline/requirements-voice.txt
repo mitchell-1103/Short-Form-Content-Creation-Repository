@@ -1,0 +1,7 @@
+# narrate_chatterbox.py (Chatterbox voice engine, MIT). CPU-only PyTorch wheels keep the runner download small.
+# If any of this fails to install or run, narrate.py falls back to Kokoro.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.6.0
+torchaudio==2.6.0
+chatterbox-tts==0.1.7
+setuptools<81   # resemble-perth (Chatterbox's inaudible watermark) needs pkg_resources

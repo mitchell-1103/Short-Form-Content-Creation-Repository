@@ -217,7 +217,8 @@
       "hashtag_set",
       "cta_type",
       "first_comment",
-      "comment_type"
+      "comment_type",
+      "voice"
     ],
     "optional": [
       "series",

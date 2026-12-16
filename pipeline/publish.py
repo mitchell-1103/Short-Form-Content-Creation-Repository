@@ -369,7 +369,17 @@ def check_packaging(script: dict, rules: dict, title: str, demo: bool = False) -
     return errors, warnings
 
 
-def packaging_record(script: dict, body: dict, format_id=None) -> dict:
+def narration_voice(root: Path, job_id: str):
+    """The voice id used for this job's narration (assets/<id>/narration.json), or None."""
+    try:
+        n = jobrecord.read_json(root / "assets" / job_id / "narration.json")
+    except (OSError, ValueError):
+        return None
+    v = n.get("voice")
+    return f"{n.get('engine', 'kokoro')}:{v}" if v else None
+
+
+def packaging_record(script: dict, body: dict, format_id=None, voice=None) -> dict:
     """The pattern fields saved in the job record at upload, for pipeline/packaging_loop.py (learning loop)."""
     pk = script.get("packaging") if isinstance(script.get("packaging"), dict) else {}
     sn = body.get("snippet", {})
@@ -387,6 +397,8 @@ def packaging_record(script: dict, body: dict, format_id=None) -> dict:
         "cta_type": pk.get("cta_type"), "comment_type": pk.get("comment_type"),
         "series": pk.get("series"), "first_comment": pk.get("first_comment"),
         "publish_at": (body.get("status") or {}).get("publishAt"),
+        # narration voice for the A/B test (narrate.py writes it); packaging_loop.py compares by voice
+        "voice": voice,
     }
 
 
@@ -723,7 +735,7 @@ def publish_job(root: Path, job_id: str, youtube=None, dry_run: bool = False, sa
     outputs["youtube_uploaded_at"] = outputs.get("youtube_uploaded_at") or jobrecord.now()
     try:
         script = jobrecord.read_json(root / "scripts" / f"{job_id}.json")
-        outputs["packaging"] = packaging_record(script, body)
+        outputs["packaging"] = packaging_record(script, body, voice=narration_voice(root, job_id))
         if outputs["packaging"].get("first_comment"):
             jobrecord.log(job, "First comment to pin in YouTube Studio: " + outputs["packaging"]["first_comment"])
     except (OSError, ValueError):

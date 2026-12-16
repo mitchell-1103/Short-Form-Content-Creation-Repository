@@ -1,0 +1,96 @@
+"""Tests for pipeline/narrate_chatterbox.py (no model needed) and the engine switch in narrate.py."""
+import json
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import narrate as nr  # noqa: E402
+import narrate_chatterbox as cb  # noqa: E402
+import publish  # noqa: E402
+
+
+def test_voice_alternates_every_day():
+    d = date(2026, 12, 16)
+    assert cb.voice_for_day(d) != cb.voice_for_day(d + timedelta(days=1))
+    assert cb.voice_for_day(d) == cb.voice_for_day(d + timedelta(days=2))
+    assert {cb.voice_for_day(d), cb.voice_for_day(d + timedelta(days=1))} == set(cb.VOICES)
+
+
+def test_check_accepts_the_same_words_and_numbers():
+    assert cb.words_match("Why did Tesla only go up one percent?", "Why did Tesla only go up 1%?")[0]
+    assert cb.words_match("Tesla closed at 441 dollars, up from 437 dollars.",
+                          "Tesla closed at $441, up from $437.")[0]
+    assert cb.words_match("It rose 1.2 percent.", "It rose 1.2%.")[0]
+
+
+@pytest.mark.parametrize("heard", ["Tesla closed at $4.41.", "Tesla closed at $31.", "Tesla closed at $441. 3"])
+def test_check_rejects_wrong_numbers_and_stray_words(heard):
+    assert not cb.words_match("Tesla closed at 441 dollars.", heard)[0]
+
+
+def test_check_rejects_missing_or_extra_words():
+    assert not cb.words_match("The European Union just approved it.", "The just approved it")[0]
+    assert not cb.words_match("Why did it fall?", "Why did it fall so far and so fast today")[0]
+
+
+def test_peak_to_mean_flags_shouting():
+    sr = cb.SAMPLE_RATE
+    t = np.arange(sr * 4) / sr
+    calm = 0.2 * np.sin(2 * np.pi * 150 * t)
+    loud = calm.copy()
+    loud[sr:int(1.6 * sr)] *= 6
+    assert cb.peak_to_mean(calm) < cb.MAX_PEAK_TO_MEAN < cb.peak_to_mean(loud)
+
+
+def _glide(f0, f1, secs=1.0, sr=cb.SAMPLE_RATE):
+    f = np.linspace(f0, f1, int(secs * sr))
+    return (0.3 * np.sin(2 * np.pi * np.cumsum(f) / sr)).astype(np.float32)
+
+
+def test_question_rise_detects_a_rising_ending():
+    sr = cb.SAMPLE_RATE
+    rising = np.concatenate([_glide(120, 120, 1.5), _glide(120, 190, 0.5)])
+    falling = np.concatenate([_glide(120, 120, 1.5), _glide(120, 90, 0.5)])
+    assert cb.question_rises(rising, sr)
+    assert not cb.question_rises(falling, sr)
+
+
+def test_trim_reports_the_front_cut_and_keeps_the_voice():
+    sr = cb.SAMPLE_RATE
+    a = np.concatenate([np.zeros(sr // 2), _glide(150, 150, 0.5), np.zeros(sr // 2)]).astype(np.float32)
+    out, lead = cb.trim(a)
+    assert 0.45 < lead < 0.5 and 0.5 < len(out) / sr < 0.6
+
+
+def test_word_times_use_whisper_only_when_the_words_match():
+    est = lambda text, s, e: [{"word": "est", "start": s, "end": e}]  # noqa: E731
+    heard = [{"word": "a", "start": 0.3, "end": 0.5}, {"word": "b", "start": 0.5, "end": 0.9}]
+    got = cb.piece_word_times(["a", "b"], heard, 0.25, 0.7, 10.0, est)
+    assert [w["word"] for w in got] == ["a", "b"] and got[0]["start"] == 10.05 and got[1]["end"] == 10.65
+    assert cb.piece_word_times(["a", "b", "c"], heard, 0.25, 0.7, 10.0, est)[0]["word"] == "est"
+
+
+def test_packaging_record_keeps_the_voice(tmp_path):
+    (tmp_path / "assets" / "job-1").mkdir(parents=True)
+    (tmp_path / "assets" / "job-1" / "narration.json").write_text(
+        json.dumps({"engine": "chatterbox", "voice": "bm_george"}))
+    assert publish.narration_voice(tmp_path, "job-1") == "chatterbox:bm_george"
+    assert publish.narration_voice(tmp_path, "job-2") is None
+    rec = publish.packaging_record({}, {"snippet": {}}, voice="chatterbox:af_heart")
+    assert rec["voice"] == "chatterbox:af_heart"
+
+
+@pytest.mark.skipif(not (nr.MODEL_DIR / "kokoro-v1.0.onnx").exists(), reason="Kokoro model not downloaded")
+def test_falls_back_to_kokoro_when_chatterbox_cannot_run(tmp_path, monkeypatch):
+    def boom(*a, **k):
+        raise ImportError("no chatterbox here")
+    monkeypatch.setattr(nr, "synthesize_chatterbox", boom)
+    script = tmp_path / "s.json"
+    script.write_text(json.dumps({"scenes": [{"voiceover": "Take-Two fell 9.4% today."}]}))
+    res = nr.narrate(script, tmp_path / "out", nr.Settings(engine="chatterbox", voice="af_heart"))
+    assert res["engine"] == "kokoro" and res["voice"] == nr.DEFAULT_VOICE
+    assert any("fell back to Kokoro" in w for w in res["warnings"])
