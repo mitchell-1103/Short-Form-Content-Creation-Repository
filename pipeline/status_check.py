@@ -443,6 +443,7 @@ def job_rows(jobs: list, repo: str, root: Path | None = None) -> list:
                      "state": st, "needs_you": needs_you(j, repo),
                      "issue_url": f"https://github.com/{repo}/issues/{issue}" if issue else None,
                      "youtube_url": o.get("youtube_url"), "publish_at": o.get("youtube_publish_at"),
+                     "uploaded_at": o.get("youtube_uploaded_at"),
                      "updated": (j.get("timestamps") or {}).get(f"{j.get('stage')}_{j.get('status')}"),
                      "issue": issue, "actions": job_actions(j),
                      "candidates": pick_candidates(root, j) if root and (j.get("inputs") or {}).get("research_date") else [],
@@ -485,7 +486,7 @@ def pick_current(jobs: list, rows: list, privacy_of: dict | None = None, now=Non
         if d["who"] == "ended":
             continue
         item = {"job": j.get("id"), "title": (r.get("title") or r.get("topic") or j.get("id")), **d,
-                "issue": r.get("issue"), "issue_url": r.get("issue_url"), "youtube_url": r.get("youtube_url"),
+                "issue": r.get("issue"), "issue_url": r.get("issue_url"), "youtube_url": r.get("youtube_url"), "uploaded_at": r.get("uploaded_at"),
                 "publish_at": (j.get("outputs") or {}).get("youtube_publish_at"),
                 "publish_at_source": (j.get("outputs") or {}).get("_publish_at_source") or "record",
                 "since": r.get("updated"), "typical_build_min": typical_build_minutes(jobs),
