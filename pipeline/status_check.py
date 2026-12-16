@@ -410,6 +410,7 @@ def pick_candidates(root: Path, job: dict) -> list:
     return [{"rank": c["rank"], "company": c.get("company"), "ticker": c.get("ticker"),
              "move_percent": c.get("move_percent"), "score": c.get("total_score"),
              "confirmed": bool(c.get("cause_confirmed")), "hook": c.get("hook_idea"),
+             "cause": c.get("cause"), "price": c.get("price"),
              "format": c.get("format_id"), "recommended": i == 0} for i, c in enumerate(ok)]
 
 
@@ -508,6 +509,33 @@ def overall(checks: list) -> str:
     return max((c["state"] for c in checks), key=lambda s: RANK[s], default="unknown")
 
 
+def chat_block(cur, last, runs: list, jobs: list) -> dict:
+    """What a chat helper needs in one place (docs/chat-control.md): is anything active, which step, which
+    commands make sense, and the private preview link at step 4. Read-only; the commands are the same issue
+    replies the dashboard buttons post, checked again by issuebot.guard."""
+    running = [r for r in runs if r.get("status") in ("in_progress", "queued", "waiting", "pending")]
+    cmds = []
+    if cur:
+        j = next((x for x in jobs if x.get("id") == cur.get("job")), {})
+        cmds = flowstep.daily_step(j)["allowed"]
+        if cur["step"] == 2:
+            cmds = ["pick N"] + [c for c in cmds if c != "pick"]
+        if "approve" in cmds:
+            cmds = ["approve", "approve 6pm"] + [c for c in cmds if c != "approve"]
+        preview = bool((j.get("outputs") or {}).get("youtube_preview"))
+    else:
+        preview = False
+    active = (bool(cur) and cur["step"] != 8) or bool(running)   # step 8 is only the manual pin-comment: a new run may start
+    return {"idle": not active, "active_runs": len(running),
+            "step": cur["step"] if cur else 0, "label": cur["label"] if cur else "Nothing active",
+            "who": cur["who"] if cur else None, "job": cur["job"] if cur else None,
+            "issue": cur.get("issue") if cur else None,
+            "commands": cmds, "preview_link": cur.get("youtube_url") if cur and cur["step"] == 4 else None,
+            "preview_is_private": preview if cur and cur["step"] == 4 else None,
+            "publish_at": cur.get("publish_at") if cur else None,
+            "last_video": last.get("youtube_url") if last else None}
+
+
 def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, want_handle=None,
                  fetch=github_get, oembed=oembed_public) -> dict:
     jobs = load_jobs(root)
@@ -532,8 +560,9 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
         r["step"] = flowstep.daily_step(j, now, privacy_map.get(j.get("id")))
     research_running = any(r.get("status") != "completed" and r.get("trigger") != "issue_comment" for r in runs)
     cur, last = pick_current(live_jobs, rows, privacy_map, now, research_running)
+    chat = chat_block(cur, last, runs, jobs)
     return {"generated_at": iso(now), "build": {"sha": os.environ.get("GITHUB_SHA", "")[:12]}, "repo": repo, "overall": overall(checks), "checks": checks,
-            "current": cur, "last_video": last, "runs": runs[:8], "jobs": rows,
+            "current": cur, "last_video": last, "chat": chat, "runs": runs[:8], "jobs": rows,
             "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."}
 
 
