@@ -54,7 +54,7 @@ body.tiny .banner span.sub{display:none}body.tiny .act .meta{display:none}body.t
 .cand .t{flex:1;min-width:0}.cand b{font-size:14px}.cand .t>span{display:block;color:#aab3c8;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec{white-space:nowrap;background:#12391f;color:var(--ok);font-size:10.5px;border-radius:5px;padding:1px 6px;font-weight:700;margin-left:6px}
 button.b{border:0;border-radius:10px;padding:7px 16px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:#2f6feb;min-height:36px}
-button.b.go{background:#1f9d55}button.b.no{background:#3a3f4f}button.b:disabled{opacity:.5;cursor:default}
+button.b.go{background:#1f9d55}button.b.no{background:#3a3f4f}button.b.red{background:#d63638;color:#fff}button.b:disabled{opacity:.5;cursor:default}
 .row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .sent{color:var(--ok);font-size:13px}
 .chip.btnchip{cursor:pointer;border:1px solid #2a3042}
@@ -255,11 +255,11 @@ function barHtml(cur, m, snap, liveOk) {
   const pills = STEPS.map((n, i) => { const k = i + 1, c = k < m.step ? "done" : k === m.step ? (m.who === "failed" ? "bad" : "now") : "";
     return `<span class="pill ${c}"><i>${k < m.step ? "✓" : k}</i><em>${n}</em></span>`; }).join("");
   const can = a => !window.__updating && (m.allowed || []).includes(a);
-  const why = window.__updating ? "Dashboard is updating, wait a few minutes" : `Not now: step ${m.step} of 8 (${m.label})`;
-  const b = (a, label, cls) => `<button class="b ${cls}" ${can(a) ? "" : `disabled title="${esc(why)}"`} onclick="act('${esc(cur.job)}','${a}')">${label}</button>`;
+  const whyRetry = "Restart only works after a failed build"; const why = window.__updating ? "Dashboard is updating, wait a few minutes" : `Not now: step ${m.step} of 8 (${m.label})`;
+  const b = (a, label, cls) => `<button class="b ${cls}" ${can(a) ? "" : `disabled title="${esc(a === "retry" && !window.__updating ? whyRetry + ". Now: step " + m.step + " of 8" : why)}"`} onclick="act('${esc(cur.job)}','${a}')">${label}</button>`;
   const prev = (m.preview && m.step >= 4) ? `<a class="b ${m.step === 4 ? "" : "no"}" href="${esc(m.preview)}" target="_blank" rel="noopener">Watch preview</a>` : `<button class="b no" disabled title="Not now: the preview does not exist yet">Watch preview</button>`;
   const err = m.error ? `<p class="err">${esc(m.error)}${m.runLog ? ` <a href="${esc(m.runLog)}" target="_blank" rel="noopener">run log</a>` : ""}</p>` : "";
-  const buttons = (tok() ? `${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}${m.who === "failed" || can("retry") ? b("retry", "Retry", "go") : ""}${b("cancel", "Cancel workflow", "no")}`
+  const buttons = (tok() ? `${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}${b("retry", "Restart build", "red")}${b("cancel", "Cancel workflow", "red")}`
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live from the issue replies` : `from the server snapshot (${ago(snap.generated_at)})`;
   return `<div class="cur ${m.who}"><div class="curtop"><b>${esc(cur.title || cur.job)}</b><small>${esc(cur.job)} · ${src}</small></div>
@@ -337,9 +337,9 @@ window.act = async (jid, kind, n) => {
       : st === 4 ? "Ends this job. The private preview stays private and will never be published (delete it in YouTube Studio if you like)."
       : st >= 5 && m.who !== "failed" ? "Stops it. A private video stays private and its publishAt time is cleared, so it can never go public on its own."
       : "Ends this failed job.";
-    ok = await ask("Cancel this workflow?", `<b>${esc(title)}</b><br>Now at step ${st} of 8: ${esc(m.label)}.<br><br>${what}<br>A public video is never deleted or hidden. This can't be undone.`, "Yes, cancel the workflow", "no"), text = "cancel";
+    ok = await ask("Cancel this workflow?", `<b>${esc(title)}</b><br>Now at step ${st} of 8: ${esc(m.label)}.<br><br>${what}<br>A public video is never deleted or hidden. This can't be undone.`, "Yes, cancel the workflow", "red"), text = "cancel";
   }
-  else ok = await ask("Restart the build?", `<b>${esc(title)}</b><br>Runs the failed build again from the start (about ${(window.__cur && window.__cur.typical_build_min) || 7} min). Nothing is uploaded until you approve.`, "Yes, restart it", "go"), text = "retry";
+  else ok = await ask("Restart the build?", `<b>${esc(title)}</b><br>Runs the failed build again from the start (about ${(window.__cur && window.__cur.typical_build_min) || 7} min). Nothing is uploaded until you approve.`, "Yes, restart it", "red"), text = "retry";
   if (ok) sendReply({...job, title}, text, label);
 };
 const wasSent = () => 0;
