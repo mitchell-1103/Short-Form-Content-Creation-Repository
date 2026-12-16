@@ -37,3 +37,11 @@ def test_cancel_workflow_is_outside_the_state_queue_for_its_stop_job():
     assert wf["jobs"]["mark"]["needs"] == "stop"
     daily = yaml.safe_load(WF.read_text())
     assert "startsWith(github.event.comment.body, 'cancel')" in daily["jobs"]["command"]["if"]
+
+
+def test_build_can_be_started_by_dispatch_for_restart_from_topic():
+    daily = yaml.safe_load(WF.read_text())
+    assert "build_job" in daily[True]["workflow_dispatch"]["inputs"]
+    assert "!cancelled()" in daily["jobs"]["build"]["if"] and "build_job" in daily["jobs"]["build"]["if"]
+    assert "build_job" in daily["jobs"]["research"]["if"]
+    assert "startsWith(github.event.comment.body, 'restart')" in daily["jobs"]["command"]["if"]

@@ -14,6 +14,8 @@ Commands Mitch types as a reply (first line, any case):
     approve      approve the reviewed video: it gets the next publish slot
     reject       reject it: nothing is published; the private preview stays private
     retry        build again after a failed build (script, assets, edit or review failed)
+    restart topic   redo the video from the chosen topic (same story, new build)
+    restart all     cancel this job and start a fresh research run
     cancel       stop the job wherever it is (handled by .github/workflows/cancel-workflow.yml): stops any
                  running build, marks the job rejected with outputs.cancelled_at, closes the issue. A public
                  video is never touched or deleted; an uploaded video stays private with its publishAt cleared.
@@ -210,69 +212,103 @@ def parse_command(text: str):
     return (m.group(3).lower(), None)
 
 
-CANCEL_RE = re.compile(r"^\s*/?cancel\b", re.I)
+STOP_RE = re.compile(r"^\s*/?(cancel|restart)\b(?:\s+(all|topic|pick))?", re.I)
 
 
-def is_cancel(comment: dict) -> bool:
+def parse_stop(comment: dict):
+    """cancel | restart_topic | restart_all, or None. A bare `restart` is not a command (it would be a guess)."""
     body = (comment.get("body") or "").strip()
-    return bool(body) and bool(CANCEL_RE.match(body.splitlines()[0]))
+    m = STOP_RE.match(body.splitlines()[0]) if body else None
+    if not m:
+        return None
+    if m.group(1).lower() == "cancel":
+        return "cancel"
+    return {"all": "restart_all", "topic": "restart_topic", "pick": "restart_topic"}.get((m.group(2) or "").lower())
+
+
+def is_cancel(comment: dict) -> bool:   # kept for older callers
+    return parse_stop(comment) == "cancel"
 
 
 def cancel_check(root: Path, event: dict, gh, approver: str) -> dict:
-    """First half of `cancel`, before any run is stopped: owner only, and only a step where cancelling makes sense.
-    {"ok": bool, "job": id}. A refusal is posted on the issue."""
+    """First half of cancel / restart, before any run is stopped: owner only, and only a step where it makes
+    sense. {"ok": bool, "job": id}. A refusal is posted on the issue."""
     comment, issue = event.get("comment") or {}, event.get("issue") or {}
-    job_id = job_of_issue(issue)
-    if not job_id or not is_cancel(comment) or not approver_ok(comment, approver):
+    job_id, cmd = job_of_issue(issue), parse_stop(comment)
+    if not job_id or not cmd or not approver_ok(comment, approver):
         return {"ok": False, "job": job_id or ""}
-    why = guard(root, job_id, "cancel")
+    why = guard(root, job_id, cmd)
     if why:
         gh.comment(issue.get("number"), f"Can't do that now. {why}")
         return {"ok": False, "job": job_id}
     return {"ok": True, "job": job_id}
 
 
+def reset_for_rebuild(root: Path, job_id: str, via: str) -> None:
+    """Restart from the chosen topic: same story, everything built so far is dropped. The old YouTube video (already
+    made private by unschedule) is forgotten by the record so a fresh preview gets made."""
+    job = jobrecord.load(root, job_id)
+    keep = {k: v for k, v in (job.get("outputs") or {}).items() if k in ("github_issue",)}
+    old = (job.get("outputs") or {}).get("youtube_video_id")
+    job["outputs"], job["checks"] = keep, []
+    keep["restarted_at"] = jobrecord.now()
+    if old:
+        keep["previous_youtube_video_id"] = old
+    jobrecord.set_state(job, "script", "queued", f"Restarted from the chosen topic {via}")
+    jobrecord.save(root, job)
+    script = root / "scripts" / f"{job_id}.json"
+    if script.exists():
+        script.unlink()
+
+
 def cancel_job(root: Path, event: dict, gh, approver: str, youtube=None) -> dict:
-    """Second half, after the running build/publish was stopped. Ends the job at whatever step it reached.
+    """Second half, after the running build/publish was stopped. Handles cancel, restart_topic, restart_all.
 
     - never deletes a video, never touches a public one
     - uploaded but not public yet (private preview, or private with a publishAt): it stays private and the
       publish time is cleared, so it can't go public on its own. If YouTube can't be reached nothing changes.
+    - returns {"follow": "build" | "research" | ""}: what the workflow starts next
     """
     import publish
     comment, issue = event.get("comment") or {}, event.get("issue") or {}
-    job_id, num = job_of_issue(issue), issue.get("number")
-    if not job_id or not is_cancel(comment) or not approver_ok(comment, approver):
-        return {"action": "none", "job": job_id or "", "reply": None}
-    why = guard(root, job_id, "cancel")
+    job_id, num, cmd = job_of_issue(issue), issue.get("number"), parse_stop(comment)
+    none = {"action": "none", "job": job_id or "", "follow": ""}
+    if not job_id or not cmd or not approver_ok(comment, approver):
+        return none
+    why = guard(root, job_id, cmd)
     if why:
         gh.comment(num, f"Can't do that now. {why}")
-        return {"action": "none", "job": job_id}
+        return none
     job = jobrecord.load(root, job_id)
-    has_video = bool((job.get("outputs") or {}).get("youtube_video_id"))
+    via = f"by @{comment['user']['login']} on GitHub issue #{num}"
     result = "none"
-    if has_video:
+    if (job.get("outputs") or {}).get("youtube_video_id"):
         try:
             result = publish.unschedule(root, job_id, youtube=youtube)
         except publish.PublishError as e:
-            gh.comment(num, f"Couldn't cancel safely: {e}\n\nThe running build was stopped, but the video was not "
-                            "changed. Reply `cancel` again, or set it to private in YouTube Studio.")
-            return {"action": "none", "job": job_id}
+            gh.comment(num, f"Couldn't {cmd.replace('_', ' ')} safely: {e}\n\nThe running build was stopped, but the video "
+                            "was not changed. Try again, or set it to private in YouTube Studio.")
+            return none
     if result == "public":
         gh.comment(num, "It already went public, so I left it alone. Nothing was deleted or hidden.")
-        return {"action": "none", "job": job_id}
+        return none
+    old = {"cleared": "The old video stays private and its publish time is cleared, so it can never go public on its own.",
+           "private": "The old video stays private. Delete it in YouTube Studio if you like.",
+           "gone": "The old YouTube video no longer exists.",
+           "none": "Nothing had been uploaded."}[result]
+    if cmd == "restart_topic":
+        reset_for_rebuild(root, job_id, via)
+        topic = (job.get("topic") or "the chosen story")
+        gh.comment(num, f"Restarting from the chosen topic: {topic}. Building the video again; I'll post the preview here. {old}")
+        return {**none, "follow": "build"}
     job = jobrecord.load(root, job_id)
     job.setdefault("outputs", {})["cancelled_at"] = jobrecord.now()
-    jobrecord.set_state(job, job["stage"], "rejected",
-                        f"Cancelled by @{comment['user']['login']} on GitHub issue #{num} at step {job.get('stage')}")
+    jobrecord.set_state(job, job["stage"], "rejected", f"Cancelled {via} at step {job.get('stage')}")
     jobrecord.save(root, job)
-    tail = {"cleared": "The video stays private and its publish time is cleared, so it can never go public on its own.",
-            "private": "The video stays private. Delete it in YouTube Studio if you like.",
-            "gone": "The YouTube video no longer exists. Nothing to clean up.",
-            "none": "Nothing was uploaded."}[result]
-    gh.comment(num, f"Cancelled. Any running build was stopped. {tail}")
+    extra = " Starting a fresh run from the very beginning: new research, new stories." if cmd == "restart_all" else ""
+    gh.comment(num, f"Cancelled. Any running build was stopped. {old}{extra}")
     gh.close(num)
-    return {"action": "none", "job": job_id}
+    return {**none, "follow": "research" if cmd == "restart_all" else ""}
 
 
 def job_of_issue(issue: dict) -> str | None:
@@ -473,7 +509,7 @@ def main(argv=None) -> int:
                 res = cancel_check(root, event, gh, approver)
                 set_output(ok="true" if res["ok"] else "false", job=res["job"])
             else:
-                cancel_job(root, event, gh, approver)
+                set_output(follow=cancel_job(root, event, gh, approver).get("follow", ""), job=job_of_issue(event.get("issue") or {}) or "")
         elif a.command == "preview-comment":
             gh.comment(issue_number(root, a.job), preview_body(root, jobrecord.load(root, a.job)))
         elif a.command == "published-comment":
