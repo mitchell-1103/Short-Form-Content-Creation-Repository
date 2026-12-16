@@ -55,6 +55,8 @@ Bad: "Why did Tesla only go up 1%?" (small move, payoff hidden). Good: lead with
 keep the one that is most surprising with no context. Hooks with only a small percent move, a bare "why" teaser, or no
 number/question/contrast are rejected by pipeline/script_rules.py.
 
+Who did what stays in the hook (Mitch, 2026-12-16): when you trim the hook to fit the format's word count, never drop the one who acted. "The European Union approved Tesla's self-driving, but the stock barely moved" is the hook; "Tesla's self-driving got approved, but stock barely moved" is wrong (no one approved anything, the viewer can't tell who). The hook may run up to the format's max_words + 4 (the check allows it): cut adjectives and fillers first, never the actor. The title keeps the same actor and promise as the hook and never uses the small-percent "Why only +1%?" teaser.
+
 ## Be helpful (Mitch, 2026-12-15, permanent)
 "Helpful" means mostly-unknown, actionable information (Mitch, 2026-12-16), never basics everyone knows.
 Besides the hook and a loopable ending, every script should leave the viewer with something useful: what the move
