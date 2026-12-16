@@ -461,3 +461,17 @@ def test_fetch_never_fills_from_a_quote_before_the_close_or_another_day(monkeypa
         monkeypatch.setattr(yf, "Ticker", _fake_ticker([39.40, 40.01, float("nan")], meta))
         s = pc.fetch_prices("CMG", dt.date(2026, 12, 1), dt.date(2026, 12, 14), now=now)
         assert s.dates[-1] == dt.date(2026, 12, 11)
+
+
+def test_hook_chart_header_is_final_and_exact_from_the_first_frame():
+    series = fake_series()
+    ch = pc.ChartRenderer(series, BRAND)
+    ch.header_final = True
+    ch.draw_frame(0.05)
+    early = (ch.price_text.get_text(), ch.change_text.get_text())
+    ch.draw_frame(1.0)
+    late = (ch.price_text.get_text(), ch.change_text.get_text())
+    assert early == late
+    ch.header_final = False
+    ch.draw_frame(0.05)
+    assert (ch.price_text.get_text(), ch.change_text.get_text()) != late   # normal charts still run

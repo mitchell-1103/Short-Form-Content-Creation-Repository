@@ -2085,8 +2085,12 @@ class Editor:
         a, b = sc.chart_range
         fill = self.layout["chart_first_fill"] if a == 0 else 1.0
         p = min(1.0, rel / max((sc.length - sc.intro_s) * fill, 0.1))
-        key = (sc.index, round(a + (b - a) * p, 4))
+        # A chart in the first 3 s is the hook: its price and change read out their final, exact values from
+        # frame 1 while the line draws (Mitch: every hook number is exact on frame 1, no running numbers).
+        hook_chart = sc.start < 3.0
+        key = (sc.index, round(a + (b - a) * p, 4), hook_chart)
         chart = sc.chart_r or self.chart
+        chart.header_final = hook_chart
         if getattr(self, "_chart_key", None) != key:
             chart.draw_frame(key[1])
             buf = np.frombuffer(chart.render_rgba(), np.uint8).reshape(self.frame.H, self.frame.W, 4)
