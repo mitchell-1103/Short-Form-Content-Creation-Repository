@@ -1,17 +1,5 @@
 [
   {
-    "file": "assets/job-0005/chart_TSLA_2026-10-01_2026-12-15.mp4",
-    "asset": "chart:chart_TSLA_2026-10-01_2026-12-15.mp4",
-    "type": "price chart",
-    "source": "generated",
-    "data_source": "Yahoo Finance via yfinance",
-    "data_file": "chart_TSLA_2026-10-01_2026-12-15.prices.csv",
-    "sample_data": false,
-    "license": "own work",
-    "credit_required": false,
-    "created_at": "2026-12-16T12:27:17+00:00"
-  },
-  {
     "file": "assets/job-0005/eu-card.png",
     "scene": 3,
     "role": "backdrop",
@@ -72,28 +60,23 @@
     "role": "spotlight"
   },
   {
-    "file": "assets/job-0005/eu-card.png",
-    "scene": 4,
+    "file": "card-analyst-scale.png",
     "role": "spotlight",
-    "type": "themed card",
     "source": "generated",
-    "data_source": "Yahoo Finance headlines, Dec 15, 2026",
-    "license": "own work; no logos or owner imagery",
-    "credit_required": false,
-    "credit_line": null,
-    "created_at": "2026-12-16T12:28:09.028262+00:00"
+    "license": "own work",
+    "data_source": "Yahoo Finance analyst ratings"
   },
   {
-    "asset": "narration",
-    "type": "voiceover",
-    "tool": "Kokoro-82M v1.0 via kokoro-onnx",
-    "source": "https://github.com/hexgrad/kokoro (weights: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1)",
-    "license": "Apache-2.0 (model and voices); kokoro-onnx MIT",
-    "commercial_use": true,
+    "file": "assets/job-0005/chart_TSLA_2026-10-01_2026-12-15.mp4",
+    "asset": "chart:chart_TSLA_2026-10-01_2026-12-15.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_TSLA_2026-10-01_2026-12-15.prices.csv",
+    "sample_data": false,
+    "license": "own work",
     "credit_required": false,
-    "synthetic_voice": true,
-    "file": "narration.wav",
-    "voice": "am_michael"
+    "created_at": "2026-12-16T14:08:48+00:00"
   },
   {
     "asset": "music",
@@ -108,7 +91,7 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "credit_required": true,
-    "credit_line": "\"Morgana Rides\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 29.8 s from 1.0 s, faded out, level matched)",
+    "credit_line": "\"Morgana Rides\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 27.0 s from 1.0 s, faded out, level matched)",
     "commercial_use": true,
     "isrc": "USUAN1800010",
     "feels": [
@@ -121,11 +104,23 @@
     "instruments": "zither, drums, strings, synth",
     "mood": "neutral",
     "track_seconds": 246.0,
-    "seconds": 29.803,
+    "seconds": 27.032,
     "start_in_track": 1.0,
-    "modified": "cut to 29.8 s from 1.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-16T13:31:12Z",
+    "modified": "cut to 27.0 s from 1.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-16T14:09:32Z",
     "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Kokoro-82M v1.0 via kokoro-onnx",
+    "source": "https://github.com/hexgrad/kokoro (weights: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1)",
+    "license": "Apache-2.0 (model and voices); kokoro-onnx MIT",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "am_michael"
   },
   {
     "asset": "editor-cards",
@@ -169,27 +164,27 @@
         "sound": "hit"
       },
       {
-        "time": 3.12,
+        "time": 2.759,
         "sound": "whoosh"
       },
       {
-        "time": 6.189,
+        "time": 5.288,
         "sound": "whoosh"
       },
       {
-        "time": 12.193,
+        "time": 10.765,
         "sound": "whoosh"
       },
       {
-        "time": 16.394,
+        "time": 14.391,
         "sound": "hit"
       },
       {
-        "time": 17.138,
+        "time": 16.432,
         "sound": "whoosh"
       },
       {
-        "time": 23.355,
+        "time": 21.617,
         "sound": "whoosh"
       }
     ]

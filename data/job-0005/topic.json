@@ -76,13 +76,48 @@
   "picked_from": "data/research/2026-12-16/candidates.json",
   "helpful_data": {
     "ticker": "TSLA",
-    "fetched": "2026-12-16T13:29Z",
+    "fetched": "2026-12-16T14:07Z",
     "note": "information only, never buy or sell advice; say sources on screen, never aloud",
     "unverified": [
-      "analyst ratings: FINNHUB_KEY not set",
       "past similar moves: the move size was not given",
       "valuation vs history: not fetched; leave it out of the script"
-    ]
+    ],
+    "analysts": {
+      "now": {
+        "period": "2026-12-01",
+        "strong_buy": 6,
+        "buy": 15,
+        "hold": 23,
+        "sell": 1,
+        "strong_sell": 2,
+        "buy_or_strong_buy": 21,
+        "sell_or_strong_sell": 3,
+        "total": 47,
+        "pct_buy_or_strong_buy": 45,
+        "pct_strong_buy": 13,
+        "pct_hold": 49,
+        "pct_sell_or_strong_sell": 6
+      },
+      "source": "Yahoo Finance analyst ratings",
+      "as_of": "2026-12-01",
+      "before": {
+        "period": "2026-11-01",
+        "strong_buy": 6,
+        "buy": 16,
+        "hold": 22,
+        "sell": 1,
+        "strong_sell": 0,
+        "buy_or_strong_buy": 22,
+        "sell_or_strong_sell": 1,
+        "total": 45,
+        "pct_buy_or_strong_buy": 49,
+        "pct_strong_buy": 13,
+        "pct_hold": 49,
+        "pct_sell_or_strong_sell": 2
+      },
+      "strong_buy_change": 0,
+      "buy_or_strong_buy_change": -1
+    }
   },
   "chart": {
     "ticker": "TSLA",

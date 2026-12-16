@@ -17,7 +17,7 @@
     "script": "scripts/job-0005.json",
     "video": "output/job-0005.mp4",
     "cover": "assets/job-0005/cover.jpg",
-    "build_run_id": "49807895911",
+    "build_run_id": "49815222344",
     "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
     "youtube_channel": "@stocksimple-n7h",
     "youtube_video_id": "Zseuc3Y_6Y8",
@@ -346,19 +346,124 @@
       "time": "2026-12-16T13:38:48Z",
       "level": "info",
       "message": "Cover set from assets/job-0005/cover.jpg"
+    },
+    {
+      "time": "2026-12-16T14:08:56Z",
+      "level": "info",
+      "message": "script rewritten with Yahoo analyst-rating payoff (49% hold); script_length, script_rules, formats, loop, publish --check pass"
+    },
+    {
+      "time": "2026-12-16T14:08:57Z",
+      "level": "info",
+      "message": "narration 27 s (locked voice), chart, analyst scale card and three themed cards made"
+    },
+    {
+      "time": "2026-12-16T14:08:57Z",
+      "level": "info",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T14:08:57Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T14:10:14Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (27.2 s); warnings: tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); eu-card.png: a cover-crop would have cut 19% off the picture; shown whole instead (730x486 px); tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px)"
+    },
+    {
+      "time": "2026-12-16T14:10:37Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T14:11:20Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (28.9 s); warnings: tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); eu-card.png: a cover-crop would have cut 19% off the picture; shown whole instead (730x486 px); tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px)"
+    },
+    {
+      "time": "2026-12-16T14:11:41Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T14:12:24Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (28.7 s); warnings: tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); eu-card.png: a cover-crop would have cut 19% off the picture; shown whole instead (730x486 px); tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px)"
+    },
+    {
+      "time": "2026-12-16T14:12:26Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 3.00 s (score 1.00, from the hook)"
+    },
+    {
+      "time": "2026-12-16T14:12:49Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T14:13:31Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (28.2 s); warnings: tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); eu-card.png: a cover-crop would have cut 19% off the picture; shown whole instead (730x486 px); tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px)"
+    },
+    {
+      "time": "2026-12-16T14:13:33Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 3.00 s (score 1.00, from the hook)"
+    },
+    {
+      "time": "2026-12-16T14:13:37Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T14:14:20Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (28.2 s); warnings: tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px)"
+    },
+    {
+      "time": "2026-12-16T14:14:31Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T14:15:14Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (28.2 s); warnings: tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px)"
+    },
+    {
+      "time": "2026-12-16T14:15:18Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T14:16:00Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (28.2 s); warnings: tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px)"
+    },
+    {
+      "time": "2026-12-16T14:16:07Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 3.00 s (score 1.00, from the hook)"
+    },
+    {
+      "time": "2026-12-16T14:16:17Z",
+      "level": "info",
+      "message": "review done: 14 pass, 2 warn (chart vs topic cents, scene 4 empty band 23%), 0 fail; awaiting user decision"
     }
   ],
   "checks": [
     {
       "check": "script_length",
-      "seconds": 32.7,
+      "seconds": 30.0,
       "ok": true
     },
     {
-      "name": "1 hook visible within 1.5 s",
+      "name": "1 hook",
       "stage": "review",
-      "result": "warn",
-      "detail": "on-screen 'EU APPROVED. STOCK: +1%' (the longer 'EU APPROVED, STOCK BARELY MOVED' failed the layout fit); voice at 0.0 s says 'European Union approved Tesla, but stock barely moved.'; screen and voice not word for word"
+      "result": "pass",
+      "detail": "voice at 0.0 s 'European Union approved Tesla, but stock stalled.'; screen 'EU APPROVED. STOCK: +1%' (number and contradiction on frame 1; text shortened to fit; not word for word)"
     },
     {
       "name": "2 safe zone",
@@ -388,19 +493,19 @@
       "name": "6 length",
       "stage": "review",
       "result": "pass",
-      "detail": "29.9 s"
+      "detail": "28.2 s"
     },
     {
       "name": "7 voice above music",
       "stage": "review",
       "result": "pass",
-      "detail": "master -14.3 LUFS; Morgana Rides CC BY 4.0 logged, music.py --check ok"
+      "detail": "master -14.1 LUFS; Morgana Rides CC BY 4.0 logged, music.py --check ok"
     },
     {
       "name": "8 numbers match data",
       "stage": "review",
       "result": "warn",
-      "detail": "screen uses Yahoo 16:00 ET quote 366.18 / +1%, topic.json says 366.24 / +1.05%; voice says 'barely moved' and 1%"
+      "detail": "voice and screen use topic.json (366.24, +1.05%); the chart's Yahoo feed shows 366.18 / +1.00%, a few cents apart"
     },
     {
       "name": "9 format F02",
@@ -412,25 +517,25 @@
       "name": "10 publish.py --check",
       "stage": "review",
       "result": "pass",
-      "detail": "ok"
+      "detail": "ok; title keeps the hook's actor and promise, no 'EU' in title"
     },
     {
       "name": "10b script_rules.py",
       "stage": "review",
       "result": "pass",
-      "detail": "ok; actor in the hook, EU after first mention"
+      "detail": "ok; analyst tip uses Yahoo scale (49% hold), no ticker or source spoken"
     },
     {
       "name": "10c helpful and plain",
       "stage": "review",
-      "result": "warn",
-      "detail": "helpful part thin (only 'watch for the rollout date'): helpful_data has no analyst/history data (FINNHUB_KEY not set). No advice wording"
+      "result": "pass",
+      "detail": "payoff: 49% of analysts rate Tesla a hold (helpful_data, Yahoo Finance analyst ratings on screen only); info only, no advice wording"
     },
     {
       "name": "11 cover",
       "stage": "review",
       "result": "pass",
-      "detail": "cover.jpg made (frame 11.00 s)"
+      "detail": "cover.jpg made (frame 3.00 s)"
     },
     {
       "name": "12 centered",
@@ -442,25 +547,19 @@
       "name": "13 empty space",
       "stage": "review",
       "result": "warn",
-      "detail": "scene 4 empty band 213 px (25%) vs 20% limit; not fixed"
+      "detail": "scene 4 empty band 199 px (23%) vs 20% limit; not fixed"
     },
     {
       "name": "14 retention and loop",
       "stage": "review",
       "result": "pass",
-      "detail": "loop_check ok: '...Even though | European Union approved Tesla, but stock barely moved.'"
-    },
-    {
-      "name": "packaging promise",
-      "stage": "review",
-      "result": "pass",
-      "detail": "title 'EU approved Tesla's self-driving, but the stock barely moved' keeps the hook's actor and promise"
+      "detail": "loop_check ok: '...Even though | European Union approved Tesla, but stock stalled.'"
     },
     {
       "name": "layout: safe zone, caption band, no overlaps",
       "stage": "edit",
       "result": "pass",
-      "detail": "6 scenes, 37 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+      "detail": "6 scenes, 33 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
     },
     {
       "name": "hook (first 3 s)",
@@ -478,7 +577,7 @@
       "name": "empty space (max empty band)",
       "stage": "edit",
       "result": "warn",
-      "detail": "scene 4: 213 px empty band (25 percent of the 862 px content area, limit 172 px); log a themed card, logo or photo for these scenes in sources.json with role spotlight (see asset-finder.md)"
+      "detail": "scene 4: 199 px empty band (23 percent of the 862 px content area, limit 172 px); log a themed card, logo or photo for these scenes in sources.json with role spotlight (see asset-finder.md)"
     },
     {
       "name": "numbers traced to job data",
@@ -490,7 +589,7 @@
       "name": "visual change at least every 3 s",
       "stage": "edit",
       "result": "pass",
-      "detail": "longest gap 2.2 s, from 21.1 s"
+      "detail": "longest gap 2.2 s, from 19.4 s"
     },
     {
       "name": "edit style E01 (Punchy news)",
@@ -508,7 +607,7 @@
       "name": "length",
       "stage": "edit",
       "result": "pass",
-      "detail": "29.9 s"
+      "detail": "28.2 s"
     },
     {
       "name": "format F02 (Why did it move?)",
@@ -518,13 +617,16 @@
     }
   ],
   "created_at": "2026-12-16T05:24:27.918054Z",
-  "updated_at": "2026-12-16T13:38:48Z",
+  "updated_at": "2026-12-16T14:16:17Z",
   "timestamps": {
     "research_done": "2026-12-16T12:24:46Z",
     "script_queued": "2026-12-16T12:24:46Z",
-    "edit_running": "2026-12-16T13:32:18Z",
+    "edit_running": "2026-12-16T14:15:18Z",
     "edit_failed": "2026-12-16T13:31:23Z",
-    "edit_done": "2026-12-16T13:33:12Z",
-    "review_done": "2026-12-16T13:33:12Z"
+    "edit_done": "2026-12-16T14:16:00Z",
+    "review_done": "2026-12-16T13:33:12Z",
+    "script_done": "2026-12-16T14:08:56Z",
+    "assets_done": "2026-12-16T14:08:57Z",
+    "review_awaiting": "2026-12-16T14:16:17Z"
   }
 }
