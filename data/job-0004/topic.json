@@ -1,0 +1,87 @@
+{
+  "company": "Strategy (MicroStrategy)",
+  "ticker": "MSTR",
+  "move_percent": -3.93,
+  "price": 56.73,
+  "five_day_percent": -11.91,
+  "as_of_et": "2026-12-15T16:00:00-05:00",
+  "cause": "Confirmed by headlines: Strategy bought only 500 Bitcoin (Dec 7-13, $23.8M) and put most of its raised cash elsewhere (buybacks and preferred stock STRC), while Bitcoin slid below $45,000 on rate-rise expectations. Its stock is down 49% in a month (Yahoo).",
+  "cause_confirmed": true,
+  "sources": [
+    {
+      "headline": "Michael Saylor's Strategy Bought Just 500 Bitcoin Last Week. Yet, MSTR Stock Has Plunged 49% in a Month to a Multi-Year Low",
+      "outlet": "Yahoo (via Finnhub)"
+    },
+    {
+      "headline": "Saylor's Strategy Is Now $25 Billion Underwater on Its Bitcoin",
+      "outlet": "Yahoo (via Finnhub)"
+    },
+    {
+      "headline": "Coinbase Falls 4% as Bitcoin Slides Below $45,000 and Misses Tech Rebound",
+      "outlet": "Yahoo (via Finnhub)"
+    }
+  ],
+  "hook_idea": "A Bitcoin company just bought only 500 Bitcoin, and its stock is down 49% in a month.",
+  "visual_idea": "Chart of MSTR over 5 days to 56.73 with a '500 Bitcoin' number card and the Yahoo headline.",
+  "story_type": "unexplained_move",
+  "scores": {
+    "hook": 20,
+    "recency": 18,
+    "curiosity": 13,
+    "audience": 7,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 4
+  },
+  "total_score": 83,
+  "score_reasons": {
+    "hook": "Shocking contrast: 500 Bitcoin bought vs 49% monthly fall, both sourced.",
+    "recency": "Headlines all dated Dec 15.",
+    "curiosity": "Why is the stock falling harder than the coin?",
+    "audience": "Crypto is familiar to many 15-30; company less so.",
+    "visual": "Clean drop chart with number cards.",
+    "freshness": "No MSTR video in 14 days.",
+    "competition": "Moderate crypto coverage.",
+    "followup": "Next weekly purchase update."
+  },
+  "risks": "'$25 billion underwater' and '49% in a month' come from Yahoo headlines, not our feed; show source on screen, check against the feed before use. Avoid 'buy the dip' framing.",
+  "returning_viewer_angle": "Series: 'Crypto stock check' every few days.",
+  "search_keyword": "strategy mstr bitcoin stock",
+  "facts": [
+    "Bought 500 Bitcoin for $23.8M, Dec 7-13 (Yahoo)",
+    "Down 49% in a month (Yahoo)",
+    "Bitcoin below $45,000 (Yahoo)"
+  ],
+  "est_spoken_s": 34,
+  "format_id": "F02-why-did-it-move",
+  "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+  },
+  "alternatives": [
+    {
+      "format_id": "F09-what-if-you-held",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F01-shock-number",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F08-myth-buster",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "job": "job-0004",
+  "research_date": "2026-12-15",
+  "picked_from": "data/research/2026-12-15/candidates.json"
+}
