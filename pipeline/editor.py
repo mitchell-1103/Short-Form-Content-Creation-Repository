@@ -244,6 +244,13 @@ def fit_without_clipping(img_w: int, img_h: int, box_w: float, box_h: float,
     return box_h * a, box_h
 
 
+def luma_autocontrast(im: Image.Image, cutoff: float = 1, strength: float = 0.5) -> Image.Image:
+    """Autocontrast on brightness only, at half strength, so the picture keeps its colours."""
+    y, cb, cr = im.convert("YCbCr").split()
+    full = Image.merge("YCbCr", (ImageOps.autocontrast(y, cutoff=cutoff), cb, cr)).convert("RGB")
+    return Image.blend(im.convert("RGB"), full, strength)
+
+
 def collage_sprite(photo: Image.Image, accent_hex: str, side: int, max_w: int, max_h: int) -> Image.Image:
     """Paper-collage look for a photo: white paper border, a slight tilt, a torn
     accent-colored sheet behind it and a hard offset shadow. Returned as one RGBA
@@ -254,7 +261,9 @@ def collage_sprite(photo: Image.Image, accent_hex: str, side: int, max_w: int, m
     border, tilt = 14, 2.6 * side
     inner = photo.convert("RGB")
     # posterize a touch and add paper grain: a printed, cut-out feel without changing the picture
-    inner = ImageOps.autocontrast(inner, cutoff=1)
+    # contrast on brightness only: stretching each colour channel on its own shifted hues (a blue flag with
+    # gold stars came out with neon green stars, 2026-12-16)
+    inner = luma_autocontrast(inner)
     grain = Image.effect_noise(inner.size, 14).convert("RGB")
     inner = Image.blend(inner, ImageChops.multiply(inner, grain), 0.06)
     paper = Image.new("RGBA", (inner.width + 2 * border, inner.height + 2 * border), (248, 244, 232, 255))
