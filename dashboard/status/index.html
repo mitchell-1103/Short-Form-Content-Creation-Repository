@@ -264,7 +264,19 @@ function threadModel(comments, cur) {
   return ev && {...ev, source: "issue"};
 }
 // Combine: the thread wins if its newest event is newer than the snapshot's last change
+// THE ONE STEP: every part of the page (Now bar, pills, locked-pick line, confirm boxes, button locks) reads the step from
+// here and nowhere else. A rebuild that is running or queued overrides a stale "preview ready" here, once, for everyone.
 function liveModel(cur, comments) {
+  const m = liveModelBase(cur, comments);
+  const run = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment"), ph = window.__phase;
+  if (m && run && ph && ph.runId === run.id && ph.kind === "build" && m.step >= 3 && m.step <= 5) {
+    return {...m, step: 3, label: "Building the video (rebuild running)", who: "pipeline", pending: false, error: null,
+      next: `A new build ${ph.waiting ? "is queued and starts as soon as GitHub frees a runner" : "started " + hhmm(run.run_started_at || run.created_at)}. Approve and Reject unlock when its preview is ready.`,
+      allowed: (m.allowed || []).filter(a => !["approve", "reject", "retry"].includes(a))};
+  }
+  return m;
+}
+function liveModelBase(cur, comments) {
   const s = snapModel(cur), t = comments ? threadModel(comments, cur) : null;
   if (t && (!s || !s.at || new Date(t.at) >= new Date(s.at) - 60000)) return {...(s || {}), ...t, title: t.title || cur?.title, preview: t.preview || cur?.youtube_url};
   return s && {...s, title: cur.title, preview: cur.youtube_url};
@@ -280,13 +292,6 @@ window.pinDone = id => { localStorage.setItem(PINKEY, JSON.stringify([...pinned(
 function barHtml(cur, m, snap, liveOk) {
   if (cur && cur.step === 8 && pinned().includes(cur.job)) cur = m = null;   // you said it is done: back to Step 0
   const run = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment");
-  const ph = window.__phase;
-  if (cur && m && run && ph && ph.runId === run.id && ph.kind === "build" && m.step >= 3 && m.step <= 5) {   // a rebuild is running: the old preview is not what you should approve
-    cur = {...cur, step: 3, label: "Building the video"};
-    m = {...m, step: 3, label: "Building the video (rebuild running)", who: "pipeline", pending: false, error: null,
-         next: `A new build ${ph.waiting ? "is queued and starts as soon as GitHub frees a runner" : "started " + hhmm(run.run_started_at || run.created_at)}. Approve and Reject unlock when its preview is ready.`,
-         allowed: (m.allowed || []).filter(a => !["approve", "reject", "retry"].includes(a))};
-  }
   const pinOnly = cur && cur.step === 8;
   const last = pinOnly && run ? cur : snap.last_video;
   const note = last && !pinned().includes(last.job) && !(pinOnly && !run) ? `<div class="lastnote">Last video: <b>${esc(last.title || last.job)}</b> is public. One thing left for you: pin its first comment in YouTube Studio (the page can't check that). <a href="#" onclick="pinDone('${esc(last.job)}');return false">Done</a>${last.youtube_url ? ` <a href="${esc(last.youtube_url)}" target="_blank" rel="noopener">open it</a>` : ""}</div>` : "";
