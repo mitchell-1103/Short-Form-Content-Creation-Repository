@@ -1,8 +1,8 @@
 {
   "id": "job-0004",
   "topic": "Strategy (MicroStrategy) (MSTR) -3.93%",
-  "stage": "review",
-  "status": "approved",
+  "stage": "publish",
+  "status": "done",
   "inputs": {
     "research_date": "2026-12-15",
     "candidates_file": "data/research/2026-12-15/candidates.json",
@@ -22,11 +22,31 @@
     "youtube_url": "https://www.youtube.com/shorts/8oioV8jNhQM",
     "youtube_studio_url": "https://studio.youtube.com/video/8oioV8jNhQM/edit",
     "youtube_privacy": "private",
-    "youtube_preview": true,
+    "youtube_preview": false,
     "youtube_uploaded_at": "2026-12-16T02:11:10Z",
     "youtube_cover_set": true,
     "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
-    "youtube_channel": "@stocksimple-n7h"
+    "youtube_channel": "@stocksimple-n7h",
+    "youtube_publish_at": "2026-12-17T21:00:00Z",
+    "packaging": {
+      "title": "Why did Strategy (MSTR) just drop 3.88%?",
+      "title_chars": 40,
+      "title_pattern": "direct_question",
+      "hook_type": "direct question",
+      "format": "F02-why-did-it-move",
+      "hashtag_set": "mover",
+      "hashtags": [
+        "Strategy",
+        "MSTR",
+        "stockmarket",
+        "shorts"
+      ],
+      "cta_type": "end_question",
+      "comment_type": "prediction_not_advice",
+      "series": null,
+      "first_comment": "Will Strategy buy more Bitcoin next week, or keep spending on buybacks? Tomorrow: another big mover.",
+      "publish_at": "2026-12-17T21:00:00Z"
+    }
   },
   "logs": [
     {
@@ -134,6 +154,21 @@
       "time": "2026-12-16T05:00:09Z",
       "level": "info",
       "message": "Approved by @mitchell-1103 on GitHub issue #77"
+    },
+    {
+      "time": "2026-12-16T05:00:29Z",
+      "level": "info",
+      "message": "Publisher: scheduling preview video 8oioV8jNhQM (private, goes public at 2026-12-17T21:00:00Z)"
+    },
+    {
+      "time": "2026-12-16T05:00:31Z",
+      "level": "info",
+      "message": "First comment to pin in YouTube Studio: Will Strategy buy more Bitcoin next week, or keep spending on buybacks? Tomorrow: another big mover."
+    },
+    {
+      "time": "2026-12-16T05:00:31Z",
+      "level": "info",
+      "message": "Scheduled the approved preview video 8oioV8jNhQM (private, scheduled to go public at 2026-12-17T21:00:00Z)"
     }
   ],
   "checks": [
@@ -279,13 +314,14 @@
     }
   ],
   "created_at": "2026-12-16T02:02:43Z",
-  "updated_at": "2026-12-16T05:00:09Z",
+  "updated_at": "2026-12-16T05:00:31Z",
   "timestamps": {
     "research_done": "2026-12-16T02:05:56Z",
     "script_queued": "2026-12-16T02:05:56Z",
     "edit_running": "2026-12-16T02:10:01Z",
     "edit_failed": "2026-12-16T02:09:11Z",
     "edit_done": "2026-12-16T02:10:43Z",
-    "review_approved": "2026-12-16T05:00:09Z"
+    "review_approved": "2026-12-16T05:00:09Z",
+    "publish_done": "2026-12-16T05:00:31Z"
   }
 }
