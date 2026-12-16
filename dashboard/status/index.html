@@ -240,7 +240,8 @@ function liveModel(cur, comments) {
 const ago2 = t => ago(t);
 function barHtml(cur, m, snap, liveOk) {
   if (!cur || !m || m.step === 0) {
-    return `<div class="cur idle"><div class="curtop"><b>No video in progress</b></div><div class="next">Next: nothing to do. New stories arrive with tomorrow's 7 AM auto-run (or start one: Actions > Daily Shorts > Run workflow).</div></div>`;
+    const z = STEPS.map((n, i) => `<span class="pill"><i>${i + 1}</i><em>${n}</em></span>`).join("");
+    return `<div class="cur idle"><div class="curtop"><b>No video in progress</b><small>from the server snapshot (${ago(snap.generated_at)})</small></div><div class="steps">${z}</div><div class="now"><b>Step 0 of 8: no active workflow.</b> <span class='wait'>nothing running</span></div><div class="next">Next: step 1, the 7 AM ET research run (12:00 UTC cron). Or start it now: Actions > Daily Shorts > Run workflow.</div></div>`;
   }
   const typ = cur.typical_build_min, since = m.at ? (Date.now() - new Date(m.at)) / 60000 : null;
   let extra = "";
