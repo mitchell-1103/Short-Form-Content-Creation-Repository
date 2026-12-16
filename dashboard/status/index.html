@@ -284,7 +284,7 @@ function barHtml(cur, m, snap, liveOk) {
   if (cur && m && run && ph && ph.runId === run.id && ph.kind === "build" && m.step >= 3 && m.step <= 5) {   // a rebuild is running: the old preview is not what you should approve
     cur = {...cur, step: 3, label: "Building the video"};
     m = {...m, step: 3, label: "Building the video (rebuild running)", who: "pipeline", pending: false, error: null,
-         next: `A new build started ${hhmm(run.run_started_at || run.created_at)}. Approve and Reject unlock when its preview is ready.`,
+         next: `A new build ${ph.waiting ? "is queued and starts as soon as GitHub frees a runner" : "started " + hhmm(run.run_started_at || run.created_at)}. Approve and Reject unlock when its preview is ready.`,
          allowed: (m.allowed || []).filter(a => !["approve", "reject", "retry"].includes(a))};
   }
   const pinOnly = cur && cur.step === 8;
@@ -457,9 +457,12 @@ async function livePhase(run) {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/runs/${run.id}/jobs?per_page=20`, {cache: "no-store", headers: tok() ? {Authorization: "Bearer " + tok()} : {}});
     if (!r.ok) throw new Error("GitHub " + r.status);
     const jobs = (await r.json()).jobs || [];
-    const act = jobs.find(j => ["research", "build", "publish"].includes(j.name) && j.status === "in_progress");
+    // The job that will really run: not skipped, and running OR still waiting (a build waits its turn behind another run's
+    // build in the same concurrency group, so "queued" must count, or the page looks idle while a build is next in line).
+    const live = j => ["research", "build", "publish"].includes(j.name) && j.conclusion !== "skipped" && ["in_progress", "queued", "waiting", "pending"].includes(j.status);
+    const act = jobs.find(j => live(j) && j.status === "in_progress") || jobs.find(live);
     const step = act ? ((act.steps || []).find(x => x.status === "in_progress") || {}).name || "" : "";
-    window.__phase = {runId: run.id, kind: act ? act.name : "starting", step, at: Date.now()};
+    window.__phase = {runId: run.id, kind: act ? act.name : "starting", step, waiting: !!act && act.status !== "in_progress", at: Date.now()};
   } catch (e) { if (!old || old.runId !== run.id) window.__phase = null; }
 }
 // true = served; false = 401/403/404 on every URL form; throws = could not tell
@@ -594,6 +597,7 @@ const AGENTS = [
 function busyAgents(cur) {
   const ph = window.__phase, live = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment");
   if (live && ph && ph.runId === live.id) {   // live: straight from the running job's current step
+    if (ph.kind === "starting") return [];   // the run was just created: which job it will run isn't known yet
     if (ph.kind === "research") return ["researcher"];
     if (ph.kind === "publish") return ["publisher"];
     if (ph.kind === "build") {
@@ -622,7 +626,9 @@ function crew() {
     const grid = $("checks"); if (!grid) return;
     const busy = busyAgents(window.__cur || (window.__snap && window.__snap.current));
     const el = document.createElement("div"); el.id = "crew"; el.className = "crew";
-    el.innerHTML = `<div class="name">AGENTS ${busy.length ? "· working" : "· all idle"}</div><div class="agents">` + AGENTS.map(a => {
+    const ph = window.__phase, runNow = (window.__runs || []).some(r => r.status !== "completed" && r.event !== "issue_comment");
+    const head = busy.length ? (ph && ph.waiting ? "· starting up" : "· working") : runNow ? "· run starting" : "· all idle";
+    el.innerHTML = `<div class="name">AGENTS ${head}</div><div class="agents">` + AGENTS.map(a => {
       const on = busy.includes(a.id);
       return `<div class="ag ${on ? "on" : ""}" title="${esc(a.name)}${on ? " is working" : " is idle"}"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">${a.svg}</svg><span>${esc(a.name)}</span></div>`;
     }).join("") + `</div>`;
