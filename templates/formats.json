@@ -345,7 +345,7 @@
       "status": "unvalidated",
       "performance": {
         "videos": [],
-        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
+        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d (raw plays; optional engaged_views_7d, likes). After 5 videos compare formats; promote to 'proven' only with real numbers."
       },
       "edit_style": "E01",
       "story_types": [
@@ -473,7 +473,7 @@
       "status": "unvalidated",
       "performance": {
         "videos": [],
-        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
+        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d (raw plays; optional engaged_views_7d, likes). After 5 videos compare formats; promote to 'proven' only with real numbers."
       },
       "edit_style": "E01",
       "story_types": [
@@ -599,7 +599,7 @@
       "status": "unvalidated",
       "performance": {
         "videos": [],
-        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
+        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d (raw plays; optional engaged_views_7d, likes). After 5 videos compare formats; promote to 'proven' only with real numbers."
       },
       "edit_style": "E01",
       "story_types": [
@@ -725,7 +725,7 @@
       "status": "unvalidated",
       "performance": {
         "videos": [],
-        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
+        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d (raw plays; optional engaged_views_7d, likes). After 5 videos compare formats; promote to 'proven' only with real numbers."
       },
       "edit_style": "E02",
       "story_types": [
@@ -851,7 +851,7 @@
       "status": "unvalidated",
       "performance": {
         "videos": [],
-        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
+        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d (raw plays; optional engaged_views_7d, likes). After 5 videos compare formats; promote to 'proven' only with real numbers."
       },
       "edit_style": "E02",
       "story_types": [
@@ -979,7 +979,7 @@
       "status": "unvalidated",
       "performance": {
         "videos": [],
-        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
+        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d (raw plays; optional engaged_views_7d, likes). After 5 videos compare formats; promote to 'proven' only with real numbers."
       },
       "edit_style": "E03",
       "story_types": [
@@ -1105,7 +1105,7 @@
       "status": "unvalidated",
       "performance": {
         "videos": [],
-        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d. After 5 videos compare formats; promote to 'proven' only with real numbers."
+        "note": "Add one entry per published video from YouTube Studio: job id, viewed_pct (viewed vs swiped away), avg_pct_viewed, avg_view_duration_s, views_7d (raw plays; optional engaged_views_7d, likes). After 5 videos compare formats; promote to 'proven' only with real numbers."
       },
       "edit_style": "E03",
       "story_types": [
