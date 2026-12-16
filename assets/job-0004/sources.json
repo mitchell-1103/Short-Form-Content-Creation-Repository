@@ -1,0 +1,225 @@
+[
+  {
+    "file": "assets/job-0004/chart_MSTR_2026-10-01_2026-12-15.mp4",
+    "asset": "chart:chart_MSTR_2026-10-01_2026-12-15.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_MSTR_2026-10-01_2026-12-15.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2026-12-16T02:08:31+00:00"
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Kokoro-82M v1.0 via kokoro-onnx",
+    "source": "https://github.com/hexgrad/kokoro (weights: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1)",
+    "license": "Apache-2.0 (model and voices); kokoro-onnx MIT",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "am_michael"
+  },
+  {
+    "file": "assets/job-0004/strategy-card.png",
+    "scene": 2,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work (generated card, no logo or third-party art), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-16T02:09:11Z",
+    "data_source": "none (name and ticker only)"
+  },
+  {
+    "file": "assets/job-0004/strategy-card.png",
+    "scene": 2,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work (generated card, no logo or third-party art), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-16T02:09:11Z",
+    "data_source": "none (name and ticker only)"
+  },
+  {
+    "file": "assets/job-0004/bitcoin-card.png",
+    "scene": 3,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work (generated card, no logo or third-party art), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-16T02:09:11Z",
+    "data_source": "Yahoo (via Finnhub) headlines: Dec 7-13 purchase of 500 Bitcoin, $23.8M"
+  },
+  {
+    "file": "assets/job-0004/bitcoin-card.png",
+    "scene": 3,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work (generated card, no logo or third-party art), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-16T02:09:11Z",
+    "data_source": "Yahoo (via Finnhub) headlines: Dec 7-13 purchase of 500 Bitcoin, $23.8M"
+  },
+  {
+    "file": "assets/job-0004/bitcoin-card.png",
+    "scene": 4,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work (generated card, no logo or third-party art), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-16T02:09:11Z",
+    "data_source": "Yahoo (via Finnhub) headlines: Dec 7-13 purchase of 500 Bitcoin, $23.8M"
+  },
+  {
+    "file": "assets/job-0004/bitcoin-card.png",
+    "scene": 4,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work (generated card, no logo or third-party art), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-16T02:09:11Z",
+    "data_source": "Yahoo (via Finnhub) headlines: Dec 7-13 purchase of 500 Bitcoin, $23.8M"
+  },
+  {
+    "file": "assets/job-0004/bitcoin-card.png",
+    "scene": 6,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work (generated card, no logo or third-party art), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-16T02:09:11Z",
+    "data_source": "Yahoo (via Finnhub) headlines: Dec 7-13 purchase of 500 Bitcoin, $23.8M"
+  },
+  {
+    "file": "assets/job-0004/bitcoin-card.png",
+    "scene": 6,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work (generated card, no logo or third-party art), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-16T02:09:11Z",
+    "data_source": "Yahoo (via Finnhub) headlines: Dec 7-13 purchase of 500 Bitcoin, $23.8M"
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0004.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 2,
+        "visual": "stat",
+        "data_source": "Yahoo Finance daily closes, Dec 15, 2026"
+      },
+      {
+        "scene": 3,
+        "visual": "headline",
+        "data_source": "Yahoo (via Finnhub)"
+      },
+      {
+        "scene": 4,
+        "visual": "stat",
+        "data_source": "Yahoo (via Finnhub), Dec 7-13 purchase"
+      },
+      {
+        "scene": 6,
+        "visual": "headline",
+        "data_source": "Yahoo (via Finnhub)"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 2.699,
+        "sound": "whoosh"
+      },
+      {
+        "time": 5.879,
+        "sound": "whoosh"
+      },
+      {
+        "time": 12.197,
+        "sound": "whoosh"
+      },
+      {
+        "time": 17.982,
+        "sound": "whoosh"
+      },
+      {
+        "time": 23.11,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]

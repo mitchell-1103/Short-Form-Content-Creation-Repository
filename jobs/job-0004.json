@@ -1,8 +1,8 @@
 {
   "id": "job-0004",
   "topic": "Strategy (MicroStrategy) (MSTR) -3.93%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-15",
     "candidates_file": "data/research/2026-12-15/candidates.json",
@@ -13,7 +13,20 @@
   "outputs": {
     "candidates": "data/research/2026-12-15/candidates.json",
     "github_issue": 77,
-    "topic": "data/job-0004/topic.json"
+    "topic": "data/job-0004/topic.json",
+    "video": "output/job-0004.mp4",
+    "cover": "assets/job-0004/cover.jpg",
+    "script": "scripts/job-0004.json",
+    "build_run_id": "49698446986",
+    "youtube_video_id": "8oioV8jNhQM",
+    "youtube_url": "https://www.youtube.com/shorts/8oioV8jNhQM",
+    "youtube_studio_url": "https://studio.youtube.com/video/8oioV8jNhQM/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_uploaded_at": "2026-12-16T02:11:10Z",
+    "youtube_cover_set": true,
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h"
   },
   "logs": [
     {
@@ -46,13 +59,227 @@
       "time": "2026-12-16T02:05:56Z",
       "level": "info",
       "message": "Script stage queued"
+    },
+    {
+      "time": "2026-12-16T02:07:53Z",
+      "level": "info",
+      "message": "script written (F02), length/format/rules/publish checks pass"
+    },
+    {
+      "time": "2026-12-16T02:07:53Z",
+      "level": "info",
+      "message": "asset stage started"
+    },
+    {
+      "time": "2026-12-16T02:09:11Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T02:09:11Z",
+      "stage": "edit",
+      "message": "editor failed: the chart needs start and end dates, or an event"
+    },
+    {
+      "time": "2026-12-16T02:09:14Z",
+      "level": "info",
+      "message": "assets done: narration (28.5 s), MSTR chart, own Strategy and Bitcoin cards; rendering"
+    },
+    {
+      "time": "2026-12-16T02:09:14Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T02:09:57Z",
+      "stage": "edit",
+      "message": "rendered output/job-0004.mp4 (28.6 s)"
+    },
+    {
+      "time": "2026-12-16T02:10:01Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T02:10:43Z",
+      "stage": "edit",
+      "message": "rendered output/job-0004.mp4 (28.6 s)"
+    },
+    {
+      "time": "2026-12-16T02:10:48Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 3.00 s (score 1.00, from the hook)"
+    },
+    {
+      "time": "2026-12-16T02:10:48Z",
+      "level": "info",
+      "message": "render ok (28.6 s), cover made"
+    },
+    {
+      "time": "2026-12-16T02:10:58Z",
+      "level": "info",
+      "message": "review checks saved; awaiting Mitch's decision"
+    },
+    {
+      "time": "2026-12-16T02:11:10Z",
+      "level": "info",
+      "message": "Preview uploaded private as 8oioV8jNhQM to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-16T02:11:42Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0004/cover.jpg"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 30.9,
+      "ok": true
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 31 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "text and number on frame 1 (number lands exact, no count-up), voice at 0.0 s, same words on screen and spoken"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no empty band over 172 px"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "longest gap 2.1 s, from 21.0 s"
+    },
+    {
+      "name": "edit style E01 (Punchy news)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "captions word_pop, cuts cut_flash, longest still stretch 2.1 s (target 2.5 s), real visuals: scene 2 backdrop, scene 3 backdrop, scene 4 backdrop, scene 6 backdrop"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "28.6 s"
+    },
+    {
+      "name": "format F02 (Why did it move?)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "check": "hook_visible",
+      "status": "pass",
+      "note": "'WHY -3.88%?' on screen at 0.0/0.5/1.5 s above the chart, voice at 0.0 s"
+    },
+    {
+      "check": "safe_zone",
+      "status": "pass",
+      "note": "editor layout check passed"
+    },
+    {
+      "check": "captions",
+      "status": "pass",
+      "note": "word-pop captions in own band"
+    },
+    {
+      "check": "no_black_frames",
+      "status": "pass",
+      "note": "blackdetect found none"
+    },
+    {
+      "check": "visual_change_3s",
+      "status": "pass",
+      "note": "longest gap 2.1 s"
+    },
+    {
+      "check": "length",
+      "status": "pass",
+      "note": "28.6 s"
+    },
+    {
+      "check": "voice_vs_music",
+      "status": "pass",
+      "note": "no music track in this render (n/a)"
+    },
+    {
+      "check": "numbers_match_data",
+      "status": "warn",
+      "note": "Script/chart use Yahoo's final 16:00 ET quote (56.76, -3.88%, -11.86% 5-day), not topic.json's 56.73/-3.93%/-11.91%; recorded in topic.json price_note and script unverified. 49% month and $23.8M/500 Bitcoin are Yahoo headline figures, shown with source."
+    },
+    {
+      "check": "format_F02",
+      "status": "pass",
+      "note": "beats, layout and length ok"
+    },
+    {
+      "check": "publish_check",
+      "status": "pass",
+      "note": "publish.py --check ok, no warnings"
+    },
+    {
+      "check": "content_rules",
+      "status": "pass",
+      "note": "script_rules.py ok"
+    },
+    {
+      "check": "cover",
+      "status": "pass",
+      "note": "assets/job-0004/cover.jpg"
+    },
+    {
+      "check": "centered",
+      "status": "pass",
+      "note": "axis x=535"
+    },
+    {
+      "check": "empty_space",
+      "status": "pass",
+      "note": "no band over 172 px"
+    },
+    {
+      "check": "retention_loop",
+      "status": "pass",
+      "note": "seam reads: ...So the real question is | Why did Strategy just drop 3.88%?"
+    }
+  ],
   "created_at": "2026-12-16T02:02:43Z",
-  "updated_at": "2026-12-16T02:05:56Z",
+  "updated_at": "2026-12-16T02:11:42Z",
   "timestamps": {
     "research_done": "2026-12-16T02:05:56Z",
-    "script_queued": "2026-12-16T02:05:56Z"
+    "script_queued": "2026-12-16T02:05:56Z",
+    "edit_running": "2026-12-16T02:10:01Z",
+    "edit_failed": "2026-12-16T02:09:11Z",
+    "edit_done": "2026-12-16T02:10:43Z"
   }
 }

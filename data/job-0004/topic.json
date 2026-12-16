@@ -83,5 +83,12 @@
   ],
   "job": "job-0004",
   "research_date": "2026-12-15",
-  "picked_from": "data/research/2026-12-15/candidates.json"
+  "picked_from": "data/research/2026-12-15/candidates.json",
+  "chart": {
+    "ticker": "MSTR",
+    "kind": "drop",
+    "event_date": "2026-12-15"
+  },
+  "five_day_percent_yahoo_quote_close": -11.86,
+  "price_note": "Script uses Yahoo's final 16:00 ET quote (56.76, -3.88% on 59.05; -11.86% vs the Dec 8 close of 64.40), matching the chart; researcher's 56.73 / -3.93% / -11.91% came from a slightly earlier quote."
 }

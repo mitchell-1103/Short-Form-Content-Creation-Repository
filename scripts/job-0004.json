@@ -1,0 +1,132 @@
+{
+  "id": "job-0004",
+  "format": "F02-why-did-it-move",
+  "hooks": [
+    {
+      "rank": 1,
+      "text": "Why did Strategy just drop 3.88%?",
+      "reason": "F02 direct question with the exact number, answered in the payoff."
+    },
+    {
+      "rank": 2,
+      "text": "It bought only 500 Bitcoin. Stock: down 49%.",
+      "reason": "Contrast of a tiny buy against a huge monthly fall."
+    },
+    {
+      "rank": 3,
+      "text": "Strategy is down 49% in a month.",
+      "reason": "Shocking number first, but the monthly figure is the press's, not our feed."
+    },
+    {
+      "rank": 4,
+      "text": "A Bitcoin company bought just 500 Bitcoin.",
+      "reason": "Bold claim; curious, but no price number."
+    },
+    {
+      "rank": 5,
+      "text": "Strategy fell 3.88%. Bitcoin isn't the whole story.",
+      "reason": "Contradiction hook, but a weaker claim."
+    }
+  ],
+  "scenes": [
+    {
+      "beat": "hook",
+      "voiceover": "Why did Strategy just drop 3.88%?",
+      "on_screen_text": "WHY -3.88%?",
+      "visual": "price chart",
+      "source": "Yahoo Finance daily closes, Dec 15, 2026",
+      "delivery": "excited"
+    },
+    {
+      "beat": "context",
+      "voiceover": "Saylor's Bitcoin company, closed at $57.",
+      "on_screen_text": "$56.76",
+      "visual": "stat card",
+      "source": "Yahoo Finance daily closes, Dec 15, 2026"
+    },
+    {
+      "beat": "reason1",
+      "voiceover": "Last week it bought only 500 Bitcoin, and put most of its raised cash into buybacks and preferred stock.",
+      "on_screen_text": "ONLY 500 BITCOIN",
+      "visual": "headline card",
+      "source": "Yahoo (via Finnhub)",
+      "card": {
+        "kicker": "THE PRESS'S READING",
+        "title": "ONLY 500 BITCOIN",
+        "headline": {
+          "text": "Michael Saylor's Strategy Bought Just 500 Bitcoin Last Week. Yet, MSTR Stock Has Plunged 49% in a Month to a Multi-Year Low",
+          "source": "Yahoo (via Finnhub)"
+        }
+      }
+    },
+    {
+      "beat": "number",
+      "voiceover": "That's just $23.8 million. And Bitcoin itself slid below $45,000.",
+      "on_screen_text": "$23.8M",
+      "visual": "stat card",
+      "source": "Yahoo (via Finnhub), Dec 7-13 purchase",
+      "delivery": "excited"
+    },
+    {
+      "beat": "reaction",
+      "voiceover": "The stock is down 11.86% in five days, and 49% in a month.",
+      "on_screen_text": "-11.86% IN 5 DAYS",
+      "visual": "price chart",
+      "source": "Yahoo Finance daily closes, Dec 15, 2026; Yahoo (via Finnhub) for the monthly figure"
+    },
+    {
+      "beat": "payoff",
+      "voiceover": "So it fell as its Bitcoin buying shrank and Bitcoin slid. Will it buy more? So the real question is",
+      "on_screen_text": "BUYING SLOWED, BITCOIN SLID",
+      "visual": "headline card",
+      "source": "Yahoo (via Finnhub)"
+    }
+  ],
+  "title": "Why did Strategy (MSTR) just drop 3.88%?",
+  "description": "Strategy dropped 3.88%. Headlines point to a tiny Bitcoin buy.\n\nStrategy closed at $56.76 on Dec 15, 2026, down 3.88% on the day and 11.86% over five days. It bought 500 Bitcoin for $23.8M between Dec 7 and 13, and Bitcoin slid below $45,000. Numbers from Yahoo Finance and Finnhub.\n\nA new stock story every weekday.\n\n#Strategy #MSTR #stockmarket #shorts",
+  "hashtags": [
+    "#Strategy",
+    "#MSTR",
+    "#stockmarket",
+    "#shorts"
+  ],
+  "packaging": {
+    "keyword": "strategy",
+    "title_pattern": "direct_question",
+    "hook_type": "direct question",
+    "hashtag_set": "mover",
+    "cta_type": "end_question",
+    "cta_text": "Will it buy more?",
+    "first_comment": "Will Strategy buy more Bitcoin next week, or keep spending on buybacks? Tomorrow: another big mover.",
+    "comment_type": "prediction_not_advice",
+    "series": null,
+    "returning_viewer_angle": "Crypto stock follow-up: the next weekly Bitcoin purchase update, plus a new mover every weekday.",
+    "title_alternatives": [
+      {
+        "title": "Strategy (MSTR) -3.88%: it bought only 500 Bitcoin",
+        "reason": "Number first with the cause; shows the contrast."
+      },
+      {
+        "title": "Strategy bought just 500 Bitcoin. Stock: -3.88%",
+        "reason": "Bold claim with both numbers."
+      }
+    ]
+  },
+  "unverified": [
+    "'$25 billion underwater on its Bitcoin': Yahoo headline only, not in our feed, so not used.",
+    "'Most of its raised cash went into buybacks and preferred stock (STRC)': Yahoo's reading in topic.json, shown as the press's reading.",
+    "'49% in a month' and 'multi-year low': Yahoo headline figures, not our feed; 49% is shown with its source, 'multi-year low' is not said.",
+    "That the small purchase or Bitcoin's slide caused the drop: the press's reading, not confirmed by the company.",
+    "'Last week' for the purchase: derived from the Dec 7-13 dates in topic.json.",
+    "Previous close: not in topic.json, not used.",
+    "Whether the next purchase update is weekly: inferred from the Dec 7-13 window, not stated.",
+    "Price and moves: topic.json says $56.73, -3.93% and -11.91% in five days; Yahoo's final 16:00 ET quote used by the chart says $56.76, so the script uses -3.88% and -11.86% (closes 59.05 -> 56.76; 5 days from the Dec 8 close of 64.40) to match the chart. The 49% monthly figure is still Yahoo's headline."
+  ],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 30.9,
+      "ok": true
+    }
+  ]
+}
