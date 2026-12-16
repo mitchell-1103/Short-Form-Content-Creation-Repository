@@ -319,3 +319,18 @@ def test_step_8_carries_the_exact_comment_to_copy(tmp_path: Path):
     (tmp_path / "x").mkdir()
     _jobs_dir(tmp_path / "x", j1=dict(PUBLIC, outputs=dict(PUBLIC["outputs"], packaging={"first_comment": "From the record"})))
     assert _report(tmp_path / "x", NO_RUN)["current"]["first_comment"] == "From the record"
+
+
+def test_chat_block_idle_pick_and_preview(tmp_path: Path):
+    _jobs_dir(tmp_path, j1=PUBLIC)
+    c = _report(tmp_path, NO_RUN)["chat"]          # only the pin-comment is left: a new run may start
+    assert c["idle"] and c["step"] == 8 and c["active_runs"] == 0
+    (tmp_path / "x").mkdir()
+    _jobs_dir(tmp_path / "x", j1=dict(stage="research", status="awaiting", inputs={"research_date": "2026-12-16"}, outputs={}))
+    c = _report(tmp_path / "x", NO_RUN)["chat"]
+    assert not c["idle"] and c["step"] == 2 and c["commands"][0] == "pick N"
+    (tmp_path / "y").mkdir()
+    _jobs_dir(tmp_path / "y", j1=dict(stage="review", status="awaiting", outputs={"youtube_preview": True, "youtube_url": "https://youtu.be/p"}))
+    c = _report(tmp_path / "y", NO_RUN)["chat"]
+    assert c["step"] == 4 and c["preview_link"] == "https://youtu.be/p" and "approve 6pm" in c["commands"]
+    assert _report(tmp_path / "y", RUN)["chat"]["active_runs"] >= 0
