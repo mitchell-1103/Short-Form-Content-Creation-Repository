@@ -1,8 +1,8 @@
 {
   "id": "job-0002",
   "topic": "Nvidia (NVDA) -3.56%",
-  "stage": "review",
-  "status": "approved",
+  "stage": "publish",
+  "status": "done",
   "inputs": {
     "research_date": "2026-12-15",
     "candidates_file": "data/research/2026-12-15/candidates.json",
@@ -23,11 +23,31 @@
     "youtube_url": "https://www.youtube.com/shorts/JV3v7HXrocQ",
     "youtube_studio_url": "https://studio.youtube.com/video/JV3v7HXrocQ/edit",
     "youtube_privacy": "private",
-    "youtube_preview": true,
+    "youtube_preview": false,
     "youtube_uploaded_at": "2026-12-16T00:00:34Z",
     "youtube_cover_set": true,
     "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
-    "youtube_channel": "@stocksimple-n7h"
+    "youtube_channel": "@stocksimple-n7h",
+    "youtube_publish_at": "2026-12-16T21:00:00Z",
+    "packaging": {
+      "title": "Why did Nvidia (NVDA) just drop 3.56%?",
+      "title_chars": 38,
+      "title_pattern": "direct_question",
+      "hook_type": "direct question",
+      "format": "F02-why-did-it-move",
+      "hashtag_set": "mover",
+      "hashtags": [
+        "Nvidia",
+        "NVDA",
+        "stockmarket",
+        "shorts"
+      ],
+      "cta_type": "end_question",
+      "comment_type": "prediction_not_advice",
+      "series": "Nvidia watch",
+      "first_comment": "Do you think Nvidia will answer the China report this week? Nvidia watch: follow-up when it's confirmed or denied.",
+      "publish_at": "2026-12-16T21:00:00Z"
+    }
   },
   "logs": [
     {
@@ -143,6 +163,21 @@
       "time": "2026-12-16T00:31:30Z",
       "level": "info",
       "message": "Approved by @mitchell-1103 on GitHub issue #59"
+    },
+    {
+      "time": "2026-12-16T00:31:46Z",
+      "level": "info",
+      "message": "Publisher: scheduling preview video JV3v7HXrocQ (private, goes public at 2026-12-16T21:00:00Z)"
+    },
+    {
+      "time": "2026-12-16T00:31:47Z",
+      "level": "info",
+      "message": "First comment to pin in YouTube Studio: Do you think Nvidia will answer the China report this week? Nvidia watch: follow-up when it's confirmed or denied."
+    },
+    {
+      "time": "2026-12-16T00:31:47Z",
+      "level": "info",
+      "message": "Scheduled the approved preview video JV3v7HXrocQ (private, scheduled to go public at 2026-12-16T21:00:00Z)"
     }
   ],
   "checks": [
@@ -318,7 +353,7 @@
     }
   ],
   "created_at": "2026-12-15T23:47:52Z",
-  "updated_at": "2026-12-16T00:31:30Z",
+  "updated_at": "2026-12-16T00:31:47Z",
   "timestamps": {
     "research_done": "2026-12-15T23:53:36Z",
     "script_queued": "2026-12-15T23:53:36Z",
@@ -327,6 +362,7 @@
     "edit_failed": "2026-12-15T23:57:17Z",
     "edit_done": "2026-12-15T23:59:43Z",
     "review_awaiting": "2026-12-16T00:00:18Z",
-    "review_approved": "2026-12-16T00:31:30Z"
+    "review_approved": "2026-12-16T00:31:30Z",
+    "publish_done": "2026-12-16T00:31:47Z"
   }
 }
