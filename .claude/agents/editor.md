@@ -52,8 +52,8 @@ It refuses an approved job. Read its [warn] lines and fix the script or assets w
 
 ## Centering and empty space (Mitch, 2026-12-15)
 - All cards, the chart, photos, the headline cutout and captions are centered on one axis, shifted left of true
-  center by templates/brand.json composition.center_shift_left_percent (3; keep 2-4). pipeline/composition.py holds
-  the math; the centered column (x about 130-928 at 3 percent, inside the platform safe zone) is inside the safe zone. Elements pop from their center.
+  center by templates/brand.json composition.center_shift_left_percent (0.5 since 2026-12-16, was 3; keep 0-4). pipeline/composition.py holds
+  the math; the centered column (x about 141-928 at 0.5 percent, inside the platform safe zone) is inside the safe zone. Elements pop from their center.
 - Empty space: a scene's tallest empty vertical band may not pass composition.max_empty_band_percent (20) of the
   content area. The editor grows card text (up to composition.max_text_scale, 1.5x, no overlaps, inside the safe
   zone) until it fits; what is still over becomes the warning "empty space (max empty band)" that tells the asset
