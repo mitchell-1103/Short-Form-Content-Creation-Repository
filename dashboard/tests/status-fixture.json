@@ -1,0 +1,230 @@
+{
+ "generated_at": "2099-01-01T00:00:00Z",
+ "repo": "o/r",
+ "overall": "warn",
+ "checks": [
+  {
+   "id": "timer",
+   "group": "Daily run",
+   "label": "7 AM auto-run",
+   "state": "ok",
+   "detail": "Not due yet. It runs every day at 7 AM ET.",
+   "confidence": "direct",
+   "source": "GitHub API",
+   "checked_at": "2026-12-16T00:06:40Z",
+   "url": "https://github.com/o/r/actions/workflows/daily-shorts.yml",
+   "word": "WAITING"
+  }
+ ],
+ "current": {
+  "job": "job-0002",
+  "title": "Why did Nvidia (NVDA) just drop 3.56%?",
+  "step": 2,
+  "of": 8,
+  "label": "Waiting for your pick",
+  "who": "you",
+  "next": "Pick one story from the list.",
+  "allowed": [
+   "pick"
+  ],
+  "issue": 59,
+  "issue_url": "https://github.com/o/r/issues/59",
+  "youtube_url": "https://www.youtube.com/shorts/JV3v7HXrocQ",
+  "since": null,
+  "typical_build_min": 8,
+  "stage": "research",
+  "status": "awaiting"
+ },
+ "runs": [],
+ "jobs": [
+  {
+   "id": "job-0002",
+   "topic": "Nvidia (NVDA) -3.56%",
+   "stage": "research",
+   "status": "awaiting",
+   "state": "warn",
+   "needs_you": "Pick a story",
+   "issue_url": "https://github.com/o/r/issues/59",
+   "youtube_url": "https://www.youtube.com/shorts/JV3v7HXrocQ",
+   "publish_at": null,
+   "updated": null,
+   "issue": 59,
+   "actions": [
+    "pick"
+   ],
+   "candidates": [
+    {
+     "rank": 1,
+     "company": "Nvidia",
+     "ticker": "NVDA",
+     "move_percent": -3.56,
+     "score": 89,
+     "confirmed": false,
+     "hook": "The world's biggest AI chip maker just hit its lowest price since May 2025.",
+     "format": "F02-why-did-it-move",
+     "recommended": true
+    },
+    {
+     "rank": 2,
+     "company": "Oracle",
+     "ticker": "ORCL",
+     "move_percent": 9.86,
+     "score": 83,
+     "confirmed": true,
+     "hook": "One stock jumped almost 10% on a day the Dow wiped out its 2026 gains.",
+     "format": "F01-shock-number",
+     "recommended": false
+    },
+    {
+     "rank": 3,
+     "company": "AMC Entertainment",
+     "ticker": "AMC",
+     "move_percent": 3.48,
+     "score": 82,
+     "confirmed": true,
+     "hook": "Two blockbusters just gave AMC a record, and the stock is up 17% in 5 days.",
+     "format": "F04-hype-tie-in",
+     "recommended": false
+    },
+    {
+     "rank": 4,
+     "company": "Coinbase",
+     "ticker": "COIN",
+     "move_percent": -4.64,
+     "score": 77,
+     "confirmed": true,
+     "hook": "Bitcoin is under $45,000 and Coinbase took a 4.64% hit.",
+     "format": "F01-shock-number",
+     "recommended": false
+    },
+    {
+     "rank": 5,
+     "company": "Strategy (MicroStrategy)",
+     "ticker": "MSTR",
+     "move_percent": -3.88,
+     "score": 77,
+     "confirmed": false,
+     "hook": "A company bought just 500 Bitcoin last week, and its stock is down 49% in a month.",
+     "format": "F02-why-did-it-move",
+     "recommended": false
+    },
+    {
+     "rank": 6,
+     "company": "Pfizer",
+     "ticker": "PFE",
+     "move_percent": -4.9,
+     "score": 73,
+     "confirmed": true,
+     "hook": "Pfizer just warned about a $5 billion hole, and the stock fell 4.9%.",
+     "format": "F01-shock-number",
+     "recommended": false
+    }
+   ],
+   "picked_rank": null,
+   "step": {
+    "step": 2,
+    "of": 8,
+    "label": "Waiting for your pick",
+    "who": "you",
+    "next": "Pick one story from the list.",
+    "allowed": [
+     "pick"
+    ]
+   },
+   "title": "Why did Nvidia (NVDA) just drop 3.56%?"
+  },
+  {
+   "id": "job-0001",
+   "topic": "GameStop (GME) -3.03%",
+   "stage": "publish",
+   "status": "done",
+   "state": "ok",
+   "needs_you": null,
+   "issue_url": "https://github.com/o/r/issues/33",
+   "youtube_url": "https://www.youtube.com/shorts/rX-MOXg3GQo",
+   "publish_at": "2026-12-15T21:00:00Z",
+   "updated": "2026-12-15T18:54:12Z",
+   "issue": 33,
+   "actions": [],
+   "candidates": [
+    {
+     "rank": 1,
+     "company": "Nvidia",
+     "ticker": "NVDA",
+     "move_percent": -3.56,
+     "score": 89,
+     "confirmed": false,
+     "hook": "The world's biggest AI chip maker just hit its lowest price since May 2025.",
+     "format": "F02-why-did-it-move",
+     "recommended": true
+    },
+    {
+     "rank": 2,
+     "company": "Oracle",
+     "ticker": "ORCL",
+     "move_percent": 9.86,
+     "score": 83,
+     "confirmed": true,
+     "hook": "One stock jumped almost 10% on a day the Dow wiped out its 2026 gains.",
+     "format": "F01-shock-number",
+     "recommended": false
+    },
+    {
+     "rank": 3,
+     "company": "AMC Entertainment",
+     "ticker": "AMC",
+     "move_percent": 3.48,
+     "score": 82,
+     "confirmed": true,
+     "hook": "Two blockbusters just gave AMC a record, and the stock is up 17% in 5 days.",
+     "format": "F04-hype-tie-in",
+     "recommended": false
+    },
+    {
+     "rank": 4,
+     "company": "Coinbase",
+     "ticker": "COIN",
+     "move_percent": -4.64,
+     "score": 77,
+     "confirmed": true,
+     "hook": "Bitcoin is under $45,000 and Coinbase took a 4.64% hit.",
+     "format": "F01-shock-number",
+     "recommended": false
+    },
+    {
+     "rank": 5,
+     "company": "Strategy (MicroStrategy)",
+     "ticker": "MSTR",
+     "move_percent": -3.88,
+     "score": 77,
+     "confirmed": false,
+     "hook": "A company bought just 500 Bitcoin last week, and its stock is down 49% in a month.",
+     "format": "F02-why-did-it-move",
+     "recommended": false
+    },
+    {
+     "rank": 6,
+     "company": "Pfizer",
+     "ticker": "PFE",
+     "move_percent": -4.9,
+     "score": 73,
+     "confirmed": true,
+     "hook": "Pfizer just warned about a $5 billion hole, and the stock fell 4.9%.",
+     "format": "F01-shock-number",
+     "recommended": false
+    }
+   ],
+   "picked_rank": 2,
+   "step": {
+    "step": 8,
+    "of": 8,
+    "label": "Public. Your last step: pin the first comment",
+    "who": "you",
+    "next": "Open YouTube Studio and pin the first comment from the issue. The page can't check this step.",
+    "allowed": []
+   },
+   "title": "One word cost GameStop (GME) 21% in a week"
+  }
+ ],
+ "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."
+}
