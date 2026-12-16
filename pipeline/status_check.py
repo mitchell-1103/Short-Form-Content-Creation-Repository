@@ -276,7 +276,7 @@ def judge_video(job: dict, item: dict | None, public: bool | None, channel_id: s
     return out
 
 
-def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | None = None, oembed=oembed_public, seen=None):
+def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | None = None, oembed=oembed_public, seen=None, at_seen=None):
     out = []
     G = "YouTube"
     if yt is None:
@@ -308,6 +308,8 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
         item = items.get(vid)
         if seen is not None and item:
             seen[j["id"]] = item.get("status", {}).get("privacyStatus")
+        if at_seen is not None and item:   # what YouTube itself says the publish time is (empty = not scheduled)
+            at_seen[j["id"]] = item.get("status", {}).get("publishAt") or ""
         for key, st, detail in judge_video(j, item, oembed(vid) if item else None, channel_id, now):
             label = {"onchannel": "on channel", "visibility": "privacy vs publishAt", "publicpage": "public page"}[key]
             fix = {"onchannel": "Open Studio, check the video and the channel", "publicpage": "Make sure the checker can reach www.youtube.com",
@@ -467,6 +469,8 @@ def current_job(jobs: list, rows: list, privacy_of: dict | None = None, now=None
             continue
         return {"job": j.get("id"), "title": (r.get("title") or r.get("topic") or j.get("id")), **d,
                 "issue": r.get("issue"), "issue_url": r.get("issue_url"), "youtube_url": r.get("youtube_url"),
+                "publish_at": (j.get("outputs") or {}).get("youtube_publish_at"),
+                "publish_at_source": (j.get("outputs") or {}).get("_publish_at_source") or "record",
                 "since": r.get("updated"), "typical_build_min": typical_build_minutes(jobs),
                 "stage": j.get("stage"), "status": j.get("status")}
     return None
@@ -481,14 +485,22 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
     jobs = load_jobs(root)
     gh, runs = github_checks(repo, token, now, fetch)
     privacy_map: dict = {}
-    yc = youtube_checks(jobs, now, yt, want_handle, oembed, seen=privacy_map)
+    at_map: dict = {}
+    yc = youtube_checks(jobs, now, yt, want_handle, oembed, seen=privacy_map, at_seen=at_map)
     checks = gh + yc + job_checks(jobs, now)
     rows = job_rows(jobs, repo, root)
-    for r, j in zip(rows, jobs):   # the title for the current-job bar, whatever step it is on
+    live_jobs = []   # the step logic uses the publish time YouTube reports (you may change it in Studio), not just our record
+    for j in jobs:
+        at = at_map.get(j.get("id"))
+        o = dict(j.get("outputs") or {})
+        if at and not o.get("youtube_preview"):
+            o["youtube_publish_at"], o["_publish_at_source"] = at, "youtube"
+        live_jobs.append(dict(j, outputs=o))
+    for r, j in zip(rows, live_jobs):   # the title for the current-job bar, whatever step it is on
         r["title"] = r.get("title") or script_title(root, j)
         r["step"] = flowstep.daily_step(j, now, privacy_map.get(j.get("id")))
     return {"generated_at": iso(now), "build": {"sha": os.environ.get("GITHUB_SHA", "")[:12]}, "repo": repo, "overall": overall(checks), "checks": checks,
-            "current": current_job(jobs, rows, privacy_map, now), "runs": runs[:8], "jobs": rows,
+            "current": current_job(live_jobs, rows, privacy_map, now), "runs": runs[:8], "jobs": rows,
             "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."}
 
 

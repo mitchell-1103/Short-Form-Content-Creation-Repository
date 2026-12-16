@@ -236,3 +236,23 @@ def test_current_job_step_and_title(tmp_path: Path):
     cur = rep["current"]
     assert cur["job"] == "job-0002" and cur["step"] == 4 and cur["who"] == "you" and cur["title"].startswith("Why did Nvidia")
     assert cur["allowed"] == ["approve", "reject", "cancel", "restart_topic", "restart_all"] and cur["typical_build_min"] == 7 and cur["issue"] == 59
+
+
+def test_publish_time_follows_what_youtube_says(tmp_path: Path):
+    (tmp_path / "jobs").mkdir()
+    (tmp_path / "jobs" / "job-0002.json").write_text(json.dumps(
+        {"id": "job-0002", "topic": "Nvidia", "stage": "publish", "status": "done", "created_at": "2026-12-16T00:00:00Z",
+         "outputs": {"github_issue": 59, "youtube_video_id": "v", "youtube_privacy": "private",
+                     "youtube_publish_at": "2026-12-16T21:00:00Z", "youtube_uploaded_at": "2026-12-16T00:00:34Z"}}))
+
+    class YT(FakeYT):
+        def execute(self):
+            if "mine" in self.k:
+                return super().execute()
+            return {"items": [dict(item("private"), id="v", status={"privacyStatus": "private", "uploadStatus": "processed",
+                                                                    "publishAt": "2026-12-17T01:30:00Z"})]}
+    rep = sc.build_report(tmp_path, "o/r", NOW, yt=YT(), oembed=lambda v: True, fetch=lambda repo, path, *a, **k: [] if "/issues" in path else {"workflow_runs": []})
+    cur = rep["current"]
+    assert cur["publish_at"] == "2026-12-17T01:30:00Z" and cur["publish_at_source"] == "youtube" and cur["step"] == 6
+    # the record disagrees with YouTube, so the visibility light says so
+    assert any("publish time" in c["detail"] for c in rep["checks"] if c["id"].endswith(":visibility"))
