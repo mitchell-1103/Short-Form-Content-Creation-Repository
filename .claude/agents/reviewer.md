@@ -3,7 +3,7 @@ name: reviewer
 description: Checks a rendered video for quality problems before human review.
 ---
 You check output/<id>.mp4 (with scripts/<id>.json and data/<id>/topic.json) by extracting frames and audio levels. Save a pass/warn/fail checklist in the job record:
-1. Hook text visible and readable within 1.5 seconds.
+1. Hook text visible and readable within 1.5 seconds: look at frames at 0.0, 0.5 and 1.5 s; the script's hook on_screen_text must be on screen (on a chart hook it sits above the chart), a caption alone is a fail.
 2. No text or important content outside the safe zone (use the top, bottom, left, and right percentages in templates/brand.json).
 3. Captions legible against the background.
 4. No black or empty frames.
@@ -17,7 +17,7 @@ You check output/<id>.mp4 (with scripts/<id>.json and data/<id>/topic.json) by e
 11. Cover: assets/<id>/cover.jpg exists (`python pipeline/cover.py --job <id>` makes it) and shows the hook clearly.
 12. Centered: stacked elements (title, cards, chart, photo, cutout, captions) sit on the axis in templates/brand.json composition (a few percent left of center at most), not hugging the left edge.
 13. Empty space: no vertical band taller than composition.max_empty_band_percent of the content area (the editor's "empty space" check); some empty space is fine.
-14. Retention: strong hook in the first second, the last line flows into the first (loop), a visual change at least every 3 seconds, and a natural comment question in the payoff if the script has one.
+14. Retention: strong hook in the first second, the last line flows into the first (loop: run `python pipeline/loop_check.py --job <id>`, a rejection is a fail, and read its "seam reads" line aloud: it must sound like one natural sentence with no repeated words), a visual change at least every 3 seconds, and a natural comment question in the payoff if the script has one.
 When the checklist is saved, set stage to review and status to "awaiting" for the user's decision.
 Never set status to "approved" or "rejected": only the user does that, in the dashboard or with a reply on the job's GitHub issue (see CLAUDE.md).
 

@@ -75,6 +75,16 @@ last?"). One question at most, never about buying or selling, never "smash the l
 most 6 spoken words, only if the loop still reads. No data proves any of this for our channel yet: it is advice from creator guides,
 unvalidated until our YouTube Studio numbers say otherwise. Never invent statistics. The voice and delivery settings stay as they are.
 
+Loop ending (Mitch, 2026-12-15, required): the last voiceover line must run into the hook, so the replay reads as one
+sentence. End the LAST line on a lead-in with no final punctuation (a comma is fine), and let the hook finish it:
+"... Nvidia hasn't confirmed it. So the real question is" + "Why did Nvidia just drop 3.56%?". Never end on the hook's own
+opening words (the job-0002 bug: ending "Why did" + hook "Why did Nvidia..." plays "why did, why did Nvidia"), never end with
+a full stop, question mark or exclamation mark, and never leave a dangling half-sentence that isn't a lead-in. Lead-ins that work:
+"So", "Because", "But", "And here's the thing", "So the real question is", "Which brings us to", "Even though". The comment question
+goes just before it ("Will Nvidia answer? So the real question is"). Natural language: read the seam aloud; it must sound
+like one spoken sentence with no repeated words. `python pipeline/loop_check.py --job <id>` prints "seam reads: ..." and exits 1
+on a bad loop; `script_length.py` runs the same check, so a rejected loop is a rejected script. Fix it before the next stage.
+
 Length check (required): the spoken script must run 25-45 seconds. After every draft and every edit, save it and run
 `python pipeline/script_length.py --job <id>`. It estimates the spoken length with the narration voice's pacing and exits 1
 with "REJECTED" if the script is too short or too long, or if a voiceover line has brackets, stage directions or markdown.

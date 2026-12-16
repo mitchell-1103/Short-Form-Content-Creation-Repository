@@ -107,6 +107,7 @@ DEFAULT_LAYOUT = {
     "chart_header_scale": 0.72,   # chart header type size in format layouts (the safe zone leaves less height)
     "chart_first_fill": 0.92,  # first chart scene finishes its animation at this share
     "chart_replay_from": 0.55,  # later chart scenes replay the event from here
+    "hook_band_gap_px": 24,    # gap between the hook text above a chart and the chart header
     "chart_min_px": 240,       # the chart's line area must be at least this tall
     "overlay_s": 3.0,
     # "end": the headline cutout joins for the scene's last overlay_s seconds, so it
@@ -157,7 +158,8 @@ def load_layout(name: str | None, formats_path: Path = FORMATS_PATH) -> tuple[di
         if isinstance(entries, dict):
             entries = [{"id": k, **v} for k, v in entries.items()]
         for f in entries:
-            if str(name) in (str(f.get("id")), str(f.get("name")), str(f.get("number"))):
+            full = f"{f.get('id')}-{f.get('slug')}" if f.get("slug") else None   # "F02-why-did-it-move"
+            if str(name) in (str(f.get("id")), str(f.get("name")), str(f.get("number")), str(full)):
                 over = f.get("editor") or f.get("layout") or {}
                 layout.update({k: v for k, v in over.items() if k in DEFAULT_LAYOUT})
                 found = dict(f)
@@ -757,6 +759,7 @@ class Scene:
     media_role: str | None = None    # "main" (stock clip beat), "backdrop" (behind a card), "chart_intro"
     intro_s: float = 0.0             # chart_intro: seconds the clip plays before the chart
     chart_range: tuple[float, float] | None = None
+    chart_r: object = None           # this scene's own chart renderer (the hook chart is shorter, hook text sits above it)
     tone: str = "highlight"
     text_scale: float = 1.0          # how much the card text was scaled up to fill empty space
 
@@ -1476,7 +1479,20 @@ class Editor:
                     self.warnings.append(f"scene {idx}: article screenshot logged but {ov.name} is missing; "
                                          "used the text card")
             if kind == "chart":
-                if self.chart is None:
+                hook_text = self._hook_text_sprite(sc) if i == 0 else None
+                if hook_text is not None:
+                    # Hook on a chart (F02): the big hook text sits above a shorter chart, from frame 1
+                    # (the chart header is drawn into the chart picture, so it can't carry the text).
+                    keep = self.chart
+                    self.chart = None
+                    self._build_chart(sc.get("chart"), hook_band=hook_text.height + L["hook_band_gap_px"])
+                    scene.chart_r = self.chart
+                    self.chart = keep
+                    top0 = (f.boxes["hook_text"][1] if f.boxes else f.content[1])
+                    scene.elements = [Element("hook text", sc["on_screen_text"], hook_text,
+                                              (f.col[0] + f.col[1]) / 2 - hook_text.width / 2, top0, 0.0,
+                                              preroll=0.45, slam=L["hook_slam_scale"])]
+                elif self.chart is None:
                     self._build_chart(sc.get("chart"))
                 # Mitch (2026-12-15): never a stock clip before a chart (it showed a generic,
                 # zoomed line chart). A "chart_intro" entry in sources.json is ignored.
@@ -1551,6 +1567,8 @@ class Editor:
             if scene.media_role != "main":
                 self.grow_text(scene, make)
             scenes.append(scene)
+        if self.chart is None:  # the hook chart is the only chart
+            self.chart = next((s.chart_r for s in scenes if s.chart_r is not None), None)
         self.scenes = scenes
         return scenes
 
@@ -1728,7 +1746,30 @@ class Editor:
             self.warnings.append(f"{e['file']} is logged in sources.json but missing; not used")
         return None
 
-    def _build_chart(self, scene_chart: dict | None):
+    def _hook_text_sprite(self, sc: dict):
+        """The hook line for a hook that is a chart scene: the script's on_screen_text on one line,
+        words in the highlight color and the number in its up/down color. None if the scene has no text."""
+        text = (sc.get("on_screen_text") or "").strip().upper()
+        if not text:
+            return None
+        L, f = self.layout, self.frame
+        room = (f.col[1] - f.col[0]) / L["hook_slam_scale"] - 4
+        size = fit_size(text, self.fonts, "head", L["hook_big_px"], 40, room)
+        font = self.fonts.get("head", size)
+        parts = []
+        for w in text.split():
+            tone = tone_of(w) if re.search(r"\d", w) else "highlight"
+            parts.append(text_sprite(w, font, rgb(self.colors.get(tone, self.colors["highlight"]))))
+        space = int(size * 0.28)
+        width = sum(p.width for p in parts) + space * (len(parts) - 1)
+        img = Image.new("RGBA", (width, max(p.height for p in parts)), (0, 0, 0, 0))
+        x = 0
+        for p in parts:
+            img.alpha_composite(p, (x, 0))
+            x += p.width + space
+        return img
+
+    def _build_chart(self, scene_chart: dict | None, hook_band: float = 0.0):
         L, f = self.layout, self.frame
         series, story, event = chart_series(self.topic, scene_chart, self.demo, self.today)
         # Give the chart the frame minus the caption band, so its line, labels
@@ -1739,11 +1780,12 @@ class Editor:
             # its price/news source line in source_line (chart scenes draw no
             # other source there), compact header so the line keeps its height
             ht, mv, sl = f.boxes["hook_text"], f.boxes["main_visual"], f.boxes["source_line"]
-            sz["top_percent"] = 100 * ht[1] / f.H
+            sz["top_percent"] = 100 * (ht[1] + hook_band) / f.H
             sz["bottom_percent"] = 100 * (f.H - max(mv[3], sl[3])) / f.H
         else:
             clear_from = f.band[0] - L["band_gap_px"]
             sz["bottom_percent"] = 100 * (f.H - clear_from) / f.H
+            sz["top_percent"] = sz["top_percent"] + 100 * hook_band / f.H
         # the chart sits in the centered column like every other element
         sz["left_percent"] = 100 * f.col[0] / f.W
         sz["right_percent"] = 100 * (f.W - f.col[1]) / f.W
@@ -1786,7 +1828,7 @@ class Editor:
                     if boxes_overlap(box, sc.overlay_box) and not gone:
                         problems.append(f"scene {sc.index}: {el.name} {el.text!r} is under the headline overlay")
             if sc.kind == "chart":
-                cb = self.chart.chart_box
+                cb = (sc.chart_r or self.chart).chart_box
                 if boxes_overlap(cb, band):
                     problems.append(f"scene {sc.index}: the chart reaches the caption band")
                 if cb[3] - cb[1] < self.layout["chart_min_px"]:
@@ -1906,8 +1948,8 @@ class Editor:
         hook = self.scenes[0]
         first = self.narration["scenes"][0]["words"]
         bad = []
-        if hook.kind == "chart":
-            bad.append("the hook is a chart; open on a hook card with the key number")
+        if hook.kind == "chart" and not hook.elements:
+            bad.append("the hook is a chart with no hook text over it; give the scene on_screen_text (F02: WHY -3.56%?)")
         elif not hook.elements or not any(el.appear == 0 for el in hook.elements):
             bad.append("no hook text on frame 1")
         if first and first[0]["start"] > 0.15:
@@ -2009,9 +2051,10 @@ class Editor:
         fill = self.layout["chart_first_fill"] if a == 0 else 1.0
         p = min(1.0, rel / max((sc.length - sc.intro_s) * fill, 0.1))
         key = (sc.index, round(a + (b - a) * p, 4))
+        chart = sc.chart_r or self.chart
         if getattr(self, "_chart_key", None) != key:
-            self.chart.draw_frame(key[1])
-            buf = np.frombuffer(self.chart.render_rgba(), np.uint8).reshape(self.frame.H, self.frame.W, 4)
+            chart.draw_frame(key[1])
+            buf = np.frombuffer(chart.render_rgba(), np.uint8).reshape(self.frame.H, self.frame.W, 4)
             self._chart_img = Image.fromarray(buf[..., :3].copy(), "RGB")
             self._chart_key = key
         return self._chart_img
@@ -2039,7 +2082,11 @@ class Editor:
                     img.alpha_composite(self._media_shade())
                     img.alpha_composite(*self._intro_credit(credit))
                 return img
-            return self.chart_frame(sc, min(max(0.0, rel - sc.intro_s), sc.length)).convert("RGBA")
+            img = self.chart_frame(sc, min(max(0.0, rel - sc.intro_s), sc.length)).convert("RGBA")
+            if text:
+                for el in sc.elements:
+                    el.draw(img, rel, self.layout["pop_s"])
+            return img
         if sc.media:
             img = self.media_source(sc).frame(min(rel, sc.length)).convert("RGBA")
             if sc.media_role == "main":

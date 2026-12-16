@@ -667,3 +667,37 @@ def test_continuous_camera_matches_across_a_cut(tmp_path):
     even = ed.MediaSource(p, 270, 480, 30, 3.0, cam, None, direction=-1)
     assert abs(odd.zoom_at(3.0) - even.zoom_at(0.0)) < 1e-6
     assert odd.reverse is False and even.reverse is True
+
+
+def test_full_format_name_finds_the_format():
+    layout, found = ed.load_layout("F02-why-did-it-move")
+    assert found is not None and found["id"] == "F02"
+
+
+def test_chart_hook_shows_the_hook_text_above_a_shorter_chart(tmp_path):
+    """F02 opens on a chart: the script's hook text must be on frame 1 above the chart header,
+    inside the safe zone, not overlapping, and the later chart keeps its full height (job-0002)."""
+    scenes = [("Why did Nvidia just drop 3.56%?", "price chart", None),
+              ("It makes the chips behind AI.", "stat card", {"title": "NVIDIA", "big": "$119"}),
+              ("It closed at $119, down 3.56%, so", "price chart", None),
+              ("What happens next? So the real question is", "stat card", {"title": "WHY?"})]
+    jid = make_job(tmp_path, scenes, seconds_per_word=0.95)
+    sp = tmp_path / "scripts" / f"{jid}.json"
+    script = json.loads(sp.read_text())
+    script["format"] = "F02-why-did-it-move"
+    script["scenes"][0]["on_screen_text"] = "WHY -3.56%?"
+    sp.write_text(json.dumps(script))
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    e.check()
+    hook = e.scenes[0]
+    el = next(x for x in hook.elements if x.name == "hook text")
+    assert el.text == "WHY -3.56%?" and el.appear == 0.0
+    assert hook.chart_r is not None and hook.chart_r.chart_box[1] > el.box[3]
+    later = e.scenes[2]
+    assert later.chart_r is None and later.chart_r is not hook.chart_r
+    assert e.chart.chart_box[3] - e.chart.chart_box[1] > hook.chart_r.chart_box[3] - hook.chart_r.chart_box[1]
+    frame = e.render_frame(0.5)
+    arr = np.asarray(frame)[int(el.y):int(el.y + el.img.height), int(el.x):int(el.x + el.img.width), :3]
+    assert (arr.max(axis=2) > 150).mean() > 0.05  # bright hook text is on frame 1
+    assert {c["name"]: c["result"] for c in e.checks}.get("hook (first 3 s)") != "fail"
