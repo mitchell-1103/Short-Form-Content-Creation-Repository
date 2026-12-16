@@ -13,11 +13,11 @@ import narrate_chatterbox as cb  # noqa: E402
 import publish  # noqa: E402
 
 
-def test_voice_alternates_every_day():
+def test_voices_take_turns_every_day():
     d = date(2026, 12, 16)
-    assert cb.voice_for_day(d) != cb.voice_for_day(d + timedelta(days=1))
-    assert cb.voice_for_day(d) == cb.voice_for_day(d + timedelta(days=2))
-    assert {cb.voice_for_day(d), cb.voice_for_day(d + timedelta(days=1))} == set(cb.VOICES)
+    days = [cb.voice_for_day(d + timedelta(days=i)) for i in range(6)]
+    assert all(days[i] != days[i + 1] for i in range(5))
+    assert days[:3] == days[3:] and set(days) == set(cb.VOICES) == set(cb.ROTATION)
 
 
 def test_check_accepts_the_same_words_and_numbers():

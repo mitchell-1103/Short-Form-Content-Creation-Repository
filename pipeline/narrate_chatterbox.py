@@ -21,8 +21,12 @@ from datetime import date
 from pathlib import Path
 
 SAMPLE_RATE = 24000
-VOICES = {"af_heart": "warm female", "bm_george": "British male"}
-ROTATION = ["af_heart", "bm_george"]
+VOICES = {"af_heart": "warm female", "bm_george": "British male",
+          "af_heart_uk": "warm female, slightly British"}
+# Reference voices made by blending Kokoro style vectors: name -> (base, accent, share of accent).
+# "af_heart_uk" is sample 11 (Mitch picked it 2026-12-16): 70% af_heart + 30% bf_emma.
+BLENDS = {"af_heart_uk": ("af_heart", "bf_emma", 0.3)}
+ROTATION = ["af_heart", "bm_george", "af_heart_uk"]
 EXAGGERATION = 0.7   # sample 6 settings (Mitch: "6 is pretty great")
 CFG_WEIGHT = 0.3
 MAX_TRIES = 6
@@ -36,7 +40,7 @@ REF_VERSION = "v1"
 
 
 def voice_for_day(day: date | None = None) -> str:
-    """The A/B voice for a calendar day (UTC date of the run): alternates every day."""
+    """The A/B voice for a calendar day (UTC date of the run): the voices take turns day by day."""
     return ROTATION[(day or date.today()).toordinal() % len(ROTATION)]
 
 
@@ -125,6 +129,9 @@ def make_reference(voice: str, model_dir: Path, kokoro_files: tuple[Path, Path])
     model_dir.mkdir(parents=True, exist_ok=True)
     k = Kokoro(str(kokoro_files[0]), str(kokoro_files[1]))
     lang = "en-gb" if voice.startswith("b") else "en-us"
+    if voice in BLENDS:
+        base, accent, share = BLENDS[voice]
+        voice = (1 - share) * k.get_voice_style(base) + share * k.get_voice_style(accent)
     audio, sr = k.create(REF_TEXT, voice=voice, speed=1.1, lang=lang)
     sf.write(out, audio, sr)
     return out
