@@ -18,6 +18,8 @@ def test_run_lines_have_balanced_quotes():
 def test_every_job_saves_state():
     wf = yaml.safe_load(WF.read_text())
     for name, job in wf["jobs"].items():
+        if name == "guard":      # only reads the run history to skip the backup cron; it never touches the state branch
+            continue
         assert any("tools/state.sh save" in s.get("run", "") for s in job["steps"]), name
 
 
