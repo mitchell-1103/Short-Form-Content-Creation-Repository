@@ -94,10 +94,34 @@ BACKUP_START_MIN = 20       # the "7 AM Daily Shorts starter" dispatches the run
                             # A dispatch inside [due, due+20 min] is that backup (or Mitch's tap): it IS today's run, not a skipped one.
 
 
-def judge_timer(runs: list, now: dt.datetime) -> tuple[str, str]:
-    """Did today's 7 AM run happen (GitHub's cron, or the backup starter right after it)? Pure function of the run list and the clock."""
+DAY_START_HOURS_BEFORE_DUE = 7   # "today" for a job = since midnight New York (05:00 UTC in winter), so a pick list made before 7 AM still counts
+
+
+def todays_job(jobs: list, now: dt.datetime) -> dict | None:
+    """The newest job created today whose research finished (a pick list exists, or it is further along), else None.
+    This is the real answer to "did today's research happen?": it does not care WHO started the run (GitHub's timer, the
+    backup starter, a tap) and a later duplicate run that failed cannot undo it."""
+    due = now.replace(hour=CRON_UTC_HOUR, minute=0, second=0, microsecond=0)
+    start = due - dt.timedelta(hours=DAY_START_HOURS_BEFORE_DUE)
+    if now < start:
+        start -= dt.timedelta(days=1)
+    for j in sorted(jobs, key=lambda j: j.get("created_at") or "", reverse=True):
+        made = parse(j.get("created_at"))
+        if made and made >= start and (j.get("stage") != "research" or j.get("status") in ("awaiting", "done")):
+            return j
+    return None
+
+
+def judge_timer(runs: list, now: dt.datetime, job: dict | None = None) -> tuple[str, str]:
+    """Did today's research happen? Judged by OUTCOME first (job = todays_job): if today's job exists and is past research
+    it is green, whoever started it. Otherwise by the run list: GitHub's 7 AM cron, or the backup starter right after it."""
     due = now.replace(hour=CRON_UTC_HOUR, minute=0, second=0, microsecond=0)
     since = due - dt.timedelta(minutes=5)
+    if job:
+        via = ("GitHub's 7 AM timer" if any(r.get("trigger") == "schedule" and (parse(r["started"]) or due) >= since for r in runs)
+               else "the backup starter" if any(r.get("trigger") == "workflow_dispatch" and since <= (parse(r["started"]) or due) <= due + dt.timedelta(minutes=BACKUP_START_MIN) for r in runs)
+               else "a run started outside the 7 AM slot")
+        return "ok", f"Today's research ran: {job.get('id')} ({via}). Later failed or duplicate runs do not change that."
     auto = [r for r in runs if r.get("trigger") == "schedule"]
     today = [r for r in auto if (parse(r["started"]) or due) >= since] if now >= due else []
     backup = False
@@ -133,7 +157,7 @@ TIMER_FIX = {"MISSED": "Tap 'Start research now' (top bar). GitHub dropped today
 
 def timer_word(state: str, detail: str) -> str:
     if state == "ok":
-        return ("BACKUP OK" if "backup" in detail else "ON TIME") if "passed" in detail else "WAITING"
+        return "DONE" if "research ran" in detail else ("BACKUP OK" if "backup" in detail else "ON TIME") if "passed" in detail else "WAITING"
     if "cancelled" in detail:
         return "CANCELLED"
     if "skipped" in detail:
@@ -151,9 +175,22 @@ def last_real_run(runs: list):
     return next((r for r in runs if r.get("conclusion") not in NOT_A_RESULT), None)
 
 
-def run_fix(step: str | None) -> str:
-    """One exact action for a failed run, from the failed step's name."""
+def guard_fix(fix, cur: dict | None, today: dict | None):
+    """Every suggested fix is checked against the step the video is at NOW. 'Start research now' starts a second copy of the
+    run, so it is only advice when today's job is not in flight (steps 2 to 7). The page applies the same rule (guardFix)."""
+    if fix and "Start research now" in fix and cur and today and cur.get("job") == today.get("id") \
+            and 2 <= int(cur.get("step") or 0) <= 7 and cur.get("who") != "ended":
+        return (f"Nothing to do for this tile: {cur.get('title') or cur.get('job')} is already at step {cur['step']} of 8 ({cur.get('label')}). "
+                "Starting research now would run a second copy. To start over: Restart workflow > From the very beginning")
+    return fix
+
+
+def run_fix(step: str | None, job: dict | None = None) -> str:
+    """One exact action for a failed run, from the failed step's name. Never tells you to start new research while
+    today's job exists: that would create a second run next to it."""
     s = (step or "").lower()
+    if job and ("research" in s or "pick" in s):
+        return "Nothing to do: today's job is fine. If you want a different story, Restart workflow > From the very beginning"
     if "preview" in s or "upload" in s or "youtube" in s:
         return "Reply `retry` on the job's issue. If it fails again, the YouTube sign-in tile will say if the token is the problem"
     if "research" in s or "pick" in s:
@@ -175,7 +212,7 @@ def failed_step(repo, token, run, fetch) -> str | None:
     return None
 
 
-def issue_check(repo, token, now, runs, fetch) -> dict:
+def issue_check(repo, token, now, runs, fetch, job: dict | None = None) -> dict:
     """Did research open today's 'pick a story' issue (label shorts-job)? Asked of GitHub's issue list."""
     due = now.replace(hour=CRON_UTC_HOUR, minute=0, second=0, microsecond=0)
     url = f"https://github.com/{repo}/issues?q=label%3Ashorts-job"
@@ -187,6 +224,10 @@ def issue_check(repo, token, now, runs, fetch) -> dict:
         return check("issue", "Daily run", "Pick issue", "unknown", f"Could not reach GitHub ({type(e).__name__})",
                      "GitHub API", now, url, fix="Nothing to do: GitHub did not answer this check. It asks again in 10 min")
     today = [i for i in issues if (parse(i.get("created_at")) or due) >= due - dt.timedelta(minutes=5)] if now >= due else []
+    jissue = ((job or {}).get("outputs") or {}).get("github_issue")
+    if job and jissue:   # today's job has its own issue: that is the pick issue, whatever time it was opened
+        return check("issue", "Daily run", "Pick issue", "ok", f"Issue #{jissue} is today's pick issue ({job.get('id')})",
+                     "GitHub API", now, f"https://github.com/{repo}/issues/{jissue}")
     if today:
         return check("issue", "Daily run", "Pick issue", "ok", f"Issue #{today[0]['number']} opened {today[0]['created_at']}",
                      "GitHub API", now, today[0].get("html_url"))
@@ -203,7 +244,7 @@ def issue_check(repo, token, now, runs, fetch) -> dict:
                  "GitHub API", now, url, fix="Tap 'Start research now' (top bar) to get today's pick list")
 
 
-def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_get) -> tuple[list, list]:
+def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_get, jobs: list | None = None) -> tuple[list, list]:
     out, runs = [], []
     try:
         data = fetch(repo, f"/actions/workflows/{WORKFLOW}/runs?per_page=15", token)
@@ -214,20 +255,24 @@ def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_g
         return [check("timer", "Daily run", "7 AM auto-run", "unknown", msg, "GitHub API", now, fix=fix_gh),
                 check("lastrun", "Daily run", "Last workflow run", "unknown", msg, "GitHub API", now, fix=fix_gh)], []
     url = f"https://github.com/{repo}/actions/workflows/{WORKFLOW}"
-    st, detail = judge_timer(runs, now)
+    today = todays_job(jobs or [], now)
+    st, detail = judge_timer(runs, now, today)
     out.append(check("timer", "Daily run", "7 AM auto-run", st, detail, "GitHub API", now, url,
                      fix=TIMER_FIX[timer_word(st, detail)] if timer_word(st, detail) in TIMER_FIX else TIMER_FIX["MISSED"],
                      word=timer_word(st, detail)))
-    out.append(issue_check(repo, token, now, runs, fetch))
+    out.append(issue_check(repo, token, now, runs, fetch, today))
     r = last_real_run(runs)
     if runs and r:
         st = ("warn" if r["status"] != "completed" else "ok" if r["conclusion"] == "success" else "fail")
         step = failed_step(repo, token, r, fetch) if st == "fail" else None
-        c = check("lastrun", "Daily run", "Last workflow run", st,
-                  f"{r['who']}: {r['conclusion'] or r['status']}, started {r['started']}"
-                  + (f". It broke at: {step}" if step else ""),
-                  "GitHub API", now, r["url"],
-                  fix=run_fix(step) if st == "fail" else "Wait for it to finish (a few minutes)" if st == "warn" else None)
+        detail = (f"{r['who']}: {r['conclusion'] or r['status']}, started {r['started']}" + (f". It broke at: {step}" if step else ""))
+        fix = run_fix(step, today) if st == "fail" else "Wait for it to finish (a few minutes)" if st == "warn" else None
+        made = parse((today or {}).get("created_at"))
+        if st == "fail" and today and (step or "").lower().startswith("research") and made and (parse(r["started"]) or made) > made:
+            # a research run that started AFTER today's job already existed is a late duplicate: it cannot hurt that job
+            st, fix = "ok", None
+            detail = f"A late duplicate research run failed at '{step}' ({r['started']}), but {today.get('id')} was already made and is not affected."
+        c = check("lastrun", "Daily run", "Last workflow run", st, detail, "GitHub API", now, r["url"], fix=fix)
         c["run_id"] = r["id"]
         out.append(c)
     elif runs:   # only skipped / cancelled runs: nothing real has run yet, which is not a problem
@@ -642,7 +687,7 @@ def chat_block(cur, last, runs: list, jobs: list, now: dt.datetime | None = None
 def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, want_handle=None,
                  fetch=github_get, oembed=oembed_public) -> dict:
     jobs = load_jobs(root)
-    gh, runs = github_checks(repo, token, now, fetch)
+    gh, runs = github_checks(repo, token, now, fetch, jobs)
     privacy_map: dict = {}
     at_map: dict = {}
     yc = youtube_checks([j for j in jobs if j.get("status") != "rejected"], now, yt, want_handle, oembed, seen=privacy_map, at_seen=at_map)
@@ -664,8 +709,12 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
     research_running = any(r.get("status") != "completed" and r.get("trigger") != "issue_comment" for r in runs)
     cur, last = pick_current(live_jobs, rows, privacy_map, now, research_running)
     chat = chat_block(cur, last, runs, jobs, now)
+    rtj = todays_job(jobs, now)
+    for c in checks:   # a fix must never be wrong for where today's video is now (see guard_fix)
+        c["fix"] = guard_fix(c.get("fix"), cur, rtj)
     return {"generated_at": iso(now), "build": {"sha": os.environ.get("GITHUB_SHA", "")[:12]}, "repo": repo, "overall": overall(checks), "checks": checks,
             "current": cur, "last_video": last, "chat": chat, "runs": runs[:8], "jobs": rows,
+            "research_today": ({"job": rt.get("id"), "created_at": rt.get("created_at")} if (rt := todays_job(jobs, now)) else None),
             "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."}
 
 

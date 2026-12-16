@@ -143,6 +143,9 @@ h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);co
 }
 @media (prefers-reduced-motion:reduce){.tile,button.b{transition:none}}
 .vals{margin:6px 0 2px;line-height:1.5}.vals b{display:block;color:var(--tx);font-size:13px;margin-bottom:2px}.vals em{font-style:normal;font-weight:700;color:#8ab4ff;margin-right:4px}
+.todo{background:#1a1f2e;border:1px solid #34406a;border-radius:16px;padding:10px 14px;margin-bottom:14px}.todo h2{font-size:15px;margin:0 0 6px}
+.ti{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #2a3042;flex-wrap:wrap}.ti:first-of-type{border-top:0}.ti .w{flex:1;min-width:200px;font-size:14px}.ti .w small{display:block;color:var(--mut);font-size:12px}
+.ti .st{font-size:10.5px;font-weight:800;border-radius:5px;padding:2px 7px;white-space:nowrap}.st.you{background:#2a2410;color:var(--warn);border:1px solid var(--warn)}.st.watch{background:#142a44;color:#6cb6ff}.st.due{background:#4a1d1f;color:var(--fail)}
 </style></head><body>
 <div class="top"><h1 id="h1"><i></i>Shorts status</h1><span class="chips"><span id="keychip" class="chip btnchip" role="button" tabindex="0"></span><span id="clock" class="chip">…</span><span id="rate" class="chip" style="display:none"></span></span></div>
 <div id="upd"></div>
@@ -150,12 +153,14 @@ h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);co
 <div id="flow"></div>
 <div id="banner" class="banner"><b>Loading…</b></div>
 <div id="needs"></div>
+<div id="todo"></div>
 <div id="modal"><div class="box" id="modalbox"></div></div><div id="toast"></div>
 <div id="checks" class="grid"></div>
 <details class="legend"><summary>Key</summary>
 <span class="dotkey" style="background:var(--ok)"></span>OK <span class="dotkey" style="background:var(--fail)"></span>Broken, has a Fix <span class="dotkey" style="background:var(--warn)"></span>Needs a look <span class="dotkey" style="background:var(--unk)"></span>Can't reach the source (see action) <span class="dotkey" style="background:var(--guess)"></span>Guess: probably fine, can't verify<br>
 <span class="tag direct">DIRECT</span> asked the source itself <span class="tag indirect">INDIRECT</span> a record or unofficial page (never red) <span class="tag estimate">ESTIMATE</span> a guess (never red)<br>
-<span class="tag live">LIVE</span> your browser checked just now <span class="tag snap">SNAPSHOT</span> server checked then (every ~10 min) <span class="tag old">STALE</span> over 45 min old, not trusted. Pick and approve: buttons above, or reply on the GitHub issue.<details id="vals" style="margin-top:8px"><summary>Values</summary><div id="valsbody"></div></details></details>
+<span class="tag live">LIVE</span> your browser checked just now <span class="tag snap">SNAPSHOT</span> server checked then (every ~10 min) <span class="tag old">STALE</span> over 45 min old, not trusted. Pick and approve: buttons above, or reply on the GitHub issue.</details>
+<details class="legend" id="vals"><summary>Values</summary><div id="valsbody"></div></details>
 <script>
 const REPO = "mitchell-1103/Short-Form-Content-Creation-Repository";
 const STALE_MIN = 45, CRON_HOUR = 12, GRACE_MIN = 60;
@@ -172,10 +177,30 @@ const WORD = {ok: "OK", guess: "GUESS", unknown: "CAN'T CHECK", warn: "CHECK", f
 const TIMER_FIX = {MISSED: "Tap 'Start research now' (top bar). GitHub dropped today's 7 AM timer; nothing else to repair", SKIPPED: "Nothing needed today. Tomorrow's 7 AM run is the next test.", RUNNING: "Wait for it to finish (a few minutes)", CANCELLED: "Nothing needed if you cancelled it. Otherwise tap 'Start research now' (top bar)", FAILED: "Tap 'Start research now' (top bar) to run it again"};
 const UPD_LIVE = "Updates within 1 min of the fix", UPD_SNAP = "Updates within 10 min of the fix";
 
+// A fix must never tell you to do something wrong for where the video is NOW. "Start research now" makes a second run: only right when no video is in progress.
+function guardFix(fix) {
+  const m = window.__model, rt = window.__snap && window.__snap.research_today;
+  if (fix && /Start research now/.test(fix) && m && rt && window.__cur && window.__cur.job === rt.job && m.step >= 2 && m.step <= 7 && m.who !== "ended")
+    return `Nothing to do for this tile: ${m.title || "today's video"} is already at step ${m.step} of 8 (${m.label}). Starting research now would run a second copy. To start over: Restart workflow > From the very beginning`;
+  return fix;
+}
+// "Direct": where a link exists, the Fix line links straight to the place to act.
+function fixLink(c) {
+  const id = c.id || "", repoUrl = `https://github.com/${REPO}`;
+  if (id === "timer") return {href: `${repoUrl}/actions/workflows/daily-shorts.yml`, text: "Open Daily Shorts"};
+  if (id === "statusjob") return {href: `${repoUrl}/actions/workflows/status.yml`, text: "Open Status lights"};
+  if (id === "token") return {href: `${repoUrl}/settings/secrets/actions`, text: "Open the secrets"};
+  const vid = id.includes(":") ? ((window.__jobs || []).find(j => j.id === id.split(":")[0]) || {}).youtube_url : null;
+  if (vid) return {href: `https://studio.youtube.com/video/${vid.split("/").pop()}/edit`, text: "Open in Studio"};
+  if (c.url) return {href: c.url, text: id === "lastrun" ? "Open the run" : id === "issue" ? "Open the issue" : "Open it"};
+  return null;
+}
 function tile(c) {
+  c = {...c, fix: guardFix(c.fix)};
   const needsFix = ["fail", "warn", "unknown"].includes(c.state);
   const none = /^Nothing/.test(c.fix || "");
-  const fix = needsFix ? `<div class="fix"><b>${none ? "Action:" : "Fix:"}</b> ${esc(c.fix || "Wait 10 min. If it stays, tell Claude the tile name")}${none ? "" : `<em>${c.cls === "live" ? UPD_LIVE : UPD_SNAP}</em>`}</div>`
+  const lk = needsFix && !none ? fixLink(c) : null;
+  const fix = needsFix ? `<div class="fix"><b>${none ? "Action:" : "Fix:"}</b> ${esc(c.fix || "Wait 10 min. If it stays, tell Claude the tile name")}${lk ? ` <a href="${esc(lk.href)}" target="_blank" rel="noopener">${esc(lk.text)} ›</a>` : ""}${none ? "" : `<em>${c.cls === "live" ? UPD_LIVE : UPD_SNAP}</em>`}</div>`
     : c.state === "guess" ? `<div class="fix">Not verified. This is a guess.</div>` : "";
   return `<div class="tile ${c.state}"><div class="name">${esc(c.label)}</div>
     <div class="word"><i></i>${esc(c.word || WORD[c.state])}</div><div class="det">${esc(c.detail)}</div>${fix}<div class="spacer"></div>
@@ -569,7 +594,7 @@ async function livePublic1(id) {
   if (no === tried) return false;
   throw new Error("unclear");
 }
-function timerFromRuns(runs) {   // same rule as judge_timer in pipeline/status_check.py
+function timerFromRuns(runs, rt) {   // same rule as judge_timer in pipeline/status_check.py
   const now = new Date(), due = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), CRON_HOUR)), since = due - 300000;
   let auto = runs.filter(r => r.event === "schedule" && new Date(r.run_started_at) >= since);
   const hand = runs.filter(r => r.event === "workflow_dispatch" && new Date(r.run_started_at) >= since);
@@ -577,6 +602,7 @@ function timerFromRuns(runs) {   // same rule as judge_timer in pipeline/status_
   if (!auto.length && now >= due) {   // same rule as BACKUP_START_MIN in status_check.py: a dispatch in the first 20 min after 7 AM is the backup starter = today's run
     auto = hand.filter(r => new Date(r.run_started_at) <= due.getTime() + 20 * 60000); backup = auto.length > 0; if (backup) who = "backup start";
   }
+  if (rt) return ["ok", `Today's research ran: ${rt.job}. Later failed or duplicate runs do not change that.`, "DONE"];   // outcome first, same as judge_timer in status_check.py
   if (now < due) return ["ok", "Not due yet. It runs every day at 7 AM ET.", "WAITING"];
   if (!auto.length) {
     if (now < due.getTime() + GRACE_MIN * 60000) return ["ok", "Not due yet. It runs every day at 7 AM ET.", "WAITING"];
@@ -656,11 +682,12 @@ async function refresh() {
   if (sha) window.__sha = sha;
   try { const d = await deployState(); showUpd(d); if (d) watchUpd(); } catch (e) {}
   const ageMin = (Date.now() - new Date(snap.generated_at)) / 60000, stale = ageMin > STALE_MIN;
-  if (ageMin > 12) kickStatus("old snapshot", 8 * 60);   // timer late: ask for a fresh one ourselves
+  if (ageMin > 12) kickStatus("old snapshot", 4 * 60);   // timer late: ask for a fresh one ourselves
   let liveOk = 0, liveTotal = 0, runs = null;
   liveTotal++; try { runs = await liveRuns(); liveOk++; window.__runs = runs; window.__runsOk = Date.now(); } catch (e) { window.__runsOk = 0; }
   try { if (runs) await loadRunJobs(runs); } catch (e) {}
   try { const ar = (runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment"); if (ar) await livePhase(ar); else window.__phase = null; } catch (e) {}
+  window.__snap = snap; window.__jobs = snap.jobs; await updateLive();   // the one step model first: the tiles' fixes are checked against it
   const liveVid = {};
   for (const j of snap.jobs) {
     const id = (j.youtube_url || "").split("/").pop();
@@ -670,16 +697,19 @@ async function refresh() {
   const cells = snap.checks.map(c => {
     let state = c.state, detail = local(c.detail), tag = "SNAPSHOT " + hhmm(c.checked_at), cls = "snap", conf = c.confidence || "direct", word = c.word, fix = c.fix;
     if (stale) { state = "stale"; tag = "STALE " + ago(c.checked_at); cls = "old"; }
-    else if (runs && c.id === "timer") { [state, detail, word] = timerFromRuns(runs); tag = "LIVE " + hhmm(Date.now()); cls = "live"; fix = TIMER_FIX[word] || TIMER_FIX.MISSED; }
+    else if (runs && c.id === "timer") { [state, detail, word] = timerFromRuns(runs, snap.research_today); tag = "LIVE " + hhmm(Date.now()); cls = "live"; fix = TIMER_FIX[word] || TIMER_FIX.MISSED; }
     else if (runs && c.id === "lastrun" && runs.length) {
       const r = runs.find(x => !["skipped", "cancelled", "neutral"].includes(x.conclusion));   // a fully skipped run (a comment that is not a workflow command, e.g. on a pull request) or a cancelled one is not a result
       if (!r) { state = "ok"; detail = `No real run yet. The newest ${runs.length} were skipped or cancelled (e.g. a comment that is not a workflow command)`; }
       else {
         state = r.status !== "completed" ? "warn" : r.conclusion === "success" ? "ok" : "fail";
-        const same = c.run_id === r.id && c.state === "fail";   // the server already named the broken step for this very run
+        const judged = c.run_id === r.id && r.status === "completed";   // the server already judged this very run (it can see the broken step and today's job)
+        if (judged) { state = c.state; fix = c.fix; }
+        const same = judged && c.state !== "warn";
         detail = same ? local(c.detail) : `${WHO[r.event] || r.event}: ${(r.conclusion || r.status).replace("_", " ")}, started ${hhmm(r.run_started_at)}`;
         if (state === "warn") fix = "Wait for it to finish (a few minutes)";
         else if (state === "fail" && !same) fix = "Reply `retry` on the job's issue. If it fails again, tell Claude: 'Daily Shorts failed'";
+        else if (state === "ok") fix = null;
       }
       tag = "LIVE " + hhmm(Date.now()); cls = "live";
     } else if (c.id.endsWith(":publicpage") && "api_public" in c && c.state !== "unknown") {
@@ -695,8 +725,13 @@ async function refresh() {
     if (state === "fail" && conf !== "direct") state = "warn";   // red needs direct evidence
     return {id: c.id, state, label: c.label, detail, tag, cls, conf, url: c.url, fix, word};
   });
+  const asked = window.__kickAt && Date.now() - window.__kickAt < 6 * 60000;
+  const sjFix = window.__kickErr ? `Your token can't start it (GitHub said ${window.__kickErr}). Give it Actions: Read and write (Buttons chip), or Actions > Status lights > Run workflow`
+    : asked ? "Nothing to do: this page already asked GitHub for a fresh check. It updates here in 1 to 2 min"
+    : tok() ? "Nothing to do: this page is asking GitHub for a fresh check right now"
+    : "Turn on buttons (top chip): then this page refreshes the check by itself, no pressing";
   const sj = {id: "statusjob", state: stale ? "fail" : ageMin > 15 ? "warn" : "ok", label: "Status job", conf: "direct", cls: "live", tag: "LIVE",
-    detail: `Server last checked ${ago(snap.generated_at)}. It should run every ~10 min.`, fix: "Actions > Status lights > Run workflow", word: stale ? "STALE" : ageMin > 15 ? "LATE" : "FRESH"};
+    detail: `Server last checked ${ago(snap.generated_at)}. GitHub's timer often skips it, so this page asks for a fresh check itself.`, fix: sjFix, word: stale ? "STALE" : ageMin > 15 ? "LATE" : "FRESH"};
   cells.splice(Math.min(3, cells.length), 0, sj);
   const shown = cells.map(c => stale && c !== sj ? {...c, state: "stale"} : c).map((c, i) => [c, i]).sort((a, b) => (RANK[b[0].state] ?? 0) - (RANK[a[0].state] ?? 0) || a[1] - b[1]).map(x => x[0]);
   $("checks").innerHTML = shown.map(tile).join("");
@@ -705,7 +740,7 @@ async function refresh() {
   // banner: always matches the tiles; red lists only red tiles
   const by = s => cells.filter(c => c.state === s);
   const reds = by("fail"), ambers = by("warn"), yellows = by("unknown"), pinks = by("guess");
-  const lines = list => list.slice(0, 1).map(c => `<span><b style="font-size:14px;display:inline">${esc(c.label)}:</b> ${/^Nothing/.test(c.fix || "") ? "" : "Fix: "}${esc(c.fix || c.detail)}</span>`).join("") + (list.length > 1 ? `<span class="more">+ ${list.length - 1} more: each tile below has its own fix.</span>` : "");
+  const lines = list => list.slice(0, 1).map(c => `<span><b style="font-size:14px;display:inline">${esc(c.label)}:</b> ${/^Nothing/.test(guardFix(c.fix) || "") ? "" : "Fix: "}${esc(guardFix(c.fix) || c.detail)}</span>`).join("") + (list.length > 1 ? `<span class="more">+ ${list.length - 1} more: each tile below has its own fix.</span>` : "");
   let cls, head, body = "";
   if (stale) { cls = "stale"; head = "STALE: last server check was " + ago(snap.generated_at); const asked = window.__kickAt && Date.now() - window.__kickAt < 6 * 60000;
     body = asked ? `<span>Refreshing now: asked GitHub for a fresh check ${ago(window.__kickAt)}. This updates by itself in 1 to 2 min.</span>`
@@ -733,7 +768,7 @@ async function refresh() {
   document.title = (cls === "ok" ? "✓ " : "● ") + head.replace(/:.*/, "") + " · Shorts status";
   $("clock").title = "Server checked = when the 10-minute status job last asked GitHub and YouTube. Browser live checks = questions this page asked itself just now (GitHub runs, YouTube's public page); 'working' means it got an answer.";
 
-  window.__snap = snap; window.__jobs = snap.jobs; keyChip(); await updateLive();
+  window.__snap = snap; window.__jobs = snap.jobs; keyChip(); await updateLive(); loadTodo();
 }
 // Shrink to fit the screen instead of making you scroll (desktop only; phones scroll)
 // ---------- Agent crew: small looping animations for whoever is busy (pure CSS/SVG; any failure hides only this panel) ----------
@@ -799,6 +834,28 @@ function fit() {
   if (over()) { b.classList.add("dense"); if (over()) b.classList.add("tiny"); }
 }
 addEventListener("resize", fit);
+// ---------- To-do: shows ONLY when something is outstanding. todo.json (watched items, added/closed by threads) + open pull requests (live). ----------
+async function loadTodo() {
+  if (window.__todoAt && Date.now() - window.__todoAt < 55000) return;
+  window.__todoAt = Date.now();
+  const items = [];
+  try { const t = await (await fetch("todo.json?" + Date.now(), {cache: "no-store"})).json(); for (const i of t.items || []) if (!i.done) items.push(i); } catch (e) {}
+  try { const r = await ghGet(`https://api.github.com/repos/${REPO}/pulls?state=open&per_page=20`);
+    if (r.ok) for (const p of await r.json()) items.push({what: `PR ${p.number}: ${p.title}`, status: "you", note: "open pull request, needs your merge OK", link: p.html_url}); } catch (e) {}
+  window.__todo = items; renderTodo();
+}
+function renderTodo() {
+  const el = $("todo"), items = window.__todo || [];
+  let h = "";
+  try {
+    if (items.length) h = `<div class="todo"><h2>To-do (${items.length})</h2>` + items.map(i => {
+      const due = i.due ? new Date(i.due) : null, late = due && Date.now() > +due, st = i.status === "you" ? "you" : late ? "due" : "watch";
+      const when = due ? (late ? "check now (was due " : "due ") + due.toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"}) + (late ? ")" : "") : "";
+      return `<div class="ti"><span class="st ${st}">${st === "you" ? "YOU" : late ? "CHECK NOW" : "WATCHING"}</span><div class="w">${esc(i.what)}<small>${esc([i.note, when].filter(Boolean).join(" · "))}</small></div>${i.link ? `<a href="${esc(i.link)}" target="_blank" rel="noopener">Open ›</a>` : ""}</div>`; }).join("") + `</div>`;
+  } catch (e) { h = ""; }
+  if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
+  fit();
+}
 // Easter egg: the values list (dashboard/status/values.json). Loaded only when the menu is opened; any failure leaves it empty and touches nothing else.
 $("vals").addEventListener("toggle", async function () {
   if (!this.open || $("valsbody").dataset.done) return;

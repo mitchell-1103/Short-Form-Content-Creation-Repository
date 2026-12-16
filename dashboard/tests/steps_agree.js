@@ -80,6 +80,51 @@ const SCEN = [
     console.log(ok ? "OK  " : "FAIL", sc.name, JSON.stringify({cls, banner: bn.slice(0, 60)})); if (!ok) bad++;
     await p.close();
   }
+  // No false alarms: today's research is judged by its OUTCOME. A late duplicate run that failed must not turn the tiles red.
+  for (const sc of [{name: "today's job exists, late schedule run failed: 7 AM tile green (DONE), banner clean", rt: {job: "job-0005", created_at: ago(300)}, runs: [run(810, "completed", 5, "failure", "schedule")], timer: "ok", word: /DONE/, banner: false},
+                    {name: "no job today and the run failed: 7 AM tile red with a Start research fix", rt: null, runs: [run(811, "completed", 5, "failure", "schedule")], timer: "fail", word: /FAILED|MISSED/, banner: true, fix: /Start research now/},
+                    {name: "wrong advice guarded: job in review, a red tile says Start research now -> it is replaced and links to the run", rt: {job: "job-0002", created_at: ago(300)}, runs: [run(813, "completed", 5, "failure")],
+                     last: {run_id: 813, state: "fail", detail: "x", fix: "Tap 'Start research now' (top bar) to run research again", url: "https://github.com/o/r/actions/runs/813"}, lastState: "fail", noStart: true},
+                    {name: "a real failure links straight to the run (Direct)", rt: null, runs: [run(814, "completed", 5, "failure")],
+                     last: {run_id: 814, state: "fail", detail: "x", fix: "Reply `retry` on the job's issue", url: "https://github.com/o/r/actions/runs/814"}, lastState: "fail", link: /Open the run/},
+                    {name: "server judged that failed run a harmless duplicate: Last workflow run stays green", rt: {job: "job-0005", created_at: ago(300)}, runs: [run(812, "completed", 5, "failure", "schedule")], last: {run_id: 812, state: "ok", detail: "A late duplicate research run failed", fix: null}, lastState: "ok"}]) {
+    const p = await b.newPage({viewport: {width: 1000, height: 900}}), F = JSON.parse(JSON.stringify(FIX));
+    F.current = {...F.current, ...SNAP4}; F.generated_at = ago(1); F.research_today = sc.rt;
+    if (sc.last) F.checks = F.checks.map(c => c.id === "lastrun" ? {...c, ...sc.last} : c);
+    await p.addInitScript(() => localStorage.setItem("shorts_gh_token", "t"));
+    await p.route("**/status.json*", r => r.fulfill({json: F}));
+    await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
+      if (q.method() === "OPTIONS") return r.fulfill({status: 204, headers: cors});
+      if (/\/runs\/\d+\/jobs/.test(u)) return r.fulfill({json: {jobs: []}, headers: cors});
+      if (u.includes("daily-shorts.yml/runs")) return r.fulfill({json: {workflow_runs: sc.runs}, headers: cors});
+      if (u.includes("/issues/59/comments")) return r.fulfill({json: [PICK, BUILD, READY], headers: cors});
+      return r.fulfill({json: u.includes("/issues") ? [] : {workflow_runs: []}, headers: cors}); });
+    await p.route("https://www.youtube.com/**", r => r.abort());
+    await p.goto(url); await p.waitForTimeout(1800);
+    const bn = await p.textContent("#banner"); let ok = true; const info = {};
+    if (sc.timer) { const t = p.locator(".tile", {hasText: "7 AM auto-run"}), cls = await t.getAttribute("class"), txt = await t.textContent(); info.timer = cls;
+      ok = ok && cls.includes(sc.timer) && (!sc.word || sc.word.test(txt)) && (!sc.fix || sc.fix.test(txt)) && /7 AM auto-run/.test(bn) === !!sc.banner; }
+    if (sc.lastState) { const t = p.locator(".tile", {hasText: "Last workflow run"}); const cls = await t.getAttribute("class"), txt = await t.textContent(); info.last = cls;
+      ok = ok && cls.includes(sc.lastState) && (sc.noStart ? !/Tap 'Start research now'/.test(txt + bn) && /second copy/.test(txt) : sc.link ? true : !/Last workflow run/.test(bn)) && (!sc.link || sc.link.test(txt)); }
+    console.log(ok ? "OK  " : "FAIL", sc.name, JSON.stringify(info)); if (!ok) bad++;
+    await p.close();
+  }
+  // To-do: only when something is outstanding; open pull requests show up live; a closed (done) item is hidden.
+  for (const sc of [{name: "to-do hidden when nothing is outstanding", todo: [], prs: [], want: false},
+                    {name: "to-do shows a watched item and an open PR, hides a done one", todo: [{what: "Verify starter", status: "watch", link: "https://x"}, {what: "Old thing", status: "watch", done: true}], prs: [{number: 7, title: "Fix it", html_url: "https://github.com/o/r/pull/7"}], want: true, has: [/Verify starter/, /PR 7: Fix it/, /To-do \(2\)/], not: /Old thing/}]) {
+    const p = await b.newPage({viewport: {width: 1000, height: 900}}), F = JSON.parse(JSON.stringify(FIX)); F.generated_at = ago(1);
+    await p.route("**/status.json*", r => r.fulfill({json: F})); await p.route("**/todo.json*", r => r.fulfill({json: {items: sc.todo}}));
+    await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
+      if (q.method() === "OPTIONS") return r.fulfill({status: 204, headers: cors});
+      if (u.includes("/pulls")) return r.fulfill({json: sc.prs, headers: cors});
+      return r.fulfill({json: u.includes("/issues") ? [] : {workflow_runs: []}, headers: cors}); });
+    await p.route("https://www.youtube.com/**", r => r.abort());
+    await p.goto(url); await p.waitForTimeout(1800);
+    const txt = await p.textContent("#todo"), shown = txt.trim().length > 0;
+    const ok = shown === sc.want && (sc.has || []).every(x => x.test(txt)) && (!sc.not || !sc.not.test(txt));
+    console.log(ok ? "OK  " : "FAIL", sc.name, JSON.stringify({shown})); if (!ok) bad++;
+    await p.close();
+  }
   // Never go stale while open: an old snapshot makes the page start a Status lights run itself; a fresh one does not; an action does.
   for (const sc of [{name: "snapshot 20 min old: page asks for a refresh itself", age: 20, token: true, want: 1},
                     {name: "snapshot 3 min old: no extra run", age: 3, token: true, want: 0},

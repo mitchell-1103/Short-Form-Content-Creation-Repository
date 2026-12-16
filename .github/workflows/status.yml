@@ -10,6 +10,7 @@ name: Status lights
 on:
   schedule:
     - cron: "3,13,23,33,43,53 * * * *"   # off the :00/:10 marks, where GitHub drops the most timer runs
+    - cron: "8,28,48 * * * *"            # extra chances: GitHub drops many timer runs, and the page itself also asks when it is open
   workflow_dispatch:     # also pressed by the page itself when its snapshot is over 12 min old, and right after you tap an action
     inputs:
       attempt: { description: "internal: 2 or 3 = an automatic retry after a failed deploy", required: false, default: "1" }
@@ -32,7 +33,7 @@ jobs:
   status:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}" }
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -50,12 +51,32 @@ jobs:
           mkdir -p _site
           cp dashboard/status/index.html _site/index.html
           cp dashboard/status/values.json _site/values.json
+          cp dashboard/status/todo.json _site/todo.json
           python pipeline/status_check.py --out _site/status.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
+      # GitHub sometimes cannot see the just-uploaded artifact for a few seconds ("Fetching artifact metadata failed / No
+      # artifacts named github-pages", 6 times on 2026-12-16). So retry the deploy right here after a wait, up to 3 tries;
+      # the "retry" job below is only the last resort.
       - id: deploy
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 25
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deploy.outcome == 'failure' && steps.deploy2.outcome == 'failure'
+        run: sleep 60
+      - id: deploy3
+        if: steps.deploy.outcome == 'failure' && steps.deploy2.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Fail only if all 3 deploys failed
+        if: steps.deploy.outcome == 'failure' && steps.deploy2.outcome == 'failure' && steps.deploy3.outcome == 'failure'
+        run: echo "all 3 deploy tries failed" && exit 1
 
   # A deploy can fail for a GitHub-side reason (15:47, 18:30 and twice at 20:35 UTC on 2026-12-16: 'No artifacts named
   # github-pages'). One retry was not enough (the retry failed too and the page then sat stale), so: up to 3 tries in all,

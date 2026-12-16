@@ -1,0 +1,35 @@
+{
+ "_about": "Outstanding things to track. Shown on the status page ONLY while something is listed here or a pull request is open. To add: append an item. To close: set \"done\": true (or delete it). status: \"you\" = waiting on Mitch, \"watch\" = a check of an automatic process. due = ISO time after which the page says CHECK NOW. Nothing else reads this file.",
+ "items": [
+  {
+   "id": "starter-dec17",
+   "what": "Verify the 7 AM Daily Shorts starter fires on Dec 17",
+   "status": "watch",
+   "due": "2026-12-17T12:20:00Z",
+   "note": "It should start Daily Shorts at about 7:07 AM ET if GitHub's timer does not",
+   "link": "https://github.com/mitchell-1103/Short-Form-Content-Creation-Repository/actions/workflows/daily-shorts.yml"
+  },
+  {
+   "id": "chatterbox-first",
+   "what": "First Chatterbox build is the live test: watch the narration warnings",
+   "status": "watch",
+   "note": "Read the build log's narration step for warnings",
+   "link": "https://github.com/mitchell-1103/Short-Form-Content-Creation-Repository/actions/workflows/daily-shorts.yml"
+  },
+  {
+   "id": "publish-4pm",
+   "what": "Confirm the 4 PM ET publish goes public on schedule",
+   "status": "watch",
+   "due": "2026-12-17T21:15:00Z",
+   "note": "Check it is Public in Studio, then pin the first comment",
+   "link": "https://studio.youtube.com"
+  },
+  {
+   "id": "verify-cancel",
+   "what": "Run Verify cancel path once (read-only) to prove Cancel works on real YouTube",
+   "status": "you",
+   "note": "Actions > Run workflow; it changes nothing",
+   "link": "https://github.com/mitchell-1103/Short-Form-Content-Creation-Repository/actions/workflows/verify-cancel.yml"
+  }
+ ]
+}
