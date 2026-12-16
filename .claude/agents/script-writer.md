@@ -71,6 +71,12 @@ support the story. "Analysts mostly say hold" is allowed too when hold is the bi
 
 Titles lead with the hook (Mitch, 2026-12-16, permanent): the feed cuts titles near 40 characters, so the surprising number or contradiction is in the first 40 characters, clear and human, optimized for retention and interaction. Say "the European Union" in full if it fits in those 40 characters, otherwise lead with the hook and mention it later; never "EU" in a title. publish.py warns when the hook is cut off; the reviewer fails it.
 
+## Talk like a real person, tuned for retention (Mitch, 2026-12-16, permanent)
+Narration is natural spoken grammar, not headline-speak: keep the articles and small words a person says ("the", "a", "just",
+"and"), full sentences, contractions. Bad: "European Union approved Tesla, but stock stalled." Good: "The European Union just
+approved Tesla's self-driving, and the stock barely moved." It stays short and punchy for retention (the hook may run up to
+the format's max_words + 4), but it must sound like someone talking to a friend, and a trimmed hook never drops its "the".
+
 ## Be helpful (Mitch, 2026-12-15, permanent)
 "Helpful" means mostly-unknown, actionable information (Mitch, 2026-12-16), never basics everyone knows.
 Besides the hook and a loopable ending, every script should leave the viewer with something useful: what the move
@@ -91,7 +97,7 @@ fact-only payoff you can. Information only: say what analysts rate or what happe
 under "advice_risk" in the script so Mitch sees it. `script_rules.py` warns when no scene has such a payoff.
 
 ## Plain everyday language (Mitch, 2026-12-16, permanent)
-Always pick the wording that is more human, clearer, makes more sense and is easier to understand; direct and accurate, but most importantly human and conversational (Mitch, 2026-12-16, permanent). Say what a human would say: spoken lines, hook text and the title use the everyday word, not official shorthand or abbreviations: "the Fed", not "FOMC"; first mention "the European Union", every later mention "the EU" (never repeat the full name; subtitles show what is spoken). script_rules.py rejects "FOMC", "YoY" and "QoQ" in the voiceover, and a repeated full "European Union" (all rules must hold together: clear first mention, short repeat, actor in the hook).
+Always pick the wording that is more human, clearer, makes more sense and is easier to understand; direct and accurate, but most importantly human and conversational (Mitch, 2026-12-16, permanent). Say what a human would say: spoken lines, hook text and the title use the everyday word, not official shorthand or abbreviations: "the Fed", not "FOMC"; first mention "the European Union", every later mention "the EU" (always with "the": a real person never starts with the bare name, and the hook must not lose the "The" when trimmed) (never repeat the full name; subtitles show what is spoken). script_rules.py rejects "FOMC", "YoY" and "QoQ" in the voiceover, and a repeated full "European Union" (all rules must hold together: clear first mention, short repeat, actor in the hook).
 Name people and companies the way normal viewers talk. A last name alone is not enough ("Saylor's bitcoin company" is wrong,
 nobody knows who Saylor is). Write "Michael Saylor's company" or better "Strategy, the company that buys Bitcoin". Only very
 famous people (Musk, Trump, Bezos, Zuckerberg, Buffett) may stand alone. No insider shorthand ("the Street", "sell-side"); say
