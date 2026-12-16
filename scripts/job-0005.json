@@ -4,7 +4,7 @@
   "hooks": [
     {
       "rank": 1,
-      "text": "European Union approved Tesla, but stock barely moved.",
+      "text": "The European Union approved Tesla, but stock barely moved.",
       "reason": "Contradiction that keeps who acted: the European Union approved, yet the stock barely moved."
     },
     {
@@ -31,7 +31,7 @@
   "scenes": [
     {
       "beat": "hook",
-      "voiceover": "European Union approved Tesla, but stock stalled.",
+      "voiceover": "The European Union approved Tesla, but stock stalled.",
       "on_screen_text": "EU APPROVED. STOCK: +1%",
       "visual": "price chart",
       "source": "Yahoo Finance daily closes, Dec 15, 2026",

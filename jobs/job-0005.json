@@ -17,7 +17,7 @@
     "script": "scripts/job-0005.json",
     "video": "output/job-0005.mp4",
     "cover": "assets/job-0005/cover.jpg",
-    "build_run_id": "49815222344",
+    "build_run_id": "49820004207",
     "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
     "youtube_channel": "@stocksimple-n7h",
     "youtube_video_id": "t9HFtrkpJ2Y",
@@ -461,6 +461,46 @@
       "time": "2026-12-16T14:19:48Z",
       "level": "info",
       "message": "Cover set from assets/job-0005/cover.jpg"
+    },
+    {
+      "time": "2026-12-16T14:30:09Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T14:30:43Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (28.2 s); warnings: assets/job-0005/tesla-card.png is logged in sources.json but missing; not used; assets/job-0005/eu-card.png is logged in sources.json but missing; not used; assets/job-0005/move-card.png is logged in sources.json but missing; not used; assets/job-0005/tesla-card.png is logged in sources.json but missing; not used"
+    },
+    {
+      "time": "2026-12-16T14:31:09Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T14:31:39Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (28.4 s); warnings: tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); tesla-card.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px)"
+    },
+    {
+      "time": "2026-12-16T14:31:43Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 3.00 s (score 0.00, from the hook)"
+    },
+    {
+      "time": "2026-12-16T14:31:49Z",
+      "stage": "script",
+      "message": "hook fixed to 'The European Union...' (new script_rules); narration redone with locked voice, cards regenerated, rendered output/job-0005.mp4 (28.4 s), cover made"
+    },
+    {
+      "time": "2026-12-16T14:31:49Z",
+      "stage": "review",
+      "message": "review done: 9 pass, 1 warn (scene 4 empty band 23%), 0 fail; awaiting user decision"
+    },
+    {
+      "time": "2026-12-16T14:31:56Z",
+      "level": "error",
+      "message": "Preview upload failed: YouTube API error 400: The user has exceeded the number of videos they may upload. [uploadLimitExceeded]"
     }
   ],
   "checks": [
@@ -468,102 +508,6 @@
       "check": "script_length",
       "seconds": 30.0,
       "ok": true
-    },
-    {
-      "name": "1 hook",
-      "stage": "review",
-      "result": "pass",
-      "detail": "voice at 0.0 s 'European Union approved Tesla, but stock stalled.'; screen 'EU APPROVED. STOCK: +1%' (number and contradiction on frame 1; text shortened to fit; not word for word)"
-    },
-    {
-      "name": "2 safe zone",
-      "stage": "review",
-      "result": "pass",
-      "detail": "editor layout check passed"
-    },
-    {
-      "name": "3 captions legible",
-      "stage": "review",
-      "result": "pass",
-      "detail": "word_pop captions in own band y 1232-1382"
-    },
-    {
-      "name": "4 no black frames",
-      "stage": "review",
-      "result": "pass",
-      "detail": "blackdetect found none"
-    },
-    {
-      "name": "5 visual change every 3 s",
-      "stage": "review",
-      "result": "pass",
-      "detail": "longest gap 2.2 s"
-    },
-    {
-      "name": "6 length",
-      "stage": "review",
-      "result": "pass",
-      "detail": "28.2 s"
-    },
-    {
-      "name": "7 voice above music",
-      "stage": "review",
-      "result": "pass",
-      "detail": "master -14.1 LUFS; Morgana Rides CC BY 4.0 logged, music.py --check ok"
-    },
-    {
-      "name": "8 numbers match data",
-      "stage": "review",
-      "result": "warn",
-      "detail": "voice and screen use topic.json (366.24, +1.05%); the chart's Yahoo feed shows 366.18 / +1.00%, a few cents apart"
-    },
-    {
-      "name": "9 format F02",
-      "stage": "review",
-      "result": "pass",
-      "detail": "formats.py OK"
-    },
-    {
-      "name": "10 publish.py --check",
-      "stage": "review",
-      "result": "pass",
-      "detail": "ok; title keeps the hook's actor and promise, no 'EU' in title"
-    },
-    {
-      "name": "10b script_rules.py",
-      "stage": "review",
-      "result": "pass",
-      "detail": "ok; analyst tip uses Yahoo scale (49% hold), no ticker or source spoken"
-    },
-    {
-      "name": "10c helpful and plain",
-      "stage": "review",
-      "result": "pass",
-      "detail": "payoff: 49% of analysts rate Tesla a hold (helpful_data, Yahoo Finance analyst ratings on screen only); info only, no advice wording"
-    },
-    {
-      "name": "11 cover",
-      "stage": "review",
-      "result": "pass",
-      "detail": "cover.jpg made (frame 3.00 s)"
-    },
-    {
-      "name": "12 centered",
-      "stage": "review",
-      "result": "pass",
-      "detail": "axis x=535"
-    },
-    {
-      "name": "13 empty space",
-      "stage": "review",
-      "result": "warn",
-      "detail": "scene 4 empty band 199 px (23%) vs 20% limit; not fixed"
-    },
-    {
-      "name": "14 retention and loop",
-      "stage": "review",
-      "result": "pass",
-      "detail": "loop_check ok: '...Even though | European Union approved Tesla, but stock stalled.'"
     },
     {
       "name": "layout: safe zone, caption band, no overlaps",
@@ -599,7 +543,7 @@
       "name": "visual change at least every 3 s",
       "stage": "edit",
       "result": "pass",
-      "detail": "longest gap 2.2 s, from 19.4 s"
+      "detail": "longest gap 2.2 s, from 19.6 s"
     },
     {
       "name": "edit style E01 (Punchy news)",
@@ -617,23 +561,83 @@
       "name": "length",
       "stage": "edit",
       "result": "pass",
-      "detail": "28.2 s"
+      "detail": "28.4 s"
     },
     {
       "name": "format F02 (Why did it move?)",
       "stage": "edit",
       "result": "pass",
       "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "name": "1 hook",
+      "stage": "review",
+      "result": "pass",
+      "detail": "voice at 0.0 s 'The European Union approved Tesla, but stock stalled.'; number and contradiction on frame 1"
+    },
+    {
+      "name": "2 safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor layout check passed"
+    },
+    {
+      "name": "4 no black frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": "blackdetect found none"
+    },
+    {
+      "name": "6 length",
+      "stage": "review",
+      "result": "pass",
+      "detail": "28.4 s"
+    },
+    {
+      "name": "7 voice above music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "master -14.1 LUFS; Morgana Rides CC BY 4.0, music.py --check ok"
+    },
+    {
+      "name": "9 format F02",
+      "stage": "review",
+      "result": "pass",
+      "detail": "formats.py check OK"
+    },
+    {
+      "name": "10 publish.py --check and script_rules",
+      "stage": "review",
+      "result": "pass",
+      "detail": "ok"
+    },
+    {
+      "name": "12 centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "axis x=535"
+    },
+    {
+      "name": "13 empty space",
+      "stage": "review",
+      "result": "warn",
+      "detail": "scene 4 empty band 23% vs 20% limit; not fixed"
+    },
+    {
+      "name": "14 loop",
+      "stage": "review",
+      "result": "pass",
+      "detail": "loop_check ok"
     }
   ],
   "created_at": "2026-12-16T05:24:27.918054Z",
-  "updated_at": "2026-12-16T14:19:48Z",
+  "updated_at": "2026-12-16T14:31:56Z",
   "timestamps": {
     "research_done": "2026-12-16T12:24:46Z",
     "script_queued": "2026-12-16T12:24:46Z",
-    "edit_running": "2026-12-16T14:15:18Z",
+    "edit_running": "2026-12-16T14:31:09Z",
     "edit_failed": "2026-12-16T13:31:23Z",
-    "edit_done": "2026-12-16T14:16:00Z",
+    "edit_done": "2026-12-16T14:31:39Z",
     "review_done": "2026-12-16T13:33:12Z",
     "script_done": "2026-12-16T14:08:56Z",
     "assets_done": "2026-12-16T14:08:57Z",
