@@ -20,6 +20,7 @@ Model files are not in git. Fetch them once with --download-models.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import re
@@ -746,6 +747,7 @@ class Settings:
     consonant_db: float = DEFAULT_CONSONANT_DB
     warmth_db: float = DEFAULT_WARMTH_DB
     lang: str = "en-us"
+    engine: str = "kokoro"     # "kokoro" or "chatterbox" (narrate_chatterbox.py); CLI default is chatterbox
     extras: dict = field(default_factory=dict)
 
 
@@ -852,7 +854,7 @@ def voice_tone(x, settings: "Settings", sr: int = SAMPLE_RATE):
     return y.astype(np.float32)
 
 
-def build_track(clips: list, settings: Settings, sr: int = SAMPLE_RATE):
+def build_track(clips: list, settings: Settings, sr: int = SAMPLE_RATE, tone: bool = True):
     """Join scene clips with pauses; return the track and each scene's [start, end]."""
     import numpy as np
     parts, spans, t = [], [], 0.0
@@ -862,7 +864,9 @@ def build_track(clips: list, settings: Settings, sr: int = SAMPLE_RATE):
             parts.append(np.zeros(int(round(gap * sr)), dtype=np.float32))
             t += gap
         clip = np.asarray(clip, dtype=np.float32).copy()
-        clip = fade(voice_tone(presence(clip, settings.presence_db, sr), settings, sr), sr)
+        if tone:  # Kokoro-only EQ; Chatterbox is left as spoken
+            clip = voice_tone(presence(clip, settings.presence_db, sr), settings, sr)
+        clip = fade(clip, sr)
         start = t  # the hook starts at 0.0 s: no lead-in silence
         t += len(clip) / sr
         spans.append((round(start, 3), round(t, 3)))
@@ -1018,6 +1022,38 @@ def synthesize(lines: list[str], settings: Settings, model_path: Path, voices_pa
     return out
 
 
+def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool = False):
+    """Chatterbox engine: [(audio, words, word times relative to the line, info)] per line.
+    Each sentence is spoken and checked (narrate_chatterbox.check_piece), spoken again on a fail."""
+    import numpy as np
+    import narrate_chatterbox as cb
+    kokoro_files = ensure_models(download)
+    ref = cb.make_reference(settings.voice, MODEL_DIR.parent / "chatterbox", kokoro_files)
+    engine = cb.Engine(settings.voice, ref)
+    out = []
+    for line in lines:
+        text = spoken(line)
+        parts, times, t0, tries, bad = [], [], 0.0, 0, []
+        for piece, after in split_pieces(text):
+            r = engine.speak_checked(piece)
+            tries += r["tries"]
+            if not r["ok"]:
+                bad.append(f"{piece!r}: {r['why']}")
+            audio, lead = cb.trim(r["audio"])  # Whisper's times are on the untrimmed audio
+            words = WORD_RE.findall(piece)
+            times += cb.piece_word_times(words, r["heard_words"], lead, len(audio) / SAMPLE_RATE, t0,
+                                         estimate_word_times)
+            parts.append(audio)
+            t0 += len(audio) / SAMPLE_RATE
+            gap = {"sentence": settings.sentence_pause, "beat": settings.beat_pause}.get(after, 0.0) if after else 0.0
+            if gap > 0:
+                parts.append(np.zeros(int(round(gap * SAMPLE_RATE)), dtype=np.float32))
+                t0 += gap
+        audio = np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
+        out.append((audio, WORD_RE.findall(text), times, {"tries": tries, "unverified": bad}))
+    return out
+
+
 def write_mp3(wav: Path, mp3: Path) -> bool:
     if not shutil.which("ffmpeg"):
         return False
@@ -1044,8 +1080,20 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
     lines = scene_lines(script)
     model_path, voices_path = ensure_models(download)
     deliveries = scene_deliveries(script, lines)
-    spoken_lines = synthesize(lines, settings, model_path, voices_path, deliveries)
-    track, spans = build_track([c[0] for c in spoken_lines], settings)
+    notes, cb_info = [], None
+    spoken_lines = None
+    if settings.engine == "chatterbox":
+        try:
+            cb_lines = synthesize_chatterbox(lines, settings, download)
+            spoken_lines = [(a, w, None, None) for a, w, _t, _i in cb_lines]
+            cb_info = cb_lines
+        except Exception as e:  # missing packages, no model download, out of memory: Kokoro still works
+            print(f"warning: Chatterbox failed ({type(e).__name__}: {e}); using Kokoro {DEFAULT_VOICE}", file=sys.stderr)
+            notes.append(f"Chatterbox failed ({type(e).__name__}); fell back to Kokoro {DEFAULT_VOICE}")
+            settings = dataclasses.replace(settings, engine="kokoro", voice=DEFAULT_VOICE)
+    if spoken_lines is None:
+        spoken_lines = synthesize(lines, settings, model_path, voices_path, deliveries)
+    track, spans = build_track([c[0] for c in spoken_lines], settings, tone=settings.engine == "kokoro")
 
     out_dir.mkdir(parents=True, exist_ok=True)
     wav = out_dir / "narration.wav"
@@ -1054,8 +1102,13 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
 
     scenes, methods = [], set()
     for i, (line, (start, end), (_, words, word_phonemes, timings)) in enumerate(zip(lines, spans, spoken_lines)):
-        timed = timed_word_times(words, word_phonemes, timings, start) if timings else None
-        methods.add("model" if timed else "estimate")
+        if cb_info is not None:
+            timed = [{**w, "start": round(w["start"] + start, 3), "end": round(w["end"] + start, 3)}
+                     for w in cb_info[i][2]]
+            methods.add("whisper")
+        else:
+            timed = timed_word_times(words, word_phonemes, timings, start) if timings else None
+            methods.add("model" if timed else "estimate")
         scenes.append({"scene": i + 1, "text": line, "spoken": " ".join(words), "delivery": deliveries[i],
                        "start": start, "end": end,
                        "words": timed or estimate_word_times(" ".join(words), start, end)})
@@ -1065,7 +1118,10 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
     result = {
         "duration": duration,
         "sample_rate": SAMPLE_RATE,
+        "engine": settings.engine,
         "voice": settings.voice,
+        "voice_label": (__import__("narrate_chatterbox").VOICES.get(settings.voice, "")
+                        if settings.engine == "chatterbox" else "Kokoro locked voice"),
         "speed": settings.speed,
         "pauses": {"sentence": settings.sentence_pause, "clause": settings.clause_pause,
                    "beat": settings.beat_pause},
@@ -1081,13 +1137,22 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         "scenes": scenes,
         "files": {"wav": str(wav), "mp3": str(out_dir / "narration.mp3") if mp3_ok else None},
     }
-    warnings = []
+    warnings = list(notes)
+    if cb_info is not None:
+        for i, (_a, _w, _t, info) in enumerate(cb_info):
+            result["scenes"][i]["checks"] = info
+            warnings += [f"scene {i + 1} not verified after {info['tries']} tries: {b}" for b in info["unverified"]]
     if not MIN_SECONDS <= duration <= MAX_SECONDS:
         warnings.append(f"narration is {duration:.1f} s; videos must be {MIN_SECONDS:.0f}-{MAX_SECONDS:.0f} s")
     result["warnings"] = warnings
     (out_dir / "narration.json").write_text(json.dumps(result, indent=2) + "\n")
-    merge_sources(out_dir / "sources.json", {**LICENSE_NOTE, "file": "narration.wav",
-                                             "voice": settings.voice})
+    note = dict(LICENSE_NOTE)
+    if settings.engine == "chatterbox":
+        note.update({"tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
+                     "source": "https://github.com/resemble-ai/chatterbox",
+                     "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0"})
+    merge_sources(out_dir / "sources.json", {**note, "file": "narration.wav", "voice": settings.voice,
+                                             "engine": settings.engine})
     return result
 
 
@@ -1096,7 +1161,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("script", nargs="?", help="scripts/<id>.json")
     p.add_argument("--job", help="job id; reads scripts/<id>.json and writes assets/<id>/")
     p.add_argument("--out", help="output folder (default assets/<id>/)")
-    p.add_argument("--voice", default=DEFAULT_VOICE, help=f"Kokoro voice (default {DEFAULT_VOICE})")
+    p.add_argument("--engine", choices=["chatterbox", "kokoro"], default="chatterbox",
+                   help="voice engine (default chatterbox; falls back to Kokoro if it cannot run)")
+    p.add_argument("--voice", default=None,
+                   help="chatterbox: af_heart or bm_george (default alternates by day, the A/B test); "
+                        f"kokoro: any Kokoro voice (default {DEFAULT_VOICE})")
     p.add_argument("--speed", type=float, default=DEFAULT_SPEED)
     p.add_argument("--scene-pause", type=float, default=DEFAULT_SCENE_PAUSE)
     p.add_argument("--hook-pause", type=float, default=DEFAULT_HOOK_PAUSE)
@@ -1145,7 +1214,14 @@ def main(argv: list[str] | None = None) -> int:
     if not script_path.exists():
         print(f"error: {script_path} not found", file=sys.stderr)
         return 1
-    settings = Settings(voice=a.voice, speed=a.speed, scene_pause=a.scene_pause, hook_pause=a.hook_pause,
+    if a.engine == "chatterbox":
+        import narrate_chatterbox as cbx
+        voice = a.voice or cbx.voice_for_day()
+        if voice not in cbx.VOICES:
+            p.error(f"chatterbox voice must be one of {', '.join(cbx.VOICES)}")
+    else:
+        voice = a.voice or DEFAULT_VOICE
+    settings = Settings(engine=a.engine, voice=voice, speed=a.speed, scene_pause=a.scene_pause, hook_pause=a.hook_pause,
                         sentence_pause=a.sentence_pause, clause_pause=a.clause_pause,
                         beat_pause=a.beat_pause, question_rise=a.question_rise,
                         wh_question_rise=a.wh_question_rise, exclaim_lift=a.exclaim_lift,

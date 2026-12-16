@@ -1,0 +1,214 @@
+"""Chatterbox voice engine for narrate.py (Mitch picked it 2026-12-16 over Kokoro).
+
+Chatterbox (Resemble AI, MIT license, free for commercial use, runs on a CPU runner at about 4-6x
+slower than real time) speaks questions and exclamations with real feeling, so none of Kokoro's
+pitch-bend post-processing is needed. It clones a short reference voice. Our references are made
+with Kokoro (Apache 2.0) at run time, so no recording of a real person is used or committed.
+
+A/B test (Mitch, 2026-12-16): two voices alternate by day, "af_heart" (warm female) and
+"bm_george" (British male). narrate.py writes the voice into narration.json and publish.py copies
+it into the job's packaging record, so `packaging_loop.py report` compares them once each has 5
+videos. Never claim one is better before that.
+
+Every sentence is checked after it is spoken (a transcript must match the script words and numbers,
+no stray words, a "?" must rise, no shouting) and is spoken again with another seed when it fails.
+If Chatterbox cannot run at all (missing packages, no model), narrate.py falls back to Kokoro.
+"""
+from __future__ import annotations
+
+import re
+from datetime import date
+from pathlib import Path
+
+SAMPLE_RATE = 24000
+VOICES = {"af_heart": "warm female", "bm_george": "British male"}
+ROTATION = ["af_heart", "bm_george"]
+EXAGGERATION = 0.7   # sample 6 settings (Mitch: "6 is pretty great")
+CFG_WEIGHT = 0.3
+MAX_TRIES = 6
+SEED_BASE = 100
+MAX_PEAK_TO_MEAN = 2.2  # sample 6 measured ~1.5; the shouting Dia sample was far higher
+RISE_SEMITONES = 0.5
+REF_TEXT = ("Why did the stock only go up one percent? The company just announced its results, "
+            "and the price barely moved. It closed at four hundred forty one dollars, "
+            "up from four hundred thirty seven the day before.")
+REF_VERSION = "v1"
+
+
+def voice_for_day(day: date | None = None) -> str:
+    """The A/B voice for a calendar day (UTC date of the run): alternates every day."""
+    return ROTATION[(day or date.today()).toordinal() % len(ROTATION)]
+
+
+# ---------------------------------------------------------------------------
+# The check
+# ---------------------------------------------------------------------------
+
+_NUM = re.compile(r"\d[\d.,]*")
+_SMALL = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
+          "seven": "7", "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12"}
+
+
+def tokens(text: str) -> list[str]:
+    """Lower-case words with units and punctuation dropped, numbers as plain digits:
+    "$441,000" -> "441000", "1.2%" -> "1.2", "dollars" and "percent" are dropped."""
+    t = text.lower().replace("$", " ").replace("%", " ")
+    t = re.sub(r"(?<=\d),(?=\d{3})", "", t)
+    t = re.sub(r"[^a-z0-9. ]", " ", t)
+    t = re.sub(r"(?<![0-9])\.|\.(?![0-9])", " ", t)
+    # Whisper writes small numbers as digits ("1%"), the script says "one percent": compare as digits
+    return [_SMALL.get(w, w) for w in t.split() if w not in ("dollars", "dollar", "percent", "cents", "cent")]
+
+
+def numbers(toks: list[str]) -> list[str]:
+    return [w for w in toks if _NUM.fullmatch(w)]
+
+
+def words_match(expected: str, heard: str) -> tuple[bool, str]:
+    """True when the transcript has the script's words and numbers: every number identical (so
+    "441" read as "4.41" or a stray "3" fails), few extra or missing words."""
+    from difflib import SequenceMatcher
+    a, b = tokens(expected), tokens(heard)
+    if numbers(a) != numbers(b):
+        return False, f"numbers differ: {numbers(a)} vs {numbers(b)}"
+    ratio = SequenceMatcher(None, a, b, autojunk=False).ratio()
+    if ratio < 0.85 or abs(len(a) - len(b)) > 2:
+        return False, f"words differ ({ratio:.2f}): {heard!r}"
+    return True, "ok"
+
+
+def question_rises(audio, sr: int = SAMPLE_RATE) -> bool:
+    """The last eighth of the voiced sound sits at least RISE_SEMITONES above the rest."""
+    import numpy as np
+    import parselmouth
+    f = parselmouth.Sound(np.asarray(audio, dtype=np.float64), sr).to_pitch(
+        pitch_floor=70, pitch_ceiling=400).selected_array["frequency"]
+    f = f[f > 0]
+    if len(f) < 20:
+        return False
+    n = max(8, len(f) // 8)
+    return bool(12 * np.log2(np.median(f[-n:]) / np.median(f[:-n])) > RISE_SEMITONES)
+
+
+def peak_to_mean(audio, sr: int = SAMPLE_RATE) -> float:
+    """Loudest half second over the average half second (no shouting when low)."""
+    import numpy as np
+    a = np.asarray(audio, dtype=np.float64)
+    k = max(1, sr // 2)
+    r = np.array([np.sqrt((a[i:i + k] ** 2).mean()) for i in range(0, max(len(a) - k, 1), k)] or [0.0])
+    r = r[r > 1e-4]
+    return float(r.max() / r.mean()) if len(r) else 1.0
+
+
+def check_piece(text: str, audio, heard: str, sr: int = SAMPLE_RATE) -> tuple[bool, str]:
+    ok, why = words_match(text, heard)
+    if not ok:
+        return False, why
+    if text.rstrip().endswith("?") and not question_rises(audio, sr):
+        return False, "the question does not rise"
+    if peak_to_mean(audio, sr) > MAX_PEAK_TO_MEAN:
+        return False, "too loud in places (shouting)"
+    return True, "ok"
+
+
+# ---------------------------------------------------------------------------
+# The engine
+# ---------------------------------------------------------------------------
+
+def make_reference(voice: str, model_dir: Path, kokoro_files: tuple[Path, Path]) -> Path:
+    """The reference clip for a voice, made once with Kokoro and cached next to the models."""
+    import soundfile as sf
+    out = model_dir / f"ref_{voice}_{REF_VERSION}.wav"
+    if out.exists():
+        return out
+    from kokoro_onnx import Kokoro
+    model_dir.mkdir(parents=True, exist_ok=True)
+    k = Kokoro(str(kokoro_files[0]), str(kokoro_files[1]))
+    lang = "en-gb" if voice.startswith("b") else "en-us"
+    audio, sr = k.create(REF_TEXT, voice=voice, speed=1.1, lang=lang)
+    sf.write(out, audio, sr)
+    return out
+
+
+class Engine:
+    """Loads Chatterbox and Whisper once. Raises ImportError / OSError when unavailable."""
+
+    def __init__(self, voice: str, reference: Path):
+        import torch
+        from chatterbox.tts import ChatterboxTTS
+        from faster_whisper import WhisperModel
+        torch.set_num_threads(max(1, torch.get_num_threads()))
+        self.torch = torch
+        self.model = ChatterboxTTS.from_pretrained(device="cpu")
+        if self.model.sr != SAMPLE_RATE:
+            raise RuntimeError(f"Chatterbox sample rate {self.model.sr}, expected {SAMPLE_RATE}")
+        self.whisper = WhisperModel("base.en", device="cpu", compute_type="int8")
+        self.voice, self.reference = voice, str(reference)
+
+    def transcribe(self, audio) -> tuple[str, list[dict]]:
+        import numpy as np
+        from scipy.signal import resample_poly
+        # faster-whisper reads arrays as 16 kHz; ours is 24 kHz (fed raw it hears "441" as "031")
+        a16 = resample_poly(np.asarray(audio, dtype=np.float32), 2, 3).astype(np.float32)
+        segs, _ = self.whisper.transcribe(a16, word_timestamps=True)
+        heard, words = [], []
+        for s in segs:
+            heard.append(s.text.strip())
+            words += [{"word": w.word.strip(), "start": w.start, "end": w.end} for w in (s.words or [])]
+        return " ".join(heard), words
+
+    def say(self, text: str, seed: int):
+        import numpy as np
+        self.torch.manual_seed(seed)
+        w = self.model.generate(text, audio_prompt_path=self.reference,
+                                exaggeration=EXAGGERATION, cfg_weight=CFG_WEIGHT)
+        return w.squeeze(0).numpy().astype(np.float32)
+
+    def speak_checked(self, text: str, tries: int = MAX_TRIES) -> dict:
+        """Speak one sentence until it passes check_piece (or tries run out: best last try is kept
+        and marked unverified, so the run still finishes and the reviewer sees the warning)."""
+        last = None
+        for t in range(tries):
+            audio = self.say(text, SEED_BASE + t)
+            heard, words = self.transcribe(audio)
+            ok, why = check_piece(text, audio, heard)
+            last = {"audio": audio, "heard_words": words, "ok": ok, "why": why, "tries": t + 1}
+            if ok:
+                break
+        return last
+
+
+def trim(audio, sr: int = SAMPLE_RATE, floor_db: float = -45.0, keep: float = 0.03):
+    """Cut silence at both ends (keeping `keep` s) and fade the edges 5 ms.
+    Returns (audio, seconds cut from the front)."""
+    import numpy as np
+    from scipy.ndimage import uniform_filter1d
+    a = np.asarray(audio, dtype=np.float32)
+    if not len(a):
+        return a, 0.0
+    lv = np.sqrt(np.maximum(uniform_filter1d(a.astype(np.float64) ** 2, size=max(1, int(0.01 * sr))), 0))
+    loud = np.nonzero(lv > lv.max() * 10 ** (floor_db / 20))[0]
+    if not len(loud):
+        return a, 0.0
+    s, e = max(0, int(loud[0] - keep * sr)), min(len(a), int(loud[-1] + keep * sr))
+    out = a[s:e].copy()
+    n = min(int(0.005 * sr), len(out) // 2)
+    if n:
+        out[:n] *= np.linspace(0, 1, n, dtype=np.float32)
+        out[-n:] *= np.linspace(1, 0, n, dtype=np.float32)
+    return out, s / sr
+
+
+def piece_word_times(words: list[str], heard_words: list[dict], trimmed_from: float, length: float,
+                     offset: float, estimate) -> list[dict]:
+    """Word times of one sentence. Whisper's when it found exactly the script's words,
+    else spread by spoken length over the sentence (estimate). `offset` is the sentence start."""
+    if len(heard_words) == len(words):
+        out, last = [], 0.0
+        for w, h in zip(words, heard_words):
+            s = max(h["start"] - trimmed_from, last)
+            e = max(min(h["end"] - trimmed_from, length), s)
+            last = e
+            out.append({"word": w, "start": round(offset + s, 3), "end": round(offset + e, 3)})
+        return out
+    return estimate(" ".join(words), offset, offset + length)
