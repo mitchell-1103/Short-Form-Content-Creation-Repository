@@ -73,5 +73,23 @@
   ],
   "job": "job-0005",
   "research_date": "2026-12-16",
-  "picked_from": "data/research/2026-12-16/candidates.json"
+  "picked_from": "data/research/2026-12-16/candidates.json",
+  "helpful_data": {
+    "ticker": "TSLA",
+    "fetched": "2026-12-16T12:26Z",
+    "note": "information only, never buy or sell advice; say sources on screen, never aloud",
+    "unverified": [
+      "analyst ratings: FINNHUB_KEY not set",
+      "past similar moves: the move size was not given",
+      "valuation vs history: not fetched; leave it out of the script"
+    ]
+  },
+  "chart": {
+    "ticker": "TSLA",
+    "kind": "news",
+    "event_date": "2026-12-15",
+    "start": "2026-10-01",
+    "end": "2026-12-15"
+  },
+  "format": "F02-why-did-it-move"
 }

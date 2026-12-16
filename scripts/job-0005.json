@@ -1,0 +1,133 @@
+{
+  "id": "job-0005",
+  "format": "F02-why-did-it-move",
+  "hooks": [
+    {
+      "rank": 1,
+      "text": "Why did Tesla only gain 1%?",
+      "reason": "F02 direct question with the exact number; the contrast with big news is answered in the payoff."
+    },
+    {
+      "rank": 2,
+      "text": "Europe approved Tesla's self-driving. Stock: +1%.",
+      "reason": "Contradiction: huge news, tiny move."
+    },
+    {
+      "rank": 3,
+      "text": "Tesla's big EU win moved the stock 1%.",
+      "reason": "Bold claim with the number, less curious."
+    },
+    {
+      "rank": 4,
+      "text": "Europe said yes to Tesla. Why so small?",
+      "reason": "Question with a contradiction, no number."
+    },
+    {
+      "rank": 5,
+      "text": "Big Tesla news, small 1% move.",
+      "reason": "Short contradiction, weaker curiosity."
+    }
+  ],
+  "scenes": [
+    {
+      "beat": "hook",
+      "voiceover": "Why did Tesla only gain 1%?",
+      "on_screen_text": "WHY ONLY +1%?",
+      "visual": "price chart",
+      "source": "Yahoo Finance daily closes, Dec 15, 2026",
+      "delivery": "excited"
+    },
+    {
+      "beat": "context",
+      "voiceover": "Europe just voted yes on its self-driving software.",
+      "on_screen_text": "$366.18",
+      "visual": "stat card",
+      "source": "Yahoo Finance daily closes, Dec 15, 2026"
+    },
+    {
+      "beat": "reason1",
+      "voiceover": "The EU voted to approve Tesla's full self-driving, its driver-assist system. Headlines called it a win.",
+      "on_screen_text": "EU APPROVES SELF-DRIVING",
+      "visual": "headline card",
+      "source": "Yahoo Finance",
+      "card": {
+        "kicker": "THE NEWS",
+        "title": "EU APPROVES SELF-DRIVING",
+        "headline": {
+          "text": "Tesla wins EU approval for full self-driving, stock gains",
+          "source": "Yahoo Finance Video"
+        }
+      }
+    },
+    {
+      "beat": "number",
+      "voiceover": "Here's the catch. The stock closed at $366, up just 1%.",
+      "on_screen_text": "+1%",
+      "visual": "stat card",
+      "source": "Yahoo Finance daily closes, Dec 15, 2026",
+      "delivery": "excited"
+    },
+    {
+      "beat": "reaction",
+      "voiceover": "One headline even said the stock jumped. At 1%, that's a small gain, not a jump. Big news, small move.",
+      "on_screen_text": "$366.18 CLOSE",
+      "visual": "price chart",
+      "source": "Yahoo Finance daily closes, Dec 15, 2026"
+    },
+    {
+      "beat": "payoff",
+      "voiceover": "So Europe said yes, and the stock just nodded. Watch for the rollout date. Will it pick up? So the real question is",
+      "on_screen_text": "EU SAID YES, STOCK SHRUGGED",
+      "visual": "headline card",
+      "source": "Yahoo Finance"
+    }
+  ],
+  "title": "Europe approved Tesla's self-driving. Why only +1%?",
+  "description": "Tesla gained just 1% after an EU self-driving vote.\n\nTesla closed at $366.18 on Dec 15, 2026, up 1%. Headlines call the EU vote a win, but the move was small. Numbers from Yahoo Finance.\n\nA new stock story every weekday.\n\n#Tesla #TSLA #stockmarket #shorts",
+  "hashtags": [
+    "#Tesla",
+    "#TSLA",
+    "#stockmarket",
+    "#shorts"
+  ],
+  "packaging": {
+    "keyword": "Tesla",
+    "title_pattern": "hype_contradiction",
+    "hook_type": "direct question",
+    "hashtag_set": "mover",
+    "cta_type": "end_question",
+    "cta_text": "Will it pick up?",
+    "first_comment": "Will Tesla's stock react more once self-driving actually rolls out in Europe? Tomorrow: another big mover.",
+    "comment_type": "prediction_not_advice",
+    "series": null,
+    "returning_viewer_angle": "Follow-up on the EU self-driving rollout, plus a new mover every weekday.",
+    "title_alternatives": [
+      {
+        "title": "Why did Tesla only gain 1% on EU approval?",
+        "reason": "Direct question matching the spoken hook."
+      },
+      {
+        "title": "Tesla +1%: Europe approved self-driving",
+        "reason": "Number first with the cause."
+      }
+    ]
+  },
+  "unverified": [
+    "Previous close and any chart context: not in topic.json, not used.",
+    "That the EU vote caused the gain: the press's reading (Yahoo headlines), not confirmed by the company.",
+    "'Jumped' is the headline's word; our number is +1%, which the script calls small.",
+    "What 'EU approval' legally covers and when the rollout starts: not in topic.json, not claimed; the script only says to watch for the rollout.",
+    "Analyst ratings, valuation and past similar moves: helpful_data lists them as unverified (FINNHUB_KEY not set), so there is no data-backed payoff beyond the rollout pointer.",
+    "Price and move: topic.json says $366.24 and +1.05%; Yahoo's 16:00 ET quote used by the chart says $366.18 (prev close 362.57, +1.00%), so the script says 1% and shows $366.18 to match the chart."
+  ],
+  "advice_risk": [
+    "'Watch for the rollout, that's what to check next' is information only; no buy, sell or hold wording."
+  ],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 32,
+      "ok": true
+    }
+  ]
+}

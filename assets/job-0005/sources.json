@@ -1,0 +1,197 @@
+[
+  {
+    "file": "assets/job-0005/chart_TSLA_2026-10-01_2026-12-15.mp4",
+    "asset": "chart:chart_TSLA_2026-10-01_2026-12-15.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_TSLA_2026-10-01_2026-12-15.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2026-12-16T12:27:17+00:00"
+  },
+  {
+    "file": "assets/job-0005/eu-card.png",
+    "scene": 3,
+    "role": "backdrop",
+    "type": "themed card",
+    "source": "generated",
+    "data_source": "Yahoo Finance headlines, Dec 15, 2026",
+    "license": "own work; no logos or owner imagery",
+    "credit_required": false,
+    "credit_line": null,
+    "created_at": "2026-12-16T12:28:09.028262+00:00"
+  },
+  {
+    "file": "assets/job-0005/tesla-card.png",
+    "scene": 6,
+    "role": "backdrop",
+    "type": "themed card",
+    "source": "generated",
+    "data_source": "Yahoo Finance headlines, Dec 15, 2026",
+    "license": "own work; no logos or owner imagery",
+    "credit_required": false,
+    "credit_line": null,
+    "created_at": "2026-12-16T12:28:09.028262+00:00"
+  },
+  {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0005/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Morgana%20Rides.mp3",
+    "title": "Morgana Rides",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Morgana Rides\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 27.3 s from 1.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1800010",
+    "feels": [
+      "grooving",
+      "driving",
+      "mysterious"
+    ],
+    "collection": "Mystery",
+    "bpm": 116.0,
+    "instruments": "zither, drums, strings, synth",
+    "mood": "neutral",
+    "track_seconds": 246.0,
+    "seconds": 27.284,
+    "start_in_track": 1.0,
+    "modified": "cut to 27.3 s from 1.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-16T12:28:10Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "type": "themed card",
+    "source": "generated",
+    "data_source": "Yahoo Finance, Dec 15, 2026",
+    "license": "own work; no logos or owner imagery",
+    "credit_required": false,
+    "credit_line": null,
+    "created_at": "2026-12-16T12:29:01.519235+00:00",
+    "file": "assets/job-0005/tesla-card.png",
+    "scene": 2,
+    "role": "backdrop"
+  },
+  {
+    "type": "themed card",
+    "source": "generated",
+    "data_source": "Yahoo Finance, Dec 15, 2026",
+    "license": "own work; no logos or owner imagery",
+    "credit_required": false,
+    "credit_line": null,
+    "created_at": "2026-12-16T12:29:01.519235+00:00",
+    "file": "assets/job-0005/move-card.png",
+    "scene": 4,
+    "role": "backdrop"
+  },
+  {
+    "type": "themed card",
+    "source": "generated",
+    "data_source": "Yahoo Finance, Dec 15, 2026",
+    "license": "own work; no logos or owner imagery",
+    "credit_required": false,
+    "credit_line": null,
+    "created_at": "2026-12-16T12:29:01.519235+00:00",
+    "file": "assets/job-0005/move-card.png",
+    "scene": 5,
+    "role": "spotlight"
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Kokoro-82M v1.0 via kokoro-onnx",
+    "source": "https://github.com/hexgrad/kokoro (weights: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1)",
+    "license": "Apache-2.0 (model and voices); kokoro-onnx MIT",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "am_michael"
+  },
+  {
+    "file": "assets/job-0005/eu-card.png",
+    "scene": 4,
+    "role": "spotlight",
+    "type": "themed card",
+    "source": "generated",
+    "data_source": "Yahoo Finance headlines, Dec 15, 2026",
+    "license": "own work; no logos or owner imagery",
+    "credit_required": false,
+    "credit_line": null,
+    "created_at": "2026-12-16T12:28:09.028262+00:00"
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0005.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 2,
+        "visual": "stat",
+        "data_source": "Yahoo Finance daily closes, Dec 15, 2026"
+      },
+      {
+        "scene": 3,
+        "visual": "headline",
+        "data_source": "Yahoo Finance"
+      },
+      {
+        "scene": 4,
+        "visual": "stat",
+        "data_source": "Yahoo Finance daily closes, Dec 15, 2026"
+      },
+      {
+        "scene": 6,
+        "visual": "headline",
+        "data_source": "Yahoo Finance"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 2.094,
+        "sound": "whoosh"
+      },
+      {
+        "time": 5.042,
+        "sound": "whoosh"
+      },
+      {
+        "time": 11.046,
+        "sound": "whoosh"
+      },
+      {
+        "time": 15.247,
+        "sound": "hit"
+      },
+      {
+        "time": 15.99,
+        "sound": "whoosh"
+      },
+      {
+        "time": 22.218,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]

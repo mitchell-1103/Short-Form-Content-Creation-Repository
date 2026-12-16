@@ -1,8 +1,8 @@
 {
   "id": "job-0005",
   "topic": "Tesla (TSLA) +1.05%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-16",
     "candidates_file": "data/research/2026-12-16/candidates.json",
@@ -13,7 +13,20 @@
   "outputs": {
     "candidates": "data/research/2026-12-16/candidates.json",
     "github_issue": 83,
-    "topic": "data/job-0005/topic.json"
+    "topic": "data/job-0005/topic.json",
+    "script": "scripts/job-0005.json",
+    "video": "output/job-0005.mp4",
+    "cover": "assets/job-0005/cover.jpg",
+    "build_run_id": "49795913685",
+    "youtube_video_id": "OKOyToTDnjc",
+    "youtube_url": "https://www.youtube.com/shorts/OKOyToTDnjc",
+    "youtube_studio_url": "https://studio.youtube.com/video/OKOyToTDnjc/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_uploaded_at": "2026-12-16T12:32:59Z",
+    "youtube_cover_set": true,
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h"
   },
   "logs": [
     {
@@ -54,13 +67,264 @@
       "time": "2026-12-16T12:24:46Z",
       "level": "info",
       "message": "Script stage queued"
+    },
+    {
+      "time": "2026-12-16T12:26:41.429533Z",
+      "message": "script done"
+    },
+    {
+      "time": "2026-12-16T12:28:09Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T12:28:10Z",
+      "stage": "edit",
+      "message": "editor failed: the chart needs start and end dates, or an event"
+    },
+    {
+      "time": "2026-12-16T12:28:13Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T12:28:55Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (27.4 s)"
+    },
+    {
+      "time": "2026-12-16T12:29:16Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T12:30:08Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (28.8 s)"
+    },
+    {
+      "time": "2026-12-16T12:30:11Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T12:31:03Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (28.8 s)"
+    },
+    {
+      "time": "2026-12-16T12:31:05Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.00 s (score 0.00, from the hook)"
+    },
+    {
+      "time": "2026-12-16T12:31:08Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T12:32:00Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (28.8 s)"
+    },
+    {
+      "time": "2026-12-16T12:32:02Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.00 s (score 0.00, from the hook)"
+    },
+    {
+      "time": "2026-12-16T12:32:45Z",
+      "stage": "review",
+      "message": "review done: 13 pass, 3 warn (numbers 366.18/+1.0% vs topic 366.24/+1.05%, thin helpful content, scene 4 empty band 25%), 0 fail; awaiting user decision"
+    },
+    {
+      "time": "2026-12-16T12:32:59Z",
+      "level": "info",
+      "message": "Preview uploaded private as OKOyToTDnjc to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-16T12:33:34Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0005/cover.jpg"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 32,
+      "ok": true
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 36 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "text and number on frame 1 (number lands exact, no count-up), voice at 0.0 s, same words on screen and spoken"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "scene 4: 213 px empty band (25 percent of the 862 px content area, limit 172 px); log a themed card, logo or photo for these scenes in sources.json with role spotlight (see asset-finder.md)"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "longest gap 2.2 s, from 20.0 s"
+    },
+    {
+      "name": "edit style E01 (Punchy news)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "captions word_pop, cuts cut_flash, longest still stretch 2.2 s (target 2.5 s), real visuals: scene 2 backdrop, scene 3 backdrop, scene 4 backdrop, scene 6 backdrop"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "28.8 s"
+    },
+    {
+      "name": "format F02 (Why did it move?)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "name": "1 hook visible within 1.5 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "frames 0.0/0.5/1.5 s show WHY ONLY +1%? above the chart, same words spoken at 0.0 s; caption is additional. Note: the chart line is still drawing at 0.0 s (+4.7%, $370.59 Oct 2 shown), a chart animation, not a claim"
+    },
+    {
+      "name": "2 safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "all text inside x 142-928 and y 250-1382 on sampled frames; captions at y~1310, above the 1382 bottom limit"
+    },
+    {
+      "name": "3 captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": "white/yellow word_pop captions with dark outline on dark background, 3 words max"
+    },
+    {
+      "name": "4 no black or empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": "blackdetect found none; no empty frames in samples"
+    },
+    {
+      "name": "5 visual change every 3 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor measured longest gap 2.2 s"
+    },
+    {
+      "name": "6 length",
+      "stage": "review",
+      "result": "pass",
+      "detail": "28.8 s (25-45)"
+    },
+    {
+      "name": "7 voice above music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "by design voice -16 LUFS vs music -30 LUFS (about 14 dB) per editor.py; master measured about -14 LUFS integrated; music Morgana Rides CC BY 4.0 logged in sources.json"
+    },
+    {
+      "name": "8 numbers match data source",
+      "stage": "review",
+      "result": "warn",
+      "detail": "screen shows $366.18 and +1.0% (Yahoo 16:00 ET quote used by the chart); topic.json says $366.24 and +1.05%. The script rounds to 1% (consistent either way) and logs the gap in unverified. The chart also shows +3.4% (Oct 1 - Dec 15) and the $424.76/$343.69 axis from the chart's price csv, not in topic.json. Mitch: decide whether to refresh topic.json to Yahoo's quote so the numbers agree"
+    },
+    {
+      "name": "9 format F02 beats/layout",
+      "stage": "review",
+      "result": "pass",
+      "detail": "6 beats in F02 order, 28.8 s, hook/main_visual/source/captions in layout boxes, no overlaps seen"
+    },
+    {
+      "name": "10 publish.py --check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "ok, no errors or warnings; first comment to pin printed (Mitch pins it in Studio)"
+    },
+    {
+      "name": "10b script_rules.py",
+      "stage": "review",
+      "result": "pass",
+      "detail": "content rules ok; no spoken source or ticker, hook is the question itself"
+    },
+    {
+      "name": "10c helpful and plain",
+      "stage": "review",
+      "result": "warn",
+      "detail": "no buy/sell wording, no last-name-only or insider shorthand. Helpful part is thin: only 'watch for the rollout date', because topic.json helpful_data has no analyst or history data (FINNHUB_KEY not set). Not advice. Payoff text is clumsy: 'Will it pick up?' is vague (pick up what?) and the loop tail 'So the real question is' is cut mid-sentence by design"
+    },
+    {
+      "name": "11 cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "assets/job-0005/cover.jpg exists and shows WHY ONLY +1%? with the chart; picked frame at 2.0 s (score 0.00)"
+    },
+    {
+      "name": "12 centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "axis x=535 px; titles, cards, captions centered. The chart's TSLA/price text block is left-aligned at x=148 inside the 142-928 column, not hugging the edge"
+    },
+    {
+      "name": "13 empty space",
+      "stage": "review",
+      "result": "warn",
+      "detail": "editor warning stands: scene 4 (+1% number card over EU spotlight card) has a 213 px empty band, 25 percent vs the 20 percent limit. Not fixed in review; needs a larger card or text scale in the editor for that scene"
+    },
+    {
+      "name": "14 retention and loop",
+      "stage": "review",
+      "result": "pass",
+      "detail": "loop_check ok; seam reads: '...So the real question is | Why did Tesla only gain 1%?'. Seam is natural. Comment question 'Will it pick up?' present but vague. Visual change every 2.2 s at most"
+    },
+    {
+      "name": "packaging promise",
+      "stage": "review",
+      "result": "pass",
+      "detail": "title 'Europe approved Tesla's self-driving. Why only +1%?', hook 'Why did Tesla only gain 1%?' and first comment all ask why the move was small after the EU vote; the title shows nothing the video does not; hashtags #Tesla #TSLA #stockmarket #shorts are on topic; no begging CTA. Minor: title says 'approved' while the voice says 'voted yes' (headline source says approval)"
+    }
+  ],
   "created_at": "2026-12-16T05:24:27.918054Z",
-  "updated_at": "2026-12-16T12:24:46Z",
+  "updated_at": "2026-12-16T12:33:34Z",
   "timestamps": {
     "research_done": "2026-12-16T12:24:46Z",
-    "script_queued": "2026-12-16T12:24:46Z"
+    "script_queued": "2026-12-16T12:24:46Z",
+    "edit_running": "2026-12-16T12:31:08Z",
+    "edit_failed": "2026-12-16T12:28:10Z",
+    "edit_done": "2026-12-16T12:32:00Z",
+    "review_done": "2026-12-16T12:32:45Z"
   }
 }
