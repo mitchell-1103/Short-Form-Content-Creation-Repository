@@ -13,7 +13,7 @@ How a frame is scored (every frame sampled 4 times a second, each measure ranked
 - contrast: spread of brightness, so the big text stands out
 - settled: little change from the frames 0.25 s before and after, so it is not caught mid-transition
   or mid-animation (word-pop captions, slides, zooms)
-Frames that are too dark or too bright, and the first 0.5 s and last 1 s, are skipped.
+Frames that are black or too bright, and the first 0.5 s and last 1 s, are skipped.
 Tried on the TTWO and Chipotle renders (2026-12-15): a mid-video headline frame often scores a bit
 higher on its own, but the hook frame is the one that matches the title, so the hook comes first.
 
@@ -45,6 +45,7 @@ SAMPLE_FPS = 4
 SMALL_W, SMALL_H = 270, 480
 SKIP_START, SKIP_END = 0.5, 1.0
 HOOK_END = 3.0
+MIN_BRIGHTNESS = 12   # only near-black frames are skipped: our navy brand background (#0f1328) averages about 20-31, so a higher floor threw the whole hook out (found 2026-12-16 on the Tesla render)
 WEIGHTS = {"sharp": 0.30, "colorful": 0.20, "contrast": 0.20, "settled": 0.30}
 JPEG_MAX_BYTES = 2 * 1024 * 1024   # YouTube's thumbnail limit in older docs; stay under it
 
@@ -105,7 +106,7 @@ def _rank(values: list[float]) -> list[float]:
 
 def usable(rows: list[dict], duration: float) -> list[dict]:
     return [r for r in rows if SKIP_START <= r["t"] <= max(SKIP_START, duration - SKIP_END)
-            and 35 <= r["brightness"] <= 220]
+            and MIN_BRIGHTNESS <= r["brightness"] <= 220]
 
 
 def candidates(rows: list[dict], duration: float) -> tuple[str, list[dict]]:

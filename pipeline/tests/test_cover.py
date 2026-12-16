@@ -61,3 +61,11 @@ def test_wide_copy_is_16x9_and_keeps_the_text_band(tmp_path):
     img.save(src)
     cover.save_wide(src, tmp_path / "w.jpg")
     assert Image.open(tmp_path / "w.jpg").size == (1280, 720)
+
+
+def test_dark_navy_hook_frames_are_not_thrown_out():
+    # brand background #0f1328 plus text averages about 30 luma: still a usable hook frame
+    rows = [{"t": t / 4, "sharp": 1.0, "colorful": 1.0, "contrast": 1.0, "change": 1.0, "brightness": 30.8}
+            for t in range(40)]
+    pool, keep = cover.candidates(rows, 10.0)
+    assert pool == "hook"
