@@ -582,3 +582,18 @@ def test_title_hook_must_be_inside_first_40_characters():
     assert any("cut off" in w for w in publish.title_cutoff_warnings(bad, rules))
     assert not publish.title_cutoff_warnings("Tesla +1% on Europe's self-driving OK", rules)
     assert any("EU" in w for w in publish.title_cutoff_warnings("EU approved Tesla, but stock barely moved", rules))
+
+
+def test_failed_new_preview_does_not_leave_the_old_link(tmp_path):
+    setup_job(tmp_path, status="awaiting")
+    real_cfg(tmp_path)
+    publish.preview_job(tmp_path, "job-0001", youtube=FakeYouTubeFull([{"id": "old1"}], ["succeeded"]), say=lambda m: None)
+
+    class Boom(FakeYouTubeFull):
+        def videos(self):
+            raise RuntimeError("uploadLimitExceeded")
+
+    with pytest.raises(Exception):
+        publish.preview_job(tmp_path, "job-0001", youtube=Boom([], []), say=lambda m: None, again=True)
+    o = rec(tmp_path)["outputs"]
+    assert o["youtube_preview"] is False and "youtube_url" not in o and o["previous_youtube_video_id"] == "old1"
