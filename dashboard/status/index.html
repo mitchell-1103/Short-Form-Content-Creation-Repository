@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shorts status</title>
+<meta name="theme-color" content="#0b0d12"><meta name="color-scheme" content="dark"><link id="fav" rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%277%27 fill=%27%238b93a7%27/%3E%3C/svg%3E">
 <style>
 :root{--bg:#0b0d12;--card:#151922;--tx:#eef0f6;--mut:#8b93a7;--ok:#2ecc71;--guess:#e08ad0;--unk:#f5d90a;--warn:#ff9f1a;--fail:#ff4d4f}
 *{box-sizing:border-box}html,body{margin:0}
@@ -123,8 +124,26 @@ body.dense .cur{padding:8px 12px;margin-bottom:8px}body.dense .steps{margin:5px 
  .banner{padding:11px 12px}.banner b{font-size:16px}.banner span{font-size:13px}.chip{font-size:11.5px}
 }
 .pinbox{margin:6px 0;text-align:left}.pinbox ol{margin:0 0 6px 18px;padding:0;font-size:13px}.pinbox textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:8px;border-radius:8px;border:1px solid #888;background:inherit;color:inherit;resize:none;margin-bottom:6px}
+
+.chip,.pvage,.curtop small{font-variant-numeric:tabular-nums}body{-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.tile,.banner,.cur,.act,.crew{box-shadow:0 1px 0 #ffffff08 inset,0 6px 18px -10px #000c}
+.tile{transition:transform .15s ease,border-color .15s ease}@media (hover:hover){.tile:hover{transform:translateY(-2px);border-color:#3b4562}}
+button.b,a.b,.chip.btnchip,.legend summary{transition:filter .12s ease,transform .08s ease}button.b:not(:disabled):hover,a.b:hover{filter:brightness(1.12)}button.b:not(:disabled):active{transform:scale(.97)}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #8ab4ff;outline-offset:2px}
+h1{display:flex;align-items:center;gap:9px}h1 i{width:11px;height:11px;border-radius:50%;background:var(--unk);display:inline-block;box-shadow:0 0 10px currentColor;color:var(--unk)}
+h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);color:var(--warn)}h1.fail i,h1.stale i{background:var(--fail);color:var(--fail)}h1.guess i{background:var(--guess);color:var(--guess)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.banner .more{color:var(--mut);font-size:13px;margin-top:3px;display:block}
+.tile .fix b{color:#fff}
+@media (max-width:600px){
+ .top{gap:6px}.chips{width:100%}.chip{font-size:11.5px;padding:3px 10px}
+ .tile .fix em{display:none}.tile .foot a{font-size:12px}
+ button.b,a.b{min-height:44px}.cand button{min-height:44px}
+ .banner .more{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){.tile,button.b{transition:none}}
 </style></head><body>
-<div class="top"><h1>Shorts status</h1><span><span id="keychip" class="chip btnchip"></span> <span id="clock" class="chip">…</span></span></div>
+<div class="top"><h1 id="h1"><i></i>Shorts status</h1><span class="chips"><span id="keychip" class="chip btnchip" role="button" tabindex="0"></span><span id="clock" class="chip">…</span><span id="rate" class="chip" style="display:none"></span></span></div>
 <div id="upd"></div>
 <div id="cur"></div>
 <div id="flow"></div>
@@ -180,6 +199,7 @@ function keyChip() {
   $("keychip").textContent = on ? "Buttons: on" : "Buttons: off (tap to connect)";
   $("keychip").style.color = on ? "var(--ok)" : "var(--unk)";
   $("keychip").onclick = connectPanel;
+  $("keychip").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); connectPanel(); } };
 }
 function connectPanel() {
   const on = !!tok();
@@ -382,7 +402,7 @@ function candHtml(cur, m) {
 async function fetchComments(issue) {
   if (!issue) return null;
   try {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/issues/${issue}/comments?per_page=100`, {headers: tok() ? {Authorization: "Bearer " + tok()} : {}, cache: "no-store"});
+    const r = await ghGet(`https://api.github.com/repos/${REPO}/issues/${issue}/comments?per_page=100`);
     return r.ok ? await r.json() : null;
   } catch (e) { return null; }
 }
@@ -479,9 +499,24 @@ window.act = async (jid, kind, n) => {
 };
 const wasSent = () => 0;
 
+// Every GitHub GET goes through here. It remembers each answer's ETag and sends it back: GitHub answers "304 not
+// modified" for free (a 304 does not count against the 5000 calls an hour), so the 5-second polling costs almost nothing.
+const GHC = {};
+async function ghGet(url) {
+  const auth = tok(), key = (auth ? "t:" : "a:") + url, c = GHC[key], h = auth ? {Authorization: "Bearer " + auth} : {};
+  if (c && c.etag) h["If-None-Match"] = c.etag;
+  const r = await fetch(url, {cache: "no-store", headers: h});
+  const rem = r.headers && r.headers.get ? r.headers.get("x-ratelimit-remaining") : null;
+  if (rem != null) window.__rate = {remaining: +rem, limit: +r.headers.get("x-ratelimit-limit"), reset: +r.headers.get("x-ratelimit-reset") * 1000};
+  if (r.status === 304 && c) return {ok: true, status: 200, json: async () => c.body};
+  if (r.ok) { const body = await r.json(), et = r.headers.get("etag"); if (et) GHC[key] = {etag: et, body}; return {ok: true, status: r.status, json: async () => body}; }
+  return r;
+}
+const lowRate = () => window.__rate && window.__rate.remaining < 300;   // under 300 calls left this hour: slow down, keep the last answers
+
 async function liveRuns() {
   const url = `https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/runs?per_page=15`;
-  let r = await fetch(url, {cache: "no-store", headers: tok() ? {Authorization: "Bearer " + tok()} : {}});   // with the token: 5000 calls an hour, not 60
+  let r = await ghGet(url);   // with the token: 5000 calls an hour, not 60
   if (r.status === 401 && tok()) r = await fetch(url, {cache: "no-store"});
   if (!r.ok) throw new Error("GitHub " + r.status);
   return (await r.json()).workflow_runs;
@@ -492,7 +527,7 @@ async function loadRunJobs(runs) {
   for (const r of runs.filter(x => x.event !== "issue_comment").slice(0, 3)) {
     const c = window.__runJobs[r.id]; if (c && c.done) continue;
     try {
-      const resp = await fetch(`https://api.github.com/repos/${REPO}/actions/runs/${r.id}/jobs?per_page=20`, {cache: "no-store", headers: tok() ? {Authorization: "Bearer " + tok()} : {}});
+      const resp = await ghGet(`https://api.github.com/repos/${REPO}/actions/runs/${r.id}/jobs?per_page=20`);
       if (!resp.ok) throw new Error("GitHub " + resp.status);
       const b = ((await resp.json()).jobs || []).find(j => j.name === "build");
       window.__runJobs[r.id] = {build: b ? (b.status === "completed" ? b.conclusion : b.status) : null, done: r.status === "completed"};
@@ -505,7 +540,7 @@ async function livePhase(run) {
   const old = window.__phase;
   if (old && old.runId === run.id && Date.now() - old.at < 15000) return;   // spare the GitHub rate limit
   try {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/runs/${run.id}/jobs?per_page=20`, {cache: "no-store", headers: tok() ? {Authorization: "Bearer " + tok()} : {}});
+    const r = await ghGet(`https://api.github.com/repos/${REPO}/actions/runs/${run.id}/jobs?per_page=20`);
     if (!r.ok) throw new Error("GitHub " + r.status);
     const jobs = (await r.json()).jobs || [];
     // The job that will really run: not skipped, and running OR still waiting (a build waits its turn behind another run's
@@ -517,7 +552,12 @@ async function livePhase(run) {
   } catch (e) { if (!old || old.runId !== run.id) window.__phase = null; }
 }
 // true = served; false = 401/403/404 on every URL form; throws = could not tell
+const PUBC = {};   // YouTube's public page answer per video, kept 90 s so the 5-second polling does not hammer it
 async function livePublic(id) {
+  const c = PUBC[id]; if (c && Date.now() - c.at < 90000) return c.v;
+  const v = await livePublic1(id); PUBC[id] = {v, at: Date.now()}; return v;
+}
+async function livePublic1(id) {
   let no = 0, tried = 0;
   for (const target of [`https://www.youtube.com/watch?v=${id}`, `https://www.youtube.com/shorts/${id}`]) {
     tried++;
@@ -530,8 +570,12 @@ async function livePublic(id) {
 }
 function timerFromRuns(runs) {   // same rule as judge_timer in pipeline/status_check.py
   const now = new Date(), due = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), CRON_HOUR)), since = due - 300000;
-  const auto = runs.filter(r => r.event === "schedule" && new Date(r.run_started_at) >= since);
+  let auto = runs.filter(r => r.event === "schedule" && new Date(r.run_started_at) >= since);
   const hand = runs.filter(r => r.event === "workflow_dispatch" && new Date(r.run_started_at) >= since);
+  let who = "auto-run", backup = false;
+  if (!auto.length && now >= due) {   // same rule as BACKUP_START_MIN in status_check.py: a dispatch in the first 20 min after 7 AM is the backup starter = today's run
+    auto = hand.filter(r => new Date(r.run_started_at) <= due.getTime() + 20 * 60000); backup = auto.length > 0; if (backup) who = "backup start";
+  }
   if (now < due) return ["ok", "Not due yet. It runs every day at 7 AM ET.", "WAITING"];
   if (!auto.length) {
     if (now < due.getTime() + GRACE_MIN * 60000) return ["ok", "Not due yet. It runs every day at 7 AM ET.", "WAITING"];
@@ -539,14 +583,20 @@ function timerFromRuns(runs) {   // same rule as judge_timer in pipeline/status_
     return ["fail", "The 7 AM auto-run did not start today (GitHub skipped it).", "MISSED"];
   }
   const r = auto[0];
-  if (r.conclusion === "cancelled") return ["warn", `Today's auto-run was cancelled (started ${hhmm(r.run_started_at)}).`, "CANCELLED"];
-  if (r.status !== "completed") return ["warn", `Today's auto-run is ${r.status.replace("_", " ")} (started ${hhmm(r.run_started_at)}).`, "RUNNING"];
-  return r.conclusion === "success" ? ["ok", `Today's auto-run passed (started ${hhmm(r.run_started_at)}).`, "ON TIME"] : ["fail", `Today's auto-run ended '${r.conclusion}' (started ${hhmm(r.run_started_at)}).`, "FAILED"];
+  if (r.conclusion === "cancelled") return ["warn", `Today's ${who} was cancelled (started ${hhmm(r.run_started_at)}).`, "CANCELLED"];
+  if (r.status !== "completed") return ["warn", `Today's ${who} is ${r.status.replace("_", " ")} (started ${hhmm(r.run_started_at)}).`, "RUNNING"];
+  return r.conclusion === "success" ? ["ok", `Today's ${who} passed (started ${hhmm(r.run_started_at)}).${backup ? " GitHub's timer was late, the backup starter covered it." : ""}`, backup ? "BACKUP OK" : "ON TIME"]
+    : ["fail", `Today's ${who} ended '${r.conclusion}' (started ${hhmm(r.run_started_at)}).`, "FAILED"];
 }
 
 // Is a new version of this page being deployed right now? (Status lights run queued or running)
+let __dep = null;
 async function deployState() {
-  const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/status.yml/runs?per_page=5`, {cache: "no-store", headers: tok() ? {Authorization: "Bearer " + tok()} : {}});
+  if (__dep && Date.now() - __dep.at < 25000) return __dep.v;
+  const v = await deployState1(); __dep = {v, at: Date.now()}; return v;
+}
+async function deployState1() {
+  const r = await ghGet(`https://api.github.com/repos/${REPO}/actions/workflows/status.yml/runs?per_page=5`);
   if (!r.ok) throw new Error("GitHub " + r.status);
   const all = (await r.json()).workflow_runs.filter(x => x.status !== "completed");
   window.__statusRunning = all.length > 0;   // any Status lights run (data refresh too)
@@ -654,7 +704,7 @@ async function refresh() {
   // banner: always matches the tiles; red lists only red tiles
   const by = s => cells.filter(c => c.state === s);
   const reds = by("fail"), ambers = by("warn"), yellows = by("unknown"), pinks = by("guess");
-  const lines = list => list.slice(0, 3).map(c => `<span><b style="font-size:14px;display:inline">${esc(c.label)}:</b> ${/^Nothing/.test(c.fix || "") ? "" : "Fix: "}${esc(c.fix || c.detail)}</span>`).join("");
+  const lines = list => list.slice(0, 1).map(c => `<span><b style="font-size:14px;display:inline">${esc(c.label)}:</b> ${/^Nothing/.test(c.fix || "") ? "" : "Fix: "}${esc(c.fix || c.detail)}</span>`).join("") + (list.length > 1 ? `<span class="more">+ ${list.length - 1} more: each tile below has its own fix.</span>` : "");
   let cls, head, body = "";
   if (stale) { cls = "stale"; head = "STALE: last server check was " + ago(snap.generated_at); const asked = window.__kickAt && Date.now() - window.__kickAt < 6 * 60000;
     body = asked ? `<span>Refreshing now: asked GitHub for a fresh check ${ago(window.__kickAt)}. This updates by itself in 1 to 2 min.</span>`
@@ -672,7 +722,14 @@ async function refresh() {
   $("banner").className = "banner " + cls;
   $("banner").innerHTML = `<b>${esc(head)}</b>${body}`;
   const nx = new Date(Math.ceil((Date.now() + 1000) / 600000) * 600000);
-  $("clock").textContent = `Server checked ${ago(snap.generated_at)} · next about ${hhmm(nx)} · Browser live checks: ${liveOk} of ${liveTotal} working`;
+  $("clock").textContent = `Checked ${ago(snap.generated_at)} · next ~${hhmm(nx)} · live ${liveOk}/${liveTotal}`;
+  const rt = window.__rate, rc = $("rate");
+  if (rt && rt.limit && rt.remaining < rt.limit * 0.5) { rc.style.display = ""; rc.textContent = `GitHub calls left: ${rt.remaining}`; rc.style.color = lowRate() ? "var(--fail)" : "var(--mut)";
+    rc.title = "Your token gets " + rt.limit + " GitHub calls an hour; resets " + hhmm(rt.reset) + (lowRate() ? ". Low: the page polls slower and keeps the last answers." : ""); }
+  else rc.style.display = "none";
+  const FAV = {ok: "#2ecc71", warn: "#ff9f1a", fail: "#ff4d4f", stale: "#ff4d4f", unknown: "#f5d90a", guess: "#e08ad0"}[cls] || "#8b93a7";
+  $("h1").className = cls; $("fav").href = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='${FAV}'/></svg>`);
+  document.title = (cls === "ok" ? "✓ " : "● ") + head.replace(/:.*/, "") + " · Shorts status";
   $("clock").title = "Server checked = when the 10-minute status job last asked GitHub and YouTube. Browser live checks = questions this page asked itself just now (GitHub runs, YouTube's public page); 'working' means it got an answer.";
 
   window.__snap = snap; window.__jobs = snap.jobs; keyChip(); await updateLive();
@@ -743,6 +800,7 @@ function fit() {
 addEventListener("resize", fit);
 renderFlow(); refresh(); setInterval(refresh, tok() ? 60000 : 120000); setInterval(() => {
   if (!tok()) return;
+  if (lowRate() && Date.now() % 30000 > 5000) return;   // under 300 calls left: every ~30 s instead of every 5 s
   if ((window.__model && window.__model.pending) || (window.__runs || []).some(r => r.status !== "completed" && r.event !== "issue_comment")) {   // just sent something, or a run is starting: ask GitHub every 5 s
     if (!window.__busy) { window.__busy = true; refresh().finally(() => { window.__busy = false; }); }
   } else if (window.__model && window.__model.who === "pipeline") updateLive();

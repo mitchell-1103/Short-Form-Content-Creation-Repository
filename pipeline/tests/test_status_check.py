@@ -411,3 +411,23 @@ def test_no_light_says_open_the_run_read_the_red_step():
     for w in ("MISSED", "SKIPPED", "RUNNING", "CANCELLED", "FAILED"):
         assert "red step" not in sc.TIMER_FIX[w]
     assert "retry" in sc.run_fix(None) and "Start research" in sc.run_fix("research > Research (researcher agent)")
+
+
+def test_backup_starter_dispatch_right_after_7am_is_todays_run():
+    now = T("2026-12-16T13:00:00Z")
+    st, d = sc.judge_timer([run("workflow_dispatch", "2026-12-16T12:07:30Z")], now)
+    assert st == "ok" and "backup" in d and sc.timer_word(st, d) == "BACKUP OK"
+    st, d = sc.judge_timer([run("workflow_dispatch", "2026-12-16T12:07:30Z", conclusion="failure")], now)
+    assert st == "fail" and "backup start" in d      # a real failure is still red
+    st, d = sc.judge_timer([run("workflow_dispatch", "2026-12-16T12:07:30Z", status="in_progress", conclusion=None)], now)
+    assert st == "warn" and sc.timer_word(st, d) == "RUNNING"
+    st, d = sc.judge_timer([run("workflow_dispatch", "2026-12-16T12:45:00Z")], now)
+    assert st == "warn"      # too late to be the backup starter: still "covered by hand"
+
+
+def test_cron_run_wins_over_backup_and_pick_issue_accepts_backup_run():
+    st, d = sc.judge_timer([run("schedule", "2026-12-16T12:03:00Z"), run("workflow_dispatch", "2026-12-16T12:07:00Z")], T("2026-12-16T13:00:00Z"))
+    assert st == "ok" and "auto-run" in d
+    mk = lambda issues: (lambda *a, **k: issues)
+    r = sc.issue_check("o/r", None, T("2026-12-16T13:00:00Z"), [run("workflow_dispatch", "2026-12-16T12:07:30Z")], mk([]))
+    assert r["state"] == "fail"      # backup run passed but opened no pick issue: same rule as the cron run
