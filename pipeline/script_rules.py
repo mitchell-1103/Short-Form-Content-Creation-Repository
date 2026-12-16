@@ -23,7 +23,8 @@ voiceover wastes them or says things the screen already shows:
    full "European Union" is an error). Extends rule 7 (SHORTHAND_RES).
 10. Analyst tip must fit the story (Mitch, 2026-12-16): after a big jump (+3% or more) a "strong buy / buy" tip
     contradicts the story and is an error; use it on drops, flat days or when the ratings genuinely support the story.
-11. Helpful purpose (a warning): when the story is a move, at least one scene should tie it to something useful
+11. Analyst tip says only the biggest step's share aloud; the card shows the rest (Mitch, 2026-12-16).
+12. Helpful purpose (a warning): when the story is a move, at least one scene should tie it to something useful
    with concrete data (analyst ratings now vs before, valuation vs history, what similar dips did). See
    .claude/agents/script-writer.md "Be helpful with a purpose".
 
@@ -189,6 +190,11 @@ def check(lines: list[str], ticker: str | None = None, company: str | None = Non
             if m:
                 errors.append(f"scene {i}: \"{m.group(0)}\" is a buy-side analyst tip right after a {move_pct:+.1f}% "
                               f"jump; it contradicts the story. Use the analyst tip on a drop or a flat day, or skip it")
+    for i, line in enumerate(lines, 1):
+        if re.search(r"\banalysts?\b|\brat(e|ed|ing|ings)\b", line, re.I) and len(PCT_RE.findall(line)) >= 2 \
+                and not re.search(r"\b(up|down|from|vs|versus|than)\b", line, re.I):
+            errors.append(f"scene {i}: gives several analyst percentages; say only the biggest step "
+                          f"(Mitch, 2026-12-16), the scale card shows the rest")
     seen_full = False
     for i, line in enumerate(lines, 1):
         full = re.search(r"\bEuropean Union\b", line)

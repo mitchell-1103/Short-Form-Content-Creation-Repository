@@ -94,3 +94,10 @@ def test_buy_tip_after_a_jump_is_an_error():
     assert any("contradicts" in e for e in sr.check(lines, move_pct=5.0)[0])
     assert not any("contradicts" in e for e in sr.check(lines, move_pct=-5.0)[0])
     assert not any("contradicts" in e for e in sr.check(lines)[0])
+
+
+def test_analyst_line_with_several_percentages_rejected():
+    bad = ["Tesla fell 4%.", "49% of analysts say hold, 45% say buy and 6% say sell."]
+    assert any("biggest step" in e for e in sr.check(bad)[0])
+    good = ["Tesla fell 4%.", "49% of analysts say hold."]
+    assert not any("biggest step" in e for e in sr.check(good)[0])
