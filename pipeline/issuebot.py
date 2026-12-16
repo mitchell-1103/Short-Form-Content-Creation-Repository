@@ -158,6 +158,9 @@ def preview_body(root: Path, job: dict) -> str:
         when, desc, warnings = None, f"(blocked: {e})", []
     checks = [c for c in job.get("checks") or [] if isinstance(c, dict)]
     out = [f"**{job['id']} is ready for your review.**", ""]
+    failed = [c for c in job.get("checks") or [] if isinstance(c, dict) and str(c.get("result", "")).lower() == "fail"]
+    if failed:  # the private preview is still uploaded so Mitch can see it, but a fail is never buried
+        out += [f"**WARNING: the reviewer FAILED {len(failed)} check(s). Don't approve until you've read them below.**", ""]
     if o.get("youtube_preview"):
         out += [f"Watch it (private, only you can see it): {o.get('youtube_url')}",
                 f"YouTube Studio: {o.get('youtube_studio_url')}", ""]

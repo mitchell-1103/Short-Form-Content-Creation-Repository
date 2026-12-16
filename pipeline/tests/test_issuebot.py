@@ -172,3 +172,14 @@ def test_preview_shows_the_first_comment_and_pattern(tmp_path):
     job = {"id": "job-0001", "outputs": {}, "checks": []}
     text = issuebot.preview_body(tmp_path, job)
     assert "Will the hype last?" in text and "title_pattern: direct_question" in text
+
+
+def test_preview_warns_loudly_when_the_reviewer_failed_a_check(tmp_path):
+    # job-0002 (2026-12-15) was uploaded as a private preview with a reviewer FAIL; Mitch must see it first
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/job-0001.json").write_text(json.dumps({"title": "t", "description": "d", "hashtags": []}))
+    job = {"id": "job-0001", "outputs": {}, "checks": [{"name": "hook visible within 1.5 s", "result": "fail"}]}
+    text = issuebot.preview_body(tmp_path, job)
+    assert "WARNING: the reviewer FAILED 1 check(s)" in text
+    job["checks"] = [{"name": "hook", "result": "pass"}]
+    assert "WARNING" not in issuebot.preview_body(tmp_path, job)

@@ -37,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import narrate  # noqa: E402  (spoken-text rules and pacing defaults)
+import loop_check  # noqa: E402  (the last line must run into the hook)
 
 REPO = narrate.REPO
 MIN_SECONDS, MAX_SECONDS = narrate.MIN_SECONDS, narrate.MAX_SECONDS
@@ -184,6 +185,11 @@ def estimate(script: dict, speed: float = narrate.DEFAULT_SPEED) -> dict:
         result["message"] = f"ok: about {total:.1f} s ({words} words)"
         if total > MAX_SECONDS - NEAR_LIMIT or total < MIN_SECONDS + NEAR_LIMIT:
             result["message"] += "; close to a limit, so check the narration length after narrate.py"
+    loop_errors, seam = loop_check.check([l for l in lines if l.strip()])
+    result["loop_errors"], result["seam"] = loop_errors, seam
+    if loop_errors:
+        result["ok"] = False
+        result["message"] = (result["message"] + "; " if not result["message"].startswith("ok") else "") + "; ".join(loop_errors)
     if style_errors:
         length_msg = result["message"]
         result["ok"] = False
@@ -217,6 +223,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"scene {s['scene']}: {s['seconds']:.1f} s ({s['words']} words)")
         for w in result["style_warnings"]:
             print(f"style warning: {w}")
+        print(f"loop seam reads: {result['seam']}")
         print(("" if result["ok"] else "REJECTED, ") + result["message"])
     return 0 if result["ok"] else 1
 

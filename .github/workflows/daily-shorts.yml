@@ -109,6 +109,10 @@ jobs:
             --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
           python -c "import sys,json; j=json.load(open('jobs/$JOB.json')); sys.exit(0 if (j['stage'], j['status']) == ('review', 'awaiting') else 1)" \
             || { echo "the build did not reach review/awaiting"; exit 1; }
+      - name: Gate, the last line must run into the hook
+        # A bad loop (the ending repeats the hook's opening words, or stops dead) is a script bug the
+        # agents can miss. It fails the build before any upload; Mitch replies `retry` for a new script.
+        run: python pipeline/loop_check.py --job "$JOB"
       - name: Keep the video (artifact, 14 days)
         if: always()
         uses: actions/upload-artifact@v4

@@ -104,6 +104,7 @@ Estimates how long a script takes to speak and rejects it outside 25-45 s. The s
 ```
 python pipeline/script_length.py --job job-0001     # scripts/<id>.json; exit 0 ok, 1 rejected, 2 unreadable
 python pipeline/script_length.py pipeline/examples/script.json --json
+python pipeline/loop_check.py --job job-0001      # the last line must run into the hook (script_length runs it too); exit 1 rejected
 ```
 
 - Reads each scene's voiceover the way `narrate.py` will say it (`$210.15` is "210 dollars and 15 cents"), counts syllables (numbers by how they are spoken), and adds sentence pauses and `narrate.py`'s pauses between scenes.
