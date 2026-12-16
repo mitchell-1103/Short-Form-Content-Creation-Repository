@@ -751,6 +751,16 @@ def preview_job(root: Path, job_id: str, youtube=None, say=print, again: bool = 
     video = root / "output" / f"{job_id}.mp4"
     if not video.exists() or video.stat().st_size == 0:
         raise PublishError(f"missing or empty output/{job_id}.mp4")
+    if outputs.get("youtube_preview") and outputs.get("youtube_video_id"):
+        # A new preview replaces the old one. Forget the old link now, so if the new upload fails (for example
+        # YouTube's daily upload limit) nobody is sent to the stale video: the issue comment and the dashboard
+        # say there is no preview yet, and the approve step uploads the fresh video from the build artifact.
+        job["outputs"]["previous_youtube_video_id"] = outputs.get("youtube_video_id")
+        for k in ("youtube_video_id", "youtube_url", "youtube_studio_url", "youtube_uploaded_at"):
+            job["outputs"].pop(k, None)
+        job["outputs"]["youtube_preview"] = False
+        jobrecord.log(job, f"Old preview {job['outputs']['previous_youtube_video_id']} replaced by a new upload", "info")
+        jobrecord.save(root, job)
     cfg = settings(root)
     cfg["schedule"] = {"enabled": False}
     cfg["privacy"] = "private"
