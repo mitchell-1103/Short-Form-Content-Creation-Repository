@@ -109,3 +109,13 @@ def test_european_union_needs_the():
     assert any("without" in e for e in sr.check(["The European Union approved it, but the stock stalled.", "EU said yes."])[0])
     ok = sr.check(["The European Union approved Tesla, but the stock stalled.", "Then the EU's vote mattered."])[0]
     assert not any("without" in e for e in ok)
+
+
+def test_every_term_in_terms_follows_the_rule():
+    for full, short in [("Securities and Exchange Commission", "SEC"), ("Federal Reserve", "Fed")]:
+        bad = sr.check([f"{full} just acted, and the stock fell.", f"Then the {short} spoke."])[0]
+        assert any("without" in e for e in bad), full
+        again = sr.check([f"The {full} acted, and the stock fell.", f"The {full} said more."])[0]
+        assert any("again" in e for e in again), full
+        ok = sr.check([f"The {full} acted, and the stock fell.", f"Then the {short} spoke."])[0]
+        assert not any("again" in e or "without" in e for e in ok), full
