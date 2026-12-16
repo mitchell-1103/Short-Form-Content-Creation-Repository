@@ -352,3 +352,62 @@ def test_chat_upcoming_and_eta(tmp_path: Path):
     gp = next(e for e in c["upcoming"] if e["kind"] == "go_public")
     assert gp["et"].endswith("ET") and gp["in"]
     assert [e["at"] for e in c["upcoming"]] == sorted(e["at"] for e in c["upcoming"])
+
+
+# ---- the "Last workflow run" light must never be red for a run that did nothing (Mitch, 2026-12-16) ----
+def _gh(runs, jobs=None):
+    def fetch(repo, path, token=None):
+        if "/jobs" in path:
+            return {"jobs": jobs or []}
+        if "/issues" in path:
+            return []
+        return {"workflow_runs": runs}
+    return fetch
+
+
+def _api_run(id_, event, status="completed", conclusion="success", at="2026-12-16T12:00:00Z"):
+    return {"id": id_, "event": event, "status": status, "conclusion": conclusion, "run_started_at": at, "created_at": at,
+            "html_url": f"https://x/{id_}"}
+
+
+def _last(runs, jobs=None):
+    out, _ = sc.github_checks("o/r", None, NOW, fetch=_gh(runs, jobs))
+    return next(c for c in out if c["id"] == "lastrun")
+
+
+def test_a_fully_skipped_comment_run_is_not_a_failure():   # a comment on a pull request is reported as issue_comment
+    c = _last([_api_run(3, "issue_comment", conclusion="skipped", at="2026-12-16T15:47:00Z")])
+    assert c["state"] == "ok" and "skipped" in c["detail"]
+
+
+def test_skipped_runs_are_passed_over_to_the_last_real_run():
+    runs = [_api_run(3, "issue_comment", conclusion="skipped", at="2026-12-16T15:47:00Z"), _api_run(2, "schedule", at="2026-12-16T12:00:00Z")]
+    c = _last(runs)
+    assert c["state"] == "ok" and c["run_id"] == 2
+
+
+def test_a_cancelled_run_is_not_a_failure():
+    assert _last([_api_run(4, "workflow_dispatch", conclusion="cancelled")])["state"] == "ok"
+
+
+def test_a_real_failure_is_still_red_and_says_what_to_do():
+    jobs = [{"name": "build", "steps": [{"name": "Private preview on YouTube", "conclusion": "failure"}]}]
+    c = _last([_api_run(5, "workflow_dispatch", conclusion="failure")], jobs)
+    assert c["state"] == "fail" and "Private preview on YouTube" in c["detail"] and c["run_id"] == 5
+    assert "retry" in c["fix"] and "red step" not in c["fix"]
+
+
+def test_a_running_run_is_amber_and_says_wait():
+    c = _last([_api_run(6, "workflow_dispatch", status="in_progress", conclusion=None)])
+    assert c["state"] == "warn" and "Wait" in c["fix"]
+
+
+def test_a_cancelled_auto_run_is_amber_not_red():
+    st, d = sc.judge_timer([{"trigger": "schedule", "started": "2026-12-16T12:20:00Z", "status": "completed", "conclusion": "cancelled"}], NOW)
+    assert st == "warn" and sc.timer_word(st, d) == "CANCELLED"
+
+
+def test_no_light_says_open_the_run_read_the_red_step():
+    for w in ("MISSED", "SKIPPED", "RUNNING", "CANCELLED", "FAILED"):
+        assert "red step" not in sc.TIMER_FIX[w]
+    assert "retry" in sc.run_fix(None) and "Start research" in sc.run_fix("research > Research (researcher agent)")
