@@ -1,6 +1,6 @@
 # The daily Shorts run. Setup: docs/automation.md.
 #
-#   7:00 AM New York (12:00 UTC; 8:00 AM in summer)  research -> an issue "Pick today's story"
+#   7:00 AM New York (12:00 UTC; 8:00 AM in summer)  research -> an issue "Pick today's story" (backup cron 12:30 UTC, skipped if the first ran)
 #   Mitch replies "pick N"                            build the video -> private YouTube preview -> comment
 #   Mitch replies "approve" (or "reject")             give the preview its publish time (templates/schedule.json)
 #
@@ -11,6 +11,7 @@ name: Daily Shorts
 on:
   schedule:
     - cron: "0 12 * * *"
+    - cron: "30 12 * * *"   # backup: GitHub sometimes delays or skips a scheduled run; the guard job below skips this one if the 12:00 run already started
   workflow_dispatch:
     inputs:
       build_job:
@@ -33,8 +34,30 @@ env:
   ANTHROPIC_MODEL: claude-sonnet-5-5
 
 jobs:
+  guard:
+    # Only for the cron: skip the backup run when the 12:00 UTC run already started today (so one issue per day).
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SINCE="$(date -u +%F)T11:30:00Z"
+          N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daily-shorts.yml/runs?event=schedule&per_page=20" \
+            --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID and .created_at >= \"$SINCE\" and .conclusion != \"failure\" and .conclusion != \"cancelled\")] | length")
+          echo "other scheduled runs since $SINCE: $N"
+          if [ "$N" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+
   research:
-    if: github.event_name != 'issue_comment' && !github.event.inputs.build_job
+    needs: guard
+    if: >-
+      always() && (needs.guard.result == 'success' || needs.guard.result == 'skipped') &&
+      needs.guard.outputs.skip != 'true' &&
+      github.event_name != 'issue_comment' && !github.event.inputs.build_job
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency: { group: shorts-state, cancel-in-progress: false }
