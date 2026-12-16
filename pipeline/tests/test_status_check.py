@@ -309,3 +309,13 @@ def test_newer_job_in_progress_wins_and_hides_the_old_pin_reminder(tmp_path: Pat
     _jobs_dir(tmp_path, j1=PUBLIC, j2=dict(stage="research", status="awaiting", inputs={"research_date": "2026-12-16"}, outputs={}))
     rep = _report(tmp_path, RUN)
     assert rep["current"]["job"] == "job-0002" and rep["last_video"] is None
+
+
+def test_step_8_carries_the_exact_comment_to_copy(tmp_path: Path):
+    _jobs_dir(tmp_path, j1=dict(PUBLIC, logs=[{"message": "First comment to pin in YouTube Studio: Will Nvidia answer this week?"}]))
+    cur = _report(tmp_path, NO_RUN)["current"]
+    assert cur["step"] == 8 and cur["first_comment"] == "Will Nvidia answer this week?"
+    assert cur["studio_comments_url"] == "https://studio.youtube.com/video/g/comments"
+    (tmp_path / "x").mkdir()
+    _jobs_dir(tmp_path / "x", j1=dict(PUBLIC, outputs=dict(PUBLIC["outputs"], packaging={"first_comment": "From the record"})))
+    assert _report(tmp_path / "x", NO_RUN)["current"]["first_comment"] == "From the record"

@@ -65,7 +65,7 @@ def daily_step(job: dict, now: dt.datetime | None = None, privacy: str | None = 
         at = _t(o.get("youtube_publish_at"))
         if privacy == "public" or (privacy is None and at and now >= at + dt.timedelta(minutes=PUBLIC_GRACE_MIN)):
             return out(8, "Public. Your last step: pin the first comment", "you",
-                       "Open YouTube Studio and pin the first comment from the issue. The page can't check this step.")
+                       "Post the first comment below as your channel and pin it. The page can't check this step.")
         if at and now < at:
             return out(6, "Scheduled: waiting for its publish time", "pipeline", "Nothing to do. YouTube makes it public at publishAt.", STOP)
         if at:
