@@ -60,7 +60,9 @@ A story with no point is not enough. When the story is a move (a dip, a jump), t
 or two scenes (the payoff, or beat 3), using the numbers in topic.json "helpful_data" (analyst ratings now vs earlier, price-target
 changes, valuation vs its own history, what similar past moves did next). Example: "Nvidia fell because of the CEO's love-life
 scandal. But now 38 analysts rate it a strong buy, up from 29 last month." The hook and story still lead and stay interesting;
-this is the payoff, not the whole video. If topic.json has no helpful_data, say so in "unverified" and write the best
+the build runs `python pipeline/helpful_data.py --job <id>` first (rerun it yourself if the block is missing). Use only what
+helpful_data holds, exactly: if analysts' strong-buy count went DOWN, say that, never spin it, and skip a point the data
+doesn't support. Items in helpful_data.unverified are never used. This is the payoff, not the whole video. If topic.json has no helpful_data, say so in "unverified" and write the best
 fact-only payoff you can. Information only: say what analysts rate or what happened before, never "buy the dip", "you should",
 "good time to buy". Put the data's source on screen in "source", never aloud. If any wording could read as advice, list it
 under "advice_risk" in the script so Mitch sees it. `script_rules.py` warns when no scene has such a payoff.
