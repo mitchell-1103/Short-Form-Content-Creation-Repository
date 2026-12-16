@@ -183,3 +183,25 @@ def test_preview_warns_loudly_when_the_reviewer_failed_a_check(tmp_path):
     assert "WARNING: the reviewer FAILED 1 check(s)" in text
     job["checks"] = [{"name": "hook", "result": "pass"}]
     assert "WARNING" not in issuebot.preview_body(tmp_path, job)
+
+def _job(tmp_path, jid, stage, status, **kw):
+    import json
+    (tmp_path / "jobs").mkdir(exist_ok=True)
+    (tmp_path / "jobs" / f"{jid}.json").write_text(json.dumps(
+        {"id": jid, "stage": stage, "status": status, "outputs": {}, "logs": [], "checks": [], **kw}))
+
+
+def test_guard_refuses_out_of_step_commands(tmp_path):
+    _job(tmp_path, "job-0002", "script", "queued")
+    assert "Step 3 of 8" in issuebot.guard(tmp_path, "job-0002", "pick")     # already building
+    assert "Step 3 of 8" in issuebot.guard(tmp_path, "job-0002", "approve")  # no preview yet
+    assert issuebot.guard(tmp_path, "job-0002", "retry")                     # nothing failed
+
+
+def test_guard_allows_the_right_step_and_blocks_a_second_pick(tmp_path):
+    _job(tmp_path, "job-0003", "research", "awaiting")
+    assert issuebot.guard(tmp_path, "job-0003", "pick") is None
+    _job(tmp_path, "job-0002", "review", "awaiting")   # another job still waits for approval
+    msg = issuebot.guard(tmp_path, "job-0003", "pick")
+    assert "job-0002" in msg and "step 4" in msg
+    assert issuebot.guard(tmp_path, "job-0002", "approve") is None

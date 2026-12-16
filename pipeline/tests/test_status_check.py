@@ -222,3 +222,17 @@ def test_pick_candidates_and_actions(tmp_path: Path):
     assert sc.job_actions({"stage": "review", "status": "awaiting"}) == ["approve", "reject"]
     assert sc.job_actions({"stage": "edit", "status": "failed"}) == ["retry"]
     assert sc.job_actions({"stage": "publish", "status": "done"}) == []
+
+
+def test_current_job_step_and_title(tmp_path: Path):
+    (tmp_path / "jobs").mkdir()
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "job-0002.json").write_text(json.dumps({"title": "Why did Nvidia just drop?"}))
+    (tmp_path / "jobs" / "job-0002.json").write_text(json.dumps(
+        {"id": "job-0002", "topic": "Nvidia", "stage": "review", "status": "awaiting", "created_at": "2026-12-16T00:00:00Z",
+         "timestamps": {"script_queued": "2026-12-15T23:53:36Z", "review_awaiting": "2026-12-16T00:00:18Z"},
+         "outputs": {"github_issue": 59}}))
+    rep = sc.build_report(tmp_path, "o/r", NOW, fetch=lambda repo, path, *a, **k: [] if "/issues" in path else {"workflow_runs": []})
+    cur = rep["current"]
+    assert cur["job"] == "job-0002" and cur["step"] == 4 and cur["who"] == "you" and cur["title"].startswith("Why did Nvidia")
+    assert cur["allowed"] == ["approve", "reject"] and cur["typical_build_min"] == 7 and cur["issue"] == 59

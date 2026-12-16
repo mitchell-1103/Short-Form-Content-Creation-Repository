@@ -215,6 +215,30 @@ def job_of_issue(issue: dict) -> str | None:
     return m.group(1) if m else None
 
 
+def guard(root: Path, job_id: str, command: str) -> str | None:
+    """Why this command is out of step right now (a plain sentence), or None when it is fine.
+
+    Belt and braces behind the status page: a stray or stale button press must not start, approve
+    or break a job that is at a different step."""
+    import flowstep
+    try:
+        job = jobrecord.load(root, job_id)
+    except (OSError, ValueError):
+        return None   # the action itself reports a missing record
+    why = flowstep.refusal(job, command)
+    if why:
+        return why
+    if command == "pick":   # one video at a time: another job still before the scheduling step blocks a pick
+        for other in jobrecord.list_jobs(root):
+            if other.get("id") == job_id:
+                continue
+            d = flowstep.daily_step(other)
+            if d["step"] in (1, 3, 4, 5):
+                return (f"{other.get('id')} is still at step {d['step']} of 8: {d['label']}. "
+                        f"Finish it first ({d['next']})")
+    return None
+
+
 def handle_comment(root: Path, event: dict, gh: GitHub, approver: str) -> dict:
     """Returns {"action": build|publish|none, "job": id, "reply": text or None}."""
     import server
@@ -227,6 +251,9 @@ def handle_comment(root: Path, event: dict, gh: GitHub, approver: str) -> dict:
         return {"action": "none", "job": job_id, "reply": None}   # silently ignore other people
     num = issue.get("number")
     via = f"by @{comment['user']['login']} on GitHub issue #{num}"
+    why = guard(root, job_id, cmd[0])
+    if why:
+        return {"action": "none", "job": job_id, "reply": f"Can't do that now. {why}"}
     try:
         if cmd[0] == "pick":
             job = jobrecord.load(root, job_id)

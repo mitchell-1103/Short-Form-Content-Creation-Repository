@@ -72,6 +72,23 @@ button.b.go{background:#1f9d55}button.b.no{background:#3a3f4f}button.b:disabled{
 .flow .x{position:absolute;right:10px;top:8px;background:none;border:0;color:#c3c8d6;font-size:24px;cursor:pointer;line-height:1;padding:6px}
 .flow .row2 a.b{display:inline-flex;align-items:center;text-decoration:none;color:#fff;font-size:14px;background:#2f6feb;padding:7px 16px;border-radius:10px;font-weight:700;min-height:36px}.flow .row2 a.b.no{background:#3a3f4f}
 body.dense .flow{padding:9px 40px 9px 14px;margin-bottom:8px}body.dense .flow b.h{font-size:16px}body.dense .flow .next{padding:6px 10px;font-size:14px}body.dense .flow .next small{display:none}
+.cur{border-radius:16px;padding:12px 16px;margin-bottom:12px;background:#12182a;border:2px solid #2f6feb}
+.cur.you{border-color:var(--ok);background:#0f2a1c}.cur.failed{border-color:var(--fail);background:#2a1216}.cur.idle{border-color:#2a3042;background:var(--card)}
+.curtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.curtop b{font-size:18px}.curtop small{color:var(--mut);font-size:12px}
+.steps{display:flex;gap:4px;margin:8px 0;flex-wrap:nowrap}
+.pill{flex:1;min-width:0;text-align:center;border-radius:8px;background:#1d2335;padding:4px 2px;color:#6f7893;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill i{font-style:normal;font-weight:800;margin-right:3px}.pill em{font-style:normal}
+.pill.done{background:#12391f;color:var(--ok)}.pill.now{background:#2f6feb;color:#fff;font-weight:700;box-shadow:0 0 0 2px #2f6feb55}.pill.bad{background:var(--fail);color:#fff;font-weight:700}
+.cur.you .pill.now{background:var(--ok);color:#06210f;box-shadow:0 0 0 2px #2ecc7155}
+.cur .now{font-size:15px;margin-bottom:2px}.cur .you{background:var(--ok);color:#06210f;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:4px}
+.cur .bad{background:var(--fail);color:#fff;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:4px}.cur .wait{color:var(--mut);font-size:12.5px;margin-left:4px}
+.cur .next{margin:6px 0;background:#ffffff14;border-radius:10px;padding:7px 12px;font-size:14.5px;font-weight:600}.cur .err{color:#ffb4b4;margin:4px 0;font-size:13px}
+a.b{display:inline-flex;align-items:center;text-decoration:none;color:#fff;background:#2f6feb;padding:7px 16px;border-radius:10px;font-weight:700;font-size:14px;min-height:36px}a.b.no{background:#3a3f4f}
+button.b:disabled,a.b[disabled]{opacity:.38;cursor:not-allowed}
+.cand.locked{opacity:.5}.cand.locked button{cursor:not-allowed}.cand.picked{opacity:1}.cand.picked button{background:var(--ok);color:#06210f;opacity:1}
+details.lockd{padding:8px 14px}details.lockd summary{cursor:pointer;color:#c3c8d6;font-size:13.5px}details.lockd[open] summary{margin-bottom:6px}
+body.dense .cur{padding:8px 12px;margin-bottom:8px}body.dense .steps{margin:5px 0}body.dense .curtop b{font-size:16px}body.dense .cur .next{padding:4px 10px;margin:4px 0;font-size:13.5px}
+@media(max-width:600px){.pill em{display:none}.pill.now em{display:inline}.pill{font-size:10px}.curtop b{font-size:16px}.cur .now{font-size:14px}}
 @media(max-width:600px){
  #modal{align-items:flex-end;padding:0}#modal .box{border-radius:16px 16px 0 0;max-width:none}
  .cands{grid-template-columns:minmax(0,1fr)}.cand{min-width:0}.cand button{padding:6px 14px}.cand .t>span{font-size:12px}
@@ -84,6 +101,7 @@ body.dense .flow{padding:9px 40px 9px 14px;margin-bottom:8px}body.dense .flow b.
 }
 </style></head><body>
 <div class="top"><h1>Shorts status</h1><span><span id="keychip" class="chip btnchip"></span> <span id="clock" class="chip">…</span></span></div>
+<div id="cur"></div>
 <div id="flow"></div>
 <div id="banner" class="banner"><b>Loading…</b></div>
 <div id="needs"></div>
@@ -166,95 +184,141 @@ function connectPanel() {
     } catch (e) { $("kerr").textContent = e.message; $("ksave").disabled = false; }
   };
 }
-// ---------- What happens after a click: a card that stays until you close it ----------
-const FLOW = "shorts_flow";
+// ---------- The current video: which of the 8 steps it is on, from the real state ----------
+// Truth = the job's issue thread on GitHub (read live) + the server snapshot. Never this browser's memory.
+const STEPS = ["Research", "Pick", "Build", "Review", "Schedule", "Wait", "Go public", "Pin comment"];
+const FLOW = "shorts_flow";   // only used for "not sent" errors now
 const getFlow = () => { try { return JSON.parse(localStorage.getItem(FLOW)); } catch (e) { return null; } };
-const setFlow = f => { localStorage.setItem(FLOW, JSON.stringify(f)); renderFlow(); };
-window.dismissFlow = () => { localStorage.removeItem(FLOW); renderFlow(); refresh(); };
-const ISOLOCAL = s => local(String(s || ""));
-function analyze(flow, comments) {
-  // newest pipeline comment (not yours) that we recognise decides the state
-  const mine = c => (c.user?.login || "").toLowerCase() === OWNER;
-  const list = comments.filter(c => !mine(c) && new Date(c.created_at) >= new Date(flow.since - 5000)).reverse();
-  for (const c of list) {
-    const t = c.body || "";
-    if (/^Can't do that/.test(t)) return {type: "err", kind: "cant", text: t};
-    if (/step failed for/.test(t)) return {type: "err", kind: /^The publish step/.test(t) ? "publish" : "build", text: t};
-    if (/is ready for your review/.test(t)) return {type: "preview", text: t, at: c.created_at};
-    if (/^Done\./.test(t)) return {type: "done", text: t};
-    if (/^Rejected\./.test(t)) return {type: "rejected", text: t};
-    if (/^Approved\./.test(t)) return {type: "approving", text: t};
-    if (/^Picked #|Building/.test(t)) return {type: "building", text: t};
-  }
-  return {type: "waiting"};
-}
-async function pollFlow() {
-  const f = getFlow(); if (!f || !f.issue || !tok() || ["done", "rejected", "err"].includes(f.last?.type)) return;
-  try {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/issues/${f.issue}/comments?per_page=100`, {headers: {Authorization: "Bearer " + tok()}, cache: "no-store"});
-    if (!r.ok) return;
-    const a = analyze(f, await r.json()); a.checked = Date.now();
-    f.last = a; localStorage.setItem(FLOW, JSON.stringify(f)); renderFlow();
-  } catch (e) {}
-}
-function flowHtml(f) {
-  const L = f.last || {type: "waiting"}, jid = f.job;
-  const btn = (kind, label, cls) => `<button class="b ${cls || ""}" onclick="act('${esc(jid)}','${kind}',0,${esc(JSON.stringify({title: f.title || ""})).replace(/"/g, "&quot;")})">${label}</button>`;
-  const x = `<button class="x" title="Close" onclick="dismissFlow()">×</button>`;
-  const step = (n, t) => `<div class="next">${n}<small>${t}</small></div>`;
-  const wait = `Checked ${L.checked ? ago(L.checked) : "just now"}, again every 20 seconds.`;
-  const m = (re) => (L.text || "").match(re);
-  const url = m(/https:\/\/www\.youtube\.com\/shorts\/[\w-]+/)?.[0];
-  const title = m(/\*\*Title:\*\* (.+)/)?.[1] || f.title || "";
-  if (f.error) return `<div class="flow err">${x}<b class="h">${esc(f.error.title)}</b><p>${esc(f.error.body)}</p>${step("Next: " + esc(f.error.next), "")}</div>`;
-  if (L.type === "preview") return `<div class="flow ok">${x}<b class="h">Preview is ready: ${esc(title)}</b>
-    <p>Private, only you can see it.</p>${step("Next: 1) Watch the preview. 2) Tap Approve or Reject.", "Approve gives it its publishAt time (next 4 PM ET slot).")}
-    <div class="row2">${url ? `<a class="b" href="${esc(url)}" target="_blank" rel="noopener">1. Watch preview</a>` : ""}${btn("approve", "2. Approve", "go")}${btn("reject", "Reject", "no")}</div></div>`;
-  if (L.type === "done") { const when = m(/goes public at ([^ ]+) \(UTC\)/)?.[1];
-    return `<div class="flow ok">${x}<b class="h">Approved and scheduled${when ? ": public at " + esc(ISOLOCAL(when)) : ""}</b><p>${esc((L.text || "").split("\n")[0])}</p>${step("Next: nothing to do now.", "After it goes public, pin your first comment in YouTube Studio.")}</div>`; }
-  if (L.type === "rejected") return `<div class="flow ok">${x}<b class="h">Rejected. Nothing will be published.</b>${step("Next: nothing to do.", "New stories: tomorrow 7 AM, or Actions > Daily Shorts > Run workflow.")}</div>`;
-  if (L.type === "err") {
-    const last = m(/Last error: (.+)/)?.[1], run = m(/Run log: (\S+)/)?.[1];
-    if (L.kind === "cant") return `<div class="flow err">${x}<b class="h">The pipeline said no</b><p>${esc(L.text)}</p>${step("Next: nothing changed. Check the job on the issue.", "")}</div>`;
-    return `<div class="flow err">${x}<b class="h">The ${L.kind} step failed</b>${last ? `<p>${esc(last)}</p>` : ""}
-      ${step(L.kind === "build" ? "Next: tap Retry. If it fails again, open the run log." : "Next: tap Approve again to retry the upload.", "")}
-      <div class="row2">${L.kind === "build" ? btn("retry", "Retry", "go") : btn("approve", "Approve again", "go")}${run ? `<a class="b no" href="${esc(run)}" target="_blank" rel="noopener">Open run log</a>` : ""}</div></div>`;
-  }
-  if (L.type === "approving") return `<div class="flow">${x}<b class="h">Approved. Scheduling it on YouTube…</b>${step("Next: nothing to do.", "This card updates when the publish time is set. " + wait)}</div>`;
-  // waiting / building
-  const what = f.kind === "pick" ? `Sent: picked ${esc(f.label)}. Building the video…` : f.kind === "retry" ? "Sent: retry. Building again…" : f.kind === "approve" ? "Sent: approve. Waiting for the pipeline…" : "Sent: reject. Waiting for the pipeline…";
-  const nxt = f.kind === "pick" || f.kind === "retry" ? "Next: nothing to do yet. When the preview is ready, Watch and Approve buttons appear here." : "Next: nothing to do. This card updates when it finishes.";
-  return `<div class="flow">${x}<b class="h">${what}</b>${step(nxt, wait + " Progress also shows on the Last workflow run tile.")}</div>`;
-}
-function renderNeeds() {
-  if (!window.__jobs) return;
-  const nh = needsHtml(window.__jobs);
-  if ($("needs").dataset.h !== nh && !$("modal").classList.contains("on")) { $("needs").innerHTML = nh; $("needs").dataset.h = nh; }
-}
+window.dismissFlow = () => { localStorage.removeItem(FLOW); renderFlow(); };
 function renderFlow() {
   const f = getFlow(), el = $("flow");
-  const h = f ? flowHtml(f) : "";
+  const h = f && f.error ? `<div class="flow err"><button class="x" title="Close" onclick="dismissFlow()">×</button><b class="h">${esc(f.error.title)}</b><p>${esc(f.error.body)}</p><div class="next">Next: ${esc(f.error.next)}</div></div>` : "";
   if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
-  renderNeeds(); fit();
+  fit();
 }
+const M = (step, label, who, next, allowed = []) => ({step, label, who, next, allowed});
+// Snapshot step (same rules as pipeline/flowstep.py)
+function snapModel(cur) {
+  if (!cur) return null;
+  return {step: cur.step, label: cur.label, who: cur.who, next: cur.next, allowed: cur.allowed || [], at: cur.since, source: "snapshot"};
+}
+// What the issue thread says, newest recognised event wins
+function threadModel(comments, cur) {
+  const list = [...comments].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  let ev = null;
+  for (const c of list) {
+    const t = (c.body || "").trim(), mine = (c.user?.login || "").toLowerCase() === OWNER, at = c.created_at;
+    let m;
+    if (mine) {
+      if ((m = t.match(/^\/?pick\s*#?\s*(\d+)/i))) ev = {...M(3, "Pick sent: starting the build", "pipeline", "Nothing to do. Watch and Approve buttons appear when the private preview is ready."), at, pickN: +m[1]};
+      else if (/^\/?approve\b/i.test(t)) ev = {...M(5, "Approve sent: scheduling it", "pipeline", "Nothing to do. This moves on when the publish time is set."), at};
+      else if (/^\/?reject\b/i.test(t)) ev = {...M(0, "Reject sent", "ended", "Nothing to do."), at};
+      else if (/^\/?retry\b/i.test(t)) ev = {...M(3, "Retry sent: building again", "pipeline", "Nothing to do. Watch and Approve buttons appear when the preview is ready."), at};
+      continue;
+    }
+    if (/^Can't do that/.test(t)) continue;            // refused: nothing changed
+    if ((m = t.match(/^Picked #\d+: (.+?)\. Building/))) ev = {...M(3, "Building the video", "pipeline", "Nothing to do. Watch and Approve buttons appear when the private preview is ready."), at, topic: m[1]};
+    else if (/is ready for your review/.test(t)) ev = {...M(4, "Preview ready: waiting for you", "you", "Watch the preview, then Approve or Reject.", ["approve", "reject"]), at,
+      preview: t.match(/https:\/\/www\.youtube\.com\/shorts\/[\w-]+/)?.[0], title: t.match(/\*\*Title:\*\* (.+)/)?.[1]};
+    else if (/^Approved\./.test(t)) ev = {...M(5, "Scheduling it on YouTube", "pipeline", "Nothing to do. This moves on when the publish time is set."), at};
+    else if (/^Done\./.test(t)) { const w = t.match(/goes public at ([^ ]+) \(UTC\)/)?.[1], past = w && Date.now() > new Date(w).getTime() + 15 * 60000;
+      ev = {...(past ? M(8, "Public. Your last step: pin the first comment", "you", "Open YouTube Studio and pin the first comment from the issue. The page can't check this step.")
+        : M(6, "Scheduled: waiting for its publish time", "pipeline", "Nothing to do. YouTube makes it public at publishAt.")), at, publishAt: w}; }
+    else if (/^Rejected\./.test(t)) ev = {...M(0, "Rejected: nothing will be published", "ended", "Nothing to do. New stories come with tomorrow's 7 AM run."), at};
+    else if (/step failed for/.test(t)) { const pub = /^The publish step/.test(t);
+      ev = {...M(pub ? 5 : 3, pub ? "Upload failed" : "Build failed", "failed", pub ? "Approve again to retry the upload." : "Tap Retry. If it fails again, open the run log.", pub ? ["approve", "reject"] : ["retry"]), at,
+        error: t.match(/Last error: (.+)/)?.[1], runLog: t.match(/Run log: (\S+)/)?.[1]}; }
+  }
+  return ev && {...ev, source: "issue"};
+}
+// Combine: the thread wins if its newest event is newer than the snapshot's last change
+function liveModel(cur, comments) {
+  const s = snapModel(cur), t = comments ? threadModel(comments, cur) : null;
+  if (t && (!s || !s.at || new Date(t.at) >= new Date(s.at) - 60000)) return {...(s || {}), ...t, title: t.title || cur?.title, preview: t.preview || cur?.youtube_url};
+  return s && {...s, title: cur.title, preview: cur.youtube_url};
+}
+const ago2 = t => ago(t);
+function barHtml(cur, m, snap, liveOk) {
+  if (!cur || !m || m.step === 0) {
+    const z = STEPS.map((n, i) => `<span class="pill"><i>${i + 1}</i><em>${n}</em></span>`).join("");
+    return `<div class="cur idle"><div class="curtop"><b>No video in progress</b><small>from the server snapshot (${ago(snap.generated_at)})</small></div><div class="steps">${z}</div><div class="now"><b>Step 0 of 8: no active workflow.</b> <span class='wait'>nothing running</span></div><div class="next">Next: step 1, the 7 AM ET research run (12:00 UTC cron). Or start it now: Actions > Daily Shorts > Run workflow.</div></div>`;
+  }
+  const typ = cur.typical_build_min, since = m.at ? (Date.now() - new Date(m.at)) / 60000 : null;
+  let extra = "";
+  if (m.step === 3 && since != null) extra = ` Started ${Math.round(since)} min ago${typ ? `; the last build took about ${typ} min` : ""}.` + (typ && since > Math.max(15, typ * 2.5) ? " Taking longer than usual: check the Last workflow run tile." : "");
+  const pills = STEPS.map((n, i) => { const k = i + 1, c = k < m.step ? "done" : k === m.step ? (m.who === "failed" ? "bad" : "now") : "";
+    return `<span class="pill ${c}"><i>${k < m.step ? "✓" : k}</i><em>${n}</em></span>`; }).join("");
+  const can = a => (m.allowed || []).includes(a);
+  const why = `Not now: step ${m.step} of 8 (${m.label})`;
+  const b = (a, label, cls) => `<button class="b ${cls}" ${can(a) ? "" : `disabled title="${esc(why)}"`} onclick="act('${esc(cur.job)}','${a}')">${label}</button>`;
+  const prev = (m.preview && m.step >= 4) ? `<a class="b ${m.step === 4 ? "" : "no"}" href="${esc(m.preview)}" target="_blank" rel="noopener">Watch preview</a>` : `<button class="b no" disabled title="Not now: the preview does not exist yet">Watch preview</button>`;
+  const err = m.error ? `<p class="err">${esc(m.error)}${m.runLog ? ` <a href="${esc(m.runLog)}" target="_blank" rel="noopener">run log</a>` : ""}</p>` : "";
+  const buttons = (tok() ? `${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}${m.who === "failed" || can("retry") ? b("retry", "Retry", "go") : ""}`
+    : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
+  const src = m.source === "issue" ? `live from the issue replies` : `from the server snapshot (${ago(snap.generated_at)})`;
+  return `<div class="cur ${m.who}"><div class="curtop"><b>${esc(cur.title || cur.job)}</b><small>${esc(cur.job)} · ${src}</small></div>
+    <div class="steps">${pills}</div>
+    <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.who === "you" ? "<span class='you'>YOUR TURN</span>" : m.who === "failed" ? "<span class='bad'>FAILED</span>" : "<span class='wait'>pipeline working</span>"}${esc(extra)}</div>${err}
+    <div class="next">Next: ${esc(m.next)}</div><div class="row2">${buttons}</div></div>`;
+}
+function candHtml(cur, m) {
+  if (!cur) return "";
+  const job = window.__jobs.find(j => j.id === cur.job);
+  if (!job || !(job.candidates || []).length || !job.issue) return "";
+  const on = !!tok(), open = m.step === 2, picked = job.picked_rank || m.pickN;
+  const pickedC = job.candidates.find(c => c.rank === picked);
+  const lockMsg = `${pickedC ? `You already picked #${pickedC.rank} ${pickedC.company}` : "A pick was already sent"}. Now at step ${m.step} of 8.`;
+  const rows = job.candidates.map(c => `<div class="cand ${!open ? "locked" : ""} ${c.rank === picked ? "picked" : ""}"><div class="t"><b>#${c.rank} ${esc(c.company)} (${esc(c.ticker)}) ${c.move_percent != null ? (c.move_percent > 0 ? "+" : "") + esc(c.move_percent) + "%" : ""}${c.recommended && open ? '<span class="rec">TOP SCORE</span>' : ""}${c.rank === picked ? '<span class="rec">PICKED</span>' : ""}</b>
+    <span>Score ${esc(c.score)} · ${c.confirmed ? "cause confirmed" : "cause not confirmed"}${c.hook ? " · " + esc(c.hook) : ""}</span></div>
+    ${on || !open ? `<button class="b ${c.recommended && open ? "go" : ""}" ${open ? "" : `disabled title="${esc(lockMsg)}"`} onclick="act('${esc(job.id)}','pick',${c.rank})">${c.rank === picked ? "Picked" : "Pick"}</button>` : ""}</div>`).join("");
+  const head = open ? `<h2>${esc(job.id)}: pick today's story</h2>${on ? "" : `<div class="row2"><button class="b" onclick="connectPanel()">Connect to use buttons</button> <a href="${esc(job.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a></div>`}` : "";
+  const body = `<div class="cands">${rows}</div>`;
+  return open ? `<div class="act">${head}${body}</div>`
+    : `<details class="act lockd"><summary>Today's stories: LOCKED. ${esc(lockMsg)}</summary>${body}</details>`;
+}
+async function fetchComments(issue) {
+  if (!issue) return null;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/issues/${issue}/comments?per_page=100`, {headers: tok() ? {Authorization: "Bearer " + tok()} : {}, cache: "no-store"});
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
+async function updateLive() {
+  const snap = window.__snap; if (!snap) return;
+  const cur = snap.current, comments = cur ? await fetchComments(cur.issue) : null;
+  const m = cur ? liveModel(cur, comments) : null;
+  window.__cur = cur; window.__model = m; window.__comments = comments;
+  const bar = barHtml(cur, m, snap, !!comments);
+  if ($("cur").dataset.h !== bar && !$("modal").classList.contains("on")) { $("cur").innerHTML = bar; $("cur").dataset.h = bar; }
+  const c = cur && m ? candHtml(cur, m) : "";
+  if ($("needs").dataset.h !== c && !$("modal").classList.contains("on")) { $("needs").innerHTML = c; $("needs").dataset.h = c; }
+  fit();
+}
+function renderNeeds() { updateLive(); }
 async function sendReply(job, text, label) {
   const kind = text.split(" ")[0];
-  const fail = (title, body, next) => { setFlow({job: job.id, issue: job.issue, kind, label, since: Date.now(), error: {title, body, next}}); scrollTo({top: 0, behavior: "smooth"}); };
+  const fail = (title, body, next) => { localStorage.setItem(FLOW, JSON.stringify({error: {title, body, next}})); renderFlow(); scrollTo({top: 0, behavior: "smooth"}); };
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/issues/${job.issue}/comments`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({body: text})});
     if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return fail("Not sent: the token stopped working", "It expired or was revoked.", "Tap 'Buttons: off' at the top and connect a new token."); }
     if (!r.ok) return fail(`Not sent: GitHub said ${r.status}`, "The token may lack Issues: Read and write on this repo.", "Make a new token with Issues: Read and write, or reply on the GitHub issue.");
+    localStorage.removeItem(FLOW); renderFlow();
     sessionStorage.setItem("sent:" + job.id + ":" + kind, String(Date.now()));
-    setFlow({job: job.id, issue: job.issue, kind, label, since: Date.now(), title: job.title || ""});
-    scrollTo({top: 0, behavior: "smooth"}); setTimeout(pollFlow, 4000);
+    scrollTo({top: 0, behavior: "smooth"}); await updateLive(); setTimeout(updateLive, 5000);
   } catch (e) { fail("Not sent: no connection", "Could not reach GitHub.", "Check your internet, then tap the button again."); }
 }
-const wasSent = (job, word) => { const t = +sessionStorage.getItem("sent:" + job.id + ":" + word); return t && Date.now() - t < 5 * 60000 ? t : 0; };
-window.act = async (jid, kind, n, extra) => {
+window.act = async (jid, kind, n) => {
   const job = window.__jobs.find(j => j.id === jid); if (!job) return;
   if (!tok()) return connectPanel();
-  const title = (extra && extra.title) || job.title || job.id;
+  // re-check the real state right now: a stale page must not send a command for the wrong step
+  const fresh = await fetchComments(job.issue);
+  const m = liveModel(window.__cur && window.__cur.job === jid ? window.__cur : {job: jid, step: 0, allowed: []}, fresh);
+  if (!m || !(m.allowed || []).includes(kind)) {
+    modal(`<h3>Not now</h3><p>${m ? `This video is at <b>step ${m.step} of 8: ${esc(m.label)}</b>. ${esc(m.next)}` : "That step isn't available."}<br>Nothing was sent.</p><div class="row2"><button class="b" id="mno">OK</button></div>`);
+    $("mno").onclick = closeModal; updateLive(); return;
+  }
+  const title = (m.title || job.title || job.id);
   let text, ok, label = "";
   if (kind === "pick") { const c = job.candidates.find(c => c.rank === n); label = `#${n} ${c.company}`;
     ok = await ask(`Pick #${n}: ${c.company} (${c.ticker})?`, "This starts building the video for that story. You get a private preview to watch before anything goes public.", "Yes, pick it", "go"); text = "pick " + n; }
@@ -263,27 +327,7 @@ window.act = async (jid, kind, n, extra) => {
   else ok = await ask("Retry the build?", "Runs the failed build step again.", "Yes, retry", "go"), text = "retry";
   if (ok) sendReply({...job, title}, text, label);
 };
-function needsHtml(jobs) {
-  const on = !!tok();
-  const fl = getFlow();
-  return jobs.filter(j => (j.actions || []).length && j.issue && !(fl && fl.job === j.id)).map(j => {
-    const sent = w => { const t = wasSent(j, w); return t ? `<span class="sent">Sent ${hhmm(t)}, waiting for the workflow…</span>` : ""; };
-    const off = !on ? `<button class="b" onclick="connectPanel()">Connect to use buttons</button> <a href="${esc(j.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : "";
-    if (j.actions.includes("pick")) {
-      const done = wasSent(j, "pick");
-      return `<div class="act"><h2>${esc(j.id)}: pick today's story</h2><div class="meta">${esc(j.candidates.length)} candidates. Green button = top score.</div>
-        <div class="cands">${j.candidates.map(c => `<div class="cand"><div class="t"><b>#${c.rank} ${esc(c.company)} (${esc(c.ticker)}) ${c.move_percent != null ? (c.move_percent > 0 ? "+" : "") + esc(c.move_percent) + "%" : ""}${c.recommended ? '<span class="rec">TOP SCORE</span>' : ""}</b>
-          <span>Score ${esc(c.score)} · ${c.confirmed ? "cause confirmed" : "cause not confirmed"}${c.hook ? " · " + esc(c.hook) : ""}</span></div>
-          ${on ? `<button class="b ${c.recommended ? "go" : ""}" ${done ? "disabled" : ""} onclick="act('${esc(j.id)}','pick',${c.rank})">Pick</button>` : ""}</div>`).join("")}</div>
-        <div class="row2">${off}${sent("pick")}</div></div>`;
-    }
-    const what = j.actions.includes("retry") ? "retry" : "approve";
-    return `<div class="act"><h2>${esc(j.id)} needs you</h2><div class="meta">${esc(j.title || j.topic || "")}<br>${esc(j.needs_you || "")}</div>
-      <div class="row2">${j.youtube_url ? `<a href="${esc(j.youtube_url)}" target="_blank" rel="noopener">Watch preview</a>` : ""}
-      ${on ? j.actions.map(a => `<button class="b ${a === "reject" ? "no" : "go"}" ${wasSent(j, a) ? "disabled" : ""} onclick="act('${esc(j.id)}','${a}')">${a[0].toUpperCase() + a.slice(1)}</button>`).join("") : off}
-      ${sent(what)}${sent("reject")}</div></div>`;
-  }).join("");
-}
+const wasSent = () => 0;
 
 async function liveRuns() {
   const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/runs?per_page=15`, {cache: "no-store"});
@@ -377,7 +421,7 @@ async function refresh() {
   $("clock").textContent = `Server checked ${ago(snap.generated_at)} · Browser live checks: ${liveOk} of ${liveTotal} working`;
   $("clock").title = "Server checked = when the 10-minute status job last asked GitHub and YouTube. Browser live checks = questions this page asked itself just now (GitHub runs, YouTube's public page); 'working' means it got an answer.";
 
-  window.__jobs = snap.jobs; keyChip(); renderNeeds();
+  window.__snap = snap; window.__jobs = snap.jobs; keyChip(); await updateLive();
 }
 // Shrink to fit the screen instead of making you scroll (desktop only; phones scroll)
 function fit() {
@@ -387,5 +431,5 @@ function fit() {
   if (over()) { b.classList.add("dense"); if (over()) b.classList.add("tiny"); }
 }
 addEventListener("resize", fit);
-renderFlow(); refresh(); pollFlow(); setInterval(refresh, 60000); setInterval(pollFlow, 20000);
+renderFlow(); refresh(); setInterval(refresh, tok() ? 60000 : 120000); setInterval(() => { if (window.__model && window.__model.who === "pipeline" && tok()) updateLive(); }, 20000);
 </script></body></html>
