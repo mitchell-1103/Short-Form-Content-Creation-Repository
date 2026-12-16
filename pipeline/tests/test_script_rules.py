@@ -119,3 +119,12 @@ def test_every_term_in_terms_follows_the_rule():
         assert any("again" in e for e in again), full
         ok = sr.check([f"The {full} acted, and the stock fell.", f"Then the {short} spoke."])[0]
         assert not any("again" in e or "without" in e for e in ok), full
+
+
+def test_one_analyst_percent_next_to_a_price_move_is_fine_but_two_analyst_percents_are_not():
+    import script_rules as sr
+    ok = sr.check(["Tesla fell 19% this year, but 49% of analysts still rate it a buy."])
+    bad = sr.check(["45% of analysts say buy and 30% say hold on Tesla."])
+    flat = lambda r: " ".join(str(x) for x in (r if not isinstance(r, tuple) else r[0]))
+    assert "several analyst" not in flat(ok)
+    assert "several analyst" in flat(bad)

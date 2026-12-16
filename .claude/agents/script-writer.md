@@ -87,6 +87,17 @@ means in plain words, what to watch next, how to check it themselves (which numb
 of thumb. Stock-video explainers can be mostly helpful. Helpful content earns likes, comments, shares and follows.
 Information only, never "buy" or "sell". Anything useful must come from the data source or be labeled unverified.
 
+## Analyst-led hook, when it wins (Mitch, 2026-12-16)
+Viewers who are deciding where to put money (students, first-time investors) stop for a hook that tells them something
+they can use. When a stock fell or went flat and helpful_data.analysts holds a real rating (and, when it fits, the earlier
+rating to compare with), one of your five hooks may be analyst-led: the move or the big number plus the analyst share, for
+example "Tesla is down 19% this year, but 49% of analysts still rate it a buy." Rank it with the other four hooks and use it only if
+it is the most surprising on its own; otherwise keep the usual hook (the proven formats came first and still win ties). Rules
+stay the same: information only (what analysts rate, never "buy"/"you should"), the share comes from helpful_data
+exactly, the source is on screen and never spoken, the company name and not the ticker, the actor stays in the hook, no buy-side
+tip after a jump of +3% or more, and only one analyst percent in a line (script_rules.py allows one analyst share next to a plain
+price move). Say it plainly and let the story, not a promise of profit, carry the video.
+
 ## Be helpful with a purpose (Mitch, 2026-12-16, permanent)
 A story with no point is not enough. When the story is a move (a dip, a jump), tie it to something the viewer can use, in one
 or two scenes (the payoff, or beat 3), using the numbers in topic.json "helpful_data" (analyst ratings now vs earlier, price-target

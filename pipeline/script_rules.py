@@ -110,6 +110,22 @@ TEASER_RE = re.compile(r"\b(why|what happened|what's going on|what is going on)\
 PCT_RE = re.compile(r"(\d+(?:\.\d+)?)\s?(?:%|percent)", re.I)
 
 
+ANALYST_PCT_RE = re.compile(r"\d+(?:\.\d+)?\s*%\s*(?:of\s+(?:the\s+)?)?(?:\w+\s+)?analysts?\b", re.I)
+
+
+def _one_analyst_pct_plus_a_move(line: str) -> bool:
+    """True for "fell 19% this year, but 49% of analysts rate it a buy": exactly one percent is an analyst
+    share and every other percent is a plain move (not followed by say/rate/buy/hold/sell)."""
+    if len(ANALYST_PCT_RE.findall(line)) != 1:
+        return False
+    for m in PCT_RE.finditer(line):
+        if ANALYST_PCT_RE.match(line, m.start()):
+            continue
+        if re.match(r"\s*(?:say|rate|buy|hold|sell|of\b)", line[m.end():], re.I):
+            return False
+    return True
+
+
 def weak_hook(hook: str) -> list[str]:
     """Hook must carry the surprising reason or stakes itself, not tease a small move."""
     out: list[str] = []
@@ -199,7 +215,8 @@ def check(lines: list[str], ticker: str | None = None, company: str | None = Non
                               f"jump; it contradicts the story. Use the analyst tip on a drop or a flat day, or skip it")
     for i, line in enumerate(lines, 1):
         if re.search(r"\banalysts?\b|\brat(e|ed|ing|ings)\b", line, re.I) and len(PCT_RE.findall(line)) >= 2 \
-                and not re.search(r"\b(up|down|from|vs|versus|than)\b", line, re.I):
+                and not re.search(r"\b(up|down|from|vs|versus|than)\b", line, re.I) \
+                and not _one_analyst_pct_plus_a_move(line):   # one "49% of analysts" next to a price move is fine
             errors.append(f"scene {i}: gives several analyst percentages; say only the biggest step "
                           f"(Mitch, 2026-12-16), the scale card shows the rest")
     # Say-it-like-a-human for every organisation/term in TERMS (Mitch, 2026-12-16, universal, not just the EU):
