@@ -623,6 +623,51 @@ def test_failed_new_preview_does_not_leave_the_old_link(tmp_path):
     assert o["youtube_preview"] is False and "youtube_url" not in o and o["previous_youtube_video_id"] == "old1"
 
 
+class FakeVideosForCancel(FakeYouTube):
+    """videos().list answers a chosen status; videos().update records what a real cancel would send."""
+    def __init__(self, status):
+        super().__init__([])
+        self.status, self.updates = status, []
+
+    def list(self, part, id):
+        return Exec({"items": [{"id": id, "status": self.status}]})
+
+    def update(self, part, body):
+        self.updates.append(body)
+        return Exec({})
+
+
+def uploaded(tmp_path, **out):
+    setup_job(tmp_path)
+    j = rec(tmp_path)
+    j["outputs"] = {"youtube_video_id": "VID1", **out}
+    (tmp_path / "jobs/job-0001.json").write_text(json.dumps(j))
+
+
+def test_cancel_dry_run_reads_but_never_updates_or_saves(tmp_path):
+    uploaded(tmp_path, youtube_publish_at="2026-12-17T21:00:00Z")
+    yt = FakeVideosForCancel({"privacyStatus": "private", "publishAt": "2026-12-17T21:00:00Z"})
+    assert publish.unschedule(tmp_path, "job-0001", youtube=yt, dry_run=True) == "would clear"
+    assert yt.updates == [] and rec(tmp_path)["outputs"]["youtube_publish_at"] == "2026-12-17T21:00:00Z"
+    yt2 = FakeVideosForCancel({"privacyStatus": "private"})
+    assert publish.unschedule(tmp_path, "job-0001", youtube=yt2, dry_run=True) == "would clear"   # record still has a time
+    assert yt2.updates == []
+
+
+def test_cancel_never_touches_a_public_video_even_in_a_real_run(tmp_path):
+    uploaded(tmp_path)
+    yt = FakeVideosForCancel({"privacyStatus": "public"})
+    assert publish.unschedule(tmp_path, "job-0001", youtube=yt) == "public"
+    assert yt.updates == []
+
+
+def test_cancel_real_run_sends_private_and_clears_the_time(tmp_path):
+    uploaded(tmp_path, youtube_publish_at="2026-12-17T21:00:00Z")
+    yt = FakeVideosForCancel({"privacyStatus": "private", "publishAt": "2026-12-17T21:00:00Z"})
+    assert publish.unschedule(tmp_path, "job-0001", youtube=yt) == "cleared"
+    assert yt.updates == [{"id": "VID1", "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}]
+    assert "youtube_publish_at" not in rec(tmp_path)["outputs"]
+
 def test_title_word_count_warning():
     import publish
     rules = {"title": {"hook_within_chars": 40}}
