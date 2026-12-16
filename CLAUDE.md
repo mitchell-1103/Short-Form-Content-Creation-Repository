@@ -3,6 +3,7 @@
 Audience: viewers aged 15-30. Format: 9:16 vertical, 1080x1920, 25-45 seconds, one story per video.
 
 ## Hook (first 2-3 seconds)
+- The first seconds are the most valuable (Mitch, 2026-12-16, permanent): zero filler. Start on the number, question or claim itself. Use only a proven hook pattern from templates/formats.json (shocking number, contradiction, direct question, bold claim) and a proven short-form template (formats F01-F10). Never spend those seconds on anything most viewers already know.
 - Start mid-story with the most surprising number, fact, or question.
 - Big on-screen text AND the same words spoken at 0.0 seconds.
 - No greetings, intros, logos, fade-ins, or black frames.
@@ -30,6 +31,12 @@ The researcher keeps the format library fresh and fits a format to each story: n
 
 ## Helpful content (Mitch, 2026-12-15, permanent)
 Winning formats and a strong hook pull viewers in; being helpful makes them like, comment, share and follow. Every video should leave the viewer with something useful (what a move means, what to watch next, how to check it, a simple rule of thumb), and stock explainers can be mostly helpful. Information only, never buy or sell advice, and every number still comes from the data source.
+
+## No filler, no basics (Mitch, 2026-12-16, permanent, enforced by pipeline/script_rules.py)
+- Never say a source aloud ("says ChartMill", "according to Yahoo"). Sources go on screen and in the description only.
+- Never read or spell out the ticker ("ORCL"), never explain what a ticker, stock or share is, never define anything most viewers already know. Say the company name; the card shows the ticker.
+- "Helpful" means mostly-unknown, actionable information (how to read the move, what to check or watch, what it usually means for the price), still information only, never buy or sell advice. Basic definitions do not count as helpful. Explain only terms most 15-30 year olds really don't know, in a few words.
+- No filler openers ("Hey", "So", "Look", "Did you know", "Today", "Breaking") in the hook. `python pipeline/script_length.py` runs these checks and rejects the script; the reviewer re-runs `python pipeline/script_rules.py --job <id>`.
 
 ## Voice (Mitch, 2026-12-15, locked)
 The narration voice is Kokoro am_michael (best), am_eric second best. Do not change voice or delivery settings without Mitch's ask. Defaults live in pipeline/narrate.py.

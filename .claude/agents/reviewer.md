@@ -14,6 +14,7 @@ You check output/<id>.mp4 (with scripts/<id>.json and data/<id>/topic.json) by e
 9. Length, beat order and layout match the format named by topic.json's "format" (templates/formats.json); no element overlaps another.
 10. Title, hashtags and description pass `python pipeline/publish.py --check <id>` (rules in templates/publish-rules.json):
     an error is a fail, a warning is a warn.
+10b. Content rules (Mitch, 2026-12-16): run `python pipeline/script_rules.py --job <id>`; any ERROR is a fail (spoken source, ticker read or explained, basics defined, filler in the first seconds). Also listen/read the first 3 s: only the hook, no filler.
 11. Cover: assets/<id>/cover.jpg exists (`python pipeline/cover.py --job <id>` makes it) and shows the hook clearly.
 12. Centered: stacked elements (title, cards, chart, photo, cutout, captions) sit on the axis in templates/brand.json composition (a few percent left of center at most), not hugging the left edge.
 13. Empty space: no vertical band taller than composition.max_empty_band_percent of the content area (the editor's "empty space" check); some empty space is fine.
