@@ -1,0 +1,81 @@
+{
+  "company": "Oracle",
+  "ticker": "ORCL",
+  "move_percent": 9.86,
+  "price": 108.32,
+  "five_day_percent": 11.46,
+  "as_of_et": "2026-12-15T16:00:00-05:00",
+  "cause": "Oracle reported better-than-expected Q2 results and Yahoo says AI funding worries eased, lifting the shares (earnings are a company event reported by several Yahoo items).",
+  "cause_confirmed": true,
+  "sources": [
+    {
+      "headline": "Oracle Shares Jump 9% as AI Funding Concerns Ease",
+      "outlet": "Yahoo (via Finnhub)"
+    },
+    {
+      "headline": "Oracle Beats Q2 Expectations: What Are Analysts Saying About ORCL Stock?",
+      "outlet": "Yahoo (via Finnhub)"
+    },
+    {
+      "headline": "S&P 500 Top Movers for Dec. 15, 2026: Oracle Leads Gainers, Pfizer Leads Losers",
+      "outlet": "ChartMill"
+    }
+  ],
+  "hook_idea": "One stock jumped almost 10% on a day the Dow wiped out its 2026 gains.",
+  "visual_idea": "Oracle one-day jump chart to 108.32 against a falling market line, plus the ChartMill 'leads gainers' headline.",
+  "story_type": "big_move",
+  "scores": {
+    "hook": 20,
+    "recency": 19,
+    "curiosity": 12,
+    "audience": 7,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 4
+  },
+  "total_score": 83,
+  "score_reasons": {
+    "hook": "Almost 10% up on a down day is a contradiction; exact figure from the feed.",
+    "recency": "Biggest S&P gainer today.",
+    "curiosity": "Why did one stock soar while the market and Nvidia fell?",
+    "audience": "Oracle is less familiar to ages 15-30, but tied to AI.",
+    "visual": "Strong green one-day spike.",
+    "freshness": "No earlier Oracle video.",
+    "competition": "Covered widely, few Shorts contrast it with Nvidia's day.",
+    "followup": "Sequel on whether the AI-funding worry returns."
+  },
+  "risks": "Press says 'AI funding concerns ease'; keep that as the press's reading. Do not say it is a sign to buy. Check the report date of Q2 results before scripting.",
+  "returning_viewer_angle": "Pair with the Nvidia story as a 'two AI stocks, opposite days' mini-series.",
+  "search_keyword": "why did oracle stock jump",
+  "format_id": "F01-shock-number",
+  "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 30
+  },
+  "alternatives": [
+    {
+      "format_id": "F02-why-did-it-move",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F09-what-if-you-held",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F08-myth-buster",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "job": "job-0003",
+  "research_date": "2026-12-15",
+  "picked_from": "data/research/2026-12-15/candidates.json"
+}

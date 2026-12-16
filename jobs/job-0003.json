@@ -1,14 +1,19 @@
 {
   "id": "job-0003",
-  "topic": "Research 2026-12-15",
-  "stage": "research",
-  "status": "awaiting",
+  "topic": "Oracle (ORCL) +9.86%",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
-    "research_date": "2026-12-15"
+    "research_date": "2026-12-15",
+    "candidates_file": "data/research/2026-12-15/candidates.json",
+    "picked_rank": 2,
+    "ticker": "ORCL",
+    "move_percent": 9.86
   },
   "outputs": {
     "candidates": "data/research/2026-12-15/candidates.json",
-    "github_issue": 71
+    "github_issue": 71,
+    "topic": "data/job-0003/topic.json"
   },
   "logs": [
     {
@@ -31,9 +36,23 @@
       "time": "2026-12-16T01:04:44Z",
       "level": "info",
       "message": "Pick requested on GitHub issue #71"
+    },
+    {
+      "time": "2026-12-16T01:09:17Z",
+      "level": "info",
+      "message": "Picked #2 ORCL by @mitchell-1103 on GitHub issue #71"
+    },
+    {
+      "time": "2026-12-16T01:09:17Z",
+      "level": "info",
+      "message": "Script stage queued"
     }
   ],
   "checks": [],
   "created_at": "2026-12-16T01:05:00Z",
-  "updated_at": "2026-12-16T01:04:44Z"
+  "updated_at": "2026-12-16T01:09:17Z",
+  "timestamps": {
+    "research_done": "2026-12-16T01:09:17Z",
+    "script_queued": "2026-12-16T01:09:17Z"
+  }
 }
