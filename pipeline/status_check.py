@@ -21,6 +21,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import flowstep  # noqa: E402
 import jobrecord  # noqa: E402
 
 WORKFLOW = "daily-shorts.yml"
@@ -275,7 +276,7 @@ def judge_video(job: dict, item: dict | None, public: bool | None, channel_id: s
     return out
 
 
-def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | None = None, oembed=oembed_public):
+def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | None = None, oembed=oembed_public, seen=None):
     out = []
     G = "YouTube"
     if yt is None:
@@ -305,6 +306,8 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
     for j in with_video:
         vid = j["outputs"]["youtube_video_id"]
         item = items.get(vid)
+        if seen is not None and item:
+            seen[j["id"]] = item.get("status", {}).get("privacyStatus")
         for key, st, detail in judge_video(j, item, oembed(vid) if item else None, channel_id, now):
             label = {"onchannel": "on channel", "visibility": "privacy vs publishAt", "publicpage": "public page"}[key]
             fix = {"onchannel": "Open Studio, check the video and the channel", "publicpage": "Make sure the checker can reach www.youtube.com",
@@ -375,7 +378,7 @@ def job_checks(jobs: list, now: dt.datetime) -> list:
         st, d = "warn", d + "; cover not set"
     out = [check("jobstage", "Job", f"{j['id']} stage", st, d, "job record", now, confidence="indirect",
                  fix="Open the issue / Actions run for this job")]
-    fails = [c.get("check") for c in j.get("checks", []) if isinstance(c, dict)
+    fails = [(c.get("check") or c.get("name")) for c in j.get("checks", []) if isinstance(c, dict)
              and (c.get("result") == "fail" or c.get("ok") is False)]
     total = len([c for c in j.get("checks", []) if isinstance(c, dict)])
     if total:
@@ -438,9 +441,35 @@ def job_rows(jobs: list, repo: str, root: Path | None = None) -> list:
                      "youtube_url": o.get("youtube_url"), "publish_at": o.get("youtube_publish_at"),
                      "updated": (j.get("timestamps") or {}).get(f"{j.get('stage')}_{j.get('status')}"),
                      "issue": issue, "actions": job_actions(j),
-                     "candidates": pick_candidates(root, j) if root and "pick" in job_actions(j) else [],
+                     "candidates": pick_candidates(root, j) if root and (j.get("inputs") or {}).get("research_date") else [],
+                     "picked_rank": (j.get("inputs") or {}).get("picked_rank"),
+                     "step": flowstep.daily_step(j),
                      "title": script_title(root, j) if root and job_actions(j) and "pick" not in job_actions(j) else None})
     return rows
+
+
+def typical_build_minutes(jobs: list):
+    """How long the last finished build took, from its own timestamps (script queued -> review awaiting)."""
+    for j in jobs:
+        ts = j.get("timestamps") or {}
+        a, b = parse(ts.get("script_queued")), parse(ts.get("review_awaiting"))
+        if a and b and b > a:
+            return round((b - a).total_seconds() / 60)
+    return None
+
+
+def current_job(jobs: list, rows: list, privacy_of: dict | None = None, now=None):
+    """The newest job that is not over. Over = rejected. Public jobs stay until the pin-comment step is dismissed
+    by a newer job appearing."""
+    for j, r in zip(jobs, rows):
+        d = flowstep.daily_step(j, now, (privacy_of or {}).get(j.get("id")))
+        if d["who"] == "ended":
+            continue
+        return {"job": j.get("id"), "title": (r.get("title") or r.get("topic") or j.get("id")), **d,
+                "issue": r.get("issue"), "issue_url": r.get("issue_url"), "youtube_url": r.get("youtube_url"),
+                "since": r.get("updated"), "typical_build_min": typical_build_minutes(jobs),
+                "stage": j.get("stage"), "status": j.get("status")}
+    return None
 
 
 def overall(checks: list) -> str:
@@ -451,10 +480,15 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
                  fetch=github_get, oembed=oembed_public) -> dict:
     jobs = load_jobs(root)
     gh, runs = github_checks(repo, token, now, fetch)
-    yc = youtube_checks(jobs, now, yt, want_handle, oembed)
+    privacy_map: dict = {}
+    yc = youtube_checks(jobs, now, yt, want_handle, oembed, seen=privacy_map)
     checks = gh + yc + job_checks(jobs, now)
+    rows = job_rows(jobs, repo, root)
+    for r, j in zip(rows, jobs):   # the title for the current-job bar, whatever step it is on
+        r["title"] = r.get("title") or script_title(root, j)
+        r["step"] = flowstep.daily_step(j, now, privacy_map.get(j.get("id")))
     return {"generated_at": iso(now), "repo": repo, "overall": overall(checks), "checks": checks,
-            "runs": runs[:8], "jobs": job_rows(jobs, repo, root),
+            "current": current_job(jobs, rows, privacy_map, now), "runs": runs[:8], "jobs": rows,
             "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."}
 
 
