@@ -36,38 +36,6 @@
     "created_at": "2026-12-16T12:28:09.028262+00:00"
   },
   {
-    "asset": "music",
-    "type": "music",
-    "file": "assets/job-0005/music.wav",
-    "scene": null,
-    "source": "incompetech.com (Kevin MacLeod)",
-    "source_url": "https://incompetech.com/music/royalty-free/music.html",
-    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Morgana%20Rides.mp3",
-    "title": "Morgana Rides",
-    "author": "Kevin MacLeod",
-    "license": "CC BY 4.0",
-    "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "credit_required": true,
-    "credit_line": "\"Morgana Rides\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 27.3 s from 1.0 s, faded out, level matched)",
-    "commercial_use": true,
-    "isrc": "USUAN1800010",
-    "feels": [
-      "grooving",
-      "driving",
-      "mysterious"
-    ],
-    "collection": "Mystery",
-    "bpm": 116.0,
-    "instruments": "zither, drums, strings, synth",
-    "mood": "neutral",
-    "track_seconds": 246.0,
-    "seconds": 27.284,
-    "start_in_track": 1.0,
-    "modified": "cut to 27.3 s from 1.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-16T12:28:10Z",
-    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
-  },
-  {
     "type": "themed card",
     "source": "generated",
     "data_source": "Yahoo Finance, Dec 15, 2026",
@@ -104,6 +72,18 @@
     "role": "spotlight"
   },
   {
+    "file": "assets/job-0005/eu-card.png",
+    "scene": 4,
+    "role": "spotlight",
+    "type": "themed card",
+    "source": "generated",
+    "data_source": "Yahoo Finance headlines, Dec 15, 2026",
+    "license": "own work; no logos or owner imagery",
+    "credit_required": false,
+    "credit_line": null,
+    "created_at": "2026-12-16T12:28:09.028262+00:00"
+  },
+  {
     "asset": "narration",
     "type": "voiceover",
     "tool": "Kokoro-82M v1.0 via kokoro-onnx",
@@ -116,16 +96,36 @@
     "voice": "am_michael"
   },
   {
-    "file": "assets/job-0005/eu-card.png",
-    "scene": 4,
-    "role": "spotlight",
-    "type": "themed card",
-    "source": "generated",
-    "data_source": "Yahoo Finance headlines, Dec 15, 2026",
-    "license": "own work; no logos or owner imagery",
-    "credit_required": false,
-    "credit_line": null,
-    "created_at": "2026-12-16T12:28:09.028262+00:00"
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0005/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Morgana%20Rides.mp3",
+    "title": "Morgana Rides",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Morgana Rides\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 29.7 s from 1.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1800010",
+    "feels": [
+      "grooving",
+      "driving",
+      "mysterious"
+    ],
+    "collection": "Mystery",
+    "bpm": 116.0,
+    "instruments": "zither, drums, strings, synth",
+    "mood": "neutral",
+    "track_seconds": 246.0,
+    "seconds": 29.704,
+    "start_in_track": 1.0,
+    "modified": "cut to 29.7 s from 1.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-16T12:57:08Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
   },
   {
     "asset": "editor-cards",
@@ -169,27 +169,27 @@
         "sound": "hit"
       },
       {
-        "time": 2.094,
+        "time": 3.22,
         "sound": "whoosh"
       },
       {
-        "time": 5.042,
+        "time": 6.291,
         "sound": "whoosh"
       },
       {
-        "time": 11.046,
+        "time": 12.296,
         "sound": "whoosh"
       },
       {
-        "time": 15.247,
+        "time": 16.497,
         "sound": "hit"
       },
       {
-        "time": 15.99,
+        "time": 17.24,
         "sound": "whoosh"
       },
       {
-        "time": 22.218,
+        "time": 23.467,
         "sound": "whoosh"
       }
     ]

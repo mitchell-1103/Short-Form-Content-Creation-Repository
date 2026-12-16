@@ -4,42 +4,42 @@
   "hooks": [
     {
       "rank": 1,
+      "text": "EU approved Tesla's self-driving, but stock barely moved.",
+      "reason": "Contradiction: huge news, tiny move; the stakes are in the first sentence."
+    },
+    {
+      "rank": 2,
       "text": "Why did Tesla only gain 1%?",
       "reason": "F02 direct question with the exact number; the contrast with big news is answered in the payoff."
     },
     {
-      "rank": 2,
+      "rank": 3,
       "text": "Europe approved Tesla's self-driving. Stock: +1%.",
       "reason": "Contradiction: huge news, tiny move."
     },
     {
-      "rank": 3,
+      "rank": 4,
       "text": "Tesla's big EU win moved the stock 1%.",
       "reason": "Bold claim with the number, less curious."
     },
     {
-      "rank": 4,
+      "rank": 5,
       "text": "Europe said yes to Tesla. Why so small?",
       "reason": "Question with a contradiction, no number."
-    },
-    {
-      "rank": 5,
-      "text": "Big Tesla news, small 1% move.",
-      "reason": "Short contradiction, weaker curiosity."
     }
   ],
   "scenes": [
     {
       "beat": "hook",
-      "voiceover": "Why did Tesla only gain 1%?",
-      "on_screen_text": "WHY ONLY +1%?",
+      "voiceover": "EU approved Tesla's self-driving, but stock barely moved.",
+      "on_screen_text": "BUT STOCK BARELY MOVED",
       "visual": "price chart",
       "source": "Yahoo Finance daily closes, Dec 15, 2026",
       "delivery": "excited"
     },
     {
       "beat": "context",
-      "voiceover": "Europe just voted yes on its self-driving software.",
+      "voiceover": "The EU voted yes on its full self-driving software.",
       "on_screen_text": "$366.18",
       "visual": "stat card",
       "source": "Yahoo Finance daily closes, Dec 15, 2026"
@@ -76,7 +76,7 @@
     },
     {
       "beat": "payoff",
-      "voiceover": "So Europe said yes, and the stock just nodded. Watch for the rollout date. Will it pick up? So the real question is",
+      "voiceover": "So Europe said yes, and the stock just nodded. Watch for the rollout date. Will rollout move it more? Even though",
       "on_screen_text": "EU SAID YES, STOCK SHRUGGED",
       "visual": "headline card",
       "source": "Yahoo Finance"
@@ -93,10 +93,10 @@
   "packaging": {
     "keyword": "Tesla",
     "title_pattern": "hype_contradiction",
-    "hook_type": "direct question",
+    "hook_type": "contradiction",
     "hashtag_set": "mover",
     "cta_type": "end_question",
-    "cta_text": "Will it pick up?",
+    "cta_text": "Will rollout move it more?",
     "first_comment": "Will Tesla's stock react more once self-driving actually rolls out in Europe? Tomorrow: another big mover.",
     "comment_type": "prediction_not_advice",
     "series": null,
