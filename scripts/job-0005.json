@@ -4,49 +4,49 @@
   "hooks": [
     {
       "rank": 1,
+      "text": "European Union approved Tesla, but stock barely moved.",
+      "reason": "Contradiction that keeps who acted: the European Union approved, yet the stock barely moved."
+    },
+    {
+      "rank": 2,
       "text": "Tesla's self-driving got approved, but stock barely moved.",
       "reason": "Contradiction: huge news, tiny move; the stakes are in the first sentence."
     },
     {
-      "rank": 2,
+      "rank": 3,
       "text": "Why did Tesla only gain 1%?",
       "reason": "F02 direct question with the exact number; the contrast with big news is answered in the payoff."
     },
     {
-      "rank": 3,
+      "rank": 4,
       "text": "Tesla's self-driving got approved. Stock: +1%.",
       "reason": "Contradiction: huge news, tiny move."
     },
     {
-      "rank": 4,
+      "rank": 5,
       "text": "Tesla's big win moved the stock 1%.",
       "reason": "Bold claim with the number, less curious."
-    },
-    {
-      "rank": 5,
-      "text": "Tesla got a yes. Why so small?",
-      "reason": "Question with a contradiction, no number."
     }
   ],
   "scenes": [
     {
       "beat": "hook",
-      "voiceover": "Tesla's self-driving got approved, but stock barely moved.",
-      "on_screen_text": "BUT STOCK BARELY MOVED",
+      "voiceover": "European Union approved Tesla, but stock barely moved.",
+      "on_screen_text": "EU APPROVED. STOCK: +1%",
       "visual": "price chart",
       "source": "Yahoo Finance daily closes, Dec 15, 2026",
       "delivery": "excited"
     },
     {
       "beat": "context",
-      "voiceover": "The European Union voted yes on its full self-driving software.",
+      "voiceover": "The EU voted yes on its full self-driving software.",
       "on_screen_text": "$366.18",
       "visual": "stat card",
       "source": "Yahoo Finance daily closes, Dec 15, 2026"
     },
     {
       "beat": "reason1",
-      "voiceover": "The European Union voted to approve Tesla's full self-driving, its driver-assist system. Headlines called it a win.",
+      "voiceover": "The EU voted to approve Tesla's full self-driving, its driver-assist system. Headlines called it a win.",
       "on_screen_text": "SELF-DRIVING APPROVED",
       "visual": "headline card",
       "source": "Yahoo Finance",
@@ -76,14 +76,14 @@
     },
     {
       "beat": "payoff",
-      "voiceover": "So the European Union said yes, and the stock just nodded. Watch for the rollout date. Will rollout move it more? Even though",
+      "voiceover": "So the EU said yes, and the stock just nodded. Watch for the rollout date. Will rollout move it more? Even though",
       "on_screen_text": "APPROVED, STOCK SHRUGGED",
       "visual": "headline card",
       "source": "Yahoo Finance"
     }
   ],
-  "title": "Tesla's self-driving got approved. Why only +1%?",
-  "description": "Tesla gained just 1% after a European Union self-driving vote.\n\nTesla closed at $366.18 on Dec 15, 2026, up 1%. Headlines call the European Union vote a win, but the move was small. Numbers from Yahoo Finance.\n\nA new stock story every weekday.\n\n#Tesla #TSLA #stockmarket #shorts",
+  "title": "EU approved Tesla's self-driving, but the stock barely moved",
+  "description": "Tesla gained just 1% after the EU approved its self-driving.\n\nTesla closed at $366.18 on Dec 15, 2026, up 1%. Headlines call the EU vote a win, but the move was small. Numbers from Yahoo Finance.\n\nA new stock story every weekday.\n\n#Tesla #TSLA #stockmarket #shorts",
   "hashtags": [
     "#Tesla",
     "#TSLA",
@@ -97,18 +97,18 @@
     "hashtag_set": "mover",
     "cta_type": "end_question",
     "cta_text": "Will rollout move it more?",
-    "first_comment": "Will Tesla's stock react more once self-driving actually rolls out in the European Union? Tomorrow: another big mover.",
+    "first_comment": "Will Tesla's stock react more once self-driving actually rolls out in the EU? Tomorrow: another big mover.",
     "comment_type": "prediction_not_advice",
     "series": null,
-    "returning_viewer_angle": "Follow-up on the European Union self-driving rollout, plus a new mover every weekday.",
+    "returning_viewer_angle": "Follow-up on the EU self-driving rollout, plus a new mover every weekday.",
     "title_alternatives": [
       {
-        "title": "Why did Tesla only gain 1% on self-driving approval?",
-        "reason": "Direct question matching the spoken hook."
+        "title": "Tesla +1%: the EU approved self-driving",
+        "reason": "Number first with the actor and cause."
       },
       {
-        "title": "Tesla +1%: self-driving approved in Europe",
-        "reason": "Number first with the cause."
+        "title": "The EU said yes to Tesla, the stock shrugged",
+        "reason": "Same promise as the hook, conversational."
       }
     ]
   },

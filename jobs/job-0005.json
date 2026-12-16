@@ -17,7 +17,7 @@
     "script": "scripts/job-0005.json",
     "video": "output/job-0005.mp4",
     "cover": "assets/job-0005/cover.jpg",
-    "build_run_id": "49806027620",
+    "build_run_id": "49807895911",
     "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
     "youtube_channel": "@stocksimple-n7h",
     "youtube_video_id": "BFimFVAMjAQ",
@@ -266,79 +266,89 @@
       "time": "2026-12-16T13:23:51Z",
       "level": "info",
       "message": "Cover set from assets/job-0005/cover.jpg"
+    },
+    {
+      "time": "2026-12-16T13:30:32Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T13:31:14Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 1: hook text 'EU APPROVED, STOCK BARELY MOVED' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-16T13:31:18Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T13:31:21Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 1: hook text 'EU APPROVED, STOCK BARELY MOVED' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-16T13:31:21Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T13:31:23Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 1: hook text 'EU YES, STOCK BARELY MOVED' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-16T13:31:24Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T13:32:09Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (29.9 s)"
+    },
+    {
+      "time": "2026-12-16T13:32:17Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 11.00 s (score 0.81, from the whole video)"
+    },
+    {
+      "time": "2026-12-16T13:32:18Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T13:33:03Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (29.9 s)"
+    },
+    {
+      "time": "2026-12-16T13:33:12Z",
+      "stage": "script",
+      "message": "script rewritten for the new hook rule (actor kept: 'European Union approved Tesla, but stock barely moved.'), 'the EU' after first mention; script_length, script_rules, formats, loop_check, publish --check pass"
+    },
+    {
+      "time": "2026-12-16T13:33:12Z",
+      "stage": "edit",
+      "message": "regenerated the three themed cards, rendered output/job-0005.mp4 (29.9 s), cover made"
+    },
+    {
+      "time": "2026-12-16T13:33:12Z",
+      "stage": "review",
+      "message": "review done: 12 pass, 4 warn, 0 fail; awaiting user decision"
     }
   ],
   "checks": [
     {
       "check": "script_length",
-      "seconds": 34.5,
+      "seconds": 32.7,
       "ok": true
-    },
-    {
-      "name": "layout: safe zone, caption band, no overlaps",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "6 scenes, 38 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
-    },
-    {
-      "name": "hook (first 3 s)",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "text and number on frame 1 (number lands exact, no count-up), voice at 0.0 s, same words on screen and spoken"
-    },
-    {
-      "name": "centering",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
-    },
-    {
-      "name": "empty space (max empty band)",
-      "stage": "edit",
-      "result": "warn",
-      "detail": "scene 4: 213 px empty band (25 percent of the 862 px content area, limit 172 px); log a themed card, logo or photo for these scenes in sources.json with role spotlight (see asset-finder.md)"
-    },
-    {
-      "name": "numbers traced to job data",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "every number on screen and in the voiceover matches the job data"
-    },
-    {
-      "name": "visual change at least every 3 s",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "longest gap 2.2 s, from 22.2 s"
-    },
-    {
-      "name": "edit style E01 (Punchy news)",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "captions word_pop, cuts cut_flash, longest still stretch 2.2 s (target 2.5 s), real visuals: scene 2 backdrop, scene 3 backdrop, scene 4 backdrop, scene 6 backdrop"
-    },
-    {
-      "name": "article screenshots",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "0 (max 2, 3 s each)"
-    },
-    {
-      "name": "length",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "31.4 s"
-    },
-    {
-      "name": "format F02 (Why did it move?)",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "layout boxes, length and hook rules applied"
     },
     {
       "name": "1 hook visible within 1.5 s",
       "stage": "review",
       "result": "warn",
-      "detail": "'BUT STOCK BARELY MOVED' on screen at 0 s, voice says the full line 'Tesla's self-driving got approved, but stock barely moved.' at 0.0 s; the card carries only the second half"
+      "detail": "on-screen 'EU APPROVED. STOCK: +1%' (the longer 'EU APPROVED, STOCK BARELY MOVED' failed the layout fit); voice at 0.0 s says 'European Union approved Tesla, but stock barely moved.'; screen and voice not word for word"
     },
     {
       "name": "2 safe zone",
@@ -368,13 +378,13 @@
       "name": "6 length",
       "stage": "review",
       "result": "pass",
-      "detail": "31.4 s"
+      "detail": "29.9 s"
     },
     {
       "name": "7 voice above music",
       "stage": "review",
       "result": "pass",
-      "detail": "master -14.2 LUFS; Morgana Rides CC BY 4.0 logged, music.py --check ok"
+      "detail": "master -14.3 LUFS; Morgana Rides CC BY 4.0 logged, music.py --check ok"
     },
     {
       "name": "8 numbers match data",
@@ -398,7 +408,7 @@
       "name": "10b script_rules.py",
       "stage": "review",
       "result": "pass",
-      "detail": "ok; no EU/Europe shorthand in voiceover, hook is a contradiction"
+      "detail": "ok; actor in the hook, EU after first mention"
     },
     {
       "name": "10c helpful and plain",
@@ -410,7 +420,7 @@
       "name": "11 cover",
       "stage": "review",
       "result": "pass",
-      "detail": "cover.jpg made (frame 10.75 s)"
+      "detail": "cover.jpg made (frame 11.00 s)"
     },
     {
       "name": "12 centered",
@@ -428,23 +438,83 @@
       "name": "14 retention and loop",
       "stage": "review",
       "result": "pass",
-      "detail": "loop_check ok: '...Even though | Tesla's self-driving got approved, but stock barely moved.'; end question 'Will rollout move it more?'"
+      "detail": "loop_check ok: '...Even though | European Union approved Tesla, but stock barely moved.'"
     },
     {
       "name": "packaging promise",
       "stage": "review",
+      "result": "pass",
+      "detail": "title 'EU approved Tesla's self-driving, but the stock barely moved' keeps the hook's actor and promise"
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 37 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "text and number on frame 1 (number lands exact, no count-up), voice at 0.0 s, same words on screen and spoken"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
       "result": "warn",
-      "detail": "title 'Tesla's self-driving got approved. Why only +1%?' still uses the small-% 'why' pattern; promise matches the hook"
+      "detail": "scene 4: 213 px empty band (25 percent of the 862 px content area, limit 172 px); log a themed card, logo or photo for these scenes in sources.json with role spotlight (see asset-finder.md)"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "longest gap 2.2 s, from 21.1 s"
+    },
+    {
+      "name": "edit style E01 (Punchy news)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "captions word_pop, cuts cut_flash, longest still stretch 2.2 s (target 2.5 s), real visuals: scene 2 backdrop, scene 3 backdrop, scene 4 backdrop, scene 6 backdrop"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "29.9 s"
+    },
+    {
+      "name": "format F02 (Why did it move?)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
     }
   ],
   "created_at": "2026-12-16T05:24:27.918054Z",
-  "updated_at": "2026-12-16T13:23:51Z",
+  "updated_at": "2026-12-16T13:33:12Z",
   "timestamps": {
     "research_done": "2026-12-16T12:24:46Z",
     "script_queued": "2026-12-16T12:24:46Z",
-    "edit_running": "2026-12-16T13:22:00Z",
-    "edit_failed": "2026-12-16T12:58:11Z",
-    "edit_done": "2026-12-16T13:22:50Z",
-    "review_done": "2026-12-16T12:32:45Z"
+    "edit_running": "2026-12-16T13:32:18Z",
+    "edit_failed": "2026-12-16T13:31:23Z",
+    "edit_done": "2026-12-16T13:33:12Z",
+    "review_done": "2026-12-16T13:33:12Z"
   }
 }

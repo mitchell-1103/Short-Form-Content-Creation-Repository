@@ -108,7 +108,7 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "credit_required": true,
-    "credit_line": "\"Morgana Rides\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 31.3 s from 1.0 s, faded out, level matched)",
+    "credit_line": "\"Morgana Rides\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 29.8 s from 1.0 s, faded out, level matched)",
     "commercial_use": true,
     "isrc": "USUAN1800010",
     "feels": [
@@ -121,10 +121,10 @@
     "instruments": "zither, drums, strings, synth",
     "mood": "neutral",
     "track_seconds": 246.0,
-    "seconds": 31.325,
+    "seconds": 29.803,
     "start_in_track": 1.0,
-    "modified": "cut to 31.3 s from 1.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-16T13:21:08Z",
+    "modified": "cut to 29.8 s from 1.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-16T13:31:12Z",
     "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
   },
   {
@@ -169,27 +169,27 @@
         "sound": "hit"
       },
       {
-        "time": 3.191,
+        "time": 3.12,
         "sound": "whoosh"
       },
       {
-        "time": 6.818,
+        "time": 6.189,
         "sound": "whoosh"
       },
       {
-        "time": 13.271,
+        "time": 12.193,
         "sound": "whoosh"
       },
       {
-        "time": 17.472,
+        "time": 16.394,
         "sound": "hit"
       },
       {
-        "time": 18.215,
+        "time": 17.138,
         "sound": "whoosh"
       },
       {
-        "time": 24.442,
+        "time": 23.355,
         "sound": "whoosh"
       }
     ]
