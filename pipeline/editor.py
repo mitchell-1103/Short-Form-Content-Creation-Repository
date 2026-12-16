@@ -1755,13 +1755,17 @@ class Editor:
         L, f = self.layout, self.frame
         room = (f.col[1] - f.col[0]) / L["hook_slam_scale"] - 4
         size = fit_size(text, self.fonts, "head", L["hook_big_px"], 40, room)
-        font = self.fonts.get("head", size)
-        parts = []
-        for w in text.split():
-            tone = tone_of(w) if re.search(r"\d", w) else "highlight"
-            parts.append(text_sprite(w, font, rgb(self.colors.get(tone, self.colors["highlight"]))))
-        space = int(size * 0.28)
-        width = sum(p.width for p in parts) + space * (len(parts) - 1)
+        while True:  # the word gaps and per-word padding count too, so shrink until the whole line fits
+            font = self.fonts.get("head", size)
+            parts = []
+            for w in text.split():
+                tone = tone_of(w) if re.search(r"\d", w) else "highlight"
+                parts.append(text_sprite(w, font, rgb(self.colors.get(tone, self.colors["highlight"]))))
+            space = int(size * 0.28)
+            width = sum(p.width for p in parts) + space * (len(parts) - 1)
+            if width <= room or size <= 40:
+                break
+            size -= 2
         img = Image.new("RGBA", (width, max(p.height for p in parts)), (0, 0, 0, 0))
         x = 0
         for p in parts:

@@ -3,7 +3,7 @@
 Everything that lines up vertically (title, number, card text, chart, photo,
 headline cutout, captions) is centered on one vertical axis. The axis is shifted
 left of the true center by templates/brand.json composition.center_shift_left_percent
-(default 3 percent of the width) because viewers' thumbs and YouTube's like,
+(0.5 percent of the width since 2026-12-16, was 3) because viewers' thumbs and YouTube's like,
 comment and share buttons sit on the right. The real safe zone in brand.json
 is not changed; the column is always inside it.
 """
@@ -12,7 +12,7 @@ from __future__ import annotations
 import copy
 import math
 
-DEFAULT_SHIFT_PERCENT = 3.0
+DEFAULT_SHIFT_PERCENT = 0.5
 MAX_SHIFT_PERCENT = 4.0  # more than this stops looking centered
 
 

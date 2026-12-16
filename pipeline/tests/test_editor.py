@@ -234,7 +234,7 @@ def test_render_end_to_end(tmp_path):
     assets = tmp_path / "assets" / jid
     ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     ov.paste((15, 19, 40, 255), (0, 0, 1080, 700))      # full-width scrim, as article_shot.py makes
-    ov.paste((255, 255, 255, 255), (92, 256, 924, 620))   # centered on the 3 percent-left axis (x 508)
+    ov.paste((255, 255, 255, 255), (145, 256, 925, 620))   # centered on the axis (0.5 percent left of center, x 535)
     ov.save(assets / "article-test-overlay.png")
     Image.new("RGB", (64, 64)).save(assets / "article-test.png")
     (assets / "sources.json").write_text(json.dumps([
@@ -465,7 +465,7 @@ def _overlay(assets, name="article-test", scrim_h=700):
     from PIL import Image
     ov = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     ov.paste((15, 19, 40, 255), (0, 0, 1080, scrim_h))
-    ov.paste((255, 255, 255, 255), (92, 256, 924, scrim_h - 80))
+    ov.paste((255, 255, 255, 255), (145, 256, 925, scrim_h - 80))
     ov.save(assets / f"{name}-overlay.png")
     Image.new("RGB", (64, 64)).save(assets / f"{name}.png")
 
@@ -551,7 +551,7 @@ def test_column_is_centered_a_few_percent_left_and_inside_the_safe_zone():
     brand = json.loads(ed.BRAND_PATH.read_text())
     cx, left, right = composition.column(brand)
     W = brand["frame"]["width"]
-    assert 2 <= 100 * (W / 2 - cx) / W <= 4                  # shifted left, but only a little
+    assert 0 <= 100 * (W / 2 - cx) / W <= 4                  # a hair left of center (0.5 percent since 2026-12-16)
     assert abs((left + right) / 2 - cx) < 1                  # margins match around the axis
     sz = brand["safe_zone"]
     assert left >= W * sz["left_percent"] / 100 and right <= W * (1 - sz["right_percent"] / 100)

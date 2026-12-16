@@ -30,7 +30,7 @@
     "layout_fidelity": "A format's layout boxes, hook placement and beats are kept exactly by the editor (Mitch, 2026-12-15, permanent). Centering, the empty-space limit and the platform safe zone (brand.json safe_zone: YouTube Shorts + Reels + TikTok, middle value) work inside the boxes. All formats are 'unvalidated' today; none may be called proven until performance.videos holds this channel's own YouTube Studio numbers."
   },
   "layouts": {
-    "note": "Pixel boxes [x0, y0, x1, y1] on 1080x1920, all inside the brand.json safe zone (x 65-886, y 288-1248: the union of the YouTube Shorts, Instagram Reels and TikTok overlays). Each element type has exactly one box and boxes never overlap, so text can never be covered. Background (full-frame clip or color) is the only thing allowed outside the boxes, and it never carries text.",
+    "note": "Pixel boxes [x0, y0, x1, y1] on 1080x1920, all inside the brand.json safe zone (x 65-928, y 250-1382: the middle safe zone for YouTube Shorts, Instagram Reels and TikTok overlays; the stack starts 48 px below the top limit and ends exactly on the bottom limit, Mitch 2026-12-16). Each element type has exactly one box and boxes never overlap, so text can never be covered. Background (full-frame clip or color) is the only thing allowed outside the boxes, and it never carries text.",
     "boxes": {
       "sample_label": [
         65,
@@ -40,25 +40,25 @@
       ],
       "hook_text": [
         65,
-        298,
+        346,
         928,
-        490
+        538
       ],
       "main_visual": [
         65,
-        498,
+        546,
         928,
         1182
       ],
       "split_left": [
         65,
-        498,
+        546,
         487,
         1182
       ],
       "split_right": [
         507,
-        498,
+        546,
         928,
         1182
       ],
