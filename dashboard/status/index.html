@@ -221,7 +221,7 @@ function threadModel(comments, cur) {
       else if (/^\/?approve\b/i.test(t)) ev = {...M(5, "Approve sent: scheduling it", "pipeline", "Nothing to do. This moves on when the publish time is set.", STOPA), at};
       else if (/^\/?reject\b/i.test(t)) ev = {...M(0, "Reject sent", "ended", "Nothing to do."), at};
       else if (/^\/?retry\b/i.test(t)) ev = {...M(3, "Retry sent: building again", "pipeline", "Nothing to do. Watch and Approve buttons appear when the preview is ready.", STOPA), at};
-      if (ev && ev !== before && !ev.prev) ev.prev = before;
+      if (ev && ev !== before) { ev.pending = true; if (!ev.prev) ev.prev = before; }
       continue;
     }
     if (/^(Can't do that|Couldn't (cancel|restart)|It already went public)/.test(t)) { if (ev && ev.prev !== undefined) ev = ev.prev; continue; }   // refused: nothing changed
@@ -250,6 +250,11 @@ function liveModel(cur, comments) {
 const ago2 = t => ago(t);
 function barHtml(cur, m, snap, liveOk) {
   if (!cur || !m || m.step === 0) {
+    const run = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment");
+    if (run) {   // a research run is going (the 7 AM cron, a run by hand, or a restart from the beginning)
+      const z1 = STEPS.map((n, i) => `<span class="pill ${i === 0 ? "now" : ""}"><i>${i + 1}</i><em>${n}</em></span>`).join("");
+      return `<div class="cur"><div class="curtop"><b>New run started: finding today's stories</b><small>Daily Shorts run · live from GitHub</small></div><div class="steps">${z1}</div><div class="now"><b>Step 1 of 8: Research.</b> <span class='wait'>pipeline working</span> Started ${hhmm(run.run_started_at || run.created_at)}.</div><div class="next">Next: a pick list appears here when it finishes (usually a few minutes).</div></div>`;
+    }
     const z = STEPS.map((n, i) => `<span class="pill"><i>${i + 1}</i><em>${n}</em></span>`).join("");
     return `<div class="cur idle"><div class="curtop"><b>No video in progress</b><small>from the server snapshot (${ago(snap.generated_at)})</small></div><div class="steps">${z}</div><div class="now"><b>Step 0 of 8: no active workflow.</b> <span class='wait'>nothing running</span></div><div class="next">Next: step 1, the 7 AM ET research run (12:00 UTC cron). Or start it now: Actions > Daily Shorts > Run workflow.</div></div>`;
   }
@@ -272,14 +277,16 @@ function barHtml(cur, m, snap, liveOk) {
   const err = m.error ? `<p class="err">${esc(m.error)}${m.runLog ? ` <a href="${esc(m.runLog)}" target="_blank" rel="noopener">run log</a>` : ""}</p>` : "";
   const canStop = can("restart_topic") || can("restart_all");
   const stopBtn = (act, label, ok, tip) => `<button class="b red" ${ok ? "" : `disabled title="${esc(tip)}"`} onclick="act('${esc(cur.job)}','${act}')">${label}</button>`;
-  const lockNote = [!can("approve") ? `Approve and Reject unlock when the preview is ready (step 4).` : "", !canStop && !can("cancel") ? "Restart and Cancel are off at this step." : ""].filter(Boolean).join(" ");
+  const lockNote = m.pending ? "Sent. Waiting for GitHub to confirm. The page checks every 5 seconds and unlocks the buttons when it answers."
+    : [!can("approve") ? (m.step < 4 ? "Approve and Reject unlock when the preview is ready (step 4)." : "Approve and Reject are already done for this video.") : "",
+       !canStop && !can("cancel") ? (m.step >= 7 ? "Restart and Cancel are off: the video is public or about to be, and they never touch a public video." : "Restart and Cancel are off right now.") : ""].filter(Boolean).join(" ");
   const buttons = (tok() ? `<div class="grp"><small>Your move</small><div class="row2">${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}</div></div>
     <div class="grp"><small>Stop or redo (asks you to confirm)</small><div class="row2">${stopBtn("restart", "Restart workflow…", canStop, "Restart works from step 2 on")}${stopBtn("cancel", "Cancel workflow", can("cancel"), "Cancel works until the video is public")}</div></div>${lockNote ? `<p class="lock">${esc(lockNote)}</p>` : ""}`
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live from the issue replies` : `from the server snapshot (${ago(snap.generated_at)})`;
   return `<div class="cur ${m.who}"><div class="curtop"><b>${esc(cur.title || cur.job)}</b><small>${esc(cur.job)} · ${src}</small></div>
     <div class="steps">${pills}</div>
-    <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.who === "you" ? "<span class='you'>YOUR TURN</span>" : m.who === "failed" ? "<span class='bad'>FAILED</span>" : "<span class='wait'>pipeline working</span>"}${esc(extra)}</div>${err}
+    <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>waiting for GitHub to confirm…</span>" : m.who === "you" ? "<span class='you'>YOUR TURN</span>" : m.who === "failed" ? "<span class='bad'>FAILED</span>" : "<span class='wait'>pipeline working</span>"}${esc(extra)}</div>${err}
     <div class="next">Next: ${esc(m.next)}</div><div class="row2">${buttons}</div></div>`;
 }
 function candHtml(cur, m) {
@@ -439,7 +446,7 @@ async function refresh() {
   try { const d = await deployState(); showUpd(d); if (d) watchUpd(); } catch (e) {}
   const ageMin = (Date.now() - new Date(snap.generated_at)) / 60000, stale = ageMin > STALE_MIN;
   let liveOk = 0, liveTotal = 0, runs = null;
-  liveTotal++; try { runs = await liveRuns(); liveOk++; } catch (e) {}
+  liveTotal++; try { runs = await liveRuns(); liveOk++; window.__runs = runs; } catch (e) {}
   const liveVid = {};
   for (const j of snap.jobs) {
     const id = (j.youtube_url || "").split("/").pop();
@@ -504,5 +511,10 @@ function fit() {
   if (over()) { b.classList.add("dense"); if (over()) b.classList.add("tiny"); }
 }
 addEventListener("resize", fit);
-renderFlow(); refresh(); setInterval(refresh, tok() ? 60000 : 120000); setInterval(() => { if (window.__model && window.__model.who === "pipeline" && tok()) updateLive(); }, 20000);
+renderFlow(); refresh(); setInterval(refresh, tok() ? 60000 : 120000); setInterval(() => {
+  if (!tok()) return;
+  if ((window.__model && window.__model.pending) || (window.__runs || []).some(r => r.status !== "completed" && r.event !== "issue_comment")) {   // just sent something, or a run is starting: ask GitHub every 5 s
+    if (!window.__busy) { window.__busy = true; refresh().finally(() => { window.__busy = false; }); }
+  } else if (window.__model && window.__model.who === "pipeline") updateLive();
+}, 5000);
 </script></body></html>
