@@ -36,16 +36,26 @@ def rating_counts(row: dict) -> dict:
     return {"period": row.get("period"), "strong_buy": int(row.get("strongBuy", 0)), "buy": int(row.get("buy", 0)),
             "hold": int(row.get("hold", 0)), "sell": int(row.get("sell", 0)),
             "strong_sell": int(row.get("strongSell", 0)), "buy_or_strong_buy": buy,
-            "sell_or_strong_sell": sell, "total": buy + sell + int(row.get("hold", 0))}
+            "sell_or_strong_sell": sell, "total": buy + sell + int(row.get("hold", 0)),
+            **_pcts(buy, int(row.get("strongBuy", 0)), int(row.get("hold", 0)), sell)}
 
 
-def analyst_block(rows: list[dict]) -> dict | None:
+def _pcts(buy: int, strong_buy: int, hold: int, sell: int) -> dict:
+    total = buy + hold + sell
+    if not total:
+        return {}
+    r = lambda n: round(100.0 * n / total)  # noqa: E731
+    return {"pct_buy_or_strong_buy": r(buy), "pct_strong_buy": r(strong_buy), "pct_hold": r(hold),
+            "pct_sell_or_strong_sell": r(sell)}
+
+
+def analyst_block(rows: list[dict], source: str = "Finnhub analyst recommendations") -> dict | None:
     """Newest month vs the month before, from Finnhub recommendation rows (newest first or not)."""
     rows = sorted((r for r in rows if r.get("period")), key=lambda r: r["period"], reverse=True)
     if not rows:
         return None
     now = rating_counts(rows[0])
-    out = {"now": now, "source": "Finnhub analyst recommendations", "as_of": now["period"]}
+    out = {"now": now, "source": source, "as_of": now["period"]}
     if len(rows) > 1:
         out["before"] = rating_counts(rows[1])
         out["strong_buy_change"] = now["strong_buy"] - out["before"]["strong_buy"]
@@ -82,6 +92,23 @@ def fetch_analysts(ticker: str, key: str):
     return polite_fetch.get_json(f"{FINNHUB}/stock/recommendation", params={"symbol": ticker, "token": key})
 
 
+def fetch_yahoo_analysts(ticker: str) -> list[dict]:
+    """Yahoo Finance's own analyst buckets (strong buy / buy / hold / sell / strong sell) via yfinance.
+    Rows look like Finnhub's, with periods "0m" (this month), "-1m" ... turned into sortable dates."""
+    import yfinance as yf
+    df = yf.Ticker(ticker).recommendations_summary
+    rows = []
+    today = dt.date.today().replace(day=1)
+    for _, r in df.iterrows():
+        n = abs(int(str(r["period"]).replace("m", "") or 0))
+        y, m = today.year, today.month - n
+        while m <= 0:
+            y, m = y - 1, m + 12
+        rows.append({"period": f"{y}-{m:02d}-01", "strongBuy": int(r["strongBuy"]), "buy": int(r["buy"]),
+                     "hold": int(r["hold"]), "sell": int(r["sell"]), "strongSell": int(r["strongSell"])})
+    return rows
+
+
 def fetch_target(ticker: str, key: str):
     import polite_fetch
     try:
@@ -101,17 +128,21 @@ def build(ticker: str, move_pct: float | None, key: str | None) -> dict:
     out: dict = {"ticker": ticker, "fetched": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
                  "note": "information only, never buy or sell advice; say sources on screen, never aloud",
                  "unverified": []}
+    # Mitch (2026-12-16): show the viewers Yahoo Finance's analyst split, so Yahoo first, Finnhub as the backup.
+    block = None
+    try:
+        block = analyst_block(fetch_yahoo_analysts(ticker), "Yahoo Finance analyst ratings")
+    except Exception as e:
+        out["unverified"].append(f"analyst ratings from Yahoo: fetch failed ({type(e).__name__}); trying Finnhub")
     if not key:
-        out["unverified"].append("analyst ratings: FINNHUB_KEY not set")
+        if not block:
+            out["unverified"].append("analyst ratings: FINNHUB_KEY not set")
     else:
-        try:
-            block = analyst_block(fetch_analysts(ticker, key))
-            if block:
-                out["analysts"] = block
-            else:
-                out["unverified"].append("analyst ratings: Finnhub returned none")
-        except Exception as e:
-            out["unverified"].append(f"analyst ratings: fetch failed ({type(e).__name__})")
+        if not block:
+            try:
+                block = analyst_block(fetch_analysts(ticker, key))
+            except Exception as e:
+                out["unverified"].append(f"analyst ratings: fetch failed ({type(e).__name__})")
         t = fetch_target(ticker, key)
         if t:
             out["price_target"] = {"mean": t.get("targetMean"), "high": t.get("targetHigh"),
@@ -119,6 +150,10 @@ def build(ticker: str, move_pct: float | None, key: str | None) -> dict:
                                    "source": "Finnhub price target"}
         else:
             out["unverified"].append("price target: not available on the Finnhub plan")
+    if block:
+        out["analysts"] = block
+    elif not any("analyst ratings" in u for u in out["unverified"]):
+        out["unverified"].append("analyst ratings: none returned")
     if move_pct is None:
         out["unverified"].append("past similar moves: the move size was not given")
     else:

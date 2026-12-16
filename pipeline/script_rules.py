@@ -21,7 +21,9 @@ voiceover wastes them or says things the screen already shows:
 9. Say what a human would say (Mitch, 2026-12-16): "the Fed", not "FOMC" (an error). "the European Union" the first
    time, then "the EU" for any later mention so it isn't repetitive (first-mention "EU" is only a warning, a repeated
    full "European Union" is an error). Extends rule 7 (SHORTHAND_RES).
-10. Helpful purpose (a warning): when the story is a move, at least one scene should tie it to something useful
+10. Analyst tip must fit the story (Mitch, 2026-12-16): after a big jump (+3% or more) a "strong buy / buy" tip
+    contradicts the story and is an error; use it on drops, flat days or when the ratings genuinely support the story.
+11. Helpful purpose (a warning): when the story is a move, at least one scene should tie it to something useful
    with concrete data (analyst ratings now vs before, valuation vs history, what similar dips did). See
    .claude/agents/script-writer.md "Be helpful with a purpose".
 
@@ -120,6 +122,10 @@ def weak_hook(hook: str) -> list[str]:
     return out
 
 
+JUMP_PCT = 3.0
+BUY_TIP_RE = re.compile(r"\b(strong buy|rate[sd]? (it|the stock|\w+) (a |as )?(strong )?buy|\d+ ?% of analysts[^.?!]{0,40}\bbuy)\b", re.I)
+
+
 def _source_names() -> list[str]:
     names = list(SOURCE_NAMES)
     try:
@@ -130,7 +136,8 @@ def _source_names() -> list[str]:
     return sorted({n for n in names if n}, key=len, reverse=True)
 
 
-def check(lines: list[str], ticker: str | None = None, company: str | None = None) -> tuple[list[str], list[str]]:
+def check(lines: list[str], ticker: str | None = None, company: str | None = None,
+          move_pct: float | None = None) -> tuple[list[str], list[str]]:
     """Return (errors, warnings) for the voiceover lines (scene 1 is the hook)."""
     errors: list[str] = []
     warnings: list[str] = []
@@ -176,6 +183,12 @@ def check(lines: list[str], ticker: str | None = None, company: str | None = Non
             if m:
                 errors.append(f"scene {i}: \"{m.group(0).strip()}\" {why}; use the seconds for something "
                               f"viewers don't already know")
+    if move_pct is not None and move_pct >= JUMP_PCT:
+        for i, line in enumerate(lines, 1):
+            m = BUY_TIP_RE.search(line)
+            if m:
+                errors.append(f"scene {i}: \"{m.group(0)}\" is a buy-side analyst tip right after a {move_pct:+.1f}% "
+                              f"jump; it contradicts the story. Use the analyst tip on a drop or a flat day, or skip it")
     seen_full = False
     for i, line in enumerate(lines, 1):
         full = re.search(r"\bEuropean Union\b", line)
@@ -225,6 +238,11 @@ def _load(job: str | None, path: str | None):
     return script, topic
 
 
+def _topic_move(topic: dict) -> float | None:
+    import helpful_data
+    return helpful_data._move_from_topic(topic)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("script", nargs="?")
@@ -236,7 +254,7 @@ def main(argv: list[str] | None = None) -> int:
     import narrate
     script, topic = _load(a.job, a.script)
     lines = [l for l in narrate.scene_lines(script) if l.strip()]
-    errs, warns = check(lines, topic.get("ticker"), topic.get("company"))
+    errs, warns = check(lines, topic.get("ticker"), topic.get("company"), _topic_move(topic))
     for w in warns:
         print(f"warning: {w}")
     for e in errs:
