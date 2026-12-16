@@ -36,33 +36,35 @@ def daily_step(job: dict, now: dt.datetime | None = None, privacy: str | None = 
     def out(step, label, who, nxt, allowed=()):
         return {"step": step, "of": 8, "label": label, "who": who, "next": nxt, "allowed": list(allowed)}
 
+    if status == "rejected" and o.get("cancelled_at"):
+        return out(0, "Cancelled: nothing more will happen", "ended", "Nothing to do. New stories come with tomorrow's 7 AM run.")
     if status == "rejected":
         return out(0, "Rejected: nothing will be published", "ended", "Nothing to do. New stories come with tomorrow's 7 AM run.")
     if status == "failed":
         if stage == "publish":
-            return out(5, "Upload failed", "failed", "Approve again to retry the upload.", ["approve", "reject"])
+            return out(5, "Upload failed", "failed", "Approve again to retry the upload.", ["approve", "reject", "cancel"])
         if stage == "research":
             return out(1, "Research failed", "failed", "Run Daily Shorts by hand (Actions > Daily Shorts > Run workflow).")
-        return out(3, f"Build failed at {stage}", "failed", "Tap Retry. If it fails again, open the run log.", ["retry"])
+        return out(3, f"Build failed at {stage}", "failed", "Tap Retry. If it fails again, open the run log.", ["retry", "cancel"])
     if stage == "research" and status in ("queued", "running"):
         return out(1, "Finding today's stories", "pipeline", "Nothing to do. A pick list appears here when it finishes.")
     if stage == "research" and status == "awaiting":
-        return out(2, "Waiting for your pick", "you", "Pick one story from the list.", ["pick"])
+        return out(2, "Waiting for your pick", "you", "Pick one story from the list.", ["pick", "cancel"])
     if (stage == "research" and status == "done") or (stage in BUILD_STAGES and stage != "review" and status in ("queued", "running", "done")) \
             or (stage == "review" and status in ("queued", "running")):
         return out(3, "Building the video" + (f" ({stage})" if stage in BUILD_STAGES else ""), "pipeline",
-                   "Nothing to do. Watch and Approve buttons appear when the private preview is ready.")
+                   "Nothing to do. Watch and Approve buttons appear when the private preview is ready.", ["cancel"])
     if stage == "review" and status == "awaiting":
-        return out(4, "Preview ready: waiting for you", "you", "Watch the preview, then Approve or Reject.", ["approve", "reject"])
+        return out(4, "Preview ready: waiting for you", "you", "Watch the preview, then Approve or Reject.", ["approve", "reject", "cancel"])
     if status == "approved" or (stage == "publish" and status in ("queued", "running")):
-        return out(5, "Scheduling it on YouTube", "pipeline", "Nothing to do. This moves on when the publish time is set.")
+        return out(5, "Scheduling it on YouTube", "pipeline", "Nothing to do. This moves on when the publish time is set.", ["cancel"])
     if stage == "publish" and status == "done":
         at = _t(o.get("youtube_publish_at"))
         if privacy == "public" or (privacy is None and at and now >= at + dt.timedelta(minutes=PUBLIC_GRACE_MIN)):
             return out(8, "Public. Your last step: pin the first comment", "you",
                        "Open YouTube Studio and pin the first comment from the issue. The page can't check this step.")
         if at and now < at:
-            return out(6, "Scheduled: waiting for its publish time", "pipeline", "Nothing to do. YouTube makes it public at publishAt.")
+            return out(6, "Scheduled: waiting for its publish time", "pipeline", "Nothing to do. YouTube makes it public at publishAt.", ["cancel"])
         if at:
             return out(7, "Going public now", "pipeline", "Nothing to do. YouTube flips it within about 15 minutes.")
         return out(6, "Uploaded, no publish time set", "pipeline", "Open YouTube Studio to set visibility.")
@@ -74,5 +76,8 @@ def refusal(job: dict, command: str, now: dt.datetime | None = None) -> str | No
     d = daily_step(job, now)
     if command in d["allowed"]:
         return None
+    if command == "cancel" and d["step"] in (7, 8):
+        return (f"Step {d['step']} of 8: {d['label']}. It is public or about to be. "
+                "Cancel never deletes or hides a public video.")
     where = f"Step {d['step']} of 8: {d['label']}." if d["step"] else d["label"] + "."
     return f"{where} {d['next']}".strip()

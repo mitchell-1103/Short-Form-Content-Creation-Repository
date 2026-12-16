@@ -148,7 +148,7 @@ function modal(html) { $("modalbox").innerHTML = html; $("modal").classList.add(
 function closeModal() { $("modal").classList.remove("on"); }
 function ask(title, body, okLabel, cls) {
   return new Promise(res => {
-    modal(`<h3>${esc(title)}</h3><p>${body}</p><div class="row2"><button class="b ${cls || ""}" id="mok">${esc(okLabel)}</button><button class="b no" id="mno">Cancel</button></div>`);
+    modal(`<h3>${esc(title)}</h3><p>${body}</p><div class="row2"><button class="b ${cls || ""}" id="mok">${esc(okLabel)}</button><button class="b no" id="mno">Go back</button></div>`);
     $("mok").onclick = () => { closeModal(); res(true); }; $("mno").onclick = () => { closeModal(); res(false); };
   });
 }
@@ -212,23 +212,27 @@ function threadModel(comments, cur) {
     const t = (c.body || "").trim(), mine = (c.user?.login || "").toLowerCase() === OWNER, at = c.created_at;
     let m;
     if (mine) {
-      if ((m = t.match(/^\/?pick\s*#?\s*(\d+)/i))) ev = {...M(3, "Pick sent: starting the build", "pipeline", "Nothing to do. Watch and Approve buttons appear when the private preview is ready."), at, pickN: +m[1]};
-      else if (/^\/?approve\b/i.test(t)) ev = {...M(5, "Approve sent: scheduling it", "pipeline", "Nothing to do. This moves on when the publish time is set."), at};
+      const before = ev;
+      if (/^\/?cancel\b/i.test(t)) ev = {...M(cur?.step || 3, "Cancel sent: stopping it", "pipeline", "Nothing to do. This ends at Step 0 in about a minute."), at, prev: before};
+      else if ((m = t.match(/^\/?pick\s*#?\s*(\d+)/i))) ev = {...M(3, "Pick sent: starting the build", "pipeline", "Nothing to do. Watch and Approve buttons appear when the private preview is ready.", ["cancel"]), at, pickN: +m[1]};
+      else if (/^\/?approve\b/i.test(t)) ev = {...M(5, "Approve sent: scheduling it", "pipeline", "Nothing to do. This moves on when the publish time is set.", ["cancel"]), at};
       else if (/^\/?reject\b/i.test(t)) ev = {...M(0, "Reject sent", "ended", "Nothing to do."), at};
-      else if (/^\/?retry\b/i.test(t)) ev = {...M(3, "Retry sent: building again", "pipeline", "Nothing to do. Watch and Approve buttons appear when the preview is ready."), at};
+      else if (/^\/?retry\b/i.test(t)) ev = {...M(3, "Retry sent: building again", "pipeline", "Nothing to do. Watch and Approve buttons appear when the preview is ready.", ["cancel"]), at};
+      if (ev && ev !== before && !ev.prev) ev.prev = before;
       continue;
     }
-    if (/^Can't do that/.test(t)) continue;            // refused: nothing changed
-    if ((m = t.match(/^Picked #\d+: (.+?)\. Building/))) ev = {...M(3, "Building the video", "pipeline", "Nothing to do. Watch and Approve buttons appear when the private preview is ready."), at, topic: m[1]};
-    else if (/is ready for your review/.test(t)) ev = {...M(4, "Preview ready: waiting for you", "you", "Watch the preview, then Approve or Reject.", ["approve", "reject"]), at,
+    if (/^(Can't do that|Couldn't cancel safely|It already went public)/.test(t)) { if (ev && ev.prev !== undefined) ev = ev.prev; continue; }   // refused: nothing changed
+    if (/^Cancelled\./.test(t)) ev = {...M(0, "Cancelled: nothing more will happen", "ended", "Nothing to do. New stories come with tomorrow's 7 AM run."), at};
+    if ((m = t.match(/^Picked #\d+: (.+?)\. Building/))) ev = {...M(3, "Building the video", "pipeline", "Nothing to do. Watch and Approve buttons appear when the private preview is ready.", ["cancel"]), at, topic: m[1]};
+    else if (/is ready for your review/.test(t)) ev = {...M(4, "Preview ready: waiting for you", "you", "Watch the preview, then Approve or Reject.", ["approve", "reject", "cancel"]), at,
       preview: t.match(/https:\/\/www\.youtube\.com\/shorts\/[\w-]+/)?.[0], title: t.match(/\*\*Title:\*\* (.+)/)?.[1]};
-    else if (/^Approved\./.test(t)) ev = {...M(5, "Scheduling it on YouTube", "pipeline", "Nothing to do. This moves on when the publish time is set."), at};
+    else if (/^Approved\./.test(t)) ev = {...M(5, "Scheduling it on YouTube", "pipeline", "Nothing to do. This moves on when the publish time is set.", ["cancel"]), at};
     else if (/^Done\./.test(t)) { const w = t.match(/goes public at ([^ ]+) \(UTC\)/)?.[1], past = w && Date.now() > new Date(w).getTime() + 15 * 60000;
       ev = {...(past ? M(8, "Public. Your last step: pin the first comment", "you", "Open YouTube Studio and pin the first comment from the issue. The page can't check this step.")
-        : M(6, "Scheduled: waiting for its publish time", "pipeline", "Nothing to do. YouTube makes it public at publishAt.")), at, publishAt: w}; }
+        : M(6, "Scheduled: waiting for its publish time", "pipeline", "Nothing to do. YouTube makes it public at publishAt.", ["cancel"])), at, publishAt: w}; }
     else if (/^Rejected\./.test(t)) ev = {...M(0, "Rejected: nothing will be published", "ended", "Nothing to do. New stories come with tomorrow's 7 AM run."), at};
     else if (/step failed for/.test(t)) { const pub = /^The publish step/.test(t);
-      ev = {...M(pub ? 5 : 3, pub ? "Upload failed" : "Build failed", "failed", pub ? "Approve again to retry the upload." : "Tap Retry. If it fails again, open the run log.", pub ? ["approve", "reject"] : ["retry"]), at,
+      ev = {...M(pub ? 5 : 3, pub ? "Upload failed" : "Build failed", "failed", pub ? "Approve again to retry the upload." : "Tap Retry. If it fails again, open the run log.", pub ? ["approve", "reject", "cancel"] : ["retry", "cancel"]), at,
         error: t.match(/Last error: (.+)/)?.[1], runLog: t.match(/Run log: (\S+)/)?.[1]}; }
   }
   return ev && {...ev, source: "issue"};
@@ -255,7 +259,7 @@ function barHtml(cur, m, snap, liveOk) {
   const b = (a, label, cls) => `<button class="b ${cls}" ${can(a) ? "" : `disabled title="${esc(why)}"`} onclick="act('${esc(cur.job)}','${a}')">${label}</button>`;
   const prev = (m.preview && m.step >= 4) ? `<a class="b ${m.step === 4 ? "" : "no"}" href="${esc(m.preview)}" target="_blank" rel="noopener">Watch preview</a>` : `<button class="b no" disabled title="Not now: the preview does not exist yet">Watch preview</button>`;
   const err = m.error ? `<p class="err">${esc(m.error)}${m.runLog ? ` <a href="${esc(m.runLog)}" target="_blank" rel="noopener">run log</a>` : ""}</p>` : "";
-  const buttons = (tok() ? `${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}${m.who === "failed" || can("retry") ? b("retry", "Retry", "go") : ""}`
+  const buttons = (tok() ? `${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}${m.who === "failed" || can("retry") ? b("retry", "Retry", "go") : ""}${b("cancel", "Cancel workflow", "no")}`
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live from the issue replies` : `from the server snapshot (${ago(snap.generated_at)})`;
   return `<div class="cur ${m.who}"><div class="curtop"><b>${esc(cur.title || cur.job)}</b><small>${esc(cur.job)} · ${src}</small></div>
@@ -327,7 +331,15 @@ window.act = async (jid, kind, n) => {
     ok = await ask(`Pick #${n}: ${c.company} (${c.ticker})?`, "This starts building the video for that story. You get a private preview to watch before anything goes public.", "Yes, pick it", "go"); text = "pick " + n; }
   else if (kind === "approve") ok = await ask("Approve this video?", `<b>${esc(title)}</b><br>It gets its publishAt time (next 4 PM ET slot) and YouTube makes it public then.`, "Yes, approve", "go"), text = "approve";
   else if (kind === "reject") ok = await ask("Reject this video?", "Nothing will be published. The private preview stays private.", "Yes, reject", "no"), text = "reject";
-  else ok = await ask("Retry the build?", "Runs the failed build step again.", "Yes, retry", "go"), text = "retry";
+  else if (kind === "cancel") {
+    const st = m.step, what = st === 2 ? "Nothing is built or uploaded yet. The job ends and its issue closes."
+      : st === 3 && m.who !== "failed" ? "Stops the build that is running right now. Nothing is uploaded."
+      : st === 4 ? "Ends this job. The private preview stays private and will never be published (delete it in YouTube Studio if you like)."
+      : st >= 5 && m.who !== "failed" ? "Stops it. A private video stays private and its publishAt time is cleared, so it can never go public on its own."
+      : "Ends this failed job.";
+    ok = await ask("Cancel this workflow?", `<b>${esc(title)}</b><br>Now at step ${st} of 8: ${esc(m.label)}.<br><br>${what}<br>A public video is never deleted or hidden. This can't be undone.`, "Yes, cancel the workflow", "no"), text = "cancel";
+  }
+  else ok = await ask("Restart the build?", `<b>${esc(title)}</b><br>Runs the failed build again from the start (about ${(window.__cur && window.__cur.typical_build_min) || 7} min). Nothing is uploaded until you approve.`, "Yes, restart it", "go"), text = "retry";
   if (ok) sendReply({...job, title}, text, label);
 };
 const wasSent = () => 0;

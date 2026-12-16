@@ -205,3 +205,109 @@ def test_guard_allows_the_right_step_and_blocks_a_second_pick(tmp_path):
     msg = issuebot.guard(tmp_path, "job-0003", "pick")
     assert "job-0002" in msg and "step 4" in msg
     assert issuebot.guard(tmp_path, "job-0002", "approve") is None
+
+
+# ---- cancel ----
+class FakeVideos:
+    def __init__(self, yt, items):
+        self.yt, self.items = yt, items
+
+    def list(self, part, id):
+        return type("R", (), {"execute": lambda s, items=self.items: {"items": items}})()
+
+    def update(self, part, body):
+        self.yt.updates.append(body)
+        return type("R", (), {"execute": lambda s: {}})()
+
+
+class FakeYT:
+    def __init__(self, status):
+        self.updates, self._items = [], ([{"status": status}] if status is not None else [])
+
+    def videos(self):
+        return FakeVideos(self, self._items)
+
+
+@pytest.fixture
+def no_channel_check(monkeypatch):
+    import publish
+    monkeypatch.setattr(publish, "check_channel", lambda yt, cfg: {"id": "c"})
+    monkeypatch.setattr(publish, "settings", lambda root: {})
+
+
+def _cjob(tmp_path, stage, status, outputs=None):
+    setup(tmp_path, stage, status)
+    p = tmp_path / "jobs/job-0005.json"
+    j = json.loads(p.read_text())
+    j["outputs"].update(outputs or {})
+    p.write_text(json.dumps(j))
+
+
+def test_cancel_check_refuses_when_public(tmp_path):
+    _cjob(tmp_path, "publish", "done", {"youtube_publish_at": "2020-01-01T00:00:00Z", "youtube_video_id": "v"})
+    gh = FakeGH()
+    assert issuebot.cancel_check(tmp_path, event("cancel"), gh, "mitchell-1103")["ok"] is False
+    assert "never deletes or hides a public video" in gh.comments[0][1]
+
+
+def test_cancel_check_ignores_strangers_and_other_words(tmp_path):
+    _cjob(tmp_path, "review", "awaiting")
+    gh = FakeGH()
+    assert issuebot.cancel_check(tmp_path, event("cancel", login="x", assoc="NONE"), gh, "mitchell-1103")["ok"] is False
+    assert issuebot.cancel_check(tmp_path, event("cancelled my plans"), gh, "mitchell-1103")["ok"] is False
+    assert gh.comments == []
+    assert issuebot.cancel_check(tmp_path, event("Cancel"), gh, "mitchell-1103")["ok"] is True
+
+
+def test_cancel_private_preview_stays_private(tmp_path, no_channel_check):
+    _cjob(tmp_path, "review", "awaiting", {"youtube_video_id": "v", "youtube_preview": True})
+    gh, yt = FakeGH(), FakeYT({"privacyStatus": "private"})
+    issuebot.cancel_job(tmp_path, event("cancel"), gh, "mitchell-1103", youtube=yt)
+    j = jobrecord.load(tmp_path, "job-0005")
+    assert j["status"] == "rejected" and j["outputs"]["cancelled_at"]
+    assert yt.updates == [] and gh.closed == [7]
+    import flowstep
+    assert flowstep.daily_step(j)["label"].startswith("Cancelled")
+
+
+def test_cancel_scheduled_clears_publish_time_keeps_private(tmp_path, no_channel_check):
+    _cjob(tmp_path, "publish", "done", {"youtube_video_id": "v", "youtube_publish_at": "2999-01-01T00:00:00Z"})
+    gh, yt = FakeGH(), FakeYT({"privacyStatus": "private", "publishAt": "2999-01-01T00:00:00Z"})
+    issuebot.cancel_job(tmp_path, event("cancel"), gh, "mitchell-1103", youtube=yt)
+    assert yt.updates == [{"id": "v", "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}]
+    j = jobrecord.load(tmp_path, "job-0005")
+    assert j["status"] == "rejected" and "youtube_publish_at" not in j["outputs"]
+    assert "publish time is cleared" in gh.comments[-1][1]
+
+
+def test_cancel_never_touches_a_public_video(tmp_path, no_channel_check):
+    _cjob(tmp_path, "publish", "done", {"youtube_video_id": "v", "youtube_publish_at": "2999-01-01T00:00:00Z"})
+    gh, yt = FakeGH(), FakeYT({"privacyStatus": "public"})   # went public while the page was stale
+    issuebot.cancel_job(tmp_path, event("cancel"), gh, "mitchell-1103", youtube=yt)
+    assert yt.updates == []
+    assert jobrecord.load(tmp_path, "job-0005")["status"] == "done"
+    assert "left it alone" in gh.comments[-1][1] and gh.closed == []
+
+
+def test_cancel_youtube_unreachable_changes_nothing(tmp_path, monkeypatch):
+    import publish
+    _cjob(tmp_path, "publish", "done", {"youtube_video_id": "v", "youtube_publish_at": "2999-01-01T00:00:00Z"})
+    def boom(*a, **k):
+        raise publish.PublishError("network down")
+    monkeypatch.setattr(publish, "settings", boom)
+    gh = FakeGH()
+    issuebot.cancel_job(tmp_path, event("cancel"), gh, "mitchell-1103", youtube=object())
+    assert jobrecord.load(tmp_path, "job-0005")["status"] == "done"
+    assert "not changed" in gh.comments[-1][1] and gh.closed == []
+
+
+def test_cancel_before_any_upload(tmp_path):
+    _cjob(tmp_path, "research", "awaiting")
+    gh = FakeGH()
+    issuebot.cancel_job(tmp_path, event("cancel"), gh, "mitchell-1103")
+    assert jobrecord.load(tmp_path, "job-0005")["status"] == "rejected"
+    assert "Nothing was uploaded" in gh.comments[-1][1]
+
+
+def test_daily_shorts_ignores_cancel_comments():
+    assert issuebot.parse_command("cancel") is None

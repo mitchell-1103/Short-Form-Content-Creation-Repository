@@ -14,6 +14,9 @@ Commands Mitch types as a reply (first line, any case):
     approve      approve the reviewed video: it gets the next publish slot
     reject       reject it: nothing is published; the private preview stays private
     retry        build again after a failed build (script, assets, edit or review failed)
+    cancel       stop the job wherever it is (handled by .github/workflows/cancel-workflow.yml): stops any
+                 running build, marks the job rejected with outputs.cancelled_at, closes the issue. A public
+                 video is never touched or deleted; an uploaded video stays private with its publishAt cleared.
 
 Only comments by the approver count: the login in APPROVER_LOGIN (default: the repository owner) whose
 author_association is OWNER. Everything else is ignored. Nothing here sets "approved" except Mitch's
@@ -207,6 +210,71 @@ def parse_command(text: str):
     return (m.group(3).lower(), None)
 
 
+CANCEL_RE = re.compile(r"^\s*/?cancel\b", re.I)
+
+
+def is_cancel(comment: dict) -> bool:
+    body = (comment.get("body") or "").strip()
+    return bool(body) and bool(CANCEL_RE.match(body.splitlines()[0]))
+
+
+def cancel_check(root: Path, event: dict, gh, approver: str) -> dict:
+    """First half of `cancel`, before any run is stopped: owner only, and only a step where cancelling makes sense.
+    {"ok": bool, "job": id}. A refusal is posted on the issue."""
+    comment, issue = event.get("comment") or {}, event.get("issue") or {}
+    job_id = job_of_issue(issue)
+    if not job_id or not is_cancel(comment) or not approver_ok(comment, approver):
+        return {"ok": False, "job": job_id or ""}
+    why = guard(root, job_id, "cancel")
+    if why:
+        gh.comment(issue.get("number"), f"Can't do that now. {why}")
+        return {"ok": False, "job": job_id}
+    return {"ok": True, "job": job_id}
+
+
+def cancel_job(root: Path, event: dict, gh, approver: str, youtube=None) -> dict:
+    """Second half, after the running build/publish was stopped. Ends the job at whatever step it reached.
+
+    - never deletes a video, never touches a public one
+    - uploaded but not public yet (private preview, or private with a publishAt): it stays private and the
+      publish time is cleared, so it can't go public on its own. If YouTube can't be reached nothing changes.
+    """
+    import publish
+    comment, issue = event.get("comment") or {}, event.get("issue") or {}
+    job_id, num = job_of_issue(issue), issue.get("number")
+    if not job_id or not is_cancel(comment) or not approver_ok(comment, approver):
+        return {"action": "none", "job": job_id or "", "reply": None}
+    why = guard(root, job_id, "cancel")
+    if why:
+        gh.comment(num, f"Can't do that now. {why}")
+        return {"action": "none", "job": job_id}
+    job = jobrecord.load(root, job_id)
+    has_video = bool((job.get("outputs") or {}).get("youtube_video_id"))
+    result = "none"
+    if has_video:
+        try:
+            result = publish.unschedule(root, job_id, youtube=youtube)
+        except publish.PublishError as e:
+            gh.comment(num, f"Couldn't cancel safely: {e}\n\nThe running build was stopped, but the video was not "
+                            "changed. Reply `cancel` again, or set it to private in YouTube Studio.")
+            return {"action": "none", "job": job_id}
+    if result == "public":
+        gh.comment(num, "It already went public, so I left it alone. Nothing was deleted or hidden.")
+        return {"action": "none", "job": job_id}
+    job = jobrecord.load(root, job_id)
+    job.setdefault("outputs", {})["cancelled_at"] = jobrecord.now()
+    jobrecord.set_state(job, job["stage"], "rejected",
+                        f"Cancelled by @{comment['user']['login']} on GitHub issue #{num} at step {job.get('stage')}")
+    jobrecord.save(root, job)
+    tail = {"cleared": "The video stays private and its publish time is cleared, so it can never go public on its own.",
+            "private": "The video stays private. Delete it in YouTube Studio if you like.",
+            "gone": "The YouTube video no longer exists. Nothing to clean up.",
+            "none": "Nothing was uploaded."}[result]
+    gh.comment(num, f"Cancelled. Any running build was stopped. {tail}")
+    gh.close(num)
+    return {"action": "none", "job": job_id}
+
+
 def job_of_issue(issue: dict) -> str | None:
     labels = [(l.get("name") if isinstance(l, dict) else l) for l in issue.get("labels") or []]
     if LABEL not in labels:
@@ -374,7 +442,7 @@ def failure_text(root: Path, job_id: str, stage: str) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["research-issue", "handle-comment", "preview-comment",
+    ap.add_argument("command", choices=["research-issue", "handle-comment", "cancel-check", "cancel-comment", "preview-comment",
                                         "published-comment", "failure-comment"])
     ap.add_argument("--job")
     ap.add_argument("--stage", default="build")
@@ -398,6 +466,14 @@ def main(argv=None) -> int:
             if res.get("close"):
                 gh.close(event["issue"]["number"])
             set_output(action=res["action"], job=res["job"])
+        elif a.command in ("cancel-check", "cancel-comment"):
+            event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+            approver = os.environ.get("APPROVER_LOGIN") or (event.get("repository") or {}).get("owner", {}).get("login", "")
+            if a.command == "cancel-check":
+                res = cancel_check(root, event, gh, approver)
+                set_output(ok="true" if res["ok"] else "false", job=res["job"])
+            else:
+                cancel_job(root, event, gh, approver)
         elif a.command == "preview-comment":
             gh.comment(issue_number(root, a.job), preview_body(root, jobrecord.load(root, a.job)))
         elif a.command == "published-comment":

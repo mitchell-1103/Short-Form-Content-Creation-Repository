@@ -59,6 +59,7 @@ jobs:
   command:
     if: >-
       github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+      !startsWith(github.event.comment.body, 'cancel') &&
       contains(github.event.issue.labels.*.name, 'shorts-job') &&
       github.event.comment.user.login == (vars.APPROVER_LOGIN || github.repository_owner) &&
       github.event.comment.author_association == 'OWNER'
