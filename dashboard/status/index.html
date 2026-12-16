@@ -269,11 +269,25 @@ function threadModel(comments, cur) {
 // here and nowhere else. A rebuild that is running or queued overrides a stale "preview ready" here, once, for everyone.
 function liveModel(cur, comments) {
   const m = liveModelBase(cur, comments);
-  const run = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment"), ph = window.__phase;
-  if (m && run && ph && ph.runId === run.id && ph.kind === "build" && m.step >= 3 && m.step <= 5) {
-    return {...m, step: 3, label: "Building the video (rebuild running)", who: "pipeline", pending: false, error: null,
-      next: `A new build ${ph.waiting ? "is queued and starts as soon as GitHub frees a runner" : "started " + hhmm(run.run_started_at || run.created_at)}. Approve and Reject unlock when its preview is ready.`,
-      allowed: (m.allowed || []).filter(a => !["approve", "reject", "retry"].includes(a))};
+  if (!m || m.step < 3 || m.step > 5) return m;
+  const lock = why => ({...m, lockWhy: why, next: why, allowed: (m.allowed || []).filter(a => !["approve", "reject", "retry"].includes(a))});
+  if (!window.__runsOk) return lock("Couldn't check GitHub for a running build, so Approve and Reject are paused. Reload to try again.");
+  const runs = window.__runs || [], ph = window.__phase;
+  const run = runs.find(r => r.status !== "completed" && r.event !== "issue_comment");
+  if (run) {
+    if (ph && ph.runId === run.id && ph.kind === "build")   // a rebuild is running or queued: the old preview is not what you should approve
+      return {...m, step: 3, label: "Building the video (rebuild running)", who: "pipeline", pending: false, error: null,
+        next: `A new build ${ph.waiting ? "is queued and starts as soon as GitHub frees a runner" : "started " + hhmm(run.run_started_at || run.created_at)}. Approve and Reject unlock when its preview is ready.`,
+        allowed: (m.allowed || []).filter(a => !["approve", "reject", "retry"].includes(a))};
+    if (!ph || ph.runId !== run.id || ph.kind === "starting") return lock("A workflow run just started. Approve and Reject are paused until the page sees what it is doing.");
+    return m;   // a research run (a new day) does not touch this preview
+  }
+  // no run active: a build that started after this preview but left no newer preview means the preview here is not the latest
+  const pt = Math.max(m.source === "issue" && m.at ? +new Date(m.at) : 0, cur && cur.uploaded_at ? +new Date(cur.uploaded_at) : 0);
+  if (pt && m.step >= 4) {
+    const newer = runs.find(r => r.event !== "issue_comment" && r.conclusion !== "cancelled" && +new Date(r.run_started_at || r.created_at) > pt + 30000
+      && ["success", "failure", "timed_out"].includes((window.__runJobs || {})[r.id] && window.__runJobs[r.id].build));
+    if (newer) return lock("The newest build finished without a new preview, so this one may be old. Approve and Reject are paused. Use Restart workflow, or wait for the preview.");
   }
   return m;
 }
@@ -336,7 +350,7 @@ function barCore(cur, m, snap, liveOk, run) {
   const canStop = can("restart_topic") || can("restart_all");
   const stopBtn = (act, label, ok, tip) => `<button class="b red" ${ok ? "" : `disabled title="${esc(tip)}"`} onclick="act('${esc(cur.job)}','${act}')">${label}</button>`;
   const lockNote = m.pending ? "Sent. Waiting for GitHub to confirm. The page checks every 5 seconds and unlocks the buttons when it answers."
-    : [!can("approve") ? (m.step < 4 ? "Approve and Reject unlock when the preview is ready (step 4)." : "Approve and Reject are already done for this video.") : "",
+    : [m.lockWhy ? m.lockWhy : "", !m.lockWhy && !can("approve") ? (m.step < 4 ? "Approve and Reject unlock when the preview is ready (step 4)." : "Approve and Reject are already done for this video.") : "",
        !canStop && !can("cancel") ? (m.step >= 7 ? "Restart and Cancel are off: the video is public or about to be, and they never touch a public video." : "Restart and Cancel are off right now.") : ""].filter(Boolean).join(" ");
   const pinBox = () => cur.first_comment
     ? `<div class="pinbox"><ol><li>Tap Copy.</li><li>Open the video and paste it as a comment (as your channel).</li><li>Tap the ⋮ on your comment, then Pin.</li><li>Tap Done.</li></ol><textarea id="pintext" readonly rows="4" onclick="this.select()">${esc(cur.first_comment)}</textarea><div class="row2"><button class="b go" onclick="copyPin(this)">Copy comment</button>${cur.studio_comments_url ? `<a class="b" href="${esc(cur.studio_comments_url)}" target="_blank" rel="noopener">Open Studio comments</a>` : ""}</div></div>`
@@ -419,6 +433,13 @@ window.act = async (jid, kind, n) => {
   // re-check the real state right now: a stale page must not send a command for the wrong step
   const fresh = await fetchComments(job.issue);
   const m = liveModel(window.__cur && window.__cur.job === jid ? window.__cur : {job: jid, step: 0, allowed: []}, fresh);
+  if (["approve", "reject", "retry"].includes(kind)) {   // last check, straight from GitHub: never approve or reject while a build is running or can't be ruled out
+    let rs = null; try { rs = await liveRuns(); } catch (e) {}
+    if (!rs || rs.some(r => r.status !== "completed" && r.event !== "issue_comment")) {
+      modal(`<h3>Not now</h3><p>${rs ? "A workflow run is in progress (a new build may be on its way), so this preview may be old." : "Couldn't check GitHub for a running build."}<br>Nothing was sent. Wait for the new preview, then try again.</p><div class="row2"><button class="b" id="mno">OK</button></div>`);
+      $("mno").onclick = closeModal; updateLive(); return;
+    }
+  }
   const need = kind === "restart" ? ["restart_topic", "restart_all"] : [kind];
   if (!m || !need.some(k => (m.allowed || []).includes(k))) {
     modal(`<h3>Not now</h3><p>${m ? `This video is at <b>step ${m.step} of 8: ${esc(m.label)}</b>. ${esc(m.next)}` : "That step isn't available."}<br>Nothing was sent.</p><div class="row2"><button class="b" id="mno">OK</button></div>`);
@@ -459,9 +480,24 @@ window.act = async (jid, kind, n) => {
 const wasSent = () => 0;
 
 async function liveRuns() {
-  const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/runs?per_page=15`, {cache: "no-store"});
+  const url = `https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/runs?per_page=15`;
+  let r = await fetch(url, {cache: "no-store", headers: tok() ? {Authorization: "Bearer " + tok()} : {}});   // with the token: 5000 calls an hour, not 60
+  if (r.status === 401 && tok()) r = await fetch(url, {cache: "no-store"});
   if (!r.ok) throw new Error("GitHub " + r.status);
   return (await r.json()).workflow_runs;
+}
+// Which of the newest runs contain a build job (kept once the run is finished: it can't change). Used to tell "a newer build exists".
+async function loadRunJobs(runs) {
+  window.__runJobs = window.__runJobs || {};
+  for (const r of runs.filter(x => x.event !== "issue_comment").slice(0, 3)) {
+    const c = window.__runJobs[r.id]; if (c && c.done) continue;
+    try {
+      const resp = await fetch(`https://api.github.com/repos/${REPO}/actions/runs/${r.id}/jobs?per_page=20`, {cache: "no-store", headers: tok() ? {Authorization: "Bearer " + tok()} : {}});
+      if (!resp.ok) throw new Error("GitHub " + resp.status);
+      const b = ((await resp.json()).jobs || []).find(j => j.name === "build");
+      window.__runJobs[r.id] = {build: b ? (b.status === "completed" ? b.conclusion : b.status) : null, done: r.status === "completed"};
+    } catch (e) { /* unknown: stays unknown */ }
+  }
 }
 // What is the active Daily Shorts run doing right now? Read from GitHub's job + step list (live, not the 10-minute snapshot).
 // Result in window.__phase = {runId, kind: research|build|publish|starting, step, at}. Any failure leaves the old value; nothing else depends on it.
@@ -539,7 +575,8 @@ async function refresh() {
   try { const d = await deployState(); showUpd(d); if (d) watchUpd(); } catch (e) {}
   const ageMin = (Date.now() - new Date(snap.generated_at)) / 60000, stale = ageMin > STALE_MIN;
   let liveOk = 0, liveTotal = 0, runs = null;
-  liveTotal++; try { runs = await liveRuns(); liveOk++; window.__runs = runs; } catch (e) {}
+  liveTotal++; try { runs = await liveRuns(); liveOk++; window.__runs = runs; window.__runsOk = Date.now(); } catch (e) { window.__runsOk = 0; }
+  try { if (runs) await loadRunJobs(runs); } catch (e) {}
   try { const ar = (runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment"); if (ar) await livePhase(ar); else window.__phase = null; } catch (e) {}
   const liveVid = {};
   for (const j of snap.jobs) {
