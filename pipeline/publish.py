@@ -791,12 +791,14 @@ def preview_job(root: Path, job_id: str, youtube=None, say=print, again: bool = 
     return jobrecord.load(root, job_id)
 
 
-def unschedule(root: Path, job_id: str, youtube=None, say=print) -> str:
+def unschedule(root: Path, job_id: str, youtube=None, say=print, dry_run: bool = False) -> str:
     """Cancel support: keep the video PRIVATE and clear its publishAt so it never goes public on its own.
 
     Returns "public" (already public: left completely alone), "cleared" (publish time removed),
     "private" (was private with no publish time: nothing to change), "none" (no video) or "gone".
-    A public video is never changed or deleted. Raises PublishError if YouTube can't be reached."""
+    A public video is never changed or deleted. Raises PublishError if YouTube can't be reached.
+    dry_run=True does every read (sign-in, channel guard, the video's status) but sends no update and saves nothing: it
+    returns what a real cancel WOULD do, so the whole path can be checked against real YouTube without touching a video."""
     job = jobrecord.load(root, job_id)
     out = job.get("outputs") or {}
     vid = out.get("youtube_video_id")
@@ -816,6 +818,8 @@ def unschedule(root: Path, job_id: str, youtube=None, say=print) -> str:
         had_time = bool(st.get("publishAt") or out.get("youtube_publish_at"))
         # The API can leave publishAt out of its answer even when Studio shows "Scheduled" (seen on job-0002), so a missing
         # value proves nothing: always send the update, which drops any publish time.
+        if dry_run:
+            return "would clear" if had_time else "would keep private"
         youtube.videos().update(part="status", body={"id": vid, "status": {
             "privacyStatus": "private", "selfDeclaredMadeForKids": bool(st.get("selfDeclaredMadeForKids", False))}}).execute()
     except PublishError:
@@ -842,6 +846,7 @@ def main(argv=None) -> int:
     ap.add_argument("--preview", metavar="ID", help="upload a reviewed job private (no publish time) to watch first")
     ap.add_argument("--again", action="store_true", help="with --preview: upload a new preview even if one exists")
     ap.add_argument("--whoami", action="store_true", help="show which YouTube channel the saved sign-in uploads to")
+    ap.add_argument("--verify-cancel", action="store_true", help="read-only: for every uploaded job, say what Cancel would do on YouTube (changes nothing)")
     ap.add_argument("--set-cover", metavar="ID", help="send the cover again for a job that is already uploaded")
     ap.add_argument("--root", default=str(REPO), help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
@@ -876,6 +881,18 @@ def main(argv=None) -> int:
                 return 1
             print(f"matches the expected channel {want}" if want else "no expected channel is set")
             return 0
+        if a.verify_cancel:
+            bad = 0
+            for j in jobrecord.list_jobs(root):
+                if not (j.get("outputs") or {}).get("youtube_video_id"):
+                    continue
+                try:
+                    print(f"{j['id']}: Cancel would {unschedule(root, j['id'], dry_run=True)} (video {j['outputs']['youtube_video_id']})")
+                except PublishError as e:
+                    bad += 1
+                    print(f"{j['id']}: Cancel would FAIL: {e}")
+            print("cancel path verified against YouTube, nothing changed" if not bad else f"{bad} job(s) would fail to cancel")
+            return 1 if bad else 0
         if a.preview:
             job = preview_job(root, a.preview, again=a.again)
             print(f"{a.preview}: preview {job['outputs']['youtube_url']} (private)")

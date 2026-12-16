@@ -1,0 +1,21 @@
+# Read-only check that Cancel / Restart would really work against YouTube: signs in, checks the channel guard, reads each
+# uploaded video's status and prints what Cancel WOULD do. It never updates a video or a job record. Run it by hand
+# (Actions > Verify cancel path > Run workflow) any time, for example before trusting Cancel with a scheduled video.
+name: Verify cancel path
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with: { full: "false" }
+      - name: Secrets (prints only set / not set)
+        run: tools/write_secrets.sh
+        env:
+          YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+      - run: tools/state.sh restore
+      - run: python pipeline/publish.py --verify-cancel
