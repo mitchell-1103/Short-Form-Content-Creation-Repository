@@ -258,20 +258,54 @@ def test_publish_time_follows_what_youtube_says(tmp_path: Path):
     assert any("publish time" in c["detail"] for c in rep["checks"] if c["id"].endswith(":visibility"))
 
 
-def test_public_job_waiting_for_the_pin_comment_never_takes_over_the_bar(tmp_path: Path):
+def _jobs_dir(tmp_path: Path, **by_id):
     (tmp_path / "jobs").mkdir()
-    mk = lambda i, **kw: (tmp_path / "jobs" / f"job-000{i}.json").write_text(json.dumps(dict(
-        {"id": f"job-000{i}", "topic": f"T{i}", "created_at": "2026-12-16T00:00:00Z"}, **kw)))
-    mk(1, stage="publish", status="done", outputs={"youtube_video_id": "g", "youtube_publish_at": "2026-12-15T20:00:00Z"})
-    mk(2, stage="publish", status="rejected", outputs={"cancelled_at": "2026-12-16T01:02:01Z"})
-    fetch = lambda repo, path, *a, **k: [] if "/issues" in path else {"workflow_runs": [
-        {"id": 9, "event": "workflow_dispatch", "status": "in_progress", "run_started_at": "2026-12-16T01:02:08Z"}]}
-    rep = sc.build_report(tmp_path, "o/r", NOW, fetch=fetch)
-    assert rep["current"] is None and rep["last_video"]["job"] == "job-0001" and rep["last_video"]["step"] == 8
-    # nothing running: the reminder stays on the bar
-    quiet = sc.build_report(tmp_path, "o/r", NOW, fetch=lambda repo, path, *a, **k: [] if "/issues" in path else {"workflow_runs": []})
-    assert quiet["current"]["job"] == "job-0001" and quiet["last_video"] is None
-    # a newer job in progress wins over it
-    mk(3, stage="research", status="awaiting", inputs={"research_date": "2026-12-16"}, outputs={})
-    rep3 = sc.build_report(tmp_path, "o/r", NOW, fetch=fetch)
-    assert rep3["current"]["job"] == "job-0003" and rep3["last_video"]["job"] == "job-0001"
+    for i, kw in by_id.items():
+        (tmp_path / "jobs" / f"job-000{i[1:]}.json").write_text(json.dumps(dict(
+            {"id": f"job-000{i[1:]}", "topic": f"T{i[1:]}", "created_at": f"2026-12-1{i[1:]}T00:00:00Z"}, **kw)))
+
+
+PUBLIC = dict(stage="publish", status="done", outputs={"youtube_video_id": "g", "youtube_publish_at": "2026-12-15T20:00:00Z", "youtube_privacy": "private"})
+CANCELLED = dict(stage="publish", status="rejected", outputs={"cancelled_at": "2026-12-16T01:02:01Z"},
+                 checks=[{"check": "hook visible", "result": "fail"}])
+REJECTED = dict(stage="review", status="rejected", outputs={}, checks=[{"check": "hook visible", "result": "fail"}])
+NO_RUN = lambda repo, path, *a, **k: [] if "/issues" in path else {"workflow_runs": []}
+RUN = lambda repo, path, *a, **k: [] if "/issues" in path else {"workflow_runs": [
+    {"id": 9, "event": "workflow_dispatch", "status": "in_progress", "run_started_at": "2026-12-16T01:02:08Z"}]}
+
+
+def _report(tmp_path, fetch):
+    return sc.build_report(tmp_path, "o/r", NOW, fetch=fetch, oembed=lambda v: True)
+
+
+def test_idle_after_reject_is_step_zero_and_no_tiles_for_the_rejected_job(tmp_path: Path):
+    _jobs_dir(tmp_path, j1=PUBLIC, j2=CANCELLED, j3=REJECTED)
+    rep = _report(tmp_path, NO_RUN)
+    assert rep["current"] is None and rep["last_video"] is None
+    assert not [c for c in rep["checks"] if c["state"] in ("warn", "fail") and c["id"] in ("jobstage", "review")]
+    assert not any("job-0002" in c["label"] or "job-0003" in c["label"] for c in rep["checks"])
+
+
+def test_idle_after_cancel_is_step_zero(tmp_path: Path):
+    _jobs_dir(tmp_path, j1=PUBLIC, j2=CANCELLED)
+    rep = _report(tmp_path, NO_RUN)
+    assert rep["current"] is None and not any("job-0002" in c["label"] for c in rep["checks"])
+
+
+def test_step_8_owns_the_bar_only_when_that_job_is_the_newest(tmp_path: Path):
+    _jobs_dir(tmp_path, j1=PUBLIC)
+    rep = _report(tmp_path, NO_RUN)
+    assert rep["current"]["job"] == "job-0001" and rep["current"]["step"] == 8
+    assert not [c for c in rep["checks"] if c["id"] in ("jobstage", "review")]    # nothing about a finished job
+
+
+def test_new_run_active_beats_the_step_8_job(tmp_path: Path):
+    _jobs_dir(tmp_path, j1=PUBLIC)
+    rep = _report(tmp_path, RUN)
+    assert rep["current"] is None and rep["last_video"]["job"] == "job-0001"
+
+
+def test_newer_job_in_progress_wins_and_hides_the_old_pin_reminder(tmp_path: Path):
+    _jobs_dir(tmp_path, j1=PUBLIC, j2=dict(stage="research", status="awaiting", inputs={"research_date": "2026-12-16"}, outputs={}))
+    rep = _report(tmp_path, RUN)
+    assert rep["current"]["job"] == "job-0002" and rep["last_video"] is None

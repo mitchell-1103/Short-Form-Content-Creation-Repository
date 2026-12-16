@@ -249,11 +249,15 @@ function liveModel(cur, comments) {
 }
 const ago2 = t => ago(t);
 // A public video whose only open step is "pin the first comment" is a reminder, never the main bar while newer work exists.
+const PINKEY = "shorts_pin_done";   // jobs whose first comment you already pinned (this browser only: the page cannot check YouTube Studio)
+const pinned = () => { try { return JSON.parse(localStorage.getItem(PINKEY)) || []; } catch (e) { return []; } };
+window.pinDone = id => { localStorage.setItem(PINKEY, JSON.stringify([...pinned(), id])); updateLive(); };
 function barHtml(cur, m, snap, liveOk) {
+  if (cur && cur.step === 8 && pinned().includes(cur.job)) cur = m = null;   // you said it is done: back to Step 0
   const run = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment");
   const pinOnly = cur && cur.step === 8;
   const last = pinOnly && run ? cur : snap.last_video;
-  const note = last && !(pinOnly && !run) ? `<div class="lastnote">Last video: <b>${esc(last.title || last.job)}</b> is public. One thing left for you: pin its first comment in YouTube Studio (the page can't check that).${last.youtube_url ? ` <a href="${esc(last.youtube_url)}" target="_blank" rel="noopener">open it</a>` : ""}</div>` : "";
+  const note = last && !pinned().includes(last.job) && !(pinOnly && !run) ? `<div class="lastnote">Last video: <b>${esc(last.title || last.job)}</b> is public. One thing left for you: pin its first comment in YouTube Studio (the page can't check that). <a href="#" onclick="pinDone('${esc(last.job)}');return false">Done</a>${last.youtube_url ? ` <a href="${esc(last.youtube_url)}" target="_blank" rel="noopener">open it</a>` : ""}</div>` : "";
   return barCore(pinOnly && run ? null : cur, pinOnly && run ? null : m, snap, liveOk, run) + note;
 }
 function barCore(cur, m, snap, liveOk, run) {
@@ -287,7 +291,7 @@ function barCore(cur, m, snap, liveOk, run) {
   const lockNote = m.pending ? "Sent. Waiting for GitHub to confirm. The page checks every 5 seconds and unlocks the buttons when it answers."
     : [!can("approve") ? (m.step < 4 ? "Approve and Reject unlock when the preview is ready (step 4)." : "Approve and Reject are already done for this video.") : "",
        !canStop && !can("cancel") ? (m.step >= 7 ? "Restart and Cancel are off: the video is public or about to be, and they never touch a public video." : "Restart and Cancel are off right now.") : ""].filter(Boolean).join(" ");
-  const buttons = (m.step === 8 ? (cur.youtube_url ? `<a class="b" href="${esc(cur.youtube_url)}" target="_blank" rel="noopener">Open the video</a>` : "") : tok() ? `<div class="grp"><small>Your move</small><div class="row2">${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}</div></div>
+  const buttons = (m.step === 8 ? (cur.youtube_url ? `<a class="b" href="${esc(cur.youtube_url)}" target="_blank" rel="noopener">Open the video</a> ` : "") + `<button class="b go" onclick="pinDone('${esc(cur.job)}')">Done: I pinned it</button>` : tok() ? `<div class="grp"><small>Your move</small><div class="row2">${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}</div></div>
     <div class="grp"><small>Stop or redo (asks you to confirm)</small><div class="row2">${stopBtn("restart", "Restart workflow…", canStop, "Restart works from step 2 on")}${stopBtn("cancel", "Cancel workflow", can("cancel"), "Cancel works until the video is public")}</div></div>${lockNote ? `<p class="lock">${esc(lockNote)}</p>` : ""}`
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live from the issue replies` : `from the server snapshot (${ago(snap.generated_at)})`;

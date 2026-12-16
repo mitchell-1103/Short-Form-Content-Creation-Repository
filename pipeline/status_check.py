@@ -462,11 +462,10 @@ def typical_build_minutes(jobs: list):
 
 def pick_current(jobs: list, rows: list, privacy_of: dict | None = None, now=None, research_running: bool = False):
     """(current, last_video). `current` is the newest job that is still moving (steps 1 to 7).
-    A job at step 8 (public, only the pin-comment left, which nobody can check) never takes over the bar from newer
-    work: while a research run is going or a newer job exists it is only `last_video`, a small note.
-    With nothing else going on it stays `current`, so you still see the reminder."""
-    last = None
-    for j, r in zip(jobs, rows):
+    Step 8 (public, only the manual pin-comment left) owns the bar only while that job is the NEWEST job of all:
+    no newer job has started, been cancelled or rejected, and no research run is going. Anything else with
+    nothing active is Step 0. While a research run is going, the step-8 job is only `last_video` (a small note)."""
+    for i, (j, r) in enumerate(zip(jobs, rows)):
         d = flowstep.daily_step(j, now, (privacy_of or {}).get(j.get("id")))
         if d["who"] == "ended":
             continue
@@ -477,12 +476,11 @@ def pick_current(jobs: list, rows: list, privacy_of: dict | None = None, now=Non
                 "since": r.get("updated"), "typical_build_min": typical_build_minutes(jobs),
                 "stage": j.get("stage"), "status": j.get("status")}
         if d["step"] == 8:
-            last = last or item
-            continue
-        return item, last
-    if last and not research_running:
-        return last, None
-    return None, last
+            if i != 0:
+                continue                      # a newer job exists (even a rejected one): the pin reminder is over
+            return (None, item) if research_running else (item, None)
+        return item, None
+    return None, None
 
 
 def current_job(jobs: list, rows: list, privacy_of: dict | None = None, now=None, research_running: bool = False):
@@ -499,8 +497,11 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
     gh, runs = github_checks(repo, token, now, fetch)
     privacy_map: dict = {}
     at_map: dict = {}
-    yc = youtube_checks(jobs, now, yt, want_handle, oembed, seen=privacy_map, at_seen=at_map)
-    checks = gh + yc + job_checks(jobs, now)
+    yc = youtube_checks([j for j in jobs if j.get("status") != "rejected"], now, yt, want_handle, oembed, seen=privacy_map, at_seen=at_map)
+    # finished jobs (rejected, cancelled, public and waiting only for the pin-comment) never raise warning or red tiles
+    open_jobs = [j for j in jobs if flowstep.daily_step(j, now, privacy_map.get(j.get("id")))["who"] != "ended"
+                 and flowstep.daily_step(j, now, privacy_map.get(j.get("id")))["step"] != 8]
+    checks = gh + yc + job_checks(open_jobs, now)
     rows = job_rows(jobs, repo, root)
     live_jobs = []   # the step logic uses the publish time YouTube reports (you may change it in Studio), not just our record
     for j in jobs:
