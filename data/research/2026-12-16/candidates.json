@@ -1,0 +1,687 @@
+{
+  "generated_as_of_et": "2026-12-16T00:00:00-05:00",
+  "data_note": "Prices are the last hourly bar of 2026-12-15 (16:00 ET close) from yfinance; the official Dec 15 daily row was empty in the feed. Percent is vs the Dec 14 close. FINNHUB_KEY not set: news came only from yfinance headlines (Yahoo); no Finnhub analyst data, helpful_data to be fetched later.",
+  "candidates": [
+    {
+      "company": "Take-Two Interactive",
+      "ticker": "TTWO",
+      "move_percent": -1.15,
+      "price": 207.66,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "UNCONFIRMED: no feed item names a single cause for the Dec 14 drop of 9.4% (231.96 to 210.15). TIKR headline says the stock is still down 19% in 2026 after the 'biggest entertainment launch in history' (GTA VI link to the launch is from the headline, not verified by us).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Take-Two Is Still Down 19% in 2026 After the \"Biggest Entertainment Launch in History.\" Time to Buy?",
+          "outlet": "TIKR (via Yahoo)"
+        },
+        {
+          "headline": "Five Years Of Sales Left Take-Two No Cash Over",
+          "outlet": "Trefis (via Yahoo)"
+        }
+      ],
+      "hook_idea": "The biggest entertainment launch in history, and its stock fell 9.4% in one day.",
+      "visual_idea": "Chart of TTWO 231.96 to 210.15 on Dec 14, GTA VI key art card (official, credited) and the TIKR headline.",
+      "story_type": "good_news_bad_stock",
+      "scores": {
+        "hook": 21,
+        "recency": 16,
+        "curiosity": 13,
+        "audience": 9,
+        "visual": 8,
+        "freshness": 9,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 83,
+      "score_reasons": {
+        "hook": "Contradiction: record launch vs a 9.4% one-day drop (Dec 14 from yfinance daily closes).",
+        "recency": "Headlines dated Dec 15; GTA hype link counts but cause is unconfirmed.",
+        "curiosity": "Why does a record launch not lift the stock?",
+        "audience": "GTA is known by 15-30s.",
+        "visual": "Clear one-day drop plus game art.",
+        "freshness": "No Take-Two story in jobs; GME (gaming retail) was a different company.",
+        "competition": "Many GTA videos but few on the stock angle.",
+        "followup": "Earnings and sales numbers later."
+      },
+      "risks": "Cause unconfirmed, say so on screen; do not tie the drop to GTA VI as fact. Price data for Dec 15 is the last hourly bar.",
+      "returning_viewer_angle": "Series: 'Good news, bad stock'; follow-up when the next earnings land.",
+      "search_keyword": "Take-Two stock GTA 6 why down",
+      "rejected": false,
+      "rejected_reason": null,
+      "format_id": "F09-what-if-you-held",
+      "format_reason": "What if you'd held fits: 27-34 s window, 6 beats covered by the candidate's data",
+      "five_day_percent": -13.66,
+      "rank": 1,
+      "est_spoken_s": 32,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Tesla",
+      "ticker": "TSLA",
+      "move_percent": 1.05,
+      "price": 366.24,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "Confirmed by headlines: the EU voted to approve Tesla's assisted driving (full self-driving) and the stock gained.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Tesla stock jumps after EU votes to approve Assisted Driving",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Tesla wins EU approval for full self-driving, stock gains",
+          "outlet": "Yahoo Finance Video"
+        }
+      ],
+      "hook_idea": "Tesla's self-driving just got approved in Europe, but the stock barely moved.",
+      "visual_idea": "TSLA chart with EU approval headline and a car photo.",
+      "story_type": "unexplained_move",
+      "scores": {
+        "hook": 18,
+        "recency": 17,
+        "curiosity": 11,
+        "audience": 10,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 2,
+        "followup": 4
+      },
+      "total_score": 79,
+      "score_reasons": {
+        "hook": "Big news vs a small 1.05% move is a mild contradiction.",
+        "recency": "Dec 15 news.",
+        "curiosity": "Why so small?",
+        "audience": "Tesla is very known.",
+        "visual": "Small move, weak chart.",
+        "freshness": "No Tesla in jobs.",
+        "competition": "Saturated.",
+        "followup": "EU rollout."
+      },
+      "risks": "Move is small, so the word 'jumps' in the headline overstates it; use our number. Elon Musk context only if sourced.",
+      "returning_viewer_angle": "Series: 'Big news, small move'.",
+      "search_keyword": "Tesla EU self driving approval stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "rank": 2,
+      "est_spoken_s": 32,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Lululemon",
+      "ticker": "LULU",
+      "move_percent": -3.33,
+      "price": 90.47,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "UNCONFIRMED for the day's move; headlines frame a turnaround story: stock 'down 56% in 2026' (TIKR) near a 52-week low, new leaders from Nike.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Lululemon Is Down 56% in 2026. Is It Time to Sell, or Load Up?",
+          "outlet": "TIKR (via Yahoo)"
+        },
+        {
+          "headline": "Lululemon's turnaround is falling predominantly on two Nike vets. Can they get it right?",
+          "outlet": "Retail Dive (via Yahoo)"
+        }
+      ],
+      "hook_idea": "Lululemon lost more than half its value this year.",
+      "visual_idea": "LULU 1-year chart with the 56% number card.",
+      "story_type": "explainer",
+      "scores": {
+        "hook": 19,
+        "recency": 14,
+        "curiosity": 11,
+        "audience": 8,
+        "visual": 9,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 78,
+      "score_reasons": {
+        "hook": "A 56% fall is a strong number for a brand teens know.",
+        "recency": "Dec 15 headlines.",
+        "curiosity": "What went wrong?",
+        "audience": "Known brand.",
+        "visual": "Long decline chart.",
+        "freshness": "Retail not covered.",
+        "competition": "Moderate.",
+        "followup": "Turnaround checkpoint."
+      },
+      "risks": "The 56% is from a headline; verify with yfinance history before scripting. Headline asks 'sell or load up' so avoid that framing.",
+      "returning_viewer_angle": "Series: 'Brands you know, stocks that fell'.",
+      "search_keyword": "Lululemon stock down 56%",
+      "rejected": false,
+      "rejected_reason": null,
+      "format_id": "F09-what-if-you-held",
+      "format_reason": "What if you'd held fits: 27-34 s window, 6 beats covered by the candidate's data",
+      "rank": 3,
+      "est_spoken_s": 32,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Pfizer",
+      "ticker": "PFE",
+      "move_percent": -4.81,
+      "price": 26.59,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "Confirmed by headline: Pfizer's 2027 profit guidance missed expectations, dragging the healthcare sector down.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Pfizer stock drops nearly 5% on 2027 warning, dragging healthcare sector down",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Pfizer stock falls slightly as 2027 profit guidance misses expectations",
+          "outlet": "Yahoo Finance Video"
+        }
+      ],
+      "hook_idea": "Pfizer just warned about 2027 and its stock fell nearly 5%.",
+      "visual_idea": "PFE one-day chart to 26.59 with the 2027 guidance headline card.",
+      "story_type": "big_move",
+      "scores": {
+        "hook": 19,
+        "recency": 18,
+        "curiosity": 10,
+        "audience": 5,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "total_score": 77,
+      "score_reasons": {
+        "hook": "Exact sourced drop with a company everyone knows from the vaccine era.",
+        "recency": "Dec 15 guidance news.",
+        "curiosity": "Moderate: the warning is the whole story.",
+        "audience": "Known brand, less relevant to 15-30s investing.",
+        "visual": "Simple drop chart plus headline.",
+        "freshness": "No pharma story lately.",
+        "competition": "Standard earnings-style coverage.",
+        "followup": "Sector move, later guidance."
+      },
+      "risks": "Guidance figures are not in the feed we have; do not quote any outlook number we cannot source.",
+      "returning_viewer_angle": "Series: 'Why it moved today'.",
+      "search_keyword": "Pfizer stock 2027 guidance drop",
+      "rejected": false,
+      "rejected_reason": null,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "five_day_percent": -6.27,
+      "rank": 4,
+      "est_spoken_s": 32,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Robinhood",
+      "ticker": "HOOD",
+      "move_percent": -4.46,
+      "price": 63.93,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "Confirmed by headline: a crypto slide outweighed a new buy rating from Jones (GuruFocus).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Robinhood Stocks Fall 3.99% as Crypto Slide Outweighs New Buy Rating From Jones",
+          "outlet": "GuruFocus.com (via Yahoo)"
+        },
+        {
+          "headline": "Coinbase Falls 4% as Bitcoin Slides Below $45,000 and Misses Tech Rebound",
+          "outlet": "TIKR (via Yahoo)"
+        }
+      ],
+      "hook_idea": "An analyst upgraded Robinhood and the stock still fell 4%.",
+      "visual_idea": "HOOD chart with rating headline card.",
+      "story_type": "good_news_bad_stock",
+      "scores": {
+        "hook": 18,
+        "recency": 17,
+        "curiosity": 11,
+        "audience": 8,
+        "visual": 8,
+        "freshness": 6,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 74,
+      "score_reasons": {
+        "hook": "Contradiction: upgrade vs drop.",
+        "recency": "Dec 15.",
+        "curiosity": "Why does an upgrade not help?",
+        "audience": "App known to 15-30s.",
+        "visual": "Drop chart.",
+        "freshness": "Crypto theme already in job-0004.",
+        "competition": "Low.",
+        "followup": "Rating changes."
+      },
+      "risks": "Headline says 3.99%, our feed says 4.46% (last hourly bar); use our number. Rating is information only.",
+      "returning_viewer_angle": "Series: 'Good news, bad stock'.",
+      "search_keyword": "Robinhood stock falls despite buy rating",
+      "rejected": false,
+      "rejected_reason": null,
+      "format_id": "F09-what-if-you-held",
+      "format_reason": "What if you'd held fits: 27-34 s window, 6 beats covered by the candidate's data",
+      "rank": 5,
+      "est_spoken_s": 32,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Coinbase",
+      "ticker": "COIN",
+      "move_percent": -4.66,
+      "price": 90.25,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "Confirmed by headlines: Bitcoin slid below $45,000 on rate-rise expectations; Coinbase fell about 4% and hit a 52-week low per Stocktwits.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Coinbase Falls 4% as Bitcoin Slides Below $45,000 and Misses Tech Rebound",
+          "outlet": "TIKR (via Yahoo)"
+        },
+        {
+          "headline": "COIN And CRCL Stocks Hit 52-Week Lows: Cathie Wood's Ark Doubles Down On Coinbase And Circle",
+          "outlet": "Stocktwits (via Yahoo)"
+        }
+      ],
+      "hook_idea": "Bitcoin dropped below $45,000 and took Coinbase to a 52-week low.",
+      "visual_idea": "COIN chart with a Bitcoin 45,000 number card.",
+      "story_type": "big_move",
+      "scores": {
+        "hook": 18,
+        "recency": 18,
+        "curiosity": 9,
+        "audience": 8,
+        "visual": 8,
+        "freshness": 5,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 73,
+      "score_reasons": {
+        "hook": "Bitcoin round number plus a low is a clear number hook.",
+        "recency": "Dec 15-16 headlines.",
+        "curiosity": "Moderate.",
+        "audience": "Crypto known to 15-30s.",
+        "visual": "Falling chart, 52-week low.",
+        "freshness": "Same theme as Strategy (job-0004, 1 day ago): penalized.",
+        "competition": "Crypto-slide videos are common.",
+        "followup": "Bitcoin level later."
+      },
+      "risks": "Overlaps the Strategy video from yesterday; the 45,000 Bitcoin level comes from headlines, not our feed.",
+      "returning_viewer_angle": "Series: crypto week.",
+      "search_keyword": "Coinbase stock 52-week low bitcoin",
+      "rejected": false,
+      "rejected_reason": null,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "five_day_percent": -16.0,
+      "rank": 6,
+      "est_spoken_s": 32,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Micron",
+      "ticker": "MU",
+      "move_percent": 0.73,
+      "price": 743.75,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "Upcoming event, not a move: Micron reports earnings Thursday; analysts split on AI memory demand (Simply Wall St).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Micron Reports on Thursday. History Says What Sandisk Stock Usually Does the Day After.",
+          "outlet": "Motley Fool (via Yahoo)"
+        },
+        {
+          "headline": "Micron Technology (MU) Stock Gets Fair Value Trim As Analysts Split On AI Memory Demand",
+          "outlet": "Simply Wall St. (via Yahoo)"
+        }
+      ],
+      "hook_idea": "A chip stock at 743 dollars reports Thursday and analysts disagree.",
+      "visual_idea": "MU price chart with earnings date card.",
+      "story_type": "breaking",
+      "scores": {
+        "hook": 16,
+        "recency": 16,
+        "curiosity": 9,
+        "audience": 6,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 5
+      },
+      "total_score": 72,
+      "score_reasons": {
+        "hook": "Price number plus upcoming event.",
+        "recency": "Dec 16 headlines.",
+        "curiosity": "Analysts split.",
+        "audience": "AI chips relevant, memory less.",
+        "visual": "Chart with date.",
+        "freshness": "No Micron.",
+        "competition": "Earnings previews common.",
+        "followup": "Strong: results video Thursday."
+      },
+      "risks": "Preview could read as prediction; must stay information only. Date Thursday (Dec 17) is from headline.",
+      "returning_viewer_angle": "Series: results follow-up Thursday.",
+      "search_keyword": "Micron earnings Thursday",
+      "rejected": false,
+      "rejected_reason": null,
+      "format_id": "F09-what-if-you-held",
+      "format_reason": "What if you'd held fits: 27-34 s window, 6 beats covered by the candidate's data",
+      "five_day_percent": 0.63,
+      "rank": 7,
+      "est_spoken_s": 32,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Shopify",
+      "ticker": "SHOP",
+      "move_percent": 2.6,
+      "price": 168.45,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "Confirmed by headlines: rally extended on JPMorgan's 2027 top-pick call.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Shopify Stocks Rise 3.66% as Rally Extends on JPMorgan's 2027 Top-Pick Call",
+          "outlet": "GuruFocus.com (via Yahoo)"
+        },
+        {
+          "headline": "Why Shopify Stock Popped on Tuesday",
+          "outlet": "Motley Fool (via Yahoo)"
+        }
+      ],
+      "hook_idea": "One bank's pick for 2027 sent Shopify up again.",
+      "visual_idea": "SHOP chart and the analyst-call headline.",
+      "story_type": "big_move",
+      "scores": {
+        "hook": 15,
+        "recency": 16,
+        "curiosity": 7,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "total_score": 69,
+      "score_reasons": {
+        "hook": "Moderate number, analyst call.",
+        "recency": "Dec 15.",
+        "curiosity": "Low.",
+        "audience": "Shopify less known.",
+        "visual": "Rally chart.",
+        "freshness": "No Shopify.",
+        "competition": "Low.",
+        "followup": "Weak."
+      },
+      "risks": "Analyst pick can read as a tip; keep as information. Headline says 3.66%, feed says 2.6%.",
+      "returning_viewer_angle": "Series: 'Why it moved today'.",
+      "search_keyword": "Shopify stock JPMorgan top pick",
+      "rejected": false,
+      "rejected_reason": null,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "five_day_percent": 9.33,
+      "rank": 8,
+      "est_spoken_s": 32,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Uber",
+      "ticker": "UBER",
+      "move_percent": -4.35,
+      "price": 57.62,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "Cause of the day's drop not stated in the feed; headlines only describe four downgrades in a week and a 29% slide.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "After Four Downgrades in a Week, Jefferies Still Sees 49% Upside in Uber",
+          "outlet": "TIKR (via Yahoo)"
+        }
+      ],
+      "hook_idea": "-",
+      "visual_idea": "-",
+      "story_type": "unexplained_move",
+      "scores": {},
+      "total_score": 0,
+      "score_reasons": {},
+      "risks": "Sources lean on upside and 'too cheap' framing.",
+      "returning_viewer_angle": "-",
+      "search_keyword": "-",
+      "rejected": true,
+      "rejected_reason": "Fails filter b/c: no confirmed or even named cause for the day's drop, and the available headlines are upside-target pieces that only work as buy advice.",
+      "format_id": null,
+      "format_reason": null,
+      "rank": 9,
+      "est_spoken_s": 32
+    },
+    {
+      "company": "Adobe",
+      "ticker": "ADBE",
+      "move_percent": -3.37,
+      "price": 198.03,
+      "as_of_et": "2026-12-15T16:00:00-05:00",
+      "cause": "No headline in the feed explains the move.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Can U.S. software stocks shake off AI volatility for a steadier 2027?",
+          "outlet": "Investing.com (via Yahoo)"
+        }
+      ],
+      "hook_idea": "-",
+      "visual_idea": "-",
+      "story_type": "unexplained_move",
+      "scores": {},
+      "total_score": 0,
+      "score_reasons": {},
+      "risks": "-",
+      "returning_viewer_angle": "-",
+      "search_keyword": "-",
+      "rejected": true,
+      "rejected_reason": "Fails filter a: no reliable source naming a cause for the day's move; only a general sector piece.",
+      "format_id": null,
+      "format_reason": null,
+      "rank": 10,
+      "est_spoken_s": 32
+    }
+  ]
+}
