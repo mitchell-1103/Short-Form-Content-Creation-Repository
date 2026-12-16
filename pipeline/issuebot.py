@@ -466,6 +466,14 @@ def waiting_for_pick(root: Path) -> str:
             open_issue = open_issue or (job["id"], issue)
     if open_issue:
         raise AlreadyOpen(f"{open_issue[0]} is already waiting for your pick on issue #{open_issue[1]}")
+    # Today's research already ran and was picked (for example a very late cron after a manual run): not an error.
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    today = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+    for job in jobrecord.list_jobs(root):
+        past_research = (job.get("stage"), job.get("status")) != ("research", "failed") and job.get("stage") != "research"
+        if (job.get("inputs") or {}).get("research_date") == today and past_research:
+            raise AlreadyOpen(f"today's research ({today}) already ran and {job['id']} is past the pick, so no new issue")
     raise BotError("no job is waiting for a pick: did the research step finish?")
 
 
