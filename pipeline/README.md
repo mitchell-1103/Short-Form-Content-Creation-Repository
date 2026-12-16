@@ -199,3 +199,14 @@ Tests: `python -m pytest pipeline/tests/test_formats.py` (no extra packages).
 `editor.py` burns the word-pop captions in with FFmpeg's libass (`pipeline/ass_captions.py`) by default: same words, timing, colors and caption band as before, with a smoother outline, soft shadow and eased pop. `--captions pil` draws them with the editor's own sprites instead (also the automatic fallback if FFmpeg has no libass). The layout checks are unchanged.
 
 `python pipeline/caption_check.py --job <id>` listens to narration.wav with faster-whisper (MIT, model tiny.en from huggingface.co) and reports caption words that are off by more than 0.35 s or not heard. Advisory: it writes output/<id>.captioncheck.json and never blocks a render.
+
+
+# pipeline/script_rules.py
+
+Mitch's 2026-12-16 content rules, run by `script_length.py` on every draft (so a rejected script stops the job) and by the reviewer:
+
+```
+python pipeline/script_rules.py --job job-0003    # exit 1 on any ERROR
+```
+
+Errors: a source said aloud ("says ChartMill", "according to Yahoo", any known outlet or data provider), the ticker read or spelled out (from `data/<id>/topic.json`), a definition of basics (ticker, stock, share, "for those who don't know"), a filler opener in the hook ("Hey", "So", "Look", "Did you know", "Today"). Warning: a hook with no number, question or contrast. A short gloss of a real jargon term is still allowed.

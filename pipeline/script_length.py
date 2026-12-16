@@ -38,6 +38,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import narrate  # noqa: E402  (spoken-text rules and pacing defaults)
 import loop_check  # noqa: E402  (the last line must run into the hook)
+import script_rules  # noqa: E402  (no spoken sources, no ticker/basics, no filler in the hook)
 
 REPO = narrate.REPO
 MIN_SECONDS, MAX_SECONDS = narrate.MIN_SECONDS, narrate.MAX_SECONDS
@@ -129,7 +130,8 @@ CONTRACTABLE_RE = re.compile(r"\b(it is|do not|does not|did not|we are|they are|
                              r"you are|is not|are not|was not|can not|cannot|will not|there is|what is)\b", re.I)
 
 
-def style_check(lines: list[str]) -> tuple[list[str], list[str]]:
+def style_check(lines: list[str], ticker: str | None = None,
+                company: str | None = None) -> tuple[list[str], list[str]]:
     """Spoken-word rules from .claude/agents/script-writer.md.
 
     Returns (errors, warnings). Errors are things the voice would read out or
@@ -151,10 +153,11 @@ def style_check(lines: list[str]) -> tuple[list[str], list[str]]:
             warnings.append(f"scene {i}: \"{m.group(0)}\" reads stiff; use the contraction")
     if beats > MAX_BEATS:
         warnings.append(f"{beats} ellipses/dashes; use at most {MAX_BEATS} per script, for real dramatic beats")
-    return errors, warnings
+    rule_errors, rule_warnings = script_rules.check([l for l in lines if l.strip()], ticker, company)
+    return errors + rule_errors, warnings + rule_warnings
 
 
-def estimate(script: dict, speed: float = narrate.DEFAULT_SPEED) -> dict:
+def estimate(script: dict, speed: float = narrate.DEFAULT_SPEED, topic: dict | None = None) -> dict:
     lines = narrate.scene_lines(script)
     scenes, total = [], 0.0
     for i, line in enumerate(lines):
@@ -166,7 +169,7 @@ def estimate(script: dict, speed: float = narrate.DEFAULT_SPEED) -> dict:
         total += narrate.DEFAULT_HOOK_PAUSE + narrate.DEFAULT_SCENE_PAUSE * (len(lines) - 2)
     total = round(total, 1)
     words = sum(s["words"] for s in scenes)
-    style_errors, style_warnings = style_check(lines)
+    style_errors, style_warnings = style_check(lines, (topic or {}).get("ticker"), (topic or {}).get("company"))
     result = {"seconds": total, "words": words, "speed": speed, "scenes": scenes,
               "min_seconds": MIN_SECONDS, "max_seconds": MAX_SECONDS, "ok": True, "message": "",
               "style_errors": style_errors, "style_warnings": style_warnings}
@@ -211,8 +214,13 @@ def main(argv: list[str] | None = None) -> int:
         path = Path(a.script)
     else:
         p.error("give a script path or --job")
+    topic = {}
     try:
-        result = estimate(json.loads(path.read_text()), a.speed)
+        topic = json.loads((path.parent.parent / "data" / path.stem / "topic.json").read_text())
+    except (OSError, ValueError):
+        pass
+    try:
+        result = estimate(json.loads(path.read_text()), a.speed, topic)
     except (OSError, ValueError) as e:
         print(f"error: {path}: {e}", file=sys.stderr)
         return 2

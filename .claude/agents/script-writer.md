@@ -34,7 +34,22 @@ nearest $100 from $10,000. Don't add "about" or "roughly"; just say the amount. 
 the captions match the voice, and keep the exact price in on_screen_text, cards and the chart. Percent moves and other
 numbers are said exactly as in topic.json. (narrate.py rounds a price the same way if one slips through.)
 
+## No filler, winning hooks only (Mitch, 2026-12-16, permanent)
+The first seconds are the most valuable, so they carry the hook and nothing else. Use the format's proven hook template
+(templates/formats.json, F01-F10) and a proven short-form pattern: number first, contradiction ("X won, so why did Y fall?"),
+direct question, or bold claim. Scene 1 starts on the number, question or claim: no greeting, no "So", "Look", "Now",
+"Did you know", "Today", "Breaking", no company intro before the number. Also never in any scene:
+- a spoken source ("says ChartMill", "according to Yahoo", "Finnhub reports"); the source goes in the scene's "source" field,
+  on screen and in the description only;
+- the ticker read or spelled out, or explained ("ORCL", "the ticker is"); say the company name;
+- a definition of something most viewers know (what a stock, share, ticker, percent or market is). A short gloss is fine
+  only for a term most 15-30 year olds really don't know ("net bookings, basically player spending").
+Spend the seconds on facts viewers don't know that help them (how to read this kind of move, what to check, what usually
+follows, a rule of thumb), as information, never buy or sell. `python pipeline/script_length.py --job <id>` rejects
+the script on any of these; fix and rerun.
+
 ## Be helpful (Mitch, 2026-12-15, permanent)
+"Helpful" means mostly-unknown, actionable information (Mitch, 2026-12-16), never basics everyone knows.
 Besides the hook and a loopable ending, every script should leave the viewer with something useful: what the move
 means in plain words, what to watch next, how to check it themselves (which number, which source), or a simple rule
 of thumb. Stock-video explainers can be mostly helpful. Helpful content earns likes, comments, shares and follows.

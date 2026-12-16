@@ -1,0 +1,158 @@
+"""Content rules for spoken lines (Mitch, 2026-12-16, permanent).
+
+The first seconds are the most valuable, so a script is rejected when its
+voiceover wastes them or says things the screen already shows:
+
+1. Spoken source attributions ("says ChartMill", "according to Yahoo"): sources go on
+   screen and in the description only.
+2. The ticker symbol read or spelled out ("ORCL"), or explained ("the ticker is").
+3. Definitions of basics most viewers know (what a stock, share or ticker is).
+4. Filler in the first ~3 seconds: greetings, "so", "look", "did you know",
+   "today", "breaking", anything before the hook's number, question or claim.
+5. A hook with no number, question or contrast (a warning, not an error).
+
+Used by script_length.py (so every draft and the reviewer run it). Standalone:
+
+    python pipeline/script_rules.py --job job-0003      # exit 1 on any error
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+FIRST_SECONDS_WORDS = 8  # about 3 s of narration; also the formats' hook word limit
+
+# Outlets and data providers; the approved screenshot outlets are added at run time.
+SOURCE_NAMES = ["Yahoo", "Finnhub", "ChartMill", "Bloomberg", "CNBC", "MarketWatch", "Barron's",
+                "Reuters", "Motley Fool", "Seeking Alpha", "Benzinga", "TipRanks", "TIKR",
+                "Investopedia", "Google Finance", "Wall Street Journal", "WSJ", "Financial Times",
+                "Forbes", "Fortune", "Business Insider", "Investor's Business Daily", "Zacks",
+                "Morningstar", "TheStreet", "Associated Press", "StockTwits"]
+# Words that are also ordinary names or words are matched only after an attribution verb.
+ATTRIBUTION_VERBS = r"(?:says?|said|according to|reports?|reported|writes?|wrote|via|per|from|data from|numbers from)"
+
+ALLOWED_CAPS = {"AI", "CEO", "CFO", "ETF", "IPO", "GDP", "EPS", "USA", "US", "UK", "EU", "FDA", "SEC",
+                "FED", "GTA", "NBA", "NFL", "OK", "TV", "PC", "GPU", "CPU", "IT", "EV", "AM", "PM",
+                "ET", "FOMC", "CPI", "TSMC", "SP", "II", "III"}
+CAPS_RE = re.compile(r"\b[A-Z]{2,5}\b(?!['’]s\b)")
+
+DEFINITION_RES = [
+    (re.compile(r"\b(ticker|ticker symbol|stock symbol|symbol)\b", re.I),
+     "mentions the ticker/symbol; viewers know what it is and the card shows it"),
+    (re.compile(r"\b(a |the |that's a |it's a )?(stock|share|shares|stock market|ticker|dividend|investor|index)\b[^.?!,]{0,12}\b(is|are|means|just means)\b[^.?!]{0,12}\b(a |an |when |basically|simply|short for|your|the way)", re.I),
+     "defines a basic term (stock, share, market...)"),
+    (re.compile(r"\b(for (those|anyone|people) (who )?(don't|do not) know|in case you (don't|do not) know|as you (may )?know|if you're new)\b", re.I),
+     "explains something most viewers already know"),
+    (re.compile(r"\bwhat is a\b|\bwhat's a (stock|share|ticker)\b", re.I), "defines a basic term"),
+    (re.compile(r"\b(stands? for|short for)\b", re.I), "spells out an abbreviation; skip it unless it is the story"),
+]
+
+FILLER_OPENERS = [
+    r"hey", r"hi", r"hello", r"welcome", r"what's up", r"yo", r"okay", r"ok", r"alright", r"so", r"well", r"now",
+    r"look", r"listen", r"guys", r"today", r"right now", r"breaking", r"big news", r"stock market (news|update)",
+    r"did you know", r"have you heard", r"guess what", r"you won't believe", r"you wouldn't believe",
+    r"let's (talk|dive|look|get)", r"in this (video|short)", r"here's the (thing|deal|story)", r"let me tell you",
+    r"quick (update|news)", r"fun fact", r"check this out", r"get this", r"buckle up", r"stay tuned",
+]
+FILLER_RE = re.compile(r"^\W*(?:" + "|".join(FILLER_OPENERS) + r")\b", re.I)
+HOOK_HAS_PUNCH = re.compile(r"\d|\?|\bnever\b|\bnot\b|\bbut\b|\byet\b|\bwhy\b|\bhow\b|\bmost\b|\bevery\b|\bbiggest\b|\bworst\b|\bonly\b|\bfirst\b", re.I)
+
+
+def _source_names() -> list[str]:
+    names = list(SOURCE_NAMES)
+    try:
+        data = json.loads((REPO / "templates" / "screenshot-sources.json").read_text())
+        names += [o["outlet"] for o in data.get("allowed", []) if o.get("outlet")]
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return sorted({n for n in names if n}, key=len, reverse=True)
+
+
+def check(lines: list[str], ticker: str | None = None, company: str | None = None) -> tuple[list[str], list[str]]:
+    """Return (errors, warnings) for the voiceover lines (scene 1 is the hook)."""
+    errors: list[str] = []
+    warnings: list[str] = []
+    names = _source_names()
+    name_alt = "|".join(re.escape(n) for n in names)
+    attrib = re.compile(rf"\b{ATTRIBUTION_VERBS}\s+(?:the\s+)?(?:{name_alt})\b|\b(?:{name_alt})\s+(?:says?|said|reports?|reported|writes?|wrote|lists?|listed|calls?|called|notes?|noted|shows?|showed)\b", re.I)
+    bare_source = re.compile(rf"\b(?:{name_alt})\b")  # case-sensitive: "Yahoo", "ChartMill"
+    tick = (ticker or "").strip()
+    for i, line in enumerate(lines, 1):
+        if attrib.search(line) or bare_source.search(line):
+            m = attrib.search(line) or bare_source.search(line)
+            errors.append(f"scene {i}: says a source aloud (\"{m.group(0)}\"); sources go on screen and in the "
+                          f"description only, never in the voiceover")
+        if tick and re.search(rf"\b{re.escape(tick)}\b", line):
+            errors.append(f"scene {i}: reads the ticker \"{tick}\" aloud; say the company name only")
+        else:
+            for m in CAPS_RE.finditer(line):
+                w = m.group(0)
+                if w not in ALLOWED_CAPS and w != w[0] + w[1:].lower() and not re.fullmatch(r"[IVX]+", w):
+                    if not tick:  # without topic data, flag a likely ticker only as a warning
+                        warnings.append(f"scene {i}: \"{w}\" looks like a ticker or unexplained abbreviation; "
+                                        f"say the company name instead")
+                    break
+        for rx, why in DEFINITION_RES:
+            m = rx.search(line)
+            if m:
+                errors.append(f"scene {i}: \"{m.group(0).strip()}\" {why}; use the seconds for something "
+                              f"viewers don't already know")
+    if lines:
+        hook = lines[0]
+        words = hook.split()
+        if FILLER_RE.search(hook):
+            errors.append(f"scene 1 (hook): opens with filler (\"{' '.join(words[:3])}...\"); the first seconds "
+                          f"must start on the number, question or claim itself")
+        if len(words) > 0 and not HOOK_HAS_PUNCH.search(hook):
+            warnings.append("scene 1 (hook): no number, question or contrast; use a proven hook type "
+                            "(shocking number, contradiction, direct question, bold claim)")
+        # filler right after the hook but still inside ~3 s of narration
+        spoken_so_far = len(words)
+        if spoken_so_far < FIRST_SECONDS_WORDS and len(lines) > 1 and FILLER_RE.search(lines[1]):
+            warnings.append(f"scene 2 starts inside the first ~3 s with a filler opener "
+                            f"(\"{' '.join(lines[1].split()[:3])}...\"); start on the fact")
+    return errors, warnings
+
+
+def _load(job: str | None, path: str | None):
+    if job:
+        sp = REPO / "scripts" / f"{job}.json"
+        tp = REPO / "data" / job / "topic.json"
+    else:
+        sp, tp = Path(path), Path(path).parent / "topic.json"
+    script = json.loads(sp.read_text())
+    topic = {}
+    try:
+        topic = json.loads(tp.read_text())
+    except (OSError, ValueError):
+        pass
+    return script, topic
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("script", nargs="?")
+    p.add_argument("--job")
+    a = p.parse_args(argv)
+    if not (a.job or a.script):
+        p.error("give a script path or --job")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import narrate
+    script, topic = _load(a.job, a.script)
+    lines = [l for l in narrate.scene_lines(script) if l.strip()]
+    errs, warns = check(lines, topic.get("ticker"), topic.get("company"))
+    for w in warns:
+        print(f"warning: {w}")
+    for e in errs:
+        print(f"ERROR: {e}")
+    print("content rules: " + ("REJECTED" if errs else "ok"))
+    return 1 if errs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
