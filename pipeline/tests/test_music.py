@@ -230,3 +230,16 @@ def test_job_plan_prefers_format_over_topic_mood(tmp_path, monkeypatch):
          "headlines": [{"headline": "GTA 6 wins Game of the Year"}]}))
     plan = mu.job_music_plan("job-1")
     assert (plan["mood"], plan["bpm"], plan["kind"], plan["tech"]) == ("energetic", (115, 130), "drop", True)
+
+
+def test_check_gate(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(mu, "REPO", tmp_path)
+    (tmp_path / "output").mkdir(); (tmp_path / "assets" / "j").mkdir(parents=True)
+    assert mu.check_job_music("j") == 1                      # nothing rendered
+    (tmp_path / "output" / "j.edit.json").write_text(json.dumps({"music": None}))
+    (tmp_path / "assets" / "j" / "sources.json").write_text("[]")
+    assert mu.check_job_music("j") == 1                      # rendered without music
+    (tmp_path / "output" / "j.edit.json").write_text(json.dumps({"music": "assets/j/mu.wav"}))
+    (tmp_path / "assets" / "j" / "sources.json").write_text(json.dumps([{"asset": "music", "license": "CC BY 4.0"}]))
+    assert mu.check_job_music("j") == 0

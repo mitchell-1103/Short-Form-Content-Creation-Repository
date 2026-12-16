@@ -38,6 +38,9 @@ Winning formats and a strong hook pull viewers in; being helpful makes them like
 - "Helpful" means mostly-unknown, actionable information (how to read the move, what to check or watch, what it usually means for the price), still information only, never buy or sell advice. Basic definitions do not count as helpful. Explain only terms most 15-30 year olds really don't know, in a few words.
 - No filler openers ("Hey", "So", "Look", "Did you know", "Today", "Breaking") in the hook. `python pipeline/script_length.py` runs these checks and rejects the script; the reviewer re-runs `python pipeline/script_rules.py --job <id>`.
 
+## Music (Mitch, 2026-12-16, permanent, every production video)
+Every video has a quiet background music bed, like the GameStop video of 2026-12-15 (incompetech "Chill Wave", CC BY 4.0, mixed at voice -16 LUFS, music -30 LUFS ducked under the voice, master about -14 LUFS). pipeline/editor.py adds it by itself: it reuses assets/<id>/music.wav if sources.json logs it, otherwise runs pipeline/music.py (incompetech CC BY, then Openverse CC0/CC BY, then our own generated bed; the format's music_mood picks the style). Never render a production video with --no-music. The daily build fails (`python pipeline/music.py --check <id>`) if the video has no licensed music. CC BY credit goes in the description (publish.py copies credit_line). Music rules and banned sources: .claude/agents/asset-finder.md. Do not change the levels without Mitch's ask (editor.py DEFAULT_LAYOUT voice_lufs/music_lufs).
+
 ## Voice (Mitch, 2026-12-15, locked)
 The narration voice is Kokoro am_michael (best), am_eric second best. Do not change voice or delivery settings without Mitch's ask. Defaults live in pipeline/narrate.py.
 

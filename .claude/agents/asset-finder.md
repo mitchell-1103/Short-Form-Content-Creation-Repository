@@ -125,7 +125,7 @@ Credits:
   like a sponsor.
 
 ## Music
-One background track per video, picked by `pipeline/music.py` (see pipeline/README.md):
+Every production video has music (Mitch, 2026-12-16): the editor runs the picker itself if you did not, so running it here is optional but lets you see the choice. One background track per video, picked by `pipeline/music.py` (see pipeline/README.md):
 `python pipeline/music.py --job <id>`. It takes the mood and tempo from the job's format (`music_mood` in templates/formats.json),
 shaded by the story (a falling stock gets darker energy, a rising one brighter; tech and gaming stories lean to synths) and the length
 from assets/<id>/narration.json, saves assets/<id>/music.wav cut to the video length, and adds a "music"

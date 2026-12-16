@@ -113,7 +113,7 @@ jobs:
       - run: tools/state.sh restore
       - name: Build the video (script, assets, edit, cover, review)
         run: |
-          claude -p "You are running unattended in GitHub Actions for the daily Shorts run; nobody can answer questions. Mitch picked the story for $JOB (data/$JOB/topic.json). Follow CLAUDE.md and the agent files, in order: script-writer (.claude/agents/script-writer.md) writes scripts/$JOB.json; asset-finder (.claude/agents/asset-finder.md) gets the narration and assets, with creative, on-topic visuals, not generic stock; editor renders output/$JOB.mp4 with pipeline/editor.py; then run python pipeline/cover.py --job $JOB; then the reviewer (.claude/agents/reviewer.md) saves its checks and ends at review/awaiting. Update the job record at every stage; if a stage fails, set it to failed with the error and stop. Keep the narration settings exactly as pipeline/narrate.py's defaults (the voice is locked). Never set approved or rejected, never upload, never print secrets or .env." \
+          claude -p "You are running unattended in GitHub Actions for the daily Shorts run; nobody can answer questions. Mitch picked the story for $JOB (data/$JOB/topic.json). Follow CLAUDE.md and the agent files, in order: script-writer (.claude/agents/script-writer.md) writes scripts/$JOB.json; asset-finder (.claude/agents/asset-finder.md) gets the narration and assets, with creative, on-topic visuals, not generic stock; editor renders output/$JOB.mp4 with pipeline/editor.py (it adds the background music by itself: never pass --no-music); then run python pipeline/cover.py --job $JOB; then the reviewer (.claude/agents/reviewer.md) saves its checks and ends at review/awaiting. Update the job record at every stage; if a stage fails, set it to failed with the error and stop. Keep the narration settings exactly as pipeline/narrate.py's defaults (the voice is locked). Never set approved or rejected, never upload, never print secrets or .env." \
             --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
           python -c "import sys,json; j=json.load(open('jobs/$JOB.json')); sys.exit(0 if (j['stage'], j['status']) == ('review', 'awaiting') else 1)" \
             || { echo "the build did not reach review/awaiting"; exit 1; }
@@ -121,6 +121,10 @@ jobs:
         # A bad loop (the ending repeats the hook's opening words, or stops dead) is a script bug the
         # agents can miss. It fails the build before any upload; Mitch replies `retry` for a new script.
         run: python pipeline/loop_check.py --job "$JOB"
+      - name: Gate, the video must have music (logged with its license)
+        # Music is permanent for every production video (Mitch, 2026-12-16). The editor adds it by itself;
+        # this fails the build before any upload if a video came out without it.
+        run: python pipeline/music.py --check "$JOB"
       - name: Keep the video (artifact, 14 days)
         if: always()
         uses: actions/upload-artifact@v4
