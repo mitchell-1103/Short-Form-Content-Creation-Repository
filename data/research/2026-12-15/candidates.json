@@ -1,7 +1,7 @@
 {
-  "generated_as_of_et": "2026-12-15T18:50:00-05:00",
+  "generated_as_of_et": "2026-12-15T20:05:00-05:00",
   "data_as_of_et": "2026-12-15T16:00:00-05:00",
-  "data_note": "Prices are Dec 15 regular-session closes from yfinance (move_percent is close vs prior close; five_day_percent is close vs 5 trading days earlier). Bitcoin price from yfinance BTC-USD. News from Finnhub (Yahoo-syndicated items; original outlet not given by the feed). Percentages inside headlines are intraday and may differ from the feed close; only feed numbers are used. Second run for 2026-12-15 (job-0002); first run is in candidates-job-0001.json.",
+  "data_note": "Prices: yfinance last trade of the Dec 15 session (15:55-16:00 ET bar; daily bar not yet posted) vs the Dec 14 daily close. News: Finnhub company news. Run by job-0003.",
   "candidates": [
     {
       "company": "Nvidia",
@@ -501,8 +501,6 @@
           "outlet": "Yahoo (via Finnhub)"
         }
       ],
-      "format_id": null,
-      "format_reason": null,
       "scores": {
         "hook": 0,
         "recency": 0,
@@ -534,8 +532,6 @@
           "outlet": "Yahoo (via Finnhub)"
         }
       ],
-      "format_id": null,
-      "format_reason": null,
       "scores": {
         "hook": 0,
         "recency": 0,
@@ -567,8 +563,6 @@
           "outlet": "SeekingAlpha"
         }
       ],
-      "format_id": null,
-      "format_reason": null,
       "scores": {
         "hook": 0,
         "recency": 0,
@@ -586,22 +580,20 @@
       "rank": 9
     },
     {
-      "company": "ExxonMobil",
-      "ticker": "XOM",
-      "move_percent": -3.04,
-      "price": 146.63,
-      "five_day_percent": -9.9,
+      "company": "Lululemon",
+      "ticker": "LULU",
+      "move_percent": -3.33,
+      "price": 90.46,
+      "five_day_percent": -5.89,
       "as_of_et": "2026-12-15T16:00:00-05:00",
       "cause": null,
       "cause_confirmed": false,
       "sources": [
         {
-          "headline": "Exxon told senators a proposed oil windfall tax would raise fuel costs",
-          "outlet": "CNBC"
+          "headline": "Lululemon Is Down 56% in 2026. Is It Time to Sell, or Load Up?",
+          "outlet": "Yahoo (via Finnhub)"
         }
       ],
-      "format_id": null,
-      "format_reason": null,
       "scores": {
         "hook": 0,
         "recency": 0,
@@ -615,7 +607,7 @@
       "total_score": 0,
       "risks": null,
       "rejected": true,
-      "rejected_reason": "Fails filter a: no source ties the move to the CNBC windfall-tax item; cause not established.",
+      "rejected_reason": "Fails filter a and c: no source ties today's -3.33% to a cause (headlines are multi-month opinion pieces), and the lead headline is framed as sell or load up, which only works as buy or sell advice.",
       "rank": 10
     }
   ]

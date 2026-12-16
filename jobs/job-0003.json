@@ -1,0 +1,39 @@
+{
+  "id": "job-0003",
+  "topic": "Research 2026-12-15",
+  "stage": "research",
+  "status": "awaiting",
+  "inputs": {
+    "research_date": "2026-12-15"
+  },
+  "outputs": {
+    "candidates": "data/research/2026-12-15/candidates.json",
+    "github_issue": 71
+  },
+  "logs": [
+    {
+      "time": "2026-12-16T01:05:00Z",
+      "message": "job created, research started (status running). Earlier runs for 2026-12-15 exist (job-0001 published, job-0002 rejected); candidates.json copied to candidates-job-0002.json before this run overwrites it"
+    },
+    {
+      "time": "2026-12-16T01:12:00Z",
+      "message": "step 1: yfinance Dec 15 session (as of 2026-12-15 16:00 ET) and Finnhub company news gathered (FINNHUB_KEY set)"
+    },
+    {
+      "time": "2026-12-16T01:12:00Z",
+      "message": "step 2-3: 10 candidates filtered and scored; 6 pass, 4 rejected; formats fitted with formats.py fit"
+    },
+    {
+      "time": "2026-12-16T01:12:00Z",
+      "message": "step 4-7: saved data/research/2026-12-15/candidates.json; awaiting the user's pick (recommended NVDA, runner-up ORCL)"
+    },
+    {
+      "time": "2026-12-16T01:04:44Z",
+      "level": "info",
+      "message": "Pick requested on GitHub issue #71"
+    }
+  ],
+  "checks": [],
+  "created_at": "2026-12-16T01:05:00Z",
+  "updated_at": "2026-12-16T01:04:44Z"
+}
