@@ -482,7 +482,7 @@ def test_hashtags_in_script_description_are_not_repeated(tmp_path):
 # ---- packaging rules (title, hashtags, first comment, call to action, learning loop) ----
 GOOD_PK = {"keyword": "GTA 6", "title_pattern": "hype_contradiction", "hook_type": "contradiction",
            "hashtag_set": "hype_story", "cta_type": "end_question", "comment_type": "opinion_question",
-           "first_comment": "Will the GTA 6 hype last? Tell us in a few words."}
+           "first_comment": "Will the GTA 6 hype last? Tell us in a few words.", "voice": "af_heart"}
 
 
 def _script(**kw):
@@ -539,7 +539,7 @@ def test_rules_file_labels_evidence_and_has_the_loop():
     assert set(r["evidence"]["levels"]) >= {"official", "observed", "folk", "unvalidated"}
     assert r["learning_loop"]["min_videos_per_group"] >= 5 and r["hashtags"]["max"] <= r["hashtags"]["hard_cap_official"]
     assert set(r["packaging_block"]["required"]) <= {"keyword", "title_pattern", "hook_type", "hashtag_set",
-                                                     "cta_type", "first_comment", "comment_type"}
+                                                     "cta_type", "first_comment", "comment_type", "voice"}
 
 
 def test_upload_saves_the_packaging_pattern_and_first_comment(tmp_path):
@@ -566,7 +566,7 @@ def test_packaging_report_never_claims_a_result_early(tmp_path):
         vids.append({"job": jid, "views_7d": 100 * i, "viewed_pct": 50})
     (tmp_path / "templates/formats.json").write_text(json.dumps({"formats": [{"performance": {"videos": vids}}]}))
     out = "\n".join(packaging.report(tmp_path))
-    assert "number_first: 5 videos" in out and "views_7d 300.0" in out
+    assert "number_first: 5 videos" in out and "views_7d (raw plays) 300.0" in out
     assert "direct_question: 1 video(s), not enough data" in out
     empty = tmp_path / "e"
     (empty / "templates").mkdir(parents=True)
