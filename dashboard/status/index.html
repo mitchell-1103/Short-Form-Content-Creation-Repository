@@ -19,6 +19,7 @@ h1{font-size:20px;margin:0}.chip{font-size:12.5px;color:var(--mut);background:va
 .tile.ok::before{background:var(--ok)}.tile.guess::before{background:var(--guess)}.tile.warn::before{background:var(--warn)}.tile.fail::before{background:var(--fail)}.tile.unknown::before{background:var(--unk)}
 .tile.fail{background:#241519;border-color:#5a2128}.tile.warn{background:#241b10;border-color:#51371a}
 .tile.guess{background:#261529;border-color:#5a2f55}.tile.unknown{background:#222010;border:1px dashed #6b6410}
+.pvage{font-size:13px;color:#9fb0d0;margin:2px 0 4px}
 .crew{background:var(--card);border:1px solid #262c3d;border-radius:16px;padding:10px 12px 8px;min-width:0}
 .crew .agents{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-around;margin-top:6px}
 .ag{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:#7d879f;opacity:.55}.ag.on{opacity:1;color:#e8ecf6}
@@ -297,6 +298,15 @@ function barHtml(cur, m, snap, liveOk) {
   const note = last && !pinned().includes(last.job) && !(pinOnly && !run) ? `<div class="lastnote">Last video: <b>${esc(last.title || last.job)}</b> is public. One thing left for you: pin its first comment in YouTube Studio (the page can't check that). <a href="#" onclick="pinDone('${esc(last.job)}');return false">Done</a>${last.youtube_url ? ` <a href="${esc(last.youtube_url)}" target="_blank" rel="noopener">open it</a>` : ""}</div>` : "";
   return barCore(pinOnly && run ? null : cur, pinOnly && run ? null : m, snap, liveOk, run) + note;
 }
+// Step 4 only: how long ago the preview finished and went up to YouTube (private). Live issue reply time if we have it
+// (posted right after the upload), else the upload time the server saved. Shown only for the shared step value.
+function previewAge(cur, m) {
+  try {
+    if (m.step !== 4) return "";
+    const t = m.source === "issue" && m.at ? m.at : cur.uploaded_at;
+    return t ? `<div class="pvage">Preview uploaded to YouTube (private) ${ago(t)}.</div>` : "";
+  } catch (e) { return ""; }
+}
 function barCore(cur, m, snap, liveOk, run) {
   if (!cur || !m || m.step === 0) {
     if (run) {   // a research run is going (the 7 AM cron, a run by hand, or a restart from the beginning)
@@ -336,7 +346,7 @@ function barCore(cur, m, snap, liveOk, run) {
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live from the issue replies` : `from the server snapshot (${ago(snap.generated_at)})`;
   return `<div class="cur ${m.who}"><div class="curtop"><b>${esc(cur.title || cur.job)}</b><small>${esc(cur.job)} · ${src}</small></div>
-    <div class="steps">${pills}</div>
+    <div class="steps">${pills}</div>${previewAge(cur, m)}
     <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>waiting for GitHub to confirm…</span>" : m.who === "you" ? "<span class='you'>YOUR TURN</span>" : m.who === "failed" ? "<span class='bad'>FAILED</span>" : "<span class='wait'>pipeline working</span>"}${esc(extra)}</div>${err}
     <div class="next">Next: ${esc(m.next)}</div><div class="row2">${buttons}</div></div>`;
 }

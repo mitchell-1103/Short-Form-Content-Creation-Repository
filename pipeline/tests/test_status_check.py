@@ -311,6 +311,13 @@ def test_newer_job_in_progress_wins_and_hides_the_old_pin_reminder(tmp_path: Pat
     assert rep["current"]["job"] == "job-0002" and rep["last_video"] is None
 
 
+def test_preview_step_carries_the_upload_time(tmp_path: Path):
+    _jobs_dir(tmp_path, j1=dict(stage="review", status="awaiting", outputs={"youtube_video_id": "g", "youtube_preview": True,
+                                                                        "youtube_uploaded_at": "2026-12-16T12:33:00Z"}))
+    cur = _report(tmp_path, NO_RUN)["current"]
+    assert cur["step"] == 4 and cur["uploaded_at"] == "2026-12-16T12:33:00Z"
+
+
 def test_step_8_carries_the_exact_comment_to_copy(tmp_path: Path):
     _jobs_dir(tmp_path, j1=dict(PUBLIC, logs=[{"message": "First comment to pin in YouTube Studio: Will Nvidia answer this week?"}]))
     cur = _report(tmp_path, NO_RUN)["current"]
