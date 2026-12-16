@@ -570,8 +570,12 @@ async function livePublic1(id) {
 }
 function timerFromRuns(runs) {   // same rule as judge_timer in pipeline/status_check.py
   const now = new Date(), due = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), CRON_HOUR)), since = due - 300000;
-  const auto = runs.filter(r => r.event === "schedule" && new Date(r.run_started_at) >= since);
+  let auto = runs.filter(r => r.event === "schedule" && new Date(r.run_started_at) >= since);
   const hand = runs.filter(r => r.event === "workflow_dispatch" && new Date(r.run_started_at) >= since);
+  let who = "auto-run", backup = false;
+  if (!auto.length && now >= due) {   // same rule as BACKUP_START_MIN in status_check.py: a dispatch in the first 20 min after 7 AM is the backup starter = today's run
+    auto = hand.filter(r => new Date(r.run_started_at) <= due.getTime() + 20 * 60000); backup = auto.length > 0; if (backup) who = "backup start";
+  }
   if (now < due) return ["ok", "Not due yet. It runs every day at 7 AM ET.", "WAITING"];
   if (!auto.length) {
     if (now < due.getTime() + GRACE_MIN * 60000) return ["ok", "Not due yet. It runs every day at 7 AM ET.", "WAITING"];
@@ -579,9 +583,10 @@ function timerFromRuns(runs) {   // same rule as judge_timer in pipeline/status_
     return ["fail", "The 7 AM auto-run did not start today (GitHub skipped it).", "MISSED"];
   }
   const r = auto[0];
-  if (r.conclusion === "cancelled") return ["warn", `Today's auto-run was cancelled (started ${hhmm(r.run_started_at)}).`, "CANCELLED"];
-  if (r.status !== "completed") return ["warn", `Today's auto-run is ${r.status.replace("_", " ")} (started ${hhmm(r.run_started_at)}).`, "RUNNING"];
-  return r.conclusion === "success" ? ["ok", `Today's auto-run passed (started ${hhmm(r.run_started_at)}).`, "ON TIME"] : ["fail", `Today's auto-run ended '${r.conclusion}' (started ${hhmm(r.run_started_at)}).`, "FAILED"];
+  if (r.conclusion === "cancelled") return ["warn", `Today's ${who} was cancelled (started ${hhmm(r.run_started_at)}).`, "CANCELLED"];
+  if (r.status !== "completed") return ["warn", `Today's ${who} is ${r.status.replace("_", " ")} (started ${hhmm(r.run_started_at)}).`, "RUNNING"];
+  return r.conclusion === "success" ? ["ok", `Today's ${who} passed (started ${hhmm(r.run_started_at)}).${backup ? " GitHub's timer was late, the backup starter covered it." : ""}`, backup ? "BACKUP OK" : "ON TIME"]
+    : ["fail", `Today's ${who} ended '${r.conclusion}' (started ${hhmm(r.run_started_at)}).`, "FAILED"];
 }
 
 // Is a new version of this page being deployed right now? (Status lights run queued or running)
