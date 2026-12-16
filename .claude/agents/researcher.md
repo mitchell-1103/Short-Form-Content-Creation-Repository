@@ -36,7 +36,7 @@ Steps:
 Packaging learning loop (weekly, with the format refresh; never inside a daily run's time budget): run
 `python pipeline/packaging_loop.py report`. It joins outputs.packaging in the job records (title pattern, hook type, format,
 hashtag set, call-to-action type, comment type) with the YouTube Studio numbers in templates/formats.json performance.videos.
-Report what it prints to Mitch in plain words. While it says "not enough data" say exactly that and claim nothing. Even with
+Report what it prints to Mitch in plain words. Judge videos by viewed_pct ("Viewed vs swiped away" in Studio) first, then avg_pct_viewed and likes per 100 views; raw views count every play or replay since 2025-03-31, so they are listed last and never used alone. Each day, run `python pipeline/packaging_loop.py rotation` and use its least-recently-used hook type and format as the tiebreak between candidates that fit equally well (story fit still comes first), so every daily video is a clean test. While it says "not enough data" say exactly that and claim nothing. Even with
 data, propose rule changes only as suggestions; templates/publish-rules.json changes only after Mitch's yes. In each daily
 candidate summary also give a returning-viewer angle in one line (series fit, follow-up story) and the keyword people would
 search for; the script-writer builds the packaging from them.

@@ -79,3 +79,8 @@ def test_style_errors_reject_and_warnings_print(tmp_path, capsys):
     assert any("without a pause" in w for w in warns)
     assert any("contraction" in w for w in warns)
     assert any("ellipses/dashes" in w for w in warns)
+
+
+def test_outside_28_to_38_target_warns_but_still_passes():
+    est = sl.estimate(json.loads(EXAMPLE.read_text()))  # about 43 s: legal (25-45) but past the soft target
+    assert est["ok"] and any("28-38 s target" in w for w in est["style_warnings"])

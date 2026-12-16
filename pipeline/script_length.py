@@ -45,6 +45,9 @@ MIN_SECONDS, MAX_SECONDS = narrate.MIN_SECONDS, narrate.MAX_SECONDS
 SECONDS_PER_SYLLABLE = 0.226  # am_michael at speed 1.2, pauses excluded (am_fenrir was 0.211; am_michael reads the same script 7.1% slower, measured 2026-12-15)
 REFERENCE_SPEED = 1.2
 SYLLABLES_PER_WORD = 1.45     # for the "about N words" hint only
+# Soft target inside the hard 25-45 s rule (Mitch, 2026-12-16; sources put the sweet spot near 20-40 s, third-party
+# and unvalidated until our own Studio numbers say otherwise). Only a warning, never an error.
+TARGET_MIN, TARGET_MAX = 28.0, 38.0
 NEAR_LIMIT = 1.5              # seconds: warn when this close to a limit
 
 _ONES = [2, 1, 1, 1, 1, 1, 1, 2, 1, 1]  # zero, one ... nine
@@ -187,6 +190,10 @@ def estimate(script: dict, speed: float = narrate.DEFAULT_SPEED, topic: dict | N
             f"Add about {max(1, round(under / per_word))} words or more."))
     else:
         result["message"] = f"ok: about {total:.1f} s ({words} words)"
+        if total > TARGET_MAX or total < TARGET_MIN:
+            style_warnings.append(
+                f"about {total:.1f} s is outside the {TARGET_MIN:.0f}-{TARGET_MAX:.0f} s target; fine only if the "
+                "story really needs it, never pad and cut anything the payoff does not need")
         if total > MAX_SECONDS - NEAR_LIMIT or total < MIN_SECONDS + NEAR_LIMIT:
             result["message"] += "; close to a limit, so check the narration length after narrate.py"
     loop_errors, seam = loop_check.check([l for l in lines if l.strip()])

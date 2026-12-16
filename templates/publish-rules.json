@@ -224,6 +224,7 @@
       "The researcher reads the report each week (format refresh time) and proposes rule changes in the summary; templates/publish-rules.json changes only after Mitch's yes."
     ],
     "min_videos_per_group": 5,
+ "metrics_note": "Headline metric: viewed_pct (Studio: Viewed vs swiped away), then avg_pct_viewed and likes per 100 views (engaged_views_7d when entered, else views_7d). Raw views count every play or replay since 2025-03-31 and are shown last as plays. Rotation: packaging_loop.py rotation lists the least recently used hook type and format; story fit first, rotation breaks ties.",
     "group_by": [
       "title_pattern",
       "hook_type",
