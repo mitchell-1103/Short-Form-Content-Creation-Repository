@@ -20,12 +20,12 @@
     "build_run_id": "49807895911",
     "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
     "youtube_channel": "@stocksimple-n7h",
-    "youtube_video_id": "BFimFVAMjAQ",
-    "youtube_url": "https://www.youtube.com/shorts/BFimFVAMjAQ",
-    "youtube_studio_url": "https://studio.youtube.com/video/BFimFVAMjAQ/edit",
+    "youtube_video_id": "Zseuc3Y_6Y8",
+    "youtube_url": "https://www.youtube.com/shorts/Zseuc3Y_6Y8",
+    "youtube_studio_url": "https://studio.youtube.com/video/Zseuc3Y_6Y8/edit",
     "youtube_privacy": "private",
     "youtube_preview": true,
-    "youtube_uploaded_at": "2026-12-16T13:23:16Z",
+    "youtube_uploaded_at": "2026-12-16T13:38:14Z",
     "youtube_cover_set": true
   },
   "logs": [
@@ -336,6 +336,16 @@
       "time": "2026-12-16T13:33:12Z",
       "stage": "review",
       "message": "review done: 12 pass, 4 warn, 0 fail; awaiting user decision"
+    },
+    {
+      "time": "2026-12-16T13:38:14Z",
+      "level": "info",
+      "message": "Preview uploaded private as Zseuc3Y_6Y8 to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-16T13:38:48Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0005/cover.jpg"
     }
   ],
   "checks": [
@@ -508,7 +518,7 @@
     }
   ],
   "created_at": "2026-12-16T05:24:27.918054Z",
-  "updated_at": "2026-12-16T13:33:12Z",
+  "updated_at": "2026-12-16T13:38:48Z",
   "timestamps": {
     "research_done": "2026-12-16T12:24:46Z",
     "script_queued": "2026-12-16T12:24:46Z",
