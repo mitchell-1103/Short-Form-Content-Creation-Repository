@@ -9,7 +9,11 @@ const now = Date.now(), ago = m => new Date(now - m * 60000).toISOString();
 const c = (login, body, min) => ({user: {login}, body, created_at: ago(min)});
 const PICK = c("mitchell-1103", "pick 1", 30), BUILD = c("github-actions[bot]", "Picked #1: Nvidia. Building the video now; I'll post the preview here.", 29);
 const READY = c("github-actions[bot]", "**job-0002 is ready for your review.**\n\nhttps://www.youtube.com/shorts/JV3v7HXrocQ\n**Title:** Why did Nvidia", 10);
-const run = (id, status) => ({id, event: "workflow_dispatch", status, created_at: ago(2), run_started_at: ago(2)});
+const run = (id, status, minAgo = 2, conclusion = null, event = "workflow_dispatch") => ({id, event, status, conclusion, created_at: ago(minAgo), run_started_at: ago(minAgo)});
+const READY2 = c("github-actions[bot]", "**job-0002 is ready for your review.**\n\nhttps://www.youtube.com/shorts/NEWPREVIEW1\n**Title:** Why did Nvidia", 1);
+const doneBuild = (st = "success") => ({jobs: [{name: "command", status: "completed", conclusion: "skipped", steps: []}, {name: "build", status: "completed", conclusion: st, steps: []}]});
+const researchRun = {jobs: [{name: "command", status: "completed", conclusion: "skipped", steps: []}, {name: "research", status: "in_progress", steps: [{name: "Research (researcher agent)", status: "in_progress"}]}, {name: "build", status: "completed", conclusion: "skipped", steps: []}]};
+const SNAP4 = {step: 4, stage: "review", status: "awaiting", allowed: ["approve", "reject", "cancel"], who: "you", label: "Preview ready"};
 const jobsOf = (st, step) => ({jobs: [{name: "command", status: "completed", steps: []}, {name: "research", status: "completed", conclusion: "skipped", steps: []},
   {name: "build", status: st, conclusion: null, steps: step ? [{name: step, status: "in_progress"}] : []}, {name: "publish", status: "completed", conclusion: "skipped", steps: []}]});
 const SCEN = [
@@ -17,6 +21,13 @@ const SCEN = [
   {name: "building", snap: {step: 3, stage: "assets", status: "running", allowed: ["cancel"], who: "pipeline", label: "Building"}, thread: [PICK, BUILD], expect: 3},
   {name: "preview ready", snap: {step: 4, stage: "review", status: "awaiting", allowed: ["approve", "reject", "cancel"], who: "you", label: "Preview ready"}, thread: [PICK, BUILD, READY], expect: 4},
   {name: "rebuild running over a stale preview", snap: {step: 4, stage: "review", status: "awaiting", allowed: ["approve", "reject", "cancel"], who: "you", label: "Preview ready"}, thread: [PICK, BUILD, READY], runs: [run(777, "in_progress")], jobs: jobsOf("in_progress", "Build the video (script, assets, edit, cover, review)"), expect: 3},
+  {name: "GitHub run list fails (e.g. rate limit): paused, not guessed", snap: SNAP4, thread: [PICK, BUILD, READY], runsStatus: 403, expect: 4, approve: "disabled"},
+  {name: "run just started, its jobs unreadable: paused", snap: SNAP4, thread: [PICK, BUILD, READY], runs: [run(779, "in_progress")], jobsStatus: 500, expect: 4, approve: "disabled"},
+  {name: "research run for a new day does not touch the preview", snap: SNAP4, thread: [PICK, BUILD, READY], runs: [run(780, "in_progress")], jobs: researchRun, expect: 4, approve: "enabled"},
+  {name: "newest build finished WITHOUT a new preview: paused", snap: SNAP4, thread: [PICK, BUILD, READY], runs: [run(781, "completed", 2, "success")], jobs: doneBuild(), expect: 4, approve: "disabled"},
+  {name: "newest build finished and posted its new preview", snap: SNAP4, thread: [PICK, BUILD, READY, READY2], runs: [run(782, "completed", 4, "success")], jobs: doneBuild(), expect: 4, approve: "enabled"},
+  {name: "cancelled rebuild is ignored", snap: SNAP4, thread: [PICK, BUILD, READY], runs: [run(783, "completed", 2, "cancelled")], jobs: doneBuild("cancelled"), expect: 4, approve: "enabled"},
+  {name: "only approve/reject replies ran: normal", snap: SNAP4, thread: [PICK, BUILD, READY], runs: [run(784, "completed", 2, "success", "issue_comment")], expect: 4, approve: "enabled"},
   {name: "rebuild queued over a stale preview", snap: {step: 4, stage: "review", status: "awaiting", allowed: ["approve", "reject", "cancel"], who: "you", label: "Preview ready"}, thread: [PICK, BUILD, READY], runs: [run(778, "queued")], jobs: jobsOf("queued", ""), expect: 3},
 ];
 (async () => {
@@ -29,8 +40,8 @@ const SCEN = [
     await p.addInitScript(() => localStorage.setItem("shorts_gh_token", "t"));
     await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
       if (q.method() === "OPTIONS") return r.fulfill({status: 204, headers: cors});
-      if (/\/runs\/\d+\/jobs/.test(u)) return r.fulfill({json: sc.jobs || {jobs: []}, headers: cors});
-      if (u.includes("daily-shorts.yml/runs")) return r.fulfill({json: {workflow_runs: sc.runs || []}, headers: cors});
+      if (/\/runs\/\d+\/jobs/.test(u)) return sc.jobsStatus ? r.fulfill({status: sc.jobsStatus, json: {}, headers: cors}) : r.fulfill({json: sc.jobs || {jobs: []}, headers: cors});
+      if (u.includes("daily-shorts.yml/runs")) return sc.runsStatus ? r.fulfill({status: sc.runsStatus, json: {}, headers: cors}) : r.fulfill({json: {workflow_runs: sc.runs || []}, headers: cors});
       if (u.includes("/issues/59/comments")) return r.fulfill({json: sc.thread, headers: cors});
       return r.fulfill({json: u.includes("/issues") ? [] : {workflow_runs: []}, headers: cors}); });
     await p.route("https://www.youtube.com/**", r => r.abort());
@@ -39,11 +50,34 @@ const SCEN = [
     seen["Now line"] = (/Step (\d) of 8/.exec(await p.textContent("#cur div.now")) || [])[1];
     seen["pill"] = await p.evaluate(() => { const ps = [...document.querySelectorAll("#cur .pill")], i = ps.findIndex(x => x.classList.contains("now")); return i < 0 ? null : String(i + 1); });
     const needs = await p.textContent("#needs"); const m = /step (\d) of 8/.exec(needs); if (m) seen["locked-pick line"] = m[1];
+    const ap = p.locator('#cur button:has-text("Approve")'); const approve = !(await ap.count()) ? "none" : (await ap.isDisabled()) ? "disabled" : "enabled";
     const cancel = p.locator('#cur button:has-text("Cancel workflow")');
     if (await cancel.count() && !(await cancel.isDisabled())) { await cancel.click(); await p.waitForTimeout(500);
       const t = await p.textContent("#modalbox"); const mm = /step (\d) of 8/.exec(t); if (mm) seen["Cancel confirm"] = mm[1]; }
-    const vals = Object.values(seen).map(String), ok = vals.length >= 2 && vals.every(v => v === String(sc.expect));
+    const vals = Object.values(seen).map(String), wantApprove = sc.approve || (sc.expect === 4 ? "enabled" : sc.expect === 3 ? "disabled" : approve);
+    const ok = vals.length >= 2 && vals.every(v => v === String(sc.expect)) && approve === wantApprove; seen.approve = approve;
     console.log(ok ? "OK  " : "FAIL", sc.name, "expect", sc.expect, JSON.stringify(seen)); if (!ok) bad++;
+    await p.close();
+  }
+  // A build starts AFTER the page loaded: the Approve click itself must re-check GitHub and send nothing.
+  {
+    const sc = {snap: SNAP4, thread: [PICK, BUILD, READY], runs: []}, posts = [];
+    const p = await b.newPage({viewport: {width: 1000, height: 900}});
+    FIX.current = {...FIX.current, ...sc.snap}; FIX.generated_at = new Date().toISOString();
+    await p.addInitScript(() => localStorage.setItem("shorts_gh_token", "t"));
+    await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
+      if (q.method() === "OPTIONS") return r.fulfill({status: 204, headers: cors});
+      if (q.method() === "POST") { posts.push(u); return r.fulfill({status: 201, json: {}, headers: cors}); }
+      if (/\/runs\/\d+\/jobs/.test(u)) return r.fulfill({json: jobsOf("in_progress", "Build the video (script, assets, edit, cover, review)"), headers: cors});
+      if (u.includes("daily-shorts.yml/runs")) return r.fulfill({json: {workflow_runs: sc.runs}, headers: cors});
+      if (u.includes("/issues/59/comments")) return r.fulfill({json: sc.thread, headers: cors});
+      return r.fulfill({json: u.includes("/issues") ? [] : {workflow_runs: []}, headers: cors}); });
+    await p.route("https://www.youtube.com/**", r => r.abort());
+    await p.goto(url); await p.waitForTimeout(1800);
+    sc.runs = [run(790, "in_progress")];   // the rebuild starts now, the page has not noticed yet
+    await p.click('#cur button:has-text("Approve")'); await p.waitForTimeout(700);
+    const t = await p.textContent("#modalbox"), ok = /Not now/.test(t) && posts.length === 0;
+    console.log(ok ? "OK  " : "FAIL", "Approve clicked just after a build started: refused, nothing sent", JSON.stringify({posts: posts.length})); if (!ok) bad++;
     await p.close();
   }
   srv.close(); await b.close(); process.exit(bad ? 1 : 0);
