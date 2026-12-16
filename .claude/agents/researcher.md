@@ -41,6 +41,14 @@ data, propose rule changes only as suggestions; templates/publish-rules.json cha
 candidate summary also give a returning-viewer angle in one line (series fit, follow-up story) and the keyword people would
 search for; the script-writer builds the packaging from them.
 
+Helpful data (Mitch, 2026-12-16, permanent): for the top candidates and always for the picked story, gather in topic.json a
+"helpful_data" block that lets the script tie the move to something useful, from the allowed sources only (Finnhub recommendation
+trends and price targets, Yahoo valuation fields and history, the stock's own past similar drops/jumps and what followed over 1, 5 and
+20 trading days): analyst ratings now vs a month ago (counts), price-target change, valuation vs its own average, and past
+similar moves with their outcomes. Each item has its source and date; anything not found is listed as "unverified", never
+guessed. This is information for the viewer, not advice: no "buy" or "sell" call from us. Also write the person and company
+names the way viewers say them (full name or "the company that...", never a last name alone).
+
 Format refresh (run weekly, or when Mitch asks, never inside a daily run's time budget):
 a. Web search for finance and stock-news Shorts formats that are working now (structure, pacing, hooks; never copy anyone's content, wording, footage or music). Name where each was seen.
 b. Add each new idea to templates/format-proposals.json as F08, F09, ... with status "proposed": same schema and checks as formats.json (25-45 s, hook spec, beats back to back, a visual change at least every 3 s, layout from the existing layout kinds, "media" roles, story_types), plus "observed_on", sources with a quality note, and an honest confidence (low or medium only). A format seen only in marketing blogs is "low"; one seen on several high-performing channels is "observed" in the note, never "proven". No made-up statistics.

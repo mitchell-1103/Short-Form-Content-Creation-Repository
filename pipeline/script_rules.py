@@ -10,6 +10,14 @@ voiceover wastes them or says things the screen already shows:
 4. Filler in the first ~3 seconds: greetings, "so", "look", "did you know",
    "today", "breaking", anything before the hook's number, question or claim.
 5. A hook with no number, question or contrast (a warning, not an error).
+6. Personal buy/sell advice in the voiceover ("you should buy", "buy the dip", "good time to buy").
+   Facts about what analysts rate or what a dip has done before are fine and wanted.
+7. Plain everyday language (Mitch, 2026-12-16): a person known only by last name ("Saylor's company") or
+   insider shorthand ("the Street", "sell-side") is an error; say "Michael Saylor's company" or
+   "Strategy, the company that buys Bitcoin". Only very famous names may stand alone (WELL_KNOWN).
+8. Helpful purpose (a warning): when the story is a move, at least one scene should tie it to something useful
+   with concrete data (analyst ratings now vs before, valuation vs history, what similar dips did). See
+   .claude/agents/script-writer.md "Be helpful with a purpose".
 
 Used by script_length.py (so every draft and the reviewer run it). Standalone:
 
@@ -63,6 +71,25 @@ FILLER_RE = re.compile(r"^\W*(?:" + "|".join(FILLER_OPENERS) + r")\b", re.I)
 HOOK_HAS_PUNCH = re.compile(r"\d|\?|\bnever\b|\bnot\b|\bbut\b|\byet\b|\bwhy\b|\bhow\b|\bmost\b|\bevery\b|\bbiggest\b|\bworst\b|\bonly\b|\bfirst\b", re.I)
 
 
+# Very famous people who can be named by last name alone; everyone else needs a first name.
+WELL_KNOWN = {"Musk", "Trump", "Biden", "Obama", "Bezos", "Zuckerberg", "Buffett", "Gates", "Jobs", "Putin"}
+ORG_WORDS = r"(?:company|firm|business|fund|empire|startup|bank|group|brand)"
+SURNAME_POSSESSIVE = re.compile(rf"\b([A-Z][a-z]{{2,}})['\u2019]s\s+(?:[\w-]+\s+){{0,2}}{ORG_WORDS}\b")
+SHORTHAND_RES = [
+    (re.compile(r"\b[Tt]he Street\b"), "say Wall Street or analysts, not \"the Street\""),
+    (re.compile(r"\b(sell|buy)-side\b", re.I), "insider jargon; say what the analysts do in plain words"),
+]
+ADVICE_RES = [
+    re.compile(r"\byou (should|need to|ought to|must|better) (buy|sell|hold|invest|get in|load up)\b", re.I),
+    re.compile(r"\b(good|great|perfect|best|right) time to (buy|sell|invest|get in)\b", re.I),
+    re.compile(r"\bbuy the dip\b|\bload up\b|\bfree money\b|\bcan't lose\b|\bguaranteed\b", re.I),
+    re.compile(r"\b(i|we)('d| would| recommend| suggest)\b.*\b(buy|sell)\b", re.I),
+]
+HELPFUL_RE = re.compile(r"\banalysts?\b|\brat(e|es|ed|ing|ings)\b|\bprice target|\bforecast|\bexpect(s|ed)?\b|"
+                        r"\bvaluation|\bcheaper|\bcompared (to|with)|\blast (month|year|quarter|time)|"
+                        r"\bhistor|\busually|\btypically|\bsimilar|\bafter (a|an|similar)|\bearnings\b|\bwatch\b|\bcheck\b", re.I)
+
+
 def _source_names() -> list[str]:
     names = list(SOURCE_NAMES)
     try:
@@ -97,6 +124,23 @@ def check(lines: list[str], ticker: str | None = None, company: str | None = Non
                         warnings.append(f"scene {i}: \"{w}\" looks like a ticker or unexplained abbreviation; "
                                         f"say the company name instead")
                     break
+        for m in SURNAME_POSSESSIVE.finditer(line):
+            who = m.group(1)
+            if re.search(r"[A-Z][a-z]+\s+$", line[:m.start()]):
+                continue  # a first name stands before it ("Michael Saylor's company")
+            if who not in WELL_KNOWN and who.lower() not in (company or "").lower():
+                errors.append(f"scene {i}: \"{m.group(0)}\" names a person by last name only; viewers don't know "
+                              f"who {who} is. Use the full name (first and last) or the company's own name "
+                              f"(\"Strategy, the company that buys Bitcoin\")")
+        for rx, why in SHORTHAND_RES:
+            m = rx.search(line)
+            if m:
+                errors.append(f"scene {i}: \"{m.group(0)}\" is insider shorthand; {why}")
+        for rx in ADVICE_RES:
+            m = rx.search(line)
+            if m:
+                errors.append(f"scene {i}: \"{m.group(0)}\" reads as personal buy/sell advice; state what "
+                              f"analysts rate or what happened before, never tell the viewer what to do")
         for rx, why in DEFINITION_RES:
             m = rx.search(line)
             if m:
@@ -116,6 +160,10 @@ def check(lines: list[str], ticker: str | None = None, company: str | None = Non
         if spoken_so_far < FIRST_SECONDS_WORDS and len(lines) > 1 and FILLER_RE.search(lines[1]):
             warnings.append(f"scene 2 starts inside the first ~3 s with a filler opener "
                             f"(\"{' '.join(lines[1].split()[:3])}...\"); start on the fact")
+    if len(lines) > 1 and not any(HELPFUL_RE.search(l) for l in lines[1:]):
+        warnings.append("no scene ties the story to something useful (analyst ratings now vs before, valuation "
+                        "vs history, what similar moves did next); add one with data from topic.json "
+                        "\"helpful_data\" when it fits")
     return errors, warnings
 
 
