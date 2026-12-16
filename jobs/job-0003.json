@@ -1,8 +1,8 @@
 {
   "id": "job-0003",
   "topic": "Oracle (ORCL) +9.86%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-15",
     "candidates_file": "data/research/2026-12-15/candidates.json",
@@ -13,7 +13,20 @@
   "outputs": {
     "candidates": "data/research/2026-12-15/candidates.json",
     "github_issue": 71,
-    "topic": "data/job-0003/topic.json"
+    "topic": "data/job-0003/topic.json",
+    "script": "scripts/job-0003.json",
+    "video": "output/job-0003.mp4",
+    "cover": "assets/job-0003/cover.jpg",
+    "build_run_id": "49690090201",
+    "youtube_video_id": "7HpnINpXxDY",
+    "youtube_url": "https://www.youtube.com/shorts/7HpnINpXxDY",
+    "youtube_studio_url": "https://studio.youtube.com/video/7HpnINpXxDY/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_uploaded_at": "2026-12-16T01:15:28Z",
+    "youtube_cover_set": true,
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h"
   },
   "logs": [
     {
@@ -46,13 +59,253 @@
       "time": "2026-12-16T01:09:17Z",
       "level": "info",
       "message": "Script stage queued"
+    },
+    {
+      "time": "2026-12-16T01:30:00Z",
+      "level": "info",
+      "message": "Script stage running"
+    },
+    {
+      "time": "2026-12-16T01:30:00Z",
+      "level": "info",
+      "message": "Script written (F01-shock-number, ~28.4 s). Q2 report date not in data: script avoids dating it, listed as unverified. script_length, formats.py script and publish.py --check pass. Assets stage queued"
+    },
+    {
+      "time": "2026-12-16T01:12:43Z",
+      "level": "info",
+      "message": "Assets stage running"
+    },
+    {
+      "time": "2026-12-16T01:12:43Z",
+      "level": "info",
+      "message": "Assets done: narration (24.0 s, below the 25 s minimum, flagged for the editor), ORCL price chart, 3 own-work Oracle cards (logo PD textlogo). No Pexels/Pixabay keys set, so no stock clip for scene 2 (Oracle card used as spotlight). Edit stage queued"
+    },
+    {
+      "time": "2026-12-16T01:12:53Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T01:12:53Z",
+      "stage": "edit",
+      "message": "editor failed: the narration makes a 24.1 s video; it must be 25-45 s. Shorten or lengthen the script"
+    },
+    {
+      "time": "2026-12-16T01:13:19Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T01:13:20Z",
+      "stage": "edit",
+      "message": "editor failed: the chart needs start and end dates, or an event"
+    },
+    {
+      "time": "2026-12-16T01:13:26Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T01:14:13Z",
+      "stage": "edit",
+      "message": "rendered output/job-0003.mp4 (26.2 s); warnings: scene 2: no photo or clip in sources.json; made a stat card"
+    },
+    {
+      "time": "2026-12-16T01:14:16Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 15.50 s (score 0.82, from the whole video)"
+    },
+    {
+      "time": "2026-12-16T01:14:25Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 15.50 s (score 0.82, from the whole video)"
+    },
+    {
+      "time": "2026-12-16T01:30:00Z",
+      "stage": "review",
+      "level": "info",
+      "message": "Review done: 1 fail (cover does not show the hook), 1 warn (26.2 s under F01 27-34 s; stat card instead of clip in scene 2). Awaiting the user's decision"
+    },
+    {
+      "time": "2026-12-16T01:15:28Z",
+      "level": "info",
+      "message": "Preview uploaded private as 7HpnINpXxDY to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-16T01:16:01Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0003/cover.jpg"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 28.4,
+      "ok": true
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 30 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "text and number on frame 1 (number lands exact, no count-up), voice at 0.0 s, same words on screen and spoken"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no empty band over 172 px"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "longest gap 1.8 s, from 24.4 s"
+    },
+    {
+      "name": "edit style E01 (Punchy news)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "captions word_pop, cuts cut_flash, longest still stretch 1.8 s (target 2.5 s), real visuals: scene 1 backdrop, scene 4 backdrop, scene 5 backdrop"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "26.2 s"
+    },
+    {
+      "name": "format F01 (Shock number)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "26.2 s is outside format F01's 27-34 s; the script should be cut to fit"
+    },
+    {
+      "name": "1 hook text within 1.5 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "frames 0.0/0.5/1.5 s show giant +9.86% above the Oracle card, same words spoken at 0.0 s; caption 'ORACLE JUST GAINED' is extra, not the only text"
+    },
+    {
+      "name": "2 safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "all text and cards between y~340 and ~1382, x inside 65-929; captions in band 1232-1382"
+    },
+    {
+      "name": "3 captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": "3-word white captions with yellow highlight and shadow, readable over the blurred backdrop"
+    },
+    {
+      "name": "4 no black or empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": "blackdetect found none; sampled frames at 0,0.5,1.5,4,8,12,16,20,24,26 s all filled"
+    },
+    {
+      "name": "5 visual change every 3 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor measured longest gap 1.8 s; sampled frames change card/chart/headline/stat"
+    },
+    {
+      "name": "6 length 25-45 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "26.2 s"
+    },
+    {
+      "name": "7 voice above music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "no music bed used (narration only); nothing competes with the voice. Master mean -17.1 dB"
+    },
+    {
+      "name": "8 numbers match data",
+      "stage": "review",
+      "result": "pass",
+      "detail": "9.86, 108.32, 11.46, $108 match topic.json; chart axis values and -21.5% (138.07 to 108.32) derive from the chart's own Yahoo closes csv; '+9.9%' on the chart label and '9%' in the quoted Yahoo headline are roundings. During the chart animation an interim -29.4% (to $97.52, Dec 4) shows before it settles; derived from the same csv but could confuse a viewer"
+    },
+    {
+      "name": "9 format F01 length, beats, layout",
+      "stage": "review",
+      "result": "warn",
+      "detail": "beat order hook/context/chart/cause/scale/payoff matches F01 and no overlaps; length 26.2 s is under F01's 27-34 s; scene 2 uses an Oracle stat card instead of F01's stock clip (no Pexels/Pixabay key)"
+    },
+    {
+      "name": "10 publish.py --check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "no errors or warnings ('ok')"
+    },
+    {
+      "name": "11 cover shows the hook",
+      "stage": "review",
+      "result": "fail",
+      "detail": "assets/job-0003/cover.jpg is the 15.5 s frame (cause card: BEAT Q2 EXPECTATIONS, Yahoo headline, small AI FUNDING card). It does not show +9.86% or the hook; cover.py chose from the whole video. Re-make the cover from a hook frame (0.5-3 s) before upload"
+    },
+    {
+      "name": "12 centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "elements centered on x~535 px, 0.5 percent left of center as set in brand.json"
+    },
+    {
+      "name": "13 empty space",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor: no empty band over 172 px; chart scenes leave open space below the captions only, inside the unsafe bottom zone"
+    },
+    {
+      "name": "14 retention / loop",
+      "stage": "review",
+      "result": "pass",
+      "detail": "number hook at 0.0 s; loop_check ok, seam reads: '...And here's the thing, | Oracle just gained 9.86% in one day.' (natural, no repeated words); end question 'Will the AI worry stay away?' present"
+    },
+    {
+      "name": "packaging promise match",
+      "stage": "review",
+      "result": "pass",
+      "detail": "title (gained 9.86% in one day, here's why), spoken hook, and first comment about the AI worry all match the video; the 'why' is shown as Yahoo's reading; no buy/sell wording or begging CTA; hashtags #Oracle #ORCL #stockmarket #shorts fit the video"
+    }
+  ],
   "created_at": "2026-12-16T01:05:00Z",
-  "updated_at": "2026-12-16T01:09:17Z",
+  "updated_at": "2026-12-16T01:16:01Z",
   "timestamps": {
     "research_done": "2026-12-16T01:09:17Z",
-    "script_queued": "2026-12-16T01:09:17Z"
+    "script_queued": "2026-12-16T01:09:17Z",
+    "script_done": "2026-12-16T01:30:00Z",
+    "assets_queued": "2026-12-16T01:30:00Z",
+    "assets_done": "2026-12-16T01:12:43Z",
+    "edit_queued": "2026-12-16T01:12:43Z",
+    "edit_running": "2026-12-16T01:13:26Z",
+    "edit_failed": "2026-12-16T01:13:20Z",
+    "edit_done": "2026-12-16T01:14:13Z",
+    "review_done": "2026-12-16T01:30:00Z"
   }
 }

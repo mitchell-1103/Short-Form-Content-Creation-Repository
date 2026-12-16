@@ -1,0 +1,27 @@
+{
+  "video": "/home/runner/work/Short-Form-Content-Creation-Repository/Short-Form-Content-Creation-Repository/output/job-0003.mp4",
+  "cover": "/home/runner/work/Short-Form-Content-Creation-Repository/Short-Form-Content-Creation-Repository/assets/job-0003/cover.jpg",
+  "time_s": 15.5,
+  "score": 0.8222,
+  "picked_from": "whole video",
+  "weights": {
+    "sharp": 0.3,
+    "colorful": 0.2,
+    "contrast": 0.2,
+    "settled": 0.3
+  },
+  "runners_up": [
+    {
+      "time_s": 13.75,
+      "score": 0.7111
+    },
+    {
+      "time_s": 14.5,
+      "score": 0.7
+    },
+    {
+      "time_s": 14.75,
+      "score": 0.7
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "id": "job-0003",
+  "format": "F01-shock-number",
+  "hooks": [
+    {
+      "rank": 1,
+      "text": "Oracle just gained 9.86% in one day.",
+      "reason": "Format hook with the exact number first; a big green move on a household tech name."
+    },
+    {
+      "rank": 2,
+      "text": "Oracle jumped 9.86% and led the S&P 500.",
+      "reason": "Number plus the biggest-gainer claim from ChartMill."
+    },
+    {
+      "rank": 3,
+      "text": "Why did Oracle just pop 9.86%?",
+      "reason": "Direct question that the cause beat answers."
+    },
+    {
+      "rank": 4,
+      "text": "Oracle is up 11.46% in five days.",
+      "reason": "Exact number shows a run, not a blip, but less sharp than the one-day move."
+    },
+    {
+      "rank": 5,
+      "text": "AI funding fears eased. Oracle jumped.",
+      "reason": "Cause-first claim, but it is the press's reading and has no number."
+    }
+  ],
+  "scenes": [
+    {
+      "beat": "hook",
+      "voiceover": "Oracle just gained 9.86% in one day.",
+      "on_screen_text": "+9.86%",
+      "visual": "stat card",
+      "source": "Yahoo (via Finnhub), Dec 15, 2026 close",
+      "delivery": "excited"
+    },
+    {
+      "beat": "context",
+      "voiceover": "That's Oracle, ticker ORCL. A ticker is just a stock's short code.",
+      "on_screen_text": "ORACLE (ORCL)",
+      "visual": "stock clip",
+      "source": ""
+    },
+    {
+      "beat": "chart",
+      "voiceover": "It closed at $108, and led the S&P 500 gainers, says ChartMill.",
+      "on_screen_text": "$108.32",
+      "visual": "price chart",
+      "source": "Yahoo Finance daily closes, Dec 15, 2026; ChartMill"
+    },
+    {
+      "beat": "cause",
+      "voiceover": "Yahoo says Oracle beat Q2 expectations, and AI funding worries eased.",
+      "on_screen_text": "BEAT Q2 EXPECTATIONS",
+      "visual": "headline card",
+      "source": "Yahoo (via Finnhub)",
+      "card": {
+        "kicker": "THE PRESS'S READING",
+        "title": "BEAT Q2 EXPECTATIONS",
+        "headline": {
+          "text": "Oracle Shares Jump 9% as AI Funding Concerns Ease",
+          "source": "Yahoo (via Finnhub)"
+        }
+      }
+    },
+    {
+      "beat": "scale",
+      "voiceover": "Over five days, it's up 11.46%. So this one day did most of the lifting.",
+      "on_screen_text": "+11.46% IN 5 DAYS",
+      "visual": "stat card",
+      "source": "Yahoo Finance daily closes, Dec 15, 2026"
+    },
+    {
+      "beat": "payoff",
+      "voiceover": "To check it, read the earnings report. Will the AI worry stay away? And here's the thing,",
+      "on_screen_text": "+9.86% / DEC 15",
+      "visual": "price chart",
+      "source": "Yahoo Finance daily closes, Dec 15, 2026"
+    }
+  ],
+  "title": "Oracle (ORCL) gained 9.86% in one day. Here's why",
+  "description": "Oracle (ORCL) gained 9.86% in one day. Why? Yahoo says better-than-expected Q2 results and easing AI funding worries.\n\nOracle closed at $108.32 on Dec 15, 2026, up 9.86% on the day and 11.46% over five days. ChartMill listed it as the S&P 500's top gainer. Numbers from Yahoo Finance and Finnhub.\n\nDaily stock stories in 30 seconds.\n\n#Oracle #ORCL #stockmarket #shorts",
+  "hashtags": [
+    "#Oracle",
+    "#ORCL",
+    "#stockmarket",
+    "#shorts"
+  ],
+  "packaging": {
+    "keyword": "oracle",
+    "title_pattern": "number_first",
+    "hook_type": "shocking number",
+    "hashtag_set": "mover",
+    "cta_type": "end_question",
+    "cta_text": "Will the AI worry stay away?",
+    "first_comment": "Will the AI funding worry stay away from Oracle, or come back? Tomorrow: another big mover.",
+    "comment_type": "prediction_not_advice",
+    "series": null,
+    "returning_viewer_angle": "Two AI stocks, opposite days: pairs with the Nvidia story, and a new mover comes each weekday.",
+    "title_alternatives": [
+      {
+        "title": "Why did Oracle just gain 9.86%?",
+        "reason": "Direct question, same number, short enough for the feed."
+      },
+      {
+        "title": "Oracle (ORCL) +9.86%: AI worries eased",
+        "reason": "Number first with the press's cause in the title."
+      }
+    ]
+  },
+  "unverified": [
+    "Date of the Q2 report: not in topic.json or the headlines, so the script never says 'today' or names a date for it; it only says Oracle reported better-than-expected Q2 results.",
+    "That the Q2 results or eased AI worries caused the jump: stated only as Yahoo's reading.",
+    "What Oracle sells: not in the data, so not said.",
+    "Previous close and the market's move that day: not in topic.json, not used.",
+    "'This one day did most of the lifting': inferred from 9.86% vs 11.46% (five-day) in topic.json, not a Yahoo statement."
+  ],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 28.4,
+      "ok": true
+    }
+  ]
+}

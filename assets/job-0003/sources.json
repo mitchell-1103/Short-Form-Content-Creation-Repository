@@ -1,0 +1,161 @@
+[
+  {
+    "file": "assets/job-0003/chart_ORCL_2026-10-01_2026-12-15.mp4",
+    "asset": "chart:chart_ORCL_2026-10-01_2026-12-15.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_ORCL_2026-10-01_2026-12-15.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2026-12-16T01:12:17+00:00"
+  },
+  {
+    "file": "assets/job-0003/oracle-card.png",
+    "scene": 1,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Oracle_logo.svg",
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Oracle logo.svg, PD textlogo), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Oracle",
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-16T01:12:43Z",
+    "data_source": "none (ticker and name only)"
+  },
+  {
+    "file": "assets/job-0003/oracle-card.png",
+    "scene": 2,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Oracle_logo.svg",
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Oracle logo.svg, PD textlogo), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Oracle",
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-16T01:12:43Z",
+    "data_source": "none (ticker and name only)"
+  },
+  {
+    "file": "assets/job-0003/ai-funding-card.png",
+    "scene": 4,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Oracle_logo.svg",
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Oracle logo.svg, PD textlogo), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Oracle",
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-16T01:12:43Z",
+    "data_source": "Yahoo (via Finnhub) headline 'Oracle Shares Jump 9% as AI Funding Concerns Ease'"
+  },
+  {
+    "file": "assets/job-0003/five-day-card.png",
+    "scene": 5,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Oracle_logo.svg",
+    "author": "Short-Form Content channel (own work)",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Oracle logo.svg, PD textlogo), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Oracle",
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-16T01:12:43Z",
+    "data_source": "Yahoo Finance daily closes, Dec 15, 2026 (five_day_percent 11.46 in data/job-0003/topic.json)"
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Kokoro-82M v1.0 via kokoro-onnx",
+    "source": "https://github.com/hexgrad/kokoro (weights: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1)",
+    "license": "Apache-2.0 (model and voices); kokoro-onnx MIT",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "am_michael"
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0003.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 1,
+        "visual": "stat",
+        "data_source": "Yahoo (via Finnhub), Dec 15, 2026 close"
+      },
+      {
+        "scene": 2,
+        "visual": "stat",
+        "data_source": ""
+      },
+      {
+        "scene": 4,
+        "visual": "headline",
+        "data_source": "Yahoo (via Finnhub)"
+      },
+      {
+        "scene": 5,
+        "visual": "stat",
+        "data_source": "Yahoo Finance daily closes, Dec 15, 2026"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 0.84,
+        "sound": "hit"
+      },
+      {
+        "time": 2.95,
+        "sound": "whoosh"
+      },
+      {
+        "time": 6.547,
+        "sound": "whoosh"
+      },
+      {
+        "time": 11.63,
+        "sound": "whoosh"
+      },
+      {
+        "time": 16.087,
+        "sound": "whoosh"
+      },
+      {
+        "time": 21.353,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]
