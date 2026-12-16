@@ -17,16 +17,16 @@
     "script": "scripts/job-0005.json",
     "video": "output/job-0005.mp4",
     "cover": "assets/job-0005/cover.jpg",
-    "build_run_id": "49801470554",
-    "youtube_video_id": "LtAb7Qvun8A",
-    "youtube_url": "https://www.youtube.com/shorts/LtAb7Qvun8A",
-    "youtube_studio_url": "https://studio.youtube.com/video/LtAb7Qvun8A/edit",
+    "build_run_id": "49806027620",
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h",
+    "youtube_video_id": "BFimFVAMjAQ",
+    "youtube_url": "https://www.youtube.com/shorts/BFimFVAMjAQ",
+    "youtube_studio_url": "https://studio.youtube.com/video/BFimFVAMjAQ/edit",
     "youtube_privacy": "private",
     "youtube_preview": true,
-    "youtube_uploaded_at": "2026-12-16T13:13:19Z",
-    "youtube_cover_set": true,
-    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
-    "youtube_channel": "@stocksimple-n7h"
+    "youtube_uploaded_at": "2026-12-16T13:23:16Z",
+    "youtube_cover_set": true
   },
   "logs": [
     {
@@ -216,19 +216,69 @@
       "time": "2026-12-16T13:13:52Z",
       "level": "info",
       "message": "Cover set from assets/job-0005/cover.jpg"
+    },
+    {
+      "time": "2026-12-16T13:20:42Z",
+      "stage": "script",
+      "message": "script rewritten for the European Union wording rule (no EU/Europe shorthand); script_length, script_rules, formats, publish --check pass"
+    },
+    {
+      "time": "2026-12-16T13:20:42Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T13:21:44Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (31.4 s); warnings: assets/job-0005/tesla-card.png is logged in sources.json but missing; not used; assets/job-0005/eu-card.png is logged in sources.json but missing; not used; assets/job-0005/move-card.png is logged in sources.json but missing; not used; assets/job-0005/eu-card.png is logged in sources.json but missing; not used; assets/job-0005/tesla-card.png is logged in sources.json but missing; not used"
+    },
+    {
+      "time": "2026-12-16T13:22:00Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-16T13:22:50Z",
+      "stage": "edit",
+      "message": "rendered output/job-0005.mp4 (31.4 s)"
+    },
+    {
+      "time": "2026-12-16T13:22:56Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 10.75 s (score 0.84, from the whole video)"
+    },
+    {
+      "time": "2026-12-16T13:23:05Z",
+      "stage": "edit",
+      "message": "regenerated missing themed cards, rendered output/job-0005.mp4 (31.4 s), cover made"
+    },
+    {
+      "time": "2026-12-16T13:23:05Z",
+      "stage": "review",
+      "message": "review done: 11 pass, 5 warn, 0 fail; awaiting user decision"
+    },
+    {
+      "time": "2026-12-16T13:23:16Z",
+      "level": "info",
+      "message": "Preview uploaded private as BFimFVAMjAQ to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-16T13:23:51Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0005/cover.jpg"
     }
   ],
   "checks": [
     {
       "check": "script_length",
-      "seconds": 32,
+      "seconds": 34.5,
       "ok": true
     },
     {
       "name": "layout: safe zone, caption band, no overlaps",
       "stage": "edit",
       "result": "pass",
-      "detail": "6 scenes, 37 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+      "detail": "6 scenes, 38 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
     },
     {
       "name": "hook (first 3 s)",
@@ -258,7 +308,7 @@
       "name": "visual change at least every 3 s",
       "stage": "edit",
       "result": "pass",
-      "detail": "longest gap 2.2 s, from 21.2 s"
+      "detail": "longest gap 2.2 s, from 22.2 s"
     },
     {
       "name": "edit style E01 (Punchy news)",
@@ -276,7 +326,7 @@
       "name": "length",
       "stage": "edit",
       "result": "pass",
-      "detail": "29.8 s"
+      "detail": "31.4 s"
     },
     {
       "name": "format F02 (Why did it move?)",
@@ -288,19 +338,19 @@
       "name": "1 hook visible within 1.5 s",
       "stage": "review",
       "result": "warn",
-      "detail": "'BUT STOCK BARELY MOVED' above the chart at 0.5 s, voice at 0.0 s says the full line; the card is only the second half of the spoken hook, and the chart animates its running % (+14.2% mid-draw) behind it"
+      "detail": "'BUT STOCK BARELY MOVED' on screen at 0 s, voice says the full line 'Tesla's self-driving got approved, but stock barely moved.' at 0.0 s; the card carries only the second half"
     },
     {
       "name": "2 safe zone",
       "stage": "review",
       "result": "pass",
-      "detail": "editor layout check passed (x 142-928, y 250-1382)"
+      "detail": "editor layout check passed"
     },
     {
       "name": "3 captions legible",
       "stage": "review",
       "result": "pass",
-      "detail": "word_pop captions, outlined, in own band"
+      "detail": "word_pop captions in own band y 1232-1382"
     },
     {
       "name": "4 no black frames",
@@ -318,25 +368,25 @@
       "name": "6 length",
       "stage": "review",
       "result": "pass",
-      "detail": "29.8 s"
+      "detail": "31.4 s"
     },
     {
       "name": "7 voice above music",
       "stage": "review",
       "result": "pass",
-      "detail": "voice -16 vs music per editor.py defaults; master -14.4 LUFS; Morgana Rides CC BY 4.0 logged"
+      "detail": "master -14.2 LUFS; Morgana Rides CC BY 4.0 logged, music.py --check ok"
     },
     {
       "name": "8 numbers match data",
       "stage": "review",
       "result": "warn",
-      "detail": "screen uses Yahoo 16:00 ET quote 366.18 / +1.0%, topic.json says 366.24 / +1.05%; the voice says only 'barely moved' and 1%. Chart shows other values from its own price csv"
+      "detail": "screen uses Yahoo 16:00 ET quote 366.18 / +1%, topic.json says 366.24 / +1.05%; voice says 'barely moved' and 1%"
     },
     {
       "name": "9 format F02",
       "stage": "review",
       "result": "pass",
-      "detail": "formats.py OK, beats in order"
+      "detail": "formats.py OK"
     },
     {
       "name": "10 publish.py --check",
@@ -348,7 +398,7 @@
       "name": "10b script_rules.py",
       "stage": "review",
       "result": "pass",
-      "detail": "ok; hook rewritten to the contradiction 'EU approved Tesla's self-driving, but stock barely moved' because the old small-% 'why' hook was now rejected"
+      "detail": "ok; no EU/Europe shorthand in voiceover, hook is a contradiction"
     },
     {
       "name": "10c helpful and plain",
@@ -360,7 +410,7 @@
       "name": "11 cover",
       "stage": "review",
       "result": "pass",
-      "detail": "cover.jpg made (frame 9.5 s)"
+      "detail": "cover.jpg made (frame 10.75 s)"
     },
     {
       "name": "12 centered",
@@ -378,23 +428,23 @@
       "name": "14 retention and loop",
       "stage": "review",
       "result": "pass",
-      "detail": "loop_check ok, seam reads: '...Even though | EU approved Tesla's self-driving, but stock barely moved.'; end question 'Will rollout move it more?'"
+      "detail": "loop_check ok: '...Even though | Tesla's self-driving got approved, but stock barely moved.'; end question 'Will rollout move it more?'"
     },
     {
       "name": "packaging promise",
       "stage": "review",
       "result": "warn",
-      "detail": "title 'Europe approved Tesla's self-driving. Why only +1%?' still uses the small-% 'why' pattern; promise matches the hook (EU yes, small move). Mitch may want a title without the small-% teaser"
+      "detail": "title 'Tesla's self-driving got approved. Why only +1%?' still uses the small-% 'why' pattern; promise matches the hook"
     }
   ],
   "created_at": "2026-12-16T05:24:27.918054Z",
-  "updated_at": "2026-12-16T13:13:52Z",
+  "updated_at": "2026-12-16T13:23:51Z",
   "timestamps": {
     "research_done": "2026-12-16T12:24:46Z",
     "script_queued": "2026-12-16T12:24:46Z",
-    "edit_running": "2026-12-16T12:58:13Z",
+    "edit_running": "2026-12-16T13:22:00Z",
     "edit_failed": "2026-12-16T12:58:11Z",
-    "edit_done": "2026-12-16T12:59:07Z",
+    "edit_done": "2026-12-16T13:22:50Z",
     "review_done": "2026-12-16T12:32:45Z"
   }
 }
