@@ -460,20 +460,33 @@ def typical_build_minutes(jobs: list):
     return None
 
 
-def current_job(jobs: list, rows: list, privacy_of: dict | None = None, now=None):
-    """The newest job that is not over. Over = rejected. Public jobs stay until the pin-comment step is dismissed
-    by a newer job appearing."""
+def pick_current(jobs: list, rows: list, privacy_of: dict | None = None, now=None, research_running: bool = False):
+    """(current, last_video). `current` is the newest job that is still moving (steps 1 to 7).
+    A job at step 8 (public, only the pin-comment left, which nobody can check) never takes over the bar from newer
+    work: while a research run is going or a newer job exists it is only `last_video`, a small note.
+    With nothing else going on it stays `current`, so you still see the reminder."""
+    last = None
     for j, r in zip(jobs, rows):
         d = flowstep.daily_step(j, now, (privacy_of or {}).get(j.get("id")))
         if d["who"] == "ended":
             continue
-        return {"job": j.get("id"), "title": (r.get("title") or r.get("topic") or j.get("id")), **d,
+        item = {"job": j.get("id"), "title": (r.get("title") or r.get("topic") or j.get("id")), **d,
                 "issue": r.get("issue"), "issue_url": r.get("issue_url"), "youtube_url": r.get("youtube_url"),
                 "publish_at": (j.get("outputs") or {}).get("youtube_publish_at"),
                 "publish_at_source": (j.get("outputs") or {}).get("_publish_at_source") or "record",
                 "since": r.get("updated"), "typical_build_min": typical_build_minutes(jobs),
                 "stage": j.get("stage"), "status": j.get("status")}
-    return None
+        if d["step"] == 8:
+            last = last or item
+            continue
+        return item, last
+    if last and not research_running:
+        return last, None
+    return None, last
+
+
+def current_job(jobs: list, rows: list, privacy_of: dict | None = None, now=None, research_running: bool = False):
+    return pick_current(jobs, rows, privacy_of, now, research_running)[0]
 
 
 def overall(checks: list) -> str:
@@ -499,8 +512,10 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
     for r, j in zip(rows, live_jobs):   # the title for the current-job bar, whatever step it is on
         r["title"] = r.get("title") or script_title(root, j)
         r["step"] = flowstep.daily_step(j, now, privacy_map.get(j.get("id")))
+    research_running = any(r.get("status") != "completed" and r.get("trigger") != "issue_comment" for r in runs)
+    cur, last = pick_current(live_jobs, rows, privacy_map, now, research_running)
     return {"generated_at": iso(now), "build": {"sha": os.environ.get("GITHUB_SHA", "")[:12]}, "repo": repo, "overall": overall(checks), "checks": checks,
-            "current": current_job(live_jobs, rows, privacy_map, now), "runs": runs[:8], "jobs": rows,
+            "current": cur, "last_video": last, "runs": runs[:8], "jobs": rows,
             "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."}
 
 
