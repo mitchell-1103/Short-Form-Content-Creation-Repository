@@ -280,6 +280,13 @@ window.pinDone = id => { localStorage.setItem(PINKEY, JSON.stringify([...pinned(
 function barHtml(cur, m, snap, liveOk) {
   if (cur && cur.step === 8 && pinned().includes(cur.job)) cur = m = null;   // you said it is done: back to Step 0
   const run = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment");
+  const ph = window.__phase;
+  if (cur && m && run && ph && ph.runId === run.id && ph.kind === "build" && m.step >= 3 && m.step <= 5) {   // a rebuild is running: the old preview is not what you should approve
+    cur = {...cur, step: 3, label: "Building the video"};
+    m = {...m, step: 3, label: "Building the video (rebuild running)", who: "pipeline", pending: false, error: null,
+         next: `A new build started ${hhmm(run.run_started_at || run.created_at)}. Approve and Reject unlock when its preview is ready.`,
+         allowed: (m.allowed || []).filter(a => !["approve", "reject", "retry"].includes(a))};
+  }
   const pinOnly = cur && cur.step === 8;
   const last = pinOnly && run ? cur : snap.last_video;
   const note = last && !pinned().includes(last.job) && !(pinOnly && !run) ? `<div class="lastnote">Last video: <b>${esc(last.title || last.job)}</b> is public. One thing left for you: pin its first comment in YouTube Studio (the page can't check that). <a href="#" onclick="pinDone('${esc(last.job)}');return false">Done</a>${last.youtube_url ? ` <a href="${esc(last.youtube_url)}" target="_blank" rel="noopener">open it</a>` : ""}</div>` : "";
@@ -441,6 +448,20 @@ async function liveRuns() {
   if (!r.ok) throw new Error("GitHub " + r.status);
   return (await r.json()).workflow_runs;
 }
+// What is the active Daily Shorts run doing right now? Read from GitHub's job + step list (live, not the 10-minute snapshot).
+// Result in window.__phase = {runId, kind: research|build|publish|starting, step, at}. Any failure leaves the old value; nothing else depends on it.
+async function livePhase(run) {
+  const old = window.__phase;
+  if (old && old.runId === run.id && Date.now() - old.at < 15000) return;   // spare the GitHub rate limit
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/runs/${run.id}/jobs?per_page=20`, {cache: "no-store", headers: tok() ? {Authorization: "Bearer " + tok()} : {}});
+    if (!r.ok) throw new Error("GitHub " + r.status);
+    const jobs = (await r.json()).jobs || [];
+    const act = jobs.find(j => ["research", "build", "publish"].includes(j.name) && j.status === "in_progress");
+    const step = act ? ((act.steps || []).find(x => x.status === "in_progress") || {}).name || "" : "";
+    window.__phase = {runId: run.id, kind: act ? act.name : "starting", step, at: Date.now()};
+  } catch (e) { if (!old || old.runId !== run.id) window.__phase = null; }
+}
 // true = served; false = 401/403/404 on every URL form; throws = could not tell
 async function livePublic(id) {
   let no = 0, tried = 0;
@@ -501,6 +522,7 @@ async function refresh() {
   const ageMin = (Date.now() - new Date(snap.generated_at)) / 60000, stale = ageMin > STALE_MIN;
   let liveOk = 0, liveTotal = 0, runs = null;
   liveTotal++; try { runs = await liveRuns(); liveOk++; window.__runs = runs; } catch (e) {}
+  try { const ar = (runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment"); if (ar) await livePhase(ar); else window.__phase = null; } catch (e) {}
   const liveVid = {};
   for (const j of snap.jobs) {
     const id = (j.youtube_url || "").split("/").pop();
@@ -570,6 +592,20 @@ const AGENTS = [
 ];
 // Who is busy: only from what the server snapshot says (stage + status). Unknown = nobody animates; never guessed.
 function busyAgents(cur) {
+  const ph = window.__phase, live = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment");
+  if (live && ph && ph.runId === live.id) {   // live: straight from the running job's current step
+    if (ph.kind === "research") return ["researcher"];
+    if (ph.kind === "publish") return ["publisher"];
+    if (ph.kind === "build") {
+      const t = ph.step;
+      if (/^Fetch helpful data/.test(t)) return ["researcher"];
+      if (/^Build the video/.test(t)) return ["script", "assets", "editor", "reviewer"];   // one step runs all four; which one isn't reported
+      if (/^Gate/.test(t)) return ["reviewer"];
+      if (/^(Keep|Private preview|Ask Mitch)/.test(t)) return ["publisher"];
+      return ["editor"];   // setting up the build
+    }
+    return [];
+  }
   if (!cur) return [];
   const gen = window.__snap && Date.parse(window.__snap.generated_at);
   if (!gen || Date.now() - gen > STALE_MIN * 60000) return [];   // a stale snapshot proves nothing: nobody animates
