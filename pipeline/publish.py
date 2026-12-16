@@ -431,6 +431,9 @@ def build_metadata(root: Path, job_id: str, cfg: dict, now: dt.datetime | None =
     sched = cfg.get("schedule") or {}
     if sched.get("enabled"):
         now = now or dt.datetime.now(dt.timezone.utc)
+        chosen = ((jobrecord.load(root, job_id).get("inputs") or {}).get("publish_time"))   # from "approve 6pm"
+        if chosen and re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(chosen)):
+            sched = {**sched, "slots": [chosen]}
         when = next_slot(sched, now, taken_slots(root, job_id))
         status["privacyStatus"] = "private"   # YouTube needs private for publishAt
         status["publishAt"] = when.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -781,8 +784,9 @@ def unschedule(root: Path, job_id: str, youtube=None, say=print) -> str:
         st = items[0].get("status") or {}
         if st.get("privacyStatus") == "public":
             return "public"
-        if not st.get("publishAt"):
-            return "private"
+        had_time = bool(st.get("publishAt") or out.get("youtube_publish_at"))
+        # The API can leave publishAt out of its answer even when Studio shows "Scheduled" (seen on job-0002), so a missing
+        # value proves nothing: always send the update, which drops any publish time.
         youtube.videos().update(part="status", body={"id": vid, "status": {
             "privacyStatus": "private", "selfDeclaredMadeForKids": bool(st.get("selfDeclaredMadeForKids", False))}}).execute()
     except PublishError:
@@ -796,7 +800,7 @@ def unschedule(root: Path, job_id: str, youtube=None, say=print) -> str:
     o["youtube_privacy"] = "private"
     jobrecord.log(job, f"Cancelled: cleared the publish time on {vid}; it stays private")
     jobrecord.save(root, job)
-    return "cleared"
+    return "cleared" if had_time else "private"
 
 
 def main(argv=None) -> int:
