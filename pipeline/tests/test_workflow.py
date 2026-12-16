@@ -47,3 +47,10 @@ def test_build_can_be_started_by_dispatch_for_restart_from_topic():
     assert "!cancelled()" in daily["jobs"]["build"]["if"] and "build_job" in daily["jobs"]["build"]["if"]
     assert "build_job" in daily["jobs"]["research"]["if"]
     assert "startsWith(github.event.comment.body, 'restart')" in daily["jobs"]["command"]["if"]
+
+
+def test_build_uploads_a_new_preview_on_every_build():
+    """A rebuild renders a new video, so the build must upload it (--again), not keep the stale preview."""
+    from pathlib import Path
+    wf = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "daily-shorts.yml").read_text()
+    assert 'publish.py --preview "$JOB" --again' in wf

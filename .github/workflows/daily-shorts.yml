@@ -171,7 +171,9 @@ jobs:
           j.setdefault("outputs", {})["build_run_id"] = os.environ["GITHUB_RUN_ID"]
           json.dump(j, open(p, "w"), indent=2)
           PY
-          python pipeline/publish.py --preview "$JOB"
+          # --again: this run just rendered a new video, so a rebuild must upload it too. Without it the
+          # old preview was kept, and the issue comment and the dashboard linked the stale video (Mitch, 2026-12-16).
+          python pipeline/publish.py --preview "$JOB" --again
       - name: Ask Mitch to review
         run: python pipeline/issuebot.py preview-comment --job "$JOB"
       - name: Tell Mitch it failed
