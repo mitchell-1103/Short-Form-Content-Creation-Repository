@@ -28,3 +28,12 @@ def test_every_claude_call_uses_the_model_from_the_workflow_env():
     assert len(calls) == 2
     for name, run in calls:
         assert '--model "$ANTHROPIC_MODEL"' in run, name
+
+
+def test_cancel_workflow_is_outside_the_state_queue_for_its_stop_job():
+    wf = yaml.safe_load((WF.parent / "cancel-workflow.yml").read_text())
+    assert "concurrency" not in wf["jobs"]["stop"]          # a running build holds shorts-state
+    assert wf["jobs"]["mark"]["concurrency"]["group"] == "shorts-state"
+    assert wf["jobs"]["mark"]["needs"] == "stop"
+    daily = yaml.safe_load(WF.read_text())
+    assert "startsWith(github.event.comment.body, 'cancel')" in daily["jobs"]["command"]["if"]

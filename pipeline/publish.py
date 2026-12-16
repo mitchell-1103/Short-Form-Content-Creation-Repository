@@ -759,6 +759,46 @@ def preview_job(root: Path, job_id: str, youtube=None, say=print, again: bool = 
     return jobrecord.load(root, job_id)
 
 
+def unschedule(root: Path, job_id: str, youtube=None, say=print) -> str:
+    """Cancel support: keep the video PRIVATE and clear its publishAt so it never goes public on its own.
+
+    Returns "public" (already public: left completely alone), "cleared" (publish time removed),
+    "private" (was private with no publish time: nothing to change), "none" (no video) or "gone".
+    A public video is never changed or deleted. Raises PublishError if YouTube can't be reached."""
+    job = jobrecord.load(root, job_id)
+    out = job.get("outputs") or {}
+    vid = out.get("youtube_video_id")
+    if not vid:
+        return "none"
+    try:
+        cfg = settings(root)
+        if youtube is None:
+            youtube = youtube_client(cfg)
+        check_channel(youtube, cfg)
+        items = youtube.videos().list(part="status", id=vid).execute().get("items") or []
+        if not items:
+            return "gone"
+        st = items[0].get("status") or {}
+        if st.get("privacyStatus") == "public":
+            return "public"
+        if not st.get("publishAt"):
+            return "private"
+        youtube.videos().update(part="status", body={"id": vid, "status": {
+            "privacyStatus": "private", "selfDeclaredMadeForKids": bool(st.get("selfDeclaredMadeForKids", False))}}).execute()
+    except PublishError:
+        raise
+    except Exception as e:  # noqa: BLE001
+        code = getattr(getattr(e, "resp", None), "status", None)
+        raise PublishError(f"YouTube API error {code}: {_http_reason(e)}" if code else f"{type(e).__name__}: {e}") from None
+    job = jobrecord.load(root, job_id)
+    o = job.setdefault("outputs", {})
+    o.pop("youtube_publish_at", None)
+    o["youtube_privacy"] = "private"
+    jobrecord.log(job, f"Cancelled: cleared the publish time on {vid}; it stays private")
+    jobrecord.save(root, job)
+    return "cleared"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--job", help="job id, for example job-0001")
