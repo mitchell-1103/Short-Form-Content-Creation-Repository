@@ -13,9 +13,16 @@ How a frame is scored (every frame sampled 4 times a second, each measure ranked
 - contrast: spread of brightness, so the big text stands out
 - settled: little change from the frames 0.25 s before and after, so it is not caught mid-transition
   or mid-animation (word-pop captions, slides, zooms)
-Frames that are too dark or too bright, and the first 0.5 s and last 1 s, are skipped.
+Frames that are black or too bright, and the first 0.5 s and last 1 s, are skipped.
 Tried on the TTWO and Chipotle renders (2026-12-15): a mid-video headline frame often scores a bit
 higher on its own, but the hook frame is the one that matches the title, so the hook comes first.
+
+Wide copy (2026-12-16): the feed shows Shorts 9:16, but search, suggested and the home page can show the
+thumbnail as a 16:9 centre crop, which cuts the top and bottom of our layout (the hook text sits above the
+middle band). So a second file, cover_wide.jpg (1280x720), is cut from the same frame: the 608 px tall
+window (full width) that starts just above the hook text, inside the safe zone. publish.py still sends
+only cover.jpg; the wide file is for Mitch to compare and for a later upload test (unvalidated: no data yet
+shows a 16:9 thumbnail changes views).
 
 publish.py makes the cover if it is missing and sends it to YouTube after the upload.
 Writes assets/<id>/cover.json with the chosen time and scores. Needs ffmpeg, numpy and Pillow.
@@ -38,6 +45,7 @@ SAMPLE_FPS = 4
 SMALL_W, SMALL_H = 270, 480
 SKIP_START, SKIP_END = 0.5, 1.0
 HOOK_END = 3.0
+MIN_BRIGHTNESS = 12   # only near-black frames are skipped: our navy brand background (#0f1328) averages about 20-31, so a higher floor threw the whole hook out (found 2026-12-16 on the Tesla render)
 WEIGHTS = {"sharp": 0.30, "colorful": 0.20, "contrast": 0.20, "settled": 0.30}
 JPEG_MAX_BYTES = 2 * 1024 * 1024   # YouTube's thumbnail limit in older docs; stay under it
 
@@ -98,7 +106,7 @@ def _rank(values: list[float]) -> list[float]:
 
 def usable(rows: list[dict], duration: float) -> list[dict]:
     return [r for r in rows if SKIP_START <= r["t"] <= max(SKIP_START, duration - SKIP_END)
-            and 35 <= r["brightness"] <= 220]
+            and MIN_BRIGHTNESS <= r["brightness"] <= 220]
 
 
 def candidates(rows: list[dict], duration: float) -> tuple[str, list[dict]]:
@@ -130,6 +138,33 @@ def save_frame(video: Path, t: float, out: Path) -> None:
     raise CoverError(f"cover is still over {JPEG_MAX_BYTES} bytes")
 
 
+WIDE_W, WIDE_H = 1280, 720
+
+
+def wide_top(img, safe_top: float = 0.13, safe_bottom: float = 0.28) -> int:
+    """Top y of the 16:9 window (full width). The hook is the cover's job, so the window starts just above
+    the first busy row (the hook text) inside the safe zone, then is clamped so it stays in the safe zone."""
+    a = np.asarray(img.convert("L"), dtype=np.float32)
+    h, w = a.shape
+    win = int(round(w * 9 / 16))
+    row = (np.abs(np.diff(a, axis=0, prepend=a[:1])) + np.abs(np.diff(a, axis=1, prepend=a[:, :1]))).sum(axis=1)
+    lo, hi = int(h * safe_top), int(h * (1 - safe_bottom)) - win
+    if hi <= lo:
+        return max(0, min(lo, h - win))
+    busy = np.where(row[lo:] > 0.25 * row[lo:].max())[0]
+    first = lo + int(busy[0]) if len(busy) else lo
+    return int(min(max(first - 40, lo), hi))
+
+
+def save_wide(cover: Path, out: Path) -> int:
+    from PIL import Image
+    img = Image.open(cover).convert("RGB")
+    top = wide_top(img)
+    win = int(round(img.width * 9 / 16))
+    img.crop((0, top, img.width, top + win)).resize((WIDE_W, WIDE_H), Image.LANCZOS).save(out, quality=92)
+    return top
+
+
 def pick_cover(video: Path, out: Path) -> dict:
     if not video.exists() or video.stat().st_size == 0:
         raise CoverError(f"missing or empty {video}")
@@ -138,8 +173,10 @@ def pick_cover(video: Path, out: Path) -> dict:
     ranked = score(keep)
     best = ranked[0]
     save_frame(video, best["t"], out)
+    wide = out.with_name(out.stem + "_wide.jpg")
+    wide_top_y = save_wide(out, wide)
     info = {"video": str(video), "cover": str(out), "time_s": best["t"], "score": best["score"],
-            "picked_from": pool, "weights": WEIGHTS,
+            "picked_from": pool, "wide_cover": str(wide), "wide_top_px": wide_top_y, "weights": WEIGHTS,
             "runners_up": [{"time_s": r["t"], "score": r["score"]} for r in ranked[1:4]]}
     out.with_suffix(".json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     return info

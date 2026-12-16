@@ -46,3 +46,26 @@ def test_job_mode_logs_to_record(tmp_path):
     rec = json.loads((tmp_path / "jobs/job-0001.json").read_text())
     assert rec["outputs"]["cover"] == "assets/job-0001/cover.jpg" and rec["status"] == "done"
     assert (tmp_path / "assets/job-0001/cover.jpg").exists()
+
+
+def test_wide_copy_is_16x9_and_keeps_the_text_band(tmp_path):
+    from PIL import Image, ImageDraw
+    img = Image.new("RGB", (1080, 1920), (15, 19, 40))
+    d = ImageDraw.Draw(img)
+    for y in range(700, 1000, 20):          # busy "text" band in the middle
+        d.rectangle((200, y, 880, y + 8), fill=(255, 255, 255))
+    top = cover.wide_top(img)
+    assert 250 <= top <= 1382 - 608
+    assert top <= 700 and top + 608 >= 1000, top
+    src = tmp_path / "c.jpg"
+    img.save(src)
+    cover.save_wide(src, tmp_path / "w.jpg")
+    assert Image.open(tmp_path / "w.jpg").size == (1280, 720)
+
+
+def test_dark_navy_hook_frames_are_not_thrown_out():
+    # brand background #0f1328 plus text averages about 30 luma: still a usable hook frame
+    rows = [{"t": t / 4, "sharp": 1.0, "colorful": 1.0, "contrast": 1.0, "change": 1.0, "brightness": 30.8}
+            for t in range(40)]
+    pool, keep = cover.candidates(rows, 10.0)
+    assert pool == "hook"
