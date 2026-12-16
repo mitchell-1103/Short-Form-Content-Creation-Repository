@@ -77,6 +77,9 @@ Narration is natural spoken grammar, not headline-speak: keep the articles and s
 approved Tesla's self-driving, and the stock barely moved." It stays short and punchy for retention (the hook may run up to
 the format's max_words + 4), but it must sound like someone talking to a friend, and a trimmed hook never drops its "the".
 
+## Rules are universal (Mitch, 2026-12-16, permanent)
+A correction on one example is a rule for everything: the European Union fix means every organisation, long name or abbreviation (full name with "the" first, the short form with "the" after, never the full name twice; TERMS in script_rules.py), and natural spoken grammar means every line of every video. When you see the same kind of mistake in another place, fix it there too and add the pattern to script_rules.py. Rules must work together: if two seem to clash, meet both.
+
 ## Be helpful (Mitch, 2026-12-15, permanent)
 "Helpful" means mostly-unknown, actionable information (Mitch, 2026-12-16), never basics everyone knows.
 Besides the hook and a loopable ending, every script should leave the viewer with something useful: what the move

@@ -1,5 +1,7 @@
 # Project: stock-market YouTube Shorts channel
 
+**Rules are universal (Mitch, 2026-12-16, permanent):** when Mitch corrects one example (the EU, the Tesla video, one hook), the principle behind it applies to every video, every term and every format, never only to that example. Fix the pattern, add it to the checks, and keep all rules working together.
+
 Audience: viewers aged 15-30. Format: 9:16 vertical, 1080x1920, 25-45 seconds, one story per video.
 
 ## Hook (first 2-3 seconds)
@@ -50,7 +52,7 @@ Every video has a quiet background music bed, like the GameStop video of 2026-12
 The narration voice is Kokoro am_michael (best), am_eric second best. Do not change voice or delivery settings without Mitch's ask. Defaults live in pipeline/narrate.py.
 
 ## Language
-Simple and conversational. Explain any jargon in a few words. Always choose the wording that is more human, clearer, makes more sense and is easier to understand; direct and accurate, but most importantly human and conversational (Mitch, 2026-12-16, permanent): say "the Fed", not "FOMC"; first mention "the European Union", every later mention "the EU" (always with "the": a real person never starts with the bare name, and the hook must not lose the "The" when trimmed) (never repeat the full name; subtitles show what is spoken). script_rules.py rejects the common shorthand and a repeated full "European Union"; when two rules seem to clash, meet both.
+Simple and conversational. Explain any jargon in a few words. Always choose the wording that is more human, clearer, makes more sense and is easier to understand; direct and accurate, but most importantly human and conversational (Mitch, 2026-12-16, permanent): say "the Fed", not "FOMC". For every organisation or long name (the European Union/EU, the Federal Reserve/the Fed, the SEC, the DOJ, the FTC, the FDA... the list is TERMS in script_rules.py): the full name the first time, the short form after, always with "the" (a real person never starts with the bare name, and a trimmed hook must not lose its "The"); never repeat the full name, subtitles show what is spoken. script_rules.py rejects the common shorthand, a bare name without "the" and a repeated full name; when two rules seem to clash, meet both.
 
 Narration is natural spoken grammar, tuned for retention (Mitch, 2026-12-16, permanent): keep the articles and small words a real person says; no headline-speak ("European Union approved Tesla, but stock stalled" becomes "The European Union just approved Tesla's self-driving, and the stock barely moved").
 
