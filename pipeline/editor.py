@@ -1201,6 +1201,22 @@ def _spoken_price(value: float) -> float | None:
     return float(narrate.spoken_dollars(value)) if value >= narrate.CENTS_BELOW else None
 
 
+def price_mismatches(texts: list[str], closes: list[float]) -> list[str]:
+    """Dollar amounts with cents that sit within 1 percent of a chart close without being one of them:
+    the same price shown two ways (for example $366.24 on a card, $366.18 on the chart)."""
+    out = []
+    for t in texts:
+        for m in re.finditer(r"\$([\d,]+\.\d{2})", t or ""):
+            v = float(m.group(1).replace(",", ""))
+            if any(abs(v - c) < 0.005 for c in closes):
+                continue
+            near = [c for c in closes if c and abs(v - c) / c < 0.01]
+            if near:
+                nearest = min(near, key=lambda c: abs(v - c))
+                out.append(f"${v:,.2f} vs chart close ${nearest:,.2f}")
+    return sorted(set(out))
+
+
 def untraced_numbers(texts: list[str], known: list[float]) -> list[str]:
     """Numbers shown on screen that match no number in the job's data at the
     precision shown. Years and small counts are allowed."""
@@ -1894,6 +1910,10 @@ class Editor:
         self._check("numbers traced to job data", "warn" if bad else "pass",
                     ("not found in data/<id>/topic.json or the chart prices: " + ", ".join(bad)) if bad
                     else "every number on screen and in the voiceover matches the job data")
+        mism = price_mismatches(texts, list(self.chart_series.closes)) if self.chart_series is not None else []
+        self._check("prices match the chart", "warn" if mism else "pass",
+                    ("the same price shown two ways: " + "; ".join(mism)) if mism
+                    else "every price with cents matches a chart close")
         gap = self.max_visual_gap()
         self._check("visual change at least every 3 s", "warn" if gap > 3.0 else "pass",
                     f"longest gap {gap:.1f} s, from {self.worst_gap_at:.1f} s")
