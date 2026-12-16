@@ -303,6 +303,9 @@ def title_cutoff_warnings(title: str, rules: dict) -> list:
         if HOOK_WORDS.search(tail) and not HOOK_WORDS.search(head):
             out.append(f"the hook is cut off: the first {within} characters (\"{head}...\") carry no number or "
                        f"contradiction; lead the title with the hook")
+    words = len(title.split())
+    if words > 10 or words < 3:
+        out.append(f"the title has {words} words; aim for 4-8 (more than 10 or fewer than 3 reads weak in the feed)")
     if re.search(r"\bEU\b", title):
         out.append("the title uses \"EU\"; say \"the European Union\" (or lead with the hook and mention it later)")
     return out

@@ -667,3 +667,11 @@ def test_cancel_real_run_sends_private_and_clears_the_time(tmp_path):
     assert publish.unschedule(tmp_path, "job-0001", youtube=yt) == "cleared"
     assert yt.updates == [{"id": "VID1", "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}]
     assert "youtube_publish_at" not in rec(tmp_path)["outputs"]
+
+def test_title_word_count_warning():
+    import publish
+    rules = {"title": {"hook_within_chars": 40}}
+    assert not publish.title_cutoff_warnings("GTA 6 won big. So why did Take-Two fall 9.4%?", rules)
+    assert any("words" in w for w in publish.title_cutoff_warnings("Tesla", rules))
+    long = "Tesla fell 9% today and nobody can really explain exactly why it happened at all"
+    assert any("words" in w for w in publish.title_cutoff_warnings(long, rules))
