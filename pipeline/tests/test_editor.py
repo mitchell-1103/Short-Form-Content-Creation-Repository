@@ -750,3 +750,21 @@ def test_price_mismatches_flags_the_same_price_shown_two_ways():
     closes = [360.0, 366.18, 363.56]
     assert editor.price_mismatches(["$366.24", "close $366.18", "$100.00"], closes) == ["$366.24 vs chart close $366.18"]
     assert editor.price_mismatches(["$366.18"], closes) == []
+
+
+def test_collage_contrast_keeps_hues():
+    import colorsys
+    import editor
+    from PIL import Image, ImageDraw, ImageOps
+    import numpy as np
+    photo = Image.new("RGB", (300, 400), (10, 30, 150))      # blue flag
+    d = ImageDraw.Draw(photo)
+    for x in range(20, 280, 60):
+        d.ellipse((x, 100, x + 25, 125), fill=(200, 120, 20))  # orange-gold stars
+
+    def hue(im):
+        return colorsys.rgb_to_hsv(*[v / 255 for v in np.asarray(im)[112, 32]])[0] * 360
+
+    old = Image.merge("RGB", [ImageOps.autocontrast(c, cutoff=1) for c in photo.split()])  # per channel: the old way
+    assert abs(hue(editor.luma_autocontrast(photo)) - hue(photo)) < 12
+    assert abs(hue(old) - hue(photo)) > 20          # the old way pushed orange-gold to yellow-green
