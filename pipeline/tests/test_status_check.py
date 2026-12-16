@@ -431,3 +431,58 @@ def test_cron_run_wins_over_backup_and_pick_issue_accepts_backup_run():
     mk = lambda issues: (lambda *a, **k: issues)
     r = sc.issue_check("o/r", None, T("2026-12-16T13:00:00Z"), [run("workflow_dispatch", "2026-12-16T12:07:30Z")], mk([]))
     assert r["state"] == "fail"      # backup run passed but opened no pick issue: same rule as the cron run
+
+
+# ---- No false alarms: today's research is judged by its outcome (2026-12-16, after the 3:34 PM late-run red tiles) ----
+JOB_TODAY = {"id": "job-0005", "created_at": "2026-12-16T13:05:00Z", "stage": "review", "status": "awaiting",
+             "outputs": {"github_issue": 83}}
+LATE = T("2026-12-16T23:40:00Z")
+
+
+def test_todays_job_makes_the_7am_tile_green_even_after_a_failed_late_run():
+    runs = [run("schedule", "2026-12-16T20:34:00Z", conclusion="failure")]
+    st, d = sc.judge_timer(runs, LATE, sc.todays_job([JOB_TODAY], LATE))
+    assert st == "ok" and "job-0005" in d and sc.timer_word(st, d) == "DONE"
+    st, d = sc.judge_timer(runs, LATE, None)   # no job: the same failed run is still red
+    assert st == "fail"
+
+
+def test_todays_job_needs_research_finished_and_to_be_from_today():
+    running = dict(JOB_TODAY, stage="research", status="running")
+    assert sc.todays_job([running], LATE) is None
+    assert sc.todays_job([dict(JOB_TODAY, created_at="2026-12-15T13:05:00Z")], LATE) is None
+    assert sc.todays_job([dict(JOB_TODAY, stage="research", status="awaiting")], LATE)["id"] == "job-0005"
+
+
+def test_late_duplicate_research_failure_is_not_red_and_never_says_start_research():
+    fetch = lambda repo, path, token: ({"workflow_runs": [{"id": 9, "event": "schedule", "status": "completed", "conclusion": "failure",
+                                                           "run_started_at": "2026-12-16T20:34:00Z", "html_url": "u"}]} if "/runs?" in path else
+                                      {"jobs": [{"name": "research", "steps": [{"name": "Open the pick issue", "conclusion": "failure"}]}]} if "/jobs" in path else [])
+    out, _ = sc.github_checks("o/r", None, LATE, fetch, jobs=[JOB_TODAY])
+    by = {c["id"]: c for c in out}
+    assert by["lastrun"]["state"] == "ok" and "duplicate" in by["lastrun"]["detail"] and not by["lastrun"].get("fix")
+    assert by["timer"]["state"] == "ok"
+    assert by["issue"]["state"] == "ok" and "#83" in by["issue"]["detail"]
+
+
+def test_real_build_failure_stays_red_and_fix_is_step_aware():
+    assert "Start research now" not in sc.run_fix("research > Open the pick issue", JOB_TODAY)
+    assert "Start research now" in sc.run_fix("research > Open the pick issue", None)
+    assert "retry" in sc.run_fix("build > Build the video", JOB_TODAY)
+    fetch = lambda repo, path, token: ({"workflow_runs": [{"id": 9, "event": "workflow_dispatch", "status": "completed", "conclusion": "failure",
+                                                           "run_started_at": "2026-12-16T20:34:00Z", "html_url": "u"}]} if "/runs?" in path else
+                                      {"jobs": [{"name": "build", "steps": [{"name": "Build the video", "conclusion": "failure"}]}]} if "/jobs" in path else [])
+    out, _ = sc.github_checks("o/r", None, LATE, fetch, jobs=[JOB_TODAY])
+    assert {c["id"]: c for c in out}["lastrun"]["state"] == "fail"
+
+
+def test_no_fix_ever_says_start_research_while_todays_job_is_in_flight():
+    cur = {"job": "job-0005", "step": 4, "who": "you", "label": "Preview ready", "title": "Tesla"}
+    bad = "Tap 'Start research now' (top bar) to run research again"
+    g = sc.guard_fix(bad, cur, JOB_TODAY)
+    assert "Start research now" not in g.replace("Starting research now", "") and g.startswith("Nothing")
+    assert sc.guard_fix(bad, None, None) == bad                                   # idle: the advice is right
+    assert sc.guard_fix(bad, dict(cur, job="job-0001"), JOB_TODAY) == bad        # a different (old) job is in review: still right
+    for step in (2, 3, 4, 5, 6, 7):
+        assert sc.guard_fix(bad, dict(cur, step=step), JOB_TODAY).startswith("Nothing")
+    assert sc.guard_fix(bad, dict(cur, step=8), JOB_TODAY) == bad                 # only the pin-comment is left: new research is fine
