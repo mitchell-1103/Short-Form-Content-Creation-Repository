@@ -75,7 +75,7 @@ fact-only payoff you can. Information only: say what analysts rate or what happe
 under "advice_risk" in the script so Mitch sees it. `script_rules.py` warns when no scene has such a payoff.
 
 ## Plain everyday language (Mitch, 2026-12-16, permanent)
-Always pick the wording that is more human, clearer, makes more sense and is easier to understand (Mitch, 2026-12-16, permanent). Say what a human would say: spoken lines, hook text and the title use the everyday word, not official shorthand or abbreviations: "Europe", not "EU"; "the Fed", not "FOMC". script_rules.py rejects "EU", "FOMC", "YoY" and "QoQ" in the voiceover.
+Always pick the wording that is more human, clearer, makes more sense and is easier to understand; direct and accurate, but most importantly human and conversational (Mitch, 2026-12-16, permanent). Say what a human would say: spoken lines, hook text and the title use the everyday word, not official shorthand or abbreviations: "the European Union", not "EU"; "the Fed", not "FOMC". script_rules.py rejects "EU", "FOMC", "YoY" and "QoQ" in the voiceover.
 Name people and companies the way normal viewers talk. A last name alone is not enough ("Saylor's bitcoin company" is wrong,
 nobody knows who Saylor is). Write "Michael Saylor's company" or better "Strategy, the company that buys Bitcoin". Only very
 famous people (Musk, Trump, Bezos, Zuckerberg, Buffett) may stand alone. No insider shorthand ("the Street", "sell-side"); say

@@ -80,5 +80,5 @@ def test_strong_hook_ok():
 
 
 def test_eu_rejected_europe_ok():
-    assert any("Europe" in e for e in sr.check(["EU approved it, but the stock barely moved.", "More."])[0])
-    assert not any("Europe" in e for e in sr.check(["Europe approved it, but the stock barely moved.", "More."])[0])
+    assert any("European Union" in e for e in sr.check(["EU approved it, but the stock barely moved.", "More."])[0])
+    assert not any("European Union" in e for e in sr.check(["The European Union approved it, but the stock barely moved.", "More."])[0])
