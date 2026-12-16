@@ -334,3 +334,14 @@ def test_chat_block_idle_pick_and_preview(tmp_path: Path):
     c = _report(tmp_path / "y", NO_RUN)["chat"]
     assert c["step"] == 4 and c["preview_link"] == "https://youtu.be/p" and "approve 6pm" in c["commands"]
     assert _report(tmp_path / "y", RUN)["chat"]["active_runs"] >= 0
+
+
+def test_chat_upcoming_and_eta(tmp_path: Path):
+    j = dict(PUBLIC, outputs=dict(PUBLIC["outputs"], youtube_publish_at="2026-12-17T21:00:00Z", youtube_preview=False))
+    _jobs_dir(tmp_path, j1=dict(j, status="done", stage="publish"))
+    c = _report(tmp_path, NO_RUN)["chat"]
+    kinds = [e["kind"] for e in c["upcoming"]]
+    assert "run" in kinds and "go_public" in kinds
+    gp = next(e for e in c["upcoming"] if e["kind"] == "go_public")
+    assert gp["et"].endswith("ET") and gp["in"]
+    assert [e["at"] for e in c["upcoming"]] == sorted(e["at"] for e in c["upcoming"])

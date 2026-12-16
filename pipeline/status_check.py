@@ -509,7 +509,55 @@ def overall(checks: list) -> str:
     return max((c["state"] for c in checks), key=lambda s: RANK[s], default="unknown")
 
 
-def chat_block(cur, last, runs: list, jobs: list) -> dict:
+def _et(t: dt.datetime) -> str:
+    from zoneinfo import ZoneInfo
+    return t.astimezone(ZoneInfo("America/New_York")).strftime("%a %b %d, %I:%M %p ET").replace(" 0", " ")
+
+
+def _left(t: dt.datetime, now: dt.datetime) -> str:
+    m = max(0, int((t - now).total_seconds() // 60))
+    return f"{m // 1440}d {m % 1440 // 60}h" if m >= 1440 else f"{m // 60}h {m % 60}m" if m >= 60 else f"{m}m"
+
+
+def upcoming(jobs: list, now: dt.datetime, count: int = 3) -> list:
+    """What is scheduled: the next daily runs (12:00 UTC, backup 12:30 UTC only if the first doesn't run) and every
+    video's go-public time (publishAt). The private preview upload is NOT scheduled: it happens when a build finishes."""
+    out = []
+    day = now.date()
+    for k in range(count):
+        d = day + dt.timedelta(days=k)
+        for hh, mm, what in ((12, 0, "Daily Shorts run starts (research, then the pick issue)"),
+                             (12, 30, "Backup Daily Shorts run (skipped if the 12:00 run already started)")):
+            t = dt.datetime(d.year, d.month, d.day, hh, mm, tzinfo=dt.timezone.utc)
+            if t > now and len([e for e in out if e["kind"] == "run"]) < count * 2 - 1:
+                out.append({"kind": "run", "at": iso(t), "et": _et(t), "in": _left(t, now), "what": what})
+    for j in jobs:
+        o = j.get("outputs") or {}
+        at = parse(o.get("youtube_publish_at"))
+        if at and at > now and j.get("status") not in ("rejected",) and not o.get("youtube_preview"):
+            out.append({"kind": "go_public", "at": iso(at), "et": _et(at), "in": _left(at, now), "job": j.get("id"),
+                        "what": f"{j.get('id')} goes public on YouTube"})
+    return sorted(out, key=lambda e: e["at"])
+
+
+def next_step_eta(cur, jobs: list, now: dt.datetime):
+    """Time left until the next step, when we are in a waiting phase; else None (waiting on you, or unknown)."""
+    if not cur:
+        return None
+    if cur["step"] in (6, 7) and cur.get("publish_at"):
+        at = parse(cur["publish_at"])
+        if at:
+            return {"until": "go public" if now < at else "going public now", "at": iso(at), "et": _et(at), "left": _left(at, now) if now < at else "0m"}
+    if cur["step"] == 3 and cur.get("since") and cur.get("typical_build_min"):
+        t0 = parse(cur["since"])
+        if t0:
+            end = t0 + dt.timedelta(minutes=cur["typical_build_min"])
+            return {"until": "preview ready (estimate from the last build)", "at": iso(end), "et": _et(end),
+                    "left": _left(end, now) if end > now else "any minute now (past the usual time)"}
+    return None
+
+
+def chat_block(cur, last, runs: list, jobs: list, now: dt.datetime | None = None) -> dict:
     """What a chat helper needs in one place (docs/chat-control.md): is anything active, which step, which
     commands make sense, and the private preview link at step 4. Read-only; the commands are the same issue
     replies the dashboard buttons post, checked again by issuebot.guard."""
@@ -526,7 +574,8 @@ def chat_block(cur, last, runs: list, jobs: list) -> dict:
     else:
         preview = False
     active = (bool(cur) and cur["step"] != 8) or bool(running)   # step 8 is only the manual pin-comment: a new run may start
-    return {"idle": not active, "active_runs": len(running),
+    now = now or now_utc()
+    return {"upcoming": upcoming(jobs, now), "next_step_eta": next_step_eta(cur, jobs, now), "idle": not active, "active_runs": len(running),
             "step": cur["step"] if cur else 0, "label": cur["label"] if cur else "Nothing active",
             "who": cur["who"] if cur else None, "job": cur["job"] if cur else None,
             "issue": cur.get("issue") if cur else None,
@@ -560,7 +609,7 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
         r["step"] = flowstep.daily_step(j, now, privacy_map.get(j.get("id")))
     research_running = any(r.get("status") != "completed" and r.get("trigger") != "issue_comment" for r in runs)
     cur, last = pick_current(live_jobs, rows, privacy_map, now, research_running)
-    chat = chat_block(cur, last, runs, jobs)
+    chat = chat_block(cur, last, runs, jobs, now)
     return {"generated_at": iso(now), "build": {"sha": os.environ.get("GITHUB_SHA", "")[:12]}, "repo": repo, "overall": overall(checks), "checks": checks,
             "current": cur, "last_video": last, "chat": chat, "runs": runs[:8], "jobs": rows,
             "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."}

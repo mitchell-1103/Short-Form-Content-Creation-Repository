@@ -24,6 +24,12 @@ and after every Daily Shorts run). Use the `chat` block:
 | `preview_link` | private YouTube link, only at step 4 |
 | `publish_at` | scheduled time (UTC) |
 
+| `upcoming[]` | everything scheduled, sorted: `kind` run (daily 12:00 UTC cron = 7/8 AM ET, 12:30 backup only if the first didn't run) or go_public (publishAt of each video); each has `et` and `in` (time left) |
+| `next_step_eta` | time left to the next step when waiting: step 6/7 = until it goes public; step 3 = estimated preview time (last build's length); null when waiting on Mitch |
+
+"Status" answer = step N of 8 + label, `next_step_eta`, then `upcoming` (today, tomorrow, later). The private YouTube
+upload is not scheduled: it happens when the build finishes (the preview). `approve` only sets publishAt.
+
 Pick options: `jobs[]` row of the active job, `candidates[]` = `rank, company, ticker, move_percent, cause, hook, format, recommended, confirmed`.
 Summarize each in one short line, mark the recommended one.
 Steps: 1 Research, 2 Pick, 3 Build, 4 Review, 5 Schedule, 6 Wait, 7 Go public, 8 Pin comment.
