@@ -77,3 +77,8 @@ def test_bare_why_teaser_rejected():
 def test_strong_hook_ok():
     errs, _ = sr.check(["Tesla added $60 billion in one day, but why?", "Analysts expect more."])
     assert not any("hook" in e for e in errs)
+
+
+def test_eu_rejected_europe_ok():
+    assert any("Europe" in e for e in sr.check(["EU approved it, but the stock barely moved.", "More."])[0])
+    assert not any("Europe" in e for e in sr.check(["Europe approved it, but the stock barely moved.", "More."])[0])

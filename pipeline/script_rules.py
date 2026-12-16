@@ -18,7 +18,8 @@ voiceover wastes them or says things the screen already shows:
 8. Strong hook (Mitch, 2026-12-16, permanent): the hook itself carries the surprising reason or stakes. A hook
    whose only numbers are small moves (under 3 percent) with no big stake, a question that only teases an answer
    given later ("Why did Tesla only go up 1%?"), or a hook with no number, question or contrast is an error.
-9. Helpful purpose (a warning): when the story is a move, at least one scene should tie it to something useful
+9. Say what a human would say (Mitch, 2026-12-16): "Europe", not "EU"; "the Fed", not "FOMC". Extends rule 7 (SHORTHAND_RES).
+10. Helpful purpose (a warning): when the story is a move, at least one scene should tie it to something useful
    with concrete data (analyst ratings now vs before, valuation vs history, what similar dips did). See
    .claude/agents/script-writer.md "Be helpful with a purpose".
 
@@ -81,6 +82,10 @@ SURNAME_POSSESSIVE = re.compile(rf"\b([A-Z][a-z]{{2,}})['\u2019]s\s+(?:[\w-]+\s+
 SHORTHAND_RES = [
     (re.compile(r"\b[Tt]he Street\b"), "say Wall Street or analysts, not \"the Street\""),
     (re.compile(r"\b(sell|buy)-side\b", re.I), "insider jargon; say what the analysts do in plain words"),
+    # Say what a human would say (Mitch, 2026-12-16): spoken words and hook text use the everyday word.
+    (re.compile(r"\bE\.?U\.?\b"), "say \"Europe\", what a human would say, not \"EU\""),
+    (re.compile(r"\bFOMC\b"), "say \"the Fed\", not \"FOMC\""),
+    (re.compile(r"\b(YoY|QoQ)\b", re.I), "say \"from a year ago\" or \"from last quarter\""),
 ]
 ADVICE_RES = [
     re.compile(r"\byou (should|need to|ought to|must|better) (buy|sell|hold|invest|get in|load up)\b", re.I),
