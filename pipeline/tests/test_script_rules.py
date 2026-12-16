@@ -79,6 +79,11 @@ def test_strong_hook_ok():
     assert not any("hook" in e for e in errs)
 
 
-def test_eu_rejected_europe_ok():
-    assert any("European Union" in e for e in sr.check(["EU approved it, but the stock barely moved.", "More."])[0])
-    assert not any("European Union" in e for e in sr.check(["The European Union approved it, but the stock barely moved.", "More."])[0])
+def test_eu_full_first_then_short():
+    ok = ["The European Union approved it, but the stock barely moved.", "Then the EU said more."]
+    e, w = sr.check(ok)
+    assert not any("EU" in m for m in e) and not any("first mention" in m for m in w)
+    e, w = sr.check(["The EU approved it, but the stock barely moved.", "More."])
+    assert not any("EU" in m for m in e) and any("first mention" in m for m in w)
+    e, _ = sr.check(["The European Union approved it, but the stock barely moved.", "The European Union said more."])
+    assert any("again" in m for m in e)
