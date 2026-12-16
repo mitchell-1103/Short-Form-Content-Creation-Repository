@@ -1,0 +1,14 @@
+{
+ "_about": "The words Mitch optimizes for. Shown in the status page's Key menu (Easter egg). Add a line here to grow the list; nothing else reads this file, so it can never affect the workflow. Reusable in other projects: copy the file and the 'values' block in index.html.",
+ "title": "What this is built for",
+ "values": [
+  {"word": "Viewership", "line": "Views and watching all the way through come first."},
+  {"word": "Interactivity", "line": "Likes, comments, shares: make people react."},
+  {"word": "Performance", "line": "Fast tools for Mitch: quick dashboard, live updates, no waiting."},
+  {"word": "Efficiency", "line": "Fewer manual steps, fewer tokens, less waste."},
+  {"word": "Human", "line": "Natural, clear, conversational. Say it like a person."},
+  {"word": "Accurate", "line": "Every number from the data. No guesses, no false alarms."},
+  {"word": "Seamless", "line": "Every part agrees, and it just works."},
+  {"word": "Helpful", "line": "Leave the viewer with something useful."}
+ ]
+}

@@ -142,6 +142,7 @@ h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);co
  .banner .more{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){.tile,button.b{transition:none}}
+.vals{margin:6px 0 2px;line-height:1.5}.vals b{display:block;color:var(--tx);font-size:13px;margin-bottom:2px}.vals em{font-style:normal;font-weight:700;color:#8ab4ff;margin-right:4px}
 </style></head><body>
 <div class="top"><h1 id="h1"><i></i>Shorts status</h1><span class="chips"><span id="keychip" class="chip btnchip" role="button" tabindex="0"></span><span id="clock" class="chip">…</span><span id="rate" class="chip" style="display:none"></span></span></div>
 <div id="upd"></div>
@@ -154,7 +155,7 @@ h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);co
 <details class="legend"><summary>Key</summary>
 <span class="dotkey" style="background:var(--ok)"></span>OK <span class="dotkey" style="background:var(--fail)"></span>Broken, has a Fix <span class="dotkey" style="background:var(--warn)"></span>Needs a look <span class="dotkey" style="background:var(--unk)"></span>Can't reach the source (see action) <span class="dotkey" style="background:var(--guess)"></span>Guess: probably fine, can't verify<br>
 <span class="tag direct">DIRECT</span> asked the source itself <span class="tag indirect">INDIRECT</span> a record or unofficial page (never red) <span class="tag estimate">ESTIMATE</span> a guess (never red)<br>
-<span class="tag live">LIVE</span> your browser checked just now <span class="tag snap">SNAPSHOT</span> server checked then (every ~10 min) <span class="tag old">STALE</span> over 45 min old, not trusted. Pick and approve: buttons above, or reply on the GitHub issue.</details>
+<span class="tag live">LIVE</span> your browser checked just now <span class="tag snap">SNAPSHOT</span> server checked then (every ~10 min) <span class="tag old">STALE</span> over 45 min old, not trusted. Pick and approve: buttons above, or reply on the GitHub issue.<details id="vals" style="margin-top:8px"><summary>Values</summary><div id="valsbody"></div></details></details>
 <script>
 const REPO = "mitchell-1103/Short-Form-Content-Creation-Repository";
 const STALE_MIN = 45, CRON_HOUR = 12, GRACE_MIN = 60;
@@ -798,6 +799,15 @@ function fit() {
   if (over()) { b.classList.add("dense"); if (over()) b.classList.add("tiny"); }
 }
 addEventListener("resize", fit);
+// Easter egg: the values list (dashboard/status/values.json). Loaded only when the menu is opened; any failure leaves it empty and touches nothing else.
+$("vals").addEventListener("toggle", async function () {
+  if (!this.open || $("valsbody").dataset.done) return;
+  try {
+    const v = await (await fetch("values.json", {cache: "no-store"})).json();
+    $("valsbody").innerHTML = `<div class="vals"><b>${esc(v.title || "Values")}</b>` + (v.values || []).map(x => `<div><em>${esc(x.word)}</em> ${esc(x.line)}</div>`).join("") + `</div>`;
+    $("valsbody").dataset.done = "1";
+  } catch (e) { $("valsbody").textContent = ""; }
+});
 renderFlow(); refresh(); setInterval(refresh, tok() ? 60000 : 120000); setInterval(() => {
   if (!tok()) return;
   if (lowRate() && Date.now() % 30000 > 5000) return;   // under 300 calls left: every ~30 s instead of every 5 s
