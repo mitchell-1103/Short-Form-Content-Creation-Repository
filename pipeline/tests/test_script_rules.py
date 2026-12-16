@@ -101,3 +101,11 @@ def test_analyst_line_with_several_percentages_rejected():
     assert any("biggest step" in e for e in sr.check(bad)[0])
     good = ["Tesla fell 4%.", "49% of analysts say hold."]
     assert not any("biggest step" in e for e in sr.check(good)[0])
+
+
+def test_european_union_needs_the():
+    bad = sr.check(["European Union approved Tesla, but stock stalled.", "The EU said yes."])[0]
+    assert any("without" in e for e in bad)
+    assert any("without" in e for e in sr.check(["The European Union approved it, but the stock stalled.", "EU said yes."])[0])
+    ok = sr.check(["The European Union approved Tesla, but the stock stalled.", "Then the EU's vote mattered."])[0]
+    assert not any("without" in e for e in ok)

@@ -24,7 +24,8 @@ voiceover wastes them or says things the screen already shows:
 10. Analyst tip must fit the story (Mitch, 2026-12-16): after a big jump (+3% or more) a "strong buy / buy" tip
     contradicts the story and is an error; use it on drops, flat days or when the ratings genuinely support the story.
 11. Analyst tip says only the biggest step's share aloud; the card shows the rest (Mitch, 2026-12-16).
-12. Helpful purpose (a warning): when the story is a move, at least one scene should tie it to something useful
+12. "the" always goes with "European Union" / "EU" (Mitch, 2026-12-16): a bare "European Union approved..." is an error.
+13. Helpful purpose (a warning): when the story is a move, at least one scene should tie it to something useful
    with concrete data (analyst ratings now vs before, valuation vs history, what similar dips did). See
    .claude/agents/script-writer.md "Be helpful with a purpose".
 
@@ -123,6 +124,9 @@ def weak_hook(hook: str) -> list[str]:
     return out
 
 
+# "European Union approved..." / "EU approved...": people always say "the" first. Matches the bare name unless
+# "the" (or "The") stands right before it; possessives like "the European Union's" are fine.
+NO_ARTICLE_RE = re.compile(r"(?<![Tt]he )\b(European Union|E\.?U\.?)\b")
 JUMP_PCT = 3.0
 BUY_TIP_RE = re.compile(r"\b(strong buy|rate[sd]? (it|the stock|\w+) (a |as )?(strong )?buy|\d+ ?% of analysts[^.?!]{0,40}\bbuy)\b", re.I)
 
@@ -195,6 +199,11 @@ def check(lines: list[str], ticker: str | None = None, company: str | None = Non
                 and not re.search(r"\b(up|down|from|vs|versus|than)\b", line, re.I):
             errors.append(f"scene {i}: gives several analyst percentages; say only the biggest step "
                           f"(Mitch, 2026-12-16), the scale card shows the rest")
+    for i, line in enumerate(lines, 1):
+        m = NO_ARTICLE_RE.search(line)
+        if m:
+            errors.append(f"scene {i}: \"{m.group(0)}\" without \"the\"; a real person says \"the European Union\" / "
+                          f"\"the EU\", never starts a sentence with the bare name (Mitch, 2026-12-16)")
     seen_full = False
     for i, line in enumerate(lines, 1):
         full = re.search(r"\bEuropean Union\b", line)

@@ -50,7 +50,9 @@ Every video has a quiet background music bed, like the GameStop video of 2026-12
 The narration voice is Kokoro am_michael (best), am_eric second best. Do not change voice or delivery settings without Mitch's ask. Defaults live in pipeline/narrate.py.
 
 ## Language
-Simple and conversational. Explain any jargon in a few words. Always choose the wording that is more human, clearer, makes more sense and is easier to understand; direct and accurate, but most importantly human and conversational (Mitch, 2026-12-16, permanent): say "the Fed", not "FOMC"; first mention "the European Union", every later mention "the EU" (never repeat the full name; subtitles show what is spoken). script_rules.py rejects the common shorthand and a repeated full "European Union"; when two rules seem to clash, meet both.
+Simple and conversational. Explain any jargon in a few words. Always choose the wording that is more human, clearer, makes more sense and is easier to understand; direct and accurate, but most importantly human and conversational (Mitch, 2026-12-16, permanent): say "the Fed", not "FOMC"; first mention "the European Union", every later mention "the EU" (always with "the": a real person never starts with the bare name, and the hook must not lose the "The" when trimmed) (never repeat the full name; subtitles show what is spoken). script_rules.py rejects the common shorthand and a repeated full "European Union"; when two rules seem to clash, meet both.
+
+Narration is natural spoken grammar, tuned for retention (Mitch, 2026-12-16, permanent): keep the articles and small words a real person says; no headline-speak ("European Union approved Tesla, but stock stalled" becomes "The European Union just approved Tesla's self-driving, and the stock barely moved").
 
 ## Accuracy (strict)
 - Every number must come from the data source. Never from memory.
