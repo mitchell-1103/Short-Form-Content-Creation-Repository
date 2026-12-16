@@ -54,7 +54,7 @@ body.tiny .banner span.sub{display:none}body.tiny .act .meta{display:none}body.t
 .cand .t{flex:1;min-width:0}.cand b{font-size:14px}.cand .t>span{display:block;color:#aab3c8;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec{white-space:nowrap;background:#12391f;color:var(--ok);font-size:10.5px;border-radius:5px;padding:1px 6px;font-weight:700;margin-left:6px}
 button.b{border:0;border-radius:10px;padding:7px 16px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:#2f6feb;min-height:36px}
-button.b.go{background:#1f9d55}button.b.no{background:#3a3f4f}button.b.red{background:#d63638;color:#fff}button.b:disabled{opacity:.5;cursor:default}
+button.b.go{background:#1f9d55}button.b.no{background:#3a3f4f}button.b.red{background:#d63638;color:#fff}.col{display:flex;flex-direction:column;gap:6px}.col small{color:#aab;font-size:12.5px;margin:0 0 6px}.col .b{width:100%}.grp{margin-top:8px}.grp small{display:block;color:#aab;font-size:12px;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}.lock{font-size:12.5px;color:#aab;margin:6px 0 0}button.b:disabled{opacity:.5;cursor:default}
 .row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .sent{color:var(--ok);font-size:13px}
 .chip.btnchip{cursor:pointer;border:1px solid #2a3042}
@@ -199,6 +199,7 @@ function renderFlow() {
   fit();
 }
 const M = (step, label, who, next, allowed = []) => ({step, label, who, next, allowed});
+const STOPA = ["cancel", "restart_topic", "restart_all"];
 // Snapshot step (same rules as pipeline/flowstep.py)
 function snapModel(cur) {
   if (!cur) return null;
@@ -213,26 +214,29 @@ function threadModel(comments, cur) {
     let m;
     if (mine) {
       const before = ev;
-      if (/^\/?cancel\b/i.test(t)) ev = {...M(cur?.step || 3, "Cancel sent: stopping it", "pipeline", "Nothing to do. This ends at Step 0 in about a minute."), at, prev: before};
-      else if ((m = t.match(/^\/?pick\s*#?\s*(\d+)/i))) ev = {...M(3, "Pick sent: starting the build", "pipeline", "Nothing to do. Watch and Approve buttons appear when the private preview is ready.", ["cancel"]), at, pickN: +m[1]};
-      else if (/^\/?approve\b/i.test(t)) ev = {...M(5, "Approve sent: scheduling it", "pipeline", "Nothing to do. This moves on when the publish time is set.", ["cancel"]), at};
+      if (/^\/?restart\s+(topic|pick)\b/i.test(t)) ev = {...M(3, "Restart sent: rebuilding from the topic", "pipeline", "Nothing to do. Watch and Approve buttons appear when the preview is ready.", ["cancel"]), at, prev: before};
+      else if (/^\/?restart\s+all\b/i.test(t)) ev = {...M(cur?.step || 3, "Restart sent: cancelling, then starting over", "pipeline", "Nothing to do. A new pick list appears here in a few minutes."), at, prev: before};
+      else if (/^\/?cancel\b/i.test(t)) ev = {...M(cur?.step || 3, "Cancel sent: stopping it", "pipeline", "Nothing to do. This ends at Step 0 in about a minute."), at, prev: before};
+      else if ((m = t.match(/^\/?pick\s*#?\s*(\d+)/i))) ev = {...M(3, "Pick sent: starting the build", "pipeline", "Nothing to do. Watch and Approve buttons appear when the private preview is ready.", STOPA), at, pickN: +m[1]};
+      else if (/^\/?approve\b/i.test(t)) ev = {...M(5, "Approve sent: scheduling it", "pipeline", "Nothing to do. This moves on when the publish time is set.", STOPA), at};
       else if (/^\/?reject\b/i.test(t)) ev = {...M(0, "Reject sent", "ended", "Nothing to do."), at};
-      else if (/^\/?retry\b/i.test(t)) ev = {...M(3, "Retry sent: building again", "pipeline", "Nothing to do. Watch and Approve buttons appear when the preview is ready.", ["cancel"]), at};
+      else if (/^\/?retry\b/i.test(t)) ev = {...M(3, "Retry sent: building again", "pipeline", "Nothing to do. Watch and Approve buttons appear when the preview is ready.", STOPA), at};
       if (ev && ev !== before && !ev.prev) ev.prev = before;
       continue;
     }
-    if (/^(Can't do that|Couldn't cancel safely|It already went public)/.test(t)) { if (ev && ev.prev !== undefined) ev = ev.prev; continue; }   // refused: nothing changed
-    if (/^Cancelled\./.test(t)) ev = {...M(0, "Cancelled: nothing more will happen", "ended", "Nothing to do. New stories come with tomorrow's 7 AM run."), at};
-    if ((m = t.match(/^Picked #\d+: (.+?)\. Building/))) ev = {...M(3, "Building the video", "pipeline", "Nothing to do. Watch and Approve buttons appear when the private preview is ready.", ["cancel"]), at, topic: m[1]};
-    else if (/is ready for your review/.test(t)) ev = {...M(4, "Preview ready: waiting for you", "you", "Watch the preview, then Approve or Reject.", ["approve", "reject", "cancel"]), at,
+    if (/^(Can't do that|Couldn't (cancel|restart)|It already went public)/.test(t)) { if (ev && ev.prev !== undefined) ev = ev.prev; continue; }   // refused: nothing changed
+    if (/^Restarting from the chosen topic/.test(t)) ev = {...M(3, "Building the video again", "pipeline", "Nothing to do. Watch and Approve buttons appear when the private preview is ready.", STOPA), at};
+    else if (/^Cancelled\./.test(t)) ev = {...M(0, "Cancelled: nothing more will happen", "ended", "Nothing to do. New stories come with tomorrow's 7 AM run."), at};
+    if ((m = t.match(/^Picked #\d+: (.+?)\. Building/))) ev = {...M(3, "Building the video", "pipeline", "Nothing to do. Watch and Approve buttons appear when the private preview is ready.", STOPA), at, topic: m[1]};
+    else if (/is ready for your review/.test(t)) ev = {...M(4, "Preview ready: waiting for you", "you", "Watch the preview, then Approve or Reject.", ["approve", "reject", ...STOPA]), at,
       preview: t.match(/https:\/\/www\.youtube\.com\/shorts\/[\w-]+/)?.[0], title: t.match(/\*\*Title:\*\* (.+)/)?.[1]};
-    else if (/^Approved\./.test(t)) ev = {...M(5, "Scheduling it on YouTube", "pipeline", "Nothing to do. This moves on when the publish time is set.", ["cancel"]), at};
+    else if (/^Approved\./.test(t)) ev = {...M(5, "Scheduling it on YouTube", "pipeline", "Nothing to do. This moves on when the publish time is set.", STOPA), at};
     else if (/^Done\./.test(t)) { const w = t.match(/goes public at ([^ ]+) \(UTC\)/)?.[1], past = w && Date.now() > new Date(w).getTime() + 15 * 60000;
       ev = {...(past ? M(8, "Public. Your last step: pin the first comment", "you", "Open YouTube Studio and pin the first comment from the issue. The page can't check this step.")
-        : M(6, "Scheduled: waiting for its publish time", "pipeline", "Nothing to do. YouTube makes it public at publishAt.", ["cancel"])), at, publishAt: w}; }
+        : M(6, "Scheduled: waiting for its publish time", "pipeline", "Nothing to do. YouTube makes it public at publishAt.", STOPA)), at, publishAt: w}; }
     else if (/^Rejected\./.test(t)) ev = {...M(0, "Rejected: nothing will be published", "ended", "Nothing to do. New stories come with tomorrow's 7 AM run."), at};
     else if (/step failed for/.test(t)) { const pub = /^The publish step/.test(t);
-      ev = {...M(pub ? 5 : 3, pub ? "Upload failed" : "Build failed", "failed", pub ? "Approve again to retry the upload." : "Tap Retry. If it fails again, open the run log.", pub ? ["approve", "reject", "cancel"] : ["retry", "cancel"]), at,
+      ev = {...M(pub ? 5 : 3, pub ? "Upload failed" : "Build failed", "failed", pub ? "Approve again to retry the upload." : "Tap Restart: from the topic, or from the very beginning.", pub ? ["approve", "reject", ...STOPA] : ["retry", ...STOPA]), at,
         error: t.match(/Last error: (.+)/)?.[1], runLog: t.match(/Run log: (\S+)/)?.[1]}; }
   }
   return ev && {...ev, source: "issue"};
@@ -259,7 +263,11 @@ function barHtml(cur, m, snap, liveOk) {
   const b = (a, label, cls) => `<button class="b ${cls}" ${can(a) ? "" : `disabled title="${esc(a === "retry" && !window.__updating ? whyRetry + ". Now: step " + m.step + " of 8" : why)}"`} onclick="act('${esc(cur.job)}','${a}')">${label}</button>`;
   const prev = (m.preview && m.step >= 4) ? `<a class="b ${m.step === 4 ? "" : "no"}" href="${esc(m.preview)}" target="_blank" rel="noopener">Watch preview</a>` : `<button class="b no" disabled title="Not now: the preview does not exist yet">Watch preview</button>`;
   const err = m.error ? `<p class="err">${esc(m.error)}${m.runLog ? ` <a href="${esc(m.runLog)}" target="_blank" rel="noopener">run log</a>` : ""}</p>` : "";
-  const buttons = (tok() ? `${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}${b("retry", "Restart build", "red")}${b("cancel", "Cancel workflow", "red")}`
+  const canStop = can("restart_topic") || can("restart_all");
+  const stopBtn = (act, label, ok, tip) => `<button class="b red" ${ok ? "" : `disabled title="${esc(tip)}"`} onclick="act('${esc(cur.job)}','${act}')">${label}</button>`;
+  const lockNote = [!can("approve") ? `Approve and Reject unlock when the preview is ready (step 4).` : "", !canStop && !can("cancel") ? "Restart and Cancel are off at this step." : ""].filter(Boolean).join(" ");
+  const buttons = (tok() ? `<div class="grp"><small>Your move</small><div class="row2">${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}</div></div>
+    <div class="grp"><small>Stop or redo (asks you to confirm)</small><div class="row2">${stopBtn("restart", "Restart workflow…", canStop, "Restart works from step 2 on")}${stopBtn("cancel", "Cancel workflow", can("cancel"), "Cancel works until the video is public")}</div></div>${lockNote ? `<p class="lock">${esc(lockNote)}</p>` : ""}`
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live from the issue replies` : `from the server snapshot (${ago(snap.generated_at)})`;
   return `<div class="cur ${m.who}"><div class="curtop"><b>${esc(cur.title || cur.job)}</b><small>${esc(cur.job)} · ${src}</small></div>
@@ -321,12 +329,26 @@ window.act = async (jid, kind, n) => {
   // re-check the real state right now: a stale page must not send a command for the wrong step
   const fresh = await fetchComments(job.issue);
   const m = liveModel(window.__cur && window.__cur.job === jid ? window.__cur : {job: jid, step: 0, allowed: []}, fresh);
-  if (!m || !(m.allowed || []).includes(kind)) {
+  const need = kind === "restart" ? ["restart_topic", "restart_all"] : [kind];
+  if (!m || !need.some(k => (m.allowed || []).includes(k))) {
     modal(`<h3>Not now</h3><p>${m ? `This video is at <b>step ${m.step} of 8: ${esc(m.label)}</b>. ${esc(m.next)}` : "That step isn't available."}<br>Nothing was sent.</p><div class="row2"><button class="b" id="mno">OK</button></div>`);
     $("mno").onclick = closeModal; updateLive(); return;
   }
   const title = (m.title || job.title || job.id);
   let text, ok, label = "";
+  const SAFE = "Any running build is stopped. An uploaded video stays private and its publishAt is cleared. A public video is never deleted or hidden.";
+  if (kind === "restart") {   // step 1: where to restart from, step 2: the confirm below
+    const topicOk = (m.allowed || []).includes("restart_topic"), minutes = (window.__cur && window.__cur.typical_build_min) || 7;
+    const pick = await new Promise(res => {
+      modal(`<h3>Restart the workflow</h3><p><b>${esc(title)}</b><br>Now at step ${m.step} of 8: ${esc(m.label)}.<br>Where should it start from?</p>
+        <div class="col"><button class="b red" id="rall">From the very beginning</button><small>Cancels this video and runs research again: new stories, you pick again.</small>
+        <button class="b red" id="rtop" ${topicOk ? "" : "disabled"}>From the chosen topic</button><small>${topicOk ? `Same story, builds the video again (about ${minutes} min).` : "Not available yet: no topic has been picked."}</small>
+        <button class="b no" id="rno">Go back</button></div>`);
+      $("rall").onclick = () => { closeModal(); res("all"); }; if (topicOk) $("rtop").onclick = () => { closeModal(); res("topic"); }; $("rno").onclick = () => { closeModal(); res(null); };
+    });
+    if (!pick) return;
+    kind = pick === "all" ? "restart_all" : "restart_topic";
+  }
   if (kind === "pick") { const c = job.candidates.find(c => c.rank === n); label = `#${n} ${c.company}`;
     ok = await ask(`Pick #${n}: ${c.company} (${c.ticker})?`, "This starts building the video for that story. You get a private preview to watch before anything goes public.", "Yes, pick it", "go"); text = "pick " + n; }
   else if (kind === "approve") ok = await ask("Approve this video?", `<b>${esc(title)}</b><br>It gets its publishAt time (next 4 PM ET slot) and YouTube makes it public then.`, "Yes, approve", "go"), text = "approve";
@@ -339,7 +361,9 @@ window.act = async (jid, kind, n) => {
       : "Ends this failed job.";
     ok = await ask("Cancel this workflow?", `<b>${esc(title)}</b><br>Now at step ${st} of 8: ${esc(m.label)}.<br><br>${what}<br>A public video is never deleted or hidden. This can't be undone.`, "Yes, cancel the workflow", "red"), text = "cancel";
   }
-  else ok = await ask("Restart the build?", `<b>${esc(title)}</b><br>Runs the failed build again from the start (about ${(window.__cur && window.__cur.typical_build_min) || 7} min). Nothing is uploaded until you approve.`, "Yes, restart it", "red"), text = "retry";
+  else if (kind === "restart_all") ok = await ask("Restart from the very beginning?", `<b>${esc(title)}</b> is cancelled and a fresh research run starts (new stories, you pick again).<br>${SAFE}<br>This can't be undone.`, "Yes, start over", "red"), text = "restart all";
+  else if (kind === "restart_topic") ok = await ask("Restart from the chosen topic?", `<b>${esc(title)}</b>: the same story, built again from scratch (about ${(window.__cur && window.__cur.typical_build_min) || 7} min). Nothing is uploaded for the public until you approve.<br>${SAFE}`, "Yes, rebuild it", "red"), text = "restart topic";
+  else ok = await ask("Retry the build?", "Runs the failed build step again.", "Yes, retry", "go"), text = "retry";
   if (ok) sendReply({...job, title}, text, label);
 };
 const wasSent = () => 0;

@@ -1,11 +1,13 @@
-# "cancel" reply on a job's issue (or the dashboard's Cancel workflow button, which posts the same reply).
+# "cancel", "restart topic" or "restart all" reply on a job's issue (the dashboard's red buttons post these).
+#   cancel         end the job.  restart topic  same story, build the video again.
+#   restart all    end the job and start a fresh research run.
 #   1. stop: owner check + "does cancel make sense at this step?" (a refusal is posted on the issue), then
 #      cancel every queued or running Daily Shorts run. It has NO concurrency group on purpose: a running
 #      build holds the shorts-state group, so a cancel that waited in that queue would only run after the build.
 #   2. mark: once the stopped runs let go of shorts-state, end the job (rejected + outputs.cancelled_at),
 #      keep any uploaded video PRIVATE and clear its publishAt, close the issue.
 # A public video is never touched or deleted. Only the owner's reply counts (same rule as Daily Shorts).
-name: Cancel workflow
+name: Cancel or restart workflow
 
 on:
   issue_comment:
@@ -23,7 +25,7 @@ jobs:
   stop:
     if: >-
       !github.event.issue.pull_request &&
-      startsWith(github.event.comment.body, 'cancel') &&
+      (startsWith(github.event.comment.body, 'cancel') || startsWith(github.event.comment.body, 'restart')) &&
       contains(github.event.issue.labels.*.name, 'shorts-job') &&
       github.event.comment.user.login == (vars.APPROVER_LOGIN || github.repository_owner) &&
       github.event.comment.author_association == 'OWNER'
@@ -68,7 +70,8 @@ jobs:
           YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
       - run: tools/state.sh restore
-      - name: End the job (private video stays private, publish time cleared)
+      - name: End or reset the job (private video stays private, publish time cleared)
+        id: bot
         run: python pipeline/issuebot.py cancel-comment
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -77,3 +80,15 @@ jobs:
         run: tools/state.sh save "Cancel on issue $ISSUE"
         env:
           ISSUE: ${{ github.event.issue.number }}
+      - name: Start what comes next (a fresh research run, or the build again)
+        if: always() && steps.bot.outputs.follow != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FOLLOW: ${{ steps.bot.outputs.follow }}
+          JOB: ${{ steps.bot.outputs.job }}
+        run: |
+          if [ "$FOLLOW" = "build" ]; then
+            gh workflow run daily-shorts.yml --repo "$GITHUB_REPOSITORY" --ref "${{ github.event.repository.default_branch }}" -f build_job="$JOB"
+          else
+            gh workflow run daily-shorts.yml --repo "$GITHUB_REPOSITORY" --ref "${{ github.event.repository.default_branch }}"
+          fi

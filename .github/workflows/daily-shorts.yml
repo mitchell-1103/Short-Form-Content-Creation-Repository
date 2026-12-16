@@ -12,6 +12,11 @@ on:
   schedule:
     - cron: "0 12 * * *"
   workflow_dispatch:
+    inputs:
+      build_job:
+        description: "Only build this job again (used by the dashboard's restart-from-topic; leave empty for a normal research run)"
+        required: false
+        default: ""
   issue_comment:
     types: [created]
 
@@ -29,7 +34,7 @@ env:
 
 jobs:
   research:
-    if: github.event_name != 'issue_comment'
+    if: github.event_name != 'issue_comment' && !github.event.inputs.build_job
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency: { group: shorts-state, cancel-in-progress: false }
@@ -59,7 +64,7 @@ jobs:
   command:
     if: >-
       github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
-      !startsWith(github.event.comment.body, 'cancel') &&
+      !startsWith(github.event.comment.body, 'cancel') && !startsWith(github.event.comment.body, 'restart') &&
       contains(github.event.issue.labels.*.name, 'shorts-job') &&
       github.event.comment.user.login == (vars.APPROVER_LOGIN || github.repository_owner) &&
       github.event.comment.author_association == 'OWNER'
@@ -84,12 +89,14 @@ jobs:
 
   build:
     needs: command
-    if: needs.command.outputs.action == 'build'
+    if: >-
+      !cancelled() && (needs.command.outputs.action == 'build' ||
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.build_job != ''))
     runs-on: ubuntu-latest
     timeout-minutes: 90
     concurrency: { group: shorts-state, cancel-in-progress: false }
     env:
-      JOB: ${{ needs.command.outputs.job }}
+      JOB: ${{ needs.command.outputs.job || github.event.inputs.build_job }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup

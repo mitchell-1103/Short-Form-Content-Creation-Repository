@@ -235,4 +235,4 @@ def test_current_job_step_and_title(tmp_path: Path):
     rep = sc.build_report(tmp_path, "o/r", NOW, fetch=lambda repo, path, *a, **k: [] if "/issues" in path else {"workflow_runs": []})
     cur = rep["current"]
     assert cur["job"] == "job-0002" and cur["step"] == 4 and cur["who"] == "you" and cur["title"].startswith("Why did Nvidia")
-    assert cur["allowed"] == ["approve", "reject", "cancel"] and cur["typical_build_min"] == 7 and cur["issue"] == 59
+    assert cur["allowed"] == ["approve", "reject", "cancel", "restart_topic", "restart_all"] and cur["typical_build_min"] == 7 and cur["issue"] == 59

@@ -247,7 +247,7 @@ def test_cancel_check_refuses_when_public(tmp_path):
     _cjob(tmp_path, "publish", "done", {"youtube_publish_at": "2020-01-01T00:00:00Z", "youtube_video_id": "v"})
     gh = FakeGH()
     assert issuebot.cancel_check(tmp_path, event("cancel"), gh, "mitchell-1103")["ok"] is False
-    assert "never deletes or hides a public video" in gh.comments[0][1]
+    assert "never delete or hide a public video" in gh.comments[0][1]
 
 
 def test_cancel_check_ignores_strangers_and_other_words(tmp_path):
@@ -306,8 +306,46 @@ def test_cancel_before_any_upload(tmp_path):
     gh = FakeGH()
     issuebot.cancel_job(tmp_path, event("cancel"), gh, "mitchell-1103")
     assert jobrecord.load(tmp_path, "job-0005")["status"] == "rejected"
-    assert "Nothing was uploaded" in gh.comments[-1][1]
+    assert "Nothing had been uploaded" in gh.comments[-1][1]
 
 
 def test_daily_shorts_ignores_cancel_comments():
     assert issuebot.parse_command("cancel") is None
+
+
+def test_parse_stop():
+    p = issuebot.parse_stop
+    assert p({"body": "cancel"}) == "cancel"
+    assert p({"body": "Restart topic"}) == "restart_topic"
+    assert p({"body": "restart all"}) == "restart_all"
+    assert p({"body": "restart"}) is None          # ambiguous: never guess
+    assert p({"body": "cancelled my plans"}) is None
+    assert issuebot.parse_command("restart all") is None   # Daily Shorts' own parser ignores it
+
+
+def test_restart_topic_rebuilds_same_story_and_keeps_old_video_private(tmp_path, no_channel_check):
+    _cjob(tmp_path, "review", "awaiting", {"youtube_video_id": "v", "youtube_preview": True, "build_run_id": "9"})
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/job-0005.json").write_text("{}")
+    gh, yt = FakeGH(), FakeYT({"privacyStatus": "private", "publishAt": "2999-01-01T00:00:00Z"})
+    res = issuebot.cancel_job(tmp_path, event("restart topic"), gh, "mitchell-1103", youtube=yt)
+    j = jobrecord.load(tmp_path, "job-0005")
+    assert res["follow"] == "build" and (j["stage"], j["status"]) == ("script", "queued")
+    assert j["outputs"].get("github_issue") == 7 and "youtube_video_id" not in j["outputs"] and j["outputs"]["previous_youtube_video_id"] == "v"
+    assert not (tmp_path / "scripts/job-0005.json").exists() and gh.closed == []
+    assert yt.updates and "Restarting from the chosen topic" in gh.comments[-1][1]
+
+
+def test_restart_all_cancels_and_asks_for_a_fresh_research_run(tmp_path):
+    _cjob(tmp_path, "research", "awaiting")
+    gh = FakeGH()
+    res = issuebot.cancel_job(tmp_path, event("restart all"), gh, "mitchell-1103")
+    assert res["follow"] == "research" and jobrecord.load(tmp_path, "job-0005")["status"] == "rejected"
+    assert gh.comments[-1][1].startswith("Cancelled.") and gh.closed == [7]
+
+
+def test_restart_topic_is_refused_before_a_topic_is_picked_and_after_going_public(tmp_path):
+    _cjob(tmp_path, "research", "awaiting")
+    gh = FakeGH()
+    assert issuebot.cancel_check(tmp_path, event("restart topic"), gh, "mitchell-1103")["ok"] is False
+    assert issuebot.cancel_check(tmp_path, event("restart all"), gh, "mitchell-1103")["ok"] is True
