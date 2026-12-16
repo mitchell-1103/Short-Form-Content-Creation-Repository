@@ -48,6 +48,13 @@ Spend the seconds on facts viewers don't know that help them (how to read this k
 follows, a rule of thumb), as information, never buy or sell. `python pipeline/script_length.py --job <id>` rejects
 the script on any of these; fix and rerun.
 
+## The hook is the strongest part (Mitch, 2026-12-16, permanent)
+The hook must stand on its own: it carries the surprising reason or the stakes, not a teaser whose answer comes later.
+Bad: "Why did Tesla only go up 1%?" (small move, payoff hidden). Good: lead with the biggest number or contradiction
+("Tesla added $X billion in a day, but ..."). Write five hooks, throw out any that only make sense after the payoff, and
+keep the one that is most surprising with no context. Hooks with only a small percent move, a bare "why" teaser, or no
+number/question/contrast are rejected by pipeline/script_rules.py.
+
 ## Be helpful (Mitch, 2026-12-15, permanent)
 "Helpful" means mostly-unknown, actionable information (Mitch, 2026-12-16), never basics everyone knows.
 Besides the hook and a loopable ending, every script should leave the viewer with something useful: what the move

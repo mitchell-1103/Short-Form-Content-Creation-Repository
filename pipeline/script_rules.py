@@ -15,7 +15,10 @@ voiceover wastes them or says things the screen already shows:
 7. Plain everyday language (Mitch, 2026-12-16): a person known only by last name ("Saylor's company") or
    insider shorthand ("the Street", "sell-side") is an error; say "Michael Saylor's company" or
    "Strategy, the company that buys Bitcoin". Only very famous names may stand alone (WELL_KNOWN).
-8. Helpful purpose (a warning): when the story is a move, at least one scene should tie it to something useful
+8. Strong hook (Mitch, 2026-12-16, permanent): the hook itself carries the surprising reason or stakes. A hook
+   whose only numbers are small moves (under 3 percent) with no big stake, a question that only teases an answer
+   given later ("Why did Tesla only go up 1%?"), or a hook with no number, question or contrast is an error.
+9. Helpful purpose (a warning): when the story is a move, at least one scene should tie it to something useful
    with concrete data (analyst ratings now vs before, valuation vs history, what similar dips did). See
    .claude/agents/script-writer.md "Be helpful with a purpose".
 
@@ -90,6 +93,27 @@ HELPFUL_RE = re.compile(r"\banalysts?\b|\brat(e|es|ed|ing|ings)\b|\bprice target
                         r"\bhistor|\busually|\btypically|\bsimilar|\bafter (a|an|similar)|\bearnings\b|\bwatch\b|\bcheck\b", re.I)
 
 
+BIG_STAKE_RE = re.compile(r"\$\s?\d|\b\d[\d,.]*\s?(billion|million|trillion|bn|B|M)\b|\b(billion|million|trillion)\b", re.I)
+CONTRAST_RE = re.compile(r"\b(but|yet|despite|even though|although|while|still|instead|so why|then why)\b", re.I)
+TEASER_RE = re.compile(r"\b(why|what happened|what's going on|what is going on)\b", re.I)
+PCT_RE = re.compile(r"(\d+(?:\.\d+)?)\s?(?:%|percent)", re.I)
+
+
+def weak_hook(hook: str) -> list[str]:
+    """Hook must carry the surprising reason or stakes itself, not tease a small move."""
+    out: list[str] = []
+    pcts = [float(x) for x in PCT_RE.findall(hook)]
+    big = bool(BIG_STAKE_RE.search(hook)) or any(p >= 3 for p in pcts)
+    if pcts and not big:
+        out.append(f"scene 1 (hook): the only number is a small move ({', '.join(f'{p:g}%' for p in pcts)}); a small "
+                   f"move is not a hook. Lead with the surprising reason or stakes (the big number, the contradiction, "
+                   f"what it means for the viewer)")
+    elif TEASER_RE.search(hook) and not big and not CONTRAST_RE.search(hook):
+        out.append("scene 1 (hook): a bare \"why\" teaser; the reason or stakes only appear later. Put the surprising "
+                   "fact in the hook itself (number + contradiction) so it stands on its own")
+    return out
+
+
 def _source_names() -> list[str]:
     names = list(SOURCE_NAMES)
     try:
@@ -153,8 +177,9 @@ def check(lines: list[str], ticker: str | None = None, company: str | None = Non
             errors.append(f"scene 1 (hook): opens with filler (\"{' '.join(words[:3])}...\"); the first seconds "
                           f"must start on the number, question or claim itself")
         if len(words) > 0 and not HOOK_HAS_PUNCH.search(hook):
-            warnings.append("scene 1 (hook): no number, question or contrast; use a proven hook type "
-                            "(shocking number, contradiction, direct question, bold claim)")
+            errors.append("scene 1 (hook): no number, question or contrast; use a proven hook type "
+                          "(shocking number, contradiction, direct question, bold claim)")
+        errors += weak_hook(hook)
         # filler right after the hook but still inside ~3 s of narration
         spoken_so_far = len(words)
         if spoken_so_far < FIRST_SECONDS_WORDS and len(lines) > 1 and FILLER_RE.search(lines[1]):
