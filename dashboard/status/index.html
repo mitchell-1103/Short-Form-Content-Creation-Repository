@@ -54,7 +54,7 @@ body.tiny .banner span.sub{display:none}body.tiny .act .meta{display:none}body.t
 .cand .t{flex:1;min-width:0}.cand b{font-size:14px}.cand .t>span{display:block;color:#aab3c8;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec{white-space:nowrap;background:#12391f;color:var(--ok);font-size:10.5px;border-radius:5px;padding:1px 6px;font-weight:700;margin-left:6px}
 button.b{border:0;border-radius:10px;padding:7px 16px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:#2f6feb;min-height:36px}
-button.b.go{background:#1f9d55}button.b.no{background:#3a3f4f}button.b.red{background:#d63638;color:#fff}.col{display:flex;flex-direction:column;gap:6px}.col small{color:#aab;font-size:12.5px;margin:0 0 6px}.col .b{width:100%}.grp{margin-top:8px}.grp small{display:block;color:#aab;font-size:12px;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}.lock{font-size:12.5px;color:#aab;margin:6px 0 0}button.b:disabled{opacity:.5;cursor:default}
+button.b.go{background:#1f9d55}button.b.no{background:#3a3f4f}button.b.red{background:#d63638;color:#fff}.lastnote{margin:-4px 0 12px;padding:8px 12px;border-radius:12px;background:#171c2b;color:#aab;font-size:13px}.lastnote b{color:#dde}.col{display:flex;flex-direction:column;gap:6px}.col small{color:#aab;font-size:12.5px;margin:0 0 6px}.col .b{width:100%}.grp{margin-top:8px}.grp small{display:block;color:#aab;font-size:12px;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}.lock{font-size:12.5px;color:#aab;margin:6px 0 0}button.b:disabled{opacity:.5;cursor:default}
 .row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .sent{color:var(--ok);font-size:13px}
 .chip.btnchip{cursor:pointer;border:1px solid #2a3042}
@@ -248,9 +248,16 @@ function liveModel(cur, comments) {
   return s && {...s, title: cur.title, preview: cur.youtube_url};
 }
 const ago2 = t => ago(t);
+// A public video whose only open step is "pin the first comment" is a reminder, never the main bar while newer work exists.
 function barHtml(cur, m, snap, liveOk) {
+  const run = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment");
+  const pinOnly = cur && cur.step === 8;
+  const last = pinOnly && run ? cur : snap.last_video;
+  const note = last && !(pinOnly && !run) ? `<div class="lastnote">Last video: <b>${esc(last.title || last.job)}</b> is public. One thing left for you: pin its first comment in YouTube Studio (the page can't check that).${last.youtube_url ? ` <a href="${esc(last.youtube_url)}" target="_blank" rel="noopener">open it</a>` : ""}</div>` : "";
+  return barCore(pinOnly && run ? null : cur, pinOnly && run ? null : m, snap, liveOk, run) + note;
+}
+function barCore(cur, m, snap, liveOk, run) {
   if (!cur || !m || m.step === 0) {
-    const run = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment");
     if (run) {   // a research run is going (the 7 AM cron, a run by hand, or a restart from the beginning)
       const z1 = STEPS.map((n, i) => `<span class="pill ${i === 0 ? "now" : ""}"><i>${i + 1}</i><em>${n}</em></span>`).join("");
       return `<div class="cur"><div class="curtop"><b>New run started: finding today's stories</b><small>Daily Shorts run · live from GitHub</small></div><div class="steps">${z1}</div><div class="now"><b>Step 1 of 8: Research.</b> <span class='wait'>pipeline working</span> Started ${hhmm(run.run_started_at || run.created_at)}.</div><div class="next">Next: a pick list appears here when it finishes (usually a few minutes).</div></div>`;
@@ -280,7 +287,7 @@ function barHtml(cur, m, snap, liveOk) {
   const lockNote = m.pending ? "Sent. Waiting for GitHub to confirm. The page checks every 5 seconds and unlocks the buttons when it answers."
     : [!can("approve") ? (m.step < 4 ? "Approve and Reject unlock when the preview is ready (step 4)." : "Approve and Reject are already done for this video.") : "",
        !canStop && !can("cancel") ? (m.step >= 7 ? "Restart and Cancel are off: the video is public or about to be, and they never touch a public video." : "Restart and Cancel are off right now.") : ""].filter(Boolean).join(" ");
-  const buttons = (tok() ? `<div class="grp"><small>Your move</small><div class="row2">${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}</div></div>
+  const buttons = (m.step === 8 ? (cur.youtube_url ? `<a class="b" href="${esc(cur.youtube_url)}" target="_blank" rel="noopener">Open the video</a>` : "") : tok() ? `<div class="grp"><small>Your move</small><div class="row2">${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}</div></div>
     <div class="grp"><small>Stop or redo (asks you to confirm)</small><div class="row2">${stopBtn("restart", "Restart workflow…", canStop, "Restart works from step 2 on")}${stopBtn("cancel", "Cancel workflow", can("cancel"), "Cancel works until the video is public")}</div></div>${lockNote ? `<p class="lock">${esc(lockNote)}</p>` : ""}`
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live from the issue replies` : `from the server snapshot (${ago(snap.generated_at)})`;
@@ -318,7 +325,7 @@ async function updateLive() {
   window.__cur = cur; window.__model = m; window.__comments = comments;
   const bar = barHtml(cur, m, snap, !!comments);
   if ($("cur").dataset.h !== bar && !$("modal").classList.contains("on")) { $("cur").innerHTML = bar; $("cur").dataset.h = bar; }
-  const c = cur && m ? candHtml(cur, m) : "";
+  const c = cur && m && cur.step !== 8 ? candHtml(cur, m) : "";
   if ($("needs").dataset.h !== c && !$("modal").classList.contains("on")) { $("needs").innerHTML = c; $("needs").dataset.h = c; }
   fit();
 }

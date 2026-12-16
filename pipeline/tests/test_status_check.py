@@ -256,3 +256,22 @@ def test_publish_time_follows_what_youtube_says(tmp_path: Path):
     assert cur["publish_at"] == "2026-12-17T01:30:00Z" and cur["publish_at_source"] == "youtube" and cur["step"] == 6
     # the record disagrees with YouTube, so the visibility light says so
     assert any("publish time" in c["detail"] for c in rep["checks"] if c["id"].endswith(":visibility"))
+
+
+def test_public_job_waiting_for_the_pin_comment_never_takes_over_the_bar(tmp_path: Path):
+    (tmp_path / "jobs").mkdir()
+    mk = lambda i, **kw: (tmp_path / "jobs" / f"job-000{i}.json").write_text(json.dumps(dict(
+        {"id": f"job-000{i}", "topic": f"T{i}", "created_at": "2026-12-16T00:00:00Z"}, **kw)))
+    mk(1, stage="publish", status="done", outputs={"youtube_video_id": "g", "youtube_publish_at": "2026-12-15T20:00:00Z"})
+    mk(2, stage="publish", status="rejected", outputs={"cancelled_at": "2026-12-16T01:02:01Z"})
+    fetch = lambda repo, path, *a, **k: [] if "/issues" in path else {"workflow_runs": [
+        {"id": 9, "event": "workflow_dispatch", "status": "in_progress", "run_started_at": "2026-12-16T01:02:08Z"}]}
+    rep = sc.build_report(tmp_path, "o/r", NOW, fetch=fetch)
+    assert rep["current"] is None and rep["last_video"]["job"] == "job-0001" and rep["last_video"]["step"] == 8
+    # nothing running: the reminder stays on the bar
+    quiet = sc.build_report(tmp_path, "o/r", NOW, fetch=lambda repo, path, *a, **k: [] if "/issues" in path else {"workflow_runs": []})
+    assert quiet["current"]["job"] == "job-0001" and quiet["last_video"] is None
+    # a newer job in progress wins over it
+    mk(3, stage="research", status="awaiting", inputs={"research_date": "2026-12-16"}, outputs={})
+    rep3 = sc.build_report(tmp_path, "o/r", NOW, fetch=fetch)
+    assert rep3["current"]["job"] == "job-0003" and rep3["last_video"]["job"] == "job-0001"
