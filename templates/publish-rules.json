@@ -38,7 +38,8 @@
       "End with a question mark when the hook is a question.",
       "Put the packaging.keyword (the hype name, company or ticker people search for) in the first 40 characters; publish.py warns if it is not.",
       "Retention first (Mitch, 2026-12-16, permanent): the hook, the most surprising number or contradiction, sits in the first 40 characters, because the feed cuts the title there (\"EU approved Tesla's self-driving, but the stoc...\" lost its point). Lead with what grabs attention, keep it clear and human, say \"the European Union\" in full if it fits in the first 40 characters, otherwise lead with the hook and put it later; never the abbreviation \"EU\" in a title.",
-      "Name the title pattern in packaging.title_pattern (one of title.patterns) so the learning loop can compare patterns later."
+      "Short titles (Mitch, 2026-12-16; vidIQ's analysis of trending Shorts, a vendor source, puts the best at 4-6 words, so folk level): aim for 4-8 words; publish.py warns above 10 words or under 3. The hook and the same promise as the video still win over word count.",
+  "Name the title pattern in packaging.title_pattern (one of title.patterns) so the learning loop can compare patterns later."
     ],
     "examples_good": [
       "GTA 6 won big. So why did Take-Two fall 9.4%?",
@@ -164,7 +165,8 @@
     "rules": [
       "One opinion question about the story, answerable in a few words, never about buying or selling and never 'yes or no' to a price call.",
       "It should be a different question from the spoken end question, or the same one in plain words; don't ask two questions.",
-      "Optional second sentence, at most one: the returning-viewer line (series, next episode)."
+      "Optional second sentence, at most one: the returning-viewer line (series, next episode).",
+  "Reply to comments in the first hour after it goes public (folk advice, no data for this channel; Mitch does it by hand in YouTube Studio, the pipeline cannot). Answer with the data from the video, never buy or sell wording."
     ],
     "types": [
       "opinion_question",
@@ -178,7 +180,8 @@
     "rules": [
       "At most one question and at most one short like/subscribe line per video, and only if the loop still reads.",
       "Subscribe wording is a natural reason, not a request alone: 'New story every weekday, follow for tomorrow's', never 'please subscribe', 'sub for sub' or begging.",
-      "Spoken like/subscribe line: at most 8 words. Like prompt (script-writer): at most 6 words, optional."
+      "Make the follow line specific (folk, creator guides agree; their conversion numbers do not): name what tomorrow brings, for example 'Follow for tomorrow's biggest mover', never a bare 'subscribe'. Only while the daily schedule is on.",
+  "Spoken like/subscribe line: at most 8 words. Like prompt (script-writer): at most 6 words, optional."
     ],
     "types": [
       "end_question",
@@ -187,7 +190,17 @@
       "none"
     ]
   },
-  "returning_viewer": {
+  "posting": {
+  "level": "unvalidated",
+  "about": "Frequency and timing (Mitch, 2026-12-16). Sources disagree (2-3 a day, 1-2 a day, 3-5 a week) and most come from vendors that sell video tools, so there is no evidence to change it.",
+  "videos_per_day": 1,
+  "rules": [
+    "Stay at 1 video a day (templates/schedule.json slots) until packaging_loop.py report has at least 5 videos with Studio numbers; then Mitch decides whether a second slot is worth testing.",
+    "Keep the 4 PM ET slot: it follows the 4 PM market close, which suits today's-move stories (reasoning, not tested). Revisit with Studio's 'When your viewers are on YouTube' after about 5 videos.",
+    "Change one thing at a time (slot, frequency, format) so the loop can attribute a change."
+  ]
+ },
+ "returning_viewer": {
     "level": "folk (series framing is common creator advice; no data for this channel)",
     "rules": [
       "Frame videos as one recurring thing viewers can expect: a series name (packaging.series, set once in templates/brand.json 'series' if Mitch picks one; until then null) plus the date or a part number in the title only when it reads naturally.",
@@ -224,6 +237,7 @@
       "The researcher reads the report each week (format refresh time) and proposes rule changes in the summary; templates/publish-rules.json changes only after Mitch's yes."
     ],
     "min_videos_per_group": 5,
+ "metrics_note": "Headline metric: viewed_pct (Studio: Viewed vs swiped away), then avg_pct_viewed and likes per 100 views (engaged_views_7d when entered, else views_7d). Raw views count every play or replay since 2025-03-31 and are shown last as plays. Rotation: packaging_loop.py rotation lists the least recently used hook type and format; story fit first, rotation breaks ties.",
     "group_by": [
       "title_pattern",
       "hook_type",

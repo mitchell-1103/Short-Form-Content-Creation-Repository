@@ -575,6 +575,30 @@ def test_packaging_report_never_claims_a_result_early(tmp_path):
     assert "Not enough data" in "\n".join(packaging.report(empty))
 
 
+def test_report_headlines_viewed_pct_and_rotation_suggests_unused(tmp_path):
+    import packaging_loop as packaging
+    (tmp_path / "templates").mkdir()
+    (tmp_path / "templates/publish-rules.json").write_text(json.dumps(publish.load_rules(publish.REPO)))
+    (tmp_path / "jobs").mkdir()
+    vids = []
+    for i in range(1, 7):
+        jid = f"job-{i:04d}"
+        (tmp_path / "jobs" / f"{jid}.json").write_text(json.dumps(
+            {"id": jid, "stage": "publish", "status": "done",
+             "outputs": {"packaging": {"hook_type": "direct question", "format": "F02", "title_pattern": "p"}}}))
+        vids.append({"job": jid, "views_7d": 1000, "viewed_pct": 60 + i, "likes": 50})
+    (tmp_path / "templates/formats.json").write_text(json.dumps(
+        {"formats": [{"id": "F01", "hook_type": "shocking number", "performance": {"videos": vids}},
+                     {"id": "F02", "hook_type": "direct question"}]}))
+    out = "\n".join(packaging.report(tmp_path))
+    assert "viewed_pct (viewed vs swiped away) average: 63.5%" in out
+    assert out.index("viewed_pct") < out.index("views_7d (raw plays)") and "likes_per_100 5.0" in out
+    rot = "\n".join(packaging.rotation(tmp_path))
+    assert "last two videos both used the 'direct question' hook" in rot
+    assert "Next hook type, least recently used first: bold claim" in rot
+    assert "Next format, least recently used first: F01" in rot
+
+
 def test_title_hook_must_be_inside_first_40_characters():
     import publish
     rules = {"title": {"hook_within_chars": 40}}
@@ -597,3 +621,12 @@ def test_failed_new_preview_does_not_leave_the_old_link(tmp_path):
         publish.preview_job(tmp_path, "job-0001", youtube=Boom([], []), say=lambda m: None, again=True)
     o = rec(tmp_path)["outputs"]
     assert o["youtube_preview"] is False and "youtube_url" not in o and o["previous_youtube_video_id"] == "old1"
+
+
+def test_title_word_count_warning():
+    import publish
+    rules = {"title": {"hook_within_chars": 40}}
+    assert not publish.title_cutoff_warnings("GTA 6 won big. So why did Take-Two fall 9.4%?", rules)
+    assert any("words" in w for w in publish.title_cutoff_warnings("Tesla", rules))
+    long = "Tesla fell 9% today and nobody can really explain exactly why it happened at all"
+    assert any("words" in w for w in publish.title_cutoff_warnings(long, rules))

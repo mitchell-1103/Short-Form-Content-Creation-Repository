@@ -156,7 +156,7 @@ Length check (required): the spoken script must run 25-45 seconds. After every d
 with "REJECTED" if the script is too short or too long, or if a voiceover line has brackets, stage directions or markdown.
 It also prints "style warning" lines (a run of words with no pause, a stiff "it is", too many dashes/ellipses): fix them too.
 Rewrite until it passes; never hand a rejected script to the next stage.
-Aim for about 30-42 seconds (roughly 70-95 words; numbers and pauses take time) so narration has room. Add the result to the job's checks as
+Aim for 28-38 seconds (roughly 65-88 words; numbers and pauses take time) so narration has room (Mitch, 2026-12-16: third-party sources put the Shorts sweet spot near 20-40 s, unvalidated until our own Studio numbers say otherwise; the hard rule stays 25-45 s, never pad, and `script_length.py` warns outside 28-38 s). Add the result to the job's checks as
 { "check": "script_length", "seconds": <estimate>, "ok": true }.
 
 Format: read "format" (a format id) from topic.json and that format in templates/formats.json (format-library skill).

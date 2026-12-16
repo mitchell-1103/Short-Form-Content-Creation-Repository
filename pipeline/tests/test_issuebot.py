@@ -373,3 +373,22 @@ def test_approve_with_time_saves_it_and_bad_time_approves_nothing(tmp_path):
     res = issuebot.handle_comment(tmp_path, event("approve 6pm"), FakeGH(), "mitchell-1103")
     j = jobrecord.load(tmp_path, "job-0005")
     assert res["action"] == "publish" and j["status"] == "approved" and j["inputs"]["publish_time"] == "18:00"
+
+
+def test_late_cron_after_todays_pick_is_not_an_error(tmp_path, monkeypatch):
+    """A research run that comes after today's job was already picked and built opens no issue and does not fail."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    today = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+    setup(tmp_path, stage="review", status="awaiting")
+    job = jobrecord.load(tmp_path, "job-0005")
+    job["inputs"]["research_date"] = today
+    jobrecord.write_json(tmp_path / "jobs/job-0005.json", job)
+    with pytest.raises(issuebot.AlreadyOpen, match="already ran"):
+        issuebot.waiting_for_pick(tmp_path)
+
+
+def test_no_job_for_today_is_still_an_error(tmp_path):
+    setup(tmp_path, stage="review", status="awaiting")   # job is from 2026-12-15, not today
+    with pytest.raises(issuebot.BotError, match="no job is waiting"):
+        issuebot.waiting_for_pick(tmp_path)

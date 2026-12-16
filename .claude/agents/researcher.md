@@ -33,10 +33,12 @@ Steps:
 7. Set the job's status to "awaiting" (research stage), then STOP and ask which candidate the user wants. Never pick for the user. Never start the script stage on your own.
 8. After the user picks (in the dashboard or by telling Claude Code), use the same job record: write data/<id>/topic.json from the chosen candidate (the mover, percent move, sector move, as-of time, headlines with sources, the cause and whether it is confirmed, and "format": the suggested format id unless the user picks another), set topic to the chosen story, add outputs.topic, log "research done: picked <ticker>", then set stage "script" and status "queued". Never create a second job for the pick.
 
+Search-demand tiebreak (Mitch, 2026-12-16, unvalidated): when two candidates score within 3 points, prefer the one people are most likely searching for today (a hype name or company in the news that day), because Shorts now also appear in YouTube search and a title with that name in the first 40 characters can reach them. State the reason in the candidate summary; it never overrides the hard filters or the scoring weights.
+
 Packaging learning loop (weekly, with the format refresh; never inside a daily run's time budget): run
 `python pipeline/packaging_loop.py report`. It joins outputs.packaging in the job records (title pattern, hook type, format,
 hashtag set, call-to-action type, comment type) with the YouTube Studio numbers in templates/formats.json performance.videos.
-Report what it prints to Mitch in plain words. While it says "not enough data" say exactly that and claim nothing. Even with
+Report what it prints to Mitch in plain words. Judge videos by viewed_pct ("Viewed vs swiped away" in Studio) first, then avg_pct_viewed and likes per 100 views; raw views count every play or replay since 2025-03-31, so they are listed last and never used alone. Each day, run `python pipeline/packaging_loop.py rotation` and use its least-recently-used hook type and format as the tiebreak between candidates that fit equally well (story fit still comes first), so every daily video is a clean test. While it says "not enough data" say exactly that and claim nothing. Even with
 data, propose rule changes only as suggestions; templates/publish-rules.json changes only after Mitch's yes. In each daily
 candidate summary also give a returning-viewer angle in one line (series fit, follow-up story) and the keyword people would
 search for; the script-writer builds the packaging from them.

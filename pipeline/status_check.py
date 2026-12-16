@@ -90,12 +90,22 @@ def run_summary(run: dict) -> dict:
             "started": run.get("run_started_at") or run.get("created_at"), "url": run.get("html_url")}
 
 
+BACKUP_START_MIN = 20       # the "7 AM Daily Shorts starter" dispatches the run at ~12:07 UTC when GitHub's cron did not.
+                            # A dispatch inside [due, due+20 min] is that backup (or Mitch's tap): it IS today's run, not a skipped one.
+
+
 def judge_timer(runs: list, now: dt.datetime) -> tuple[str, str]:
-    """Did today's 7 AM cron run happen? Pure function of the run list and the clock."""
+    """Did today's 7 AM run happen (GitHub's cron, or the backup starter right after it)? Pure function of the run list and the clock."""
     due = now.replace(hour=CRON_UTC_HOUR, minute=0, second=0, microsecond=0)
     since = due - dt.timedelta(minutes=5)
     auto = [r for r in runs if r.get("trigger") == "schedule"]
     today = [r for r in auto if (parse(r["started"]) or due) >= since] if now >= due else []
+    backup = False
+    if not today and now >= due:   # no cron run: a dispatch in the first minutes after 7 AM counts as today's run
+        today = [r for r in runs if r.get("trigger") == "workflow_dispatch"
+                 and since <= (parse(r["started"]) or due) <= due + dt.timedelta(minutes=BACKUP_START_MIN)]
+        backup = bool(today)
+    who = "backup start" if backup else "auto-run"
     hand = [r for r in runs if r.get("trigger") == "workflow_dispatch" and (parse(r["started"]) or due) >= since] \
         if now >= due else []
     if not today:
@@ -106,12 +116,12 @@ def judge_timer(runs: list, now: dt.datetime) -> tuple[str, str]:
         return "fail", "The 7 AM auto-run did not start today (GitHub skipped it)."
     r = today[0]
     if r["conclusion"] == "cancelled":
-        return "warn", f"Today's auto-run was cancelled (started {r['started']})."
+        return "warn", f"Today's {who} was cancelled (started {r['started']})."
     if r["status"] != "completed":
-        return "warn", f"Today's auto-run is {r['status'].replace('_', ' ')} (started {r['started']})."
+        return "warn", f"Today's {who} is {r['status'].replace('_', ' ')} (started {r['started']})."
     if r["conclusion"] == "success":
-        return "ok", f"Today's auto-run passed (started {r['started']})."
-    return "fail", f"Today's auto-run ended '{r['conclusion']}' (started {r['started']})."
+        return "ok", f"Today's {who} passed (started {r['started']})." + (" GitHub's timer was late, the backup starter covered it." if backup else "")
+    return "fail", f"Today's {who} ended '{r['conclusion']}' (started {r['started']})."
 
 
 TIMER_FIX = {"MISSED": "Tap 'Start research now' (top bar). GitHub dropped today's 7 AM timer; nothing else to repair",
@@ -123,7 +133,7 @@ TIMER_FIX = {"MISSED": "Tap 'Start research now' (top bar). GitHub dropped today
 
 def timer_word(state: str, detail: str) -> str:
     if state == "ok":
-        return "ON TIME" if "passed" in detail else "WAITING"
+        return ("BACKUP OK" if "backup" in detail else "ON TIME") if "passed" in detail else "WAITING"
     if "cancelled" in detail:
         return "CANCELLED"
     if "skipped" in detail:
@@ -183,7 +193,9 @@ def issue_check(repo, token, now, runs, fetch) -> dict:
     if now < due + dt.timedelta(minutes=CRON_GRACE_MIN):
         return check("issue", "Daily run", "Pick issue", "ok", "Not due yet.", "GitHub API", now, url)
     auto_ok = any(r.get("trigger") == "schedule" and r.get("conclusion") == "success"
-                  and (parse(r["started"]) or due) >= due - dt.timedelta(minutes=5) for r in runs)
+                  and (parse(r["started"]) or due) >= due - dt.timedelta(minutes=5) for r in runs) \
+        or any(r.get("trigger") == "workflow_dispatch" and r.get("conclusion") == "success"
+               and due - dt.timedelta(minutes=5) <= (parse(r["started"]) or due) <= due + dt.timedelta(minutes=BACKUP_START_MIN) for r in runs)
     if auto_ok:
         return check("issue", "Daily run", "Pick issue", "fail", "The auto-run passed but opened no pick issue",
                      "GitHub API", now, url, fix="Tap 'Start research now' (top bar). Today's run ended without a pick list")
