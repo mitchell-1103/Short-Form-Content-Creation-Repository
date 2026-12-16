@@ -409,7 +409,7 @@ async function sendReply(job, text, label) {
     if (!r.ok) return fail(`Not sent: GitHub said ${r.status}`, "The token may lack Issues: Read and write on this repo.", "Make a new token with Issues: Read and write, or reply on the GitHub issue.");
     localStorage.removeItem(FLOW); renderFlow();
     sessionStorage.setItem("sent:" + job.id + ":" + kind, String(Date.now()));
-    scrollTo({top: 0, behavior: "smooth"}); await updateLive(); setTimeout(updateLive, 5000);
+    scrollTo({top: 0, behavior: "smooth"}); afterAction(); await updateLive(); setTimeout(updateLive, 5000);
   } catch (e) { fail("Not sent: no connection", "Could not reach GitHub.", "Check your internet, then tap the button again."); }
 }
 window.startRun = async () => {
@@ -420,7 +420,7 @@ window.startRun = async () => {
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main"})});
-    if (r.status === 204) { toast("Started. The pick list shows up here in a few minutes.", 6000); await updateLive(); setTimeout(updateLive, 5000); return; }
+    if (r.status === 204) { toast("Started. The pick list shows up here in a few minutes.", 6000); afterAction(); await updateLive(); setTimeout(updateLive, 5000); return; }
     if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
     modal(`<h3>Not started: token can't run workflows</h3><p>GitHub said ${r.status}. Your token needs one more permission: <b>Actions: Read and write</b>.<br>Open <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">your tokens</a>, tap "Shorts status page", Permissions, set Actions to Read and write, Update. Then tap Start again. No new token needed.</p><div class="row2"><button class="b" id="mno">OK</button></div>`);
     $("mno").onclick = closeModal;
@@ -547,7 +547,9 @@ function timerFromRuns(runs) {   // same rule as judge_timer in pipeline/status_
 async function deployState() {
   const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/status.yml/runs?per_page=5`, {cache: "no-store", headers: tok() ? {Authorization: "Bearer " + tok()} : {}});
   if (!r.ok) throw new Error("GitHub " + r.status);
-  const act = (await r.json()).workflow_runs.filter(x => x.status !== "completed");
+  const all = (await r.json()).workflow_runs.filter(x => x.status !== "completed");
+  window.__statusRunning = all.length > 0;   // any Status lights run (data refresh too)
+  const act = all.filter(x => x.event === "push");   // only a NEW PAGE VERSION pauses the buttons; a plain data refresh must not
   return act.length ? {since: Math.min(...act.map(x => +new Date(x.created_at))), event: act[0].event, url: act[0].html_url} : null;
 }
 function showUpd(d) {
@@ -558,6 +560,34 @@ function showUpd(d) {
   el.className = "on";
   el.innerHTML = `<b>Dashboard updating. Don't press buttons yet.</b>A new version is deploying (Status lights run, started ${m} min ago, usually 2 to 3 min). Buttons are paused. This page reloads by itself when it is done. <a href="${esc(d.url)}" target="_blank" rel="noopener">see the run</a>`;
 }
+// Never go stale while you look at it: the server timer can be late or dropped by GitHub, so this page asks for a fresh
+// Status lights run itself (needs the token with Actions: Read and write; repo is public so minutes are free).
+const KICK = "shorts_status_kick";
+async function kickStatus(why, minGapSec) {
+  try {
+    if (!tok() || window.__updating) return false;
+    const last = +localStorage.getItem(KICK) || 0;
+    if (Date.now() - last < minGapSec * 1000) return false;
+    localStorage.setItem(KICK, String(Date.now()));   // shared by every open tab, so two tabs don't both ask
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/status.yml/dispatches`, {method: "POST",
+      headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main"})});
+    if (r.status !== 204) { window.__kickErr = r.status; return false; }
+    window.__kickErr = 0; window.__kickAt = Date.now(); watchGen(); return true;
+  } catch (e) { return false; }
+}
+let genTimer = null;
+function watchGen() {   // after asking for a refresh, look for the new snapshot every 20 s (up to 6 min)
+  if (genTimer) return;
+  const t0 = Date.now();
+  genTimer = setInterval(async () => {
+    try {
+      const j = await (await fetch("status.json?" + Date.now(), {cache: "no-store"})).json();
+      if (window.__snap && j.generated_at !== window.__snap.generated_at) { clearInterval(genTimer); genTimer = null; refresh(); return; }
+    } catch (e) {}
+    if (Date.now() - t0 > 360000) { clearInterval(genTimer); genTimer = null; }
+  }, 20000);
+}
+window.afterAction = () => { kickStatus("action", 30); setTimeout(() => kickStatus("action again", 30), 100000); };   // right after an action, and once more when the run it started has moved on
 let updTimer = null;
 function watchUpd() {
   if (updTimer) return;
@@ -574,6 +604,7 @@ async function refresh() {
   if (sha) window.__sha = sha;
   try { const d = await deployState(); showUpd(d); if (d) watchUpd(); } catch (e) {}
   const ageMin = (Date.now() - new Date(snap.generated_at)) / 60000, stale = ageMin > STALE_MIN;
+  if (ageMin > 12) kickStatus("old snapshot", 8 * 60);   // timer late: ask for a fresh one ourselves
   let liveOk = 0, liveTotal = 0, runs = null;
   liveTotal++; try { runs = await liveRuns(); liveOk++; window.__runs = runs; window.__runsOk = Date.now(); } catch (e) { window.__runsOk = 0; }
   try { if (runs) await loadRunJobs(runs); } catch (e) {}
@@ -619,7 +650,12 @@ async function refresh() {
   const reds = by("fail"), ambers = by("warn"), yellows = by("unknown"), pinks = by("guess");
   const lines = list => list.slice(0, 3).map(c => `<span><b style="font-size:14px;display:inline">${esc(c.label)}:</b> ${/^Nothing/.test(c.fix || "") ? "" : "Fix: "}${esc(c.fix || c.detail)}</span>`).join("");
   let cls, head, body = "";
-  if (stale) { cls = "stale"; head = "STALE: last server check was " + ago(snap.generated_at); body = `<span>Lights are not trusted. <b style="display:inline;font-size:14px">Fix:</b> Actions > Status lights > Run workflow.</span><span class="sub">${UPD_SNAP}.</span>`; }
+  if (stale) { cls = "stale"; head = "STALE: last server check was " + ago(snap.generated_at); const asked = window.__kickAt && Date.now() - window.__kickAt < 6 * 60000;
+    body = asked ? `<span>Refreshing now: asked GitHub for a fresh check ${ago(window.__kickAt)}. This updates by itself in 1 to 2 min.</span>`
+      : window.__kickErr ? `<span>Lights are not trusted. The page tried to refresh itself but GitHub said ${window.__kickErr}: your token needs <b style="display:inline;font-size:14px">Actions: Read and write</b>. Or: Actions > Status lights > Run workflow.</span>`
+      : tok() ? `<span>Lights are not trusted. Asking GitHub for a fresh check…</span>`
+      : `<span>Lights are not trusted. <b style="display:inline;font-size:14px">Fix:</b> turn buttons on (top) and this page refreshes itself, or Actions > Status lights > Run workflow.</span>`;
+    body += `<span class="sub">${UPD_SNAP}.</span>`; }
   else if (reds.length) { cls = "fail"; head = `${reds.length} broken: ${reds.map(c => c.label).join(", ")}`; body = lines(reds) + `<span class="sub">${reds.some(c => c.cls !== "live") ? UPD_SNAP : UPD_LIVE}.</span>`; }
   else if (ambers.length) { cls = "warn"; head = `Needs a look: ${ambers.map(c => c.label).join(", ")}`; body = lines(ambers) + `<span class="sub">${UPD_SNAP}.</span>`; }
   else if (yellows.length) { cls = "unknown"; head = `Can't reach: ${yellows.map(c => c.label).join(", ")}`; body = lines(yellows); }

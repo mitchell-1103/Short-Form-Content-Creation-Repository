@@ -1,6 +1,6 @@
 # The status lights page (dashboard/status/index.html), rebuilt with fresh direct checks.
-#   every 10 minutes (GitHub's timer can be late; the page marks the snapshot STALE after 45 min and
-#   also checks live from your browser), after every Daily Shorts run, and by hand.
+#   every 10 minutes (GitHub's timer can be late or dropped: the page then asks for a run itself with your token, and
+#   marks the snapshot STALE after 45 min), after every Daily Shorts run, and by hand.
 # One-time setup: repo Settings > Pages > Source: "GitHub Actions". Then open
 #   https://mitchell-1103.github.io/Short-Form-Content-Creation-Repository/
 # Read-only: it never changes a job or a video. The page is public, so it shows only job ids, topics,
@@ -9,14 +9,16 @@ name: Status lights
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
-  workflow_dispatch:
+    - cron: "3,13,23,33,43,53 * * * *"   # off the :00/:10 marks, where GitHub drops the most timer runs
+  workflow_dispatch:     # also pressed by the page itself when its snapshot is over 12 min old, and right after you tap an action
+    inputs:
+      attempt: { description: "internal: 2 = the automatic retry after a failed deploy", required: false, default: "1" }
   push:     # a merged change to the page or the checks goes live in ~2-3 min instead of waiting for the timer
     branches: [main]
     paths: ["dashboard/status/**", "pipeline/status_check.py", "pipeline/flowstep.py", ".github/workflows/status.yml"]
   workflow_run:
     workflows: ["Daily Shorts"]
-    types: [completed]
+    types: [requested, completed]   # a fresh snapshot when a Daily Shorts run starts and again when it ends
 
 permissions:
   contents: read
@@ -53,3 +55,14 @@ jobs:
         with: { path: _site }
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  # A deploy can fail for a GitHub-side reason (it did at 15:47 UTC on 2026-12-16: 'No artifacts named github-pages'). Try once more.
+  retry:
+    needs: status
+    if: ${{ failure() && github.event.inputs.attempt != '2' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: { actions: write }
+    steps:
+      - run: sleep 30 && gh workflow run status.yml --repo "$GITHUB_REPOSITORY" --ref main -f attempt=2
+        env: { GH_TOKEN: "${{ github.token }}" }

@@ -59,6 +59,43 @@ const SCEN = [
     console.log(ok ? "OK  " : "FAIL", sc.name, "expect", sc.expect, JSON.stringify(seen)); if (!ok) bad++;
     await p.close();
   }
+  // Never go stale while open: an old snapshot makes the page start a Status lights run itself; a fresh one does not; an action does.
+  for (const sc of [{name: "snapshot 20 min old: page asks for a refresh itself", age: 20, token: true, want: 1},
+                    {name: "snapshot 3 min old: no extra run", age: 3, token: true, want: 0},
+                    {name: "snapshot 20 min old, no token: cannot ask", age: 20, token: false, want: 0},
+                    {name: "snapshot 60 min old: STALE says it is refreshing", age: 60, token: true, want: 1, text: /Refreshing now/}]) {
+    const posts = [], p = await b.newPage({viewport: {width: 1000, height: 900}});
+    FIX.current = {...FIX.current, ...SNAP4}; FIX.generated_at = ago(sc.age);
+    if (sc.token) await p.addInitScript(() => localStorage.setItem("shorts_gh_token", "t"));
+    await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
+      if (q.method() === "OPTIONS") return r.fulfill({status: 204, headers: cors});
+      if (q.method() === "POST") { posts.push(u); return r.fulfill({status: 204, headers: cors}); }
+      return r.fulfill({json: u.includes("/issues") ? [] : {workflow_runs: []}, headers: cors}); });
+    await p.route("https://www.youtube.com/**", r => r.abort());
+    await p.goto(url); await p.waitForTimeout(1800);
+    const n = posts.filter(u => u.includes("status.yml/dispatches")).length, bn = await p.textContent("#banner");
+    const ok = n === sc.want && (!sc.text || sc.text.test(bn));
+    console.log(ok ? "OK  " : "FAIL", sc.name, JSON.stringify({dispatches: n})); if (!ok) bad++;
+    await p.close();
+  }
+  {   // an action (Reject here) refreshes the page's snapshot right away
+    const posts = [], p = await b.newPage({viewport: {width: 1000, height: 900}});
+    FIX.current = {...FIX.current, ...SNAP4}; FIX.generated_at = ago(1);
+    await p.addInitScript(() => localStorage.setItem("shorts_gh_token", "t"));
+    await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
+      if (q.method() === "OPTIONS") return r.fulfill({status: 204, headers: cors});
+      if (q.method() === "POST") { posts.push(u); return r.fulfill({status: u.includes("/comments") ? 201 : 204, json: {}, headers: cors}); }
+      if (u.includes("/issues/59/comments")) return r.fulfill({json: [PICK, BUILD, READY], headers: cors});
+      return r.fulfill({json: u.includes("/issues") ? [] : {workflow_runs: []}, headers: cors}); });
+    await p.route("https://www.youtube.com/**", r => r.abort());
+    await p.goto(url); await p.waitForTimeout(1800);
+    await p.click('#cur button:has-text("Reject")'); await p.waitForTimeout(500);
+    const go = p.locator("#modalbox button.go, #modalbox button:has-text('Reject')"); if (await go.count()) await go.last().click();
+    await p.waitForTimeout(1500);
+    const ok = posts.some(u => u.includes("/comments")) && posts.some(u => u.includes("status.yml/dispatches"));
+    console.log(ok ? "OK  " : "FAIL", "after an action the page asks for a fresh snapshot", JSON.stringify(posts.map(u => u.split("/").slice(-2).join("/")))); if (!ok) bad++;
+    await p.close();
+  }
   // A build starts AFTER the page loaded: the Approve click itself must re-check GitHub and send nothing.
   {
     const sc = {snap: SNAP4, thread: [PICK, BUILD, READY], runs: []}, posts = [];

@@ -74,6 +74,8 @@ Lights (each says when it asked and whom): daily timer fired, latest run result 
 
 Live vs stale: the page tags every light LIVE (your browser asked just now: GitHub runs, YouTube's public page) or SNAPSHOT (server job, with its time). A snapshot older than 45 minutes turns every light grey with a STALE banner.
 
+Never stale while you look (2026-12-16): GitHub's timer is often late or dropped (only 1 of ~38 expected timer runs fired on Dec 16 before 15:00 UTC). So with buttons on, the page itself starts a Status lights run (needs the token permission Actions: Read and write) when its snapshot is over 12 min old (at most once per 8 min, shared across tabs), and right after every Approve, Pick, Reject, Retry, Cancel, Restart and Start research (plus once more ~100 s later). It then watches for the new snapshot and refreshes the lights by itself. Server side: timer at odd minutes, a run when a Daily Shorts run starts and ends, and one automatic retry if the deploy fails. Only a new page version (push) pauses the buttons, a plain data refresh never does.
+
 ### Every check, how it is verified, how sure it is
 
 Red needs **direct** evidence (the source itself). Indirect and estimate checks are capped at amber, so a weak check cannot raise a false alarm.
