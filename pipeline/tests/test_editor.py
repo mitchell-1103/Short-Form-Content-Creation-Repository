@@ -768,3 +768,13 @@ def test_collage_contrast_keeps_hues():
     old = Image.merge("RGB", [ImageOps.autocontrast(c, cutoff=1) for c in photo.split()])  # per channel: the old way
     assert abs(hue(editor.luma_autocontrast(photo)) - hue(photo)) < 12
     assert abs(hue(old) - hue(photo)) > 20          # the old way pushed orange-gold to yellow-green
+
+
+def test_tiny_price_gaps_are_rounded_to_the_whole_dollar():
+    import editor
+    closes = [360.0, 366.18, 363.56]
+    assert editor.round_tiny_price_gaps("$366.24", closes) == "$366"
+    assert editor.round_tiny_price_gaps("$366.18", closes) == "$366.18"      # exact close stays
+    assert editor.round_tiny_price_gaps("$370.50", closes) == "$370.50"      # a real difference stays
+    assert editor._round_strings({"big": {"text": "$1,366.24"}, "sub": "x"}, [1366.18])["big"]["text"] == "$1,366"
+    assert editor.round_tiny_price_gaps("$15.04", [15.00, 14.5]) == "$15.04"          # small prices keep their cents
