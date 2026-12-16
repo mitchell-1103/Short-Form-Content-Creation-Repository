@@ -60,8 +60,9 @@ Who did what stays in the hook (Mitch, 2026-12-16): when you trim the hook to fi
 ## Analyst tip with the Yahoo scale (Mitch, 2026-12-16, permanent, stock Shorts)
 Whenever it is relevant to the story, give the viewer the analyst tip: say what share of analysts on Yahoo Finance rate the
 company a strong buy or a buy, using topic.json helpful_data.analysts (source "Yahoo Finance analyst ratings", with the
-percent fields). Say the company name, never the ticker, and never say the source aloud beyond naming Yahoo Finance as
-where the ratings are (the on-screen card shows it too). Pick the one rating that carries the message: the biggest step
+percent fields). Say the company name, never the ticker, and never say the source aloud (script_rules.py rejects "Yahoo"
+in the voiceover): the scene's "source" field is "Yahoo Finance analyst ratings" (or whoever the data really came from),
+shown as fine text on screen (Mitch, 2026-12-16), and the scale card carries the same source line. Pick the one rating that carries the message: the biggest step
 (strong buy, buy or hold, whichever has the highest share) when it fits the story. Then run `python pipeline/analyst_card.py
 --job <id>` to make the 2-second scale card (Strong sell, Sell, Hold, Buy, Strong buy, biggest step highlighted) and use
 it as a "spotlight" while the line is spoken. The tip must never contradict the story: no buy tip after a stock jumped 4%
