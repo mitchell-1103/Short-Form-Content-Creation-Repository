@@ -460,6 +460,19 @@ def typical_build_minutes(jobs: list):
     return None
 
 
+def first_comment_of(j: dict) -> str | None:
+    """The comment Mitch posts and pins by hand (the API can't post comments): from the packaging record, else the log line."""
+    pk = (j.get("outputs") or {}).get("packaging") or {}
+    if pk.get("first_comment"):
+        return str(pk["first_comment"])
+    marker = "First comment to pin in YouTube Studio: "
+    for l in reversed(j.get("logs") or []):
+        m = l.get("message") if isinstance(l, dict) else None
+        if m and m.startswith(marker):
+            return m[len(marker):]
+    return None
+
+
 def pick_current(jobs: list, rows: list, privacy_of: dict | None = None, now=None, research_running: bool = False):
     """(current, last_video). `current` is the newest job that is still moving (steps 1 to 7).
     Step 8 (public, only the manual pin-comment left) owns the bar only while that job is the NEWEST job of all:
@@ -476,6 +489,9 @@ def pick_current(jobs: list, rows: list, privacy_of: dict | None = None, now=Non
                 "since": r.get("updated"), "typical_build_min": typical_build_minutes(jobs),
                 "stage": j.get("stage"), "status": j.get("status")}
         if d["step"] == 8:
+            vid = (j.get("outputs") or {}).get("youtube_video_id")
+            item["first_comment"] = first_comment_of(j)
+            item["studio_comments_url"] = f"https://studio.youtube.com/video/{vid}/comments" if vid else None
             if i != 0:
                 continue                      # a newer job exists (even a rejected one): the pin reminder is over
             return (None, item) if research_running else (item, None)
