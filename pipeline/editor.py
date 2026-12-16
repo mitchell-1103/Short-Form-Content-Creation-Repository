@@ -2304,11 +2304,31 @@ def update_job(path: Path, **kw) -> None:
 
 # ------------------------------------------------------------------------- cli
 
+def ensure_music(paths: "JobPaths", format_id: str | None) -> Path:
+    """Music is part of every production video (Mitch, 2026-12-16). Use the track already logged for
+    this job (assets/<id>/music.wav plus its sources.json entry); otherwise pick one with
+    pipeline/music.py (incompetech CC BY, then Openverse CC0/CC BY, then our own generated bed,
+    so it never fails for lack of a host). The format's music_mood chooses the style."""
+    wav = paths.assets / "music.wav"
+    if wav.exists() and find_music_entry(load_sources(paths.sources), wav, paths.root):
+        return wav
+    import music
+    print("No music logged for this job: running pipeline/music.py")
+    plan = music.job_music_plan(paths.job_id, format_id)
+    seconds = float(json.loads(paths.narration.read_text())["duration"])
+    mood = plan["mood"] or "neutral"
+    music.pick_and_save(mood, seconds, paths.assets, "auto", salt=paths.job_id, exclude_job=paths.job_id,
+                        bpm=plan["bpm"], tech=plan["tech"], kind=plan.get("kind"))
+    return wav
+
+
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--job", required=True, help="job id, for example job-0001")
     p.add_argument("--music", type=Path, help="optional music file, already logged in assets/<id>/sources.json; "
                                               "ducked under the voice")
+    p.add_argument("--no-music", action="store_true",
+                   help="render without a music bed (tests only; production always has music)")
     p.add_argument("--format", dest="format_id", help="format id/number/name from templates/formats.json "
                                                       "(default: the script's or topic.json's \"format\")")
     p.add_argument("--edit-style", dest="edit_style", help="edit style id from templates/edit-styles.json "
@@ -2342,6 +2362,8 @@ def main(argv=None, today: dt.date | None = None) -> int:
             print("No narration yet: running pipeline/narrate.py")
             narrate.narrate(paths.script, paths.assets, narrate.Settings())
         music_entry = None
+        if not a.music and not a.no_music:
+            a.music = ensure_music(paths, a.format_id)
         if a.music:
             if not a.music.exists():
                 raise EditError(f"music file not found: {a.music}")

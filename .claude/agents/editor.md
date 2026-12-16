@@ -37,7 +37,7 @@ It refuses an approved job. Read its [warn] lines and fix the script or assets w
   the voice model's word timings. They have their own band at the bottom of the safe zone; charts, cards, numbers
   and overlays all end above it.
 - Article headline overlays (article-screenshot skill): laid over the running scene for up to 3 s, at most 2 a video.
-- Music (optional): must already be logged in sources.json with its license. Loudness-normalized, looped, ducked
+- Music (permanent, every production video): the editor adds it by itself (reuses a logged assets/<id>/music.wav, else runs music.py). Never use --no-music outside tests. It is logged in sources.json with its license. Loudness-normalized, looped, ducked
   under the voice. Final mix at about -14 LUFS.
 - `--demo`: made-up chart prices and SAMPLE DATA on every frame.
 - Edit style: the format's "edit_style" (or `--edit-style`, or "edit_style" in the script/topic.json) names an

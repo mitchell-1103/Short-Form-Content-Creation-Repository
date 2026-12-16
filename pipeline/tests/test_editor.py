@@ -15,6 +15,13 @@ import editor as ed  # noqa: E402
 TODAY = __import__("datetime").date(2026, 12, 14)
 
 
+@pytest.fixture(autouse=True)
+def no_network_music(monkeypatch, request):
+    """Production always adds music (ensure_music); these tests stay offline unless they test it."""
+    if "music_is_added_by_default" not in request.node.name:
+        monkeypatch.setattr(ed, "ensure_music", lambda paths, fmt: None)
+
+
 # --- text helpers ------------------------------------------------------------
 
 def test_written_tokens_keep_script_numbers_with_spoken_timing():
@@ -701,3 +708,25 @@ def test_chart_hook_shows_the_hook_text_above_a_shorter_chart(tmp_path):
     arr = np.asarray(frame)[int(el.y):int(el.y + el.img.height), int(el.x):int(el.x + el.img.width), :3]
     assert (arr.max(axis=2) > 150).mean() > 0.05  # bright hook text is on frame 1
     assert {c["name"]: c["result"] for c in e.checks}.get("hook (first 3 s)") != "fail"
+
+
+def test_music_is_added_by_default_and_reused(tmp_path, monkeypatch):
+    """Mitch 2026-12-16: every production video has music. No --music flag: the editor picks one."""
+    import music
+    jid = make_job(tmp_path)
+    calls = []
+
+    def fake_pick(mood, seconds, out_dir, source="auto", **kw):
+        calls.append((mood, round(seconds, 1)))
+        with wave.open(str(out_dir / "music.wav"), "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000)
+            w.writeframes(np.zeros(24000, np.int16).tobytes())
+        entry = {"asset": "music", "type": "music", "file": str((out_dir / "music.wav").resolve()),
+                 "license": "own work", "mood": mood}
+        (out_dir / "sources.json").write_text(json.dumps([entry]))
+        return entry
+    monkeypatch.setattr(music, "pick_and_save", fake_pick)
+    paths = ed.JobPaths(tmp_path, jid)
+    wav = ed.ensure_music(paths, None)
+    assert wav == paths.assets / "music.wav" and len(calls) == 1
+    assert ed.ensure_music(paths, None) == wav and len(calls) == 1   # a logged track is reused

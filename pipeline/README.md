@@ -136,7 +136,8 @@ Assembles the finished Short from a job: hook card, chart, cards, photos or clip
 
 ```
 python pipeline/editor.py --job job-0001 --sheet                    # + output/job-0001.frames.png
-python pipeline/editor.py --job job-0001 --music assets/job-0001/music.mp3
+python pipeline/editor.py --job job-0001 --music assets/job-0001/music.mp3   # optional: music is added by itself if omitted
+python pipeline/editor.py --job job-0001 --no-music                 # tests only
 python pipeline/editor.py --job job-0001 --format <id>               # a format from templates/formats.json
 python pipeline/editor.py --job job-0001 --demo                      # sample prices, SAMPLE DATA label
 ```

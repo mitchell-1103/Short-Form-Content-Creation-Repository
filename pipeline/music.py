@@ -847,6 +847,26 @@ def pick_and_save(mood: str, seconds: float, out_dir: Path, source: str = "auto"
     raise MusicError("no music found: " + "; ".join(errors))
 
 
+def check_job_music(job: str) -> int:
+    """Gate for production: the render used a music file that is logged with a license."""
+    edit = REPO / "output" / f"{job}.edit.json"
+    src = REPO / "assets" / job / "sources.json"
+    try:
+        used = json.loads(edit.read_text()).get("music")
+        data = json.loads(src.read_text())
+        data = data.get("assets", []) if isinstance(data, dict) else data
+        logged = [e for e in data if isinstance(e, dict) and e.get("asset") == "music"]
+    except (OSError, ValueError) as e:
+        print(f"[music] check failed: {e}", file=sys.stderr)
+        return 1
+    if not used or not logged or not logged[-1].get("license"):
+        print(f"[music] {job}: the video has no licensed music bed (music={used}, logged={len(logged)})",
+              file=sys.stderr)
+        return 1
+    print(f"[music] {job}: ok, {logged[-1].get('title') or 'generated bed'} ({logged[-1]['license']})")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--job", help="job id: mood from data/<id>/topic.json, length from "
@@ -859,7 +879,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--source", default="auto", choices=["auto", "incompetech", "openverse", "generated"])
     p.add_argument("--out", help="output folder (default assets/<id>/)")
     p.add_argument("--refresh-catalog", action="store_true")
+    p.add_argument("--check", metavar="JOB", help="gate: exit 1 unless the rendered video of this job has a "
+                                                  "licensed music bed (used by the daily build)")
     a = p.parse_args(argv)
+    if a.check:
+        return check_job_music(a.check)
 
     if not a.job and not a.out:
         p.error("give --job or --out")
