@@ -116,7 +116,7 @@ DEFAULT_LAYOUT = {
     "tail_s": 0.12,
     # Audio.
     "voice_lufs": -16,       # narration level before the master gain
-    "music_lufs": -30,       # music bed: ~26 dB under the voice while words are spoken, ~18 dB in pauses
+    "music_lufs": -28.5,     # music bed (+1.5 dB = ~10% louder, Mitch 2026-12-16): ~24.5 dB under the voice while words are spoken, ~16.5 dB in pauses
     "hit_gain": 0.35,
     "target_lufs": -14,      # YouTube plays Shorts at about -14 LUFS
 }

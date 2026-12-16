@@ -39,8 +39,8 @@ def test_jargon_explainer_still_allowed():
     assert errs("Take-Two just fell 9.4%.", "It expects $3.5 billion in net bookings, basically player spending.", ticker="TTWO") == []
 
 
-def test_hook_without_punch_warns():
-    assert sr.check(["Oracle moved on Monday."], "ORCL")[1]
+def test_hook_without_punch_is_error():
+    assert sr.check(["Oracle moved on Monday."], "ORCL")[0]
 
 
 def test_last_name_only_person_rejected():
@@ -62,3 +62,18 @@ def test_analyst_facts_pass_and_missing_helpful_warns():
     assert errors == [] and not any("useful" in w for w in warns)
     _, warns = sr.check(["Nvidia fell 4% in one day.", "It closed at $180."], "NVDA", "Nvidia")
     assert any("useful" in w for w in warns)
+
+
+def test_weak_hook_small_move_rejected():
+    errs, _ = sr.check(["Why did Tesla only go up 1%?", "Analysts expect more."])
+    assert any("small move" in e for e in errs)
+
+
+def test_bare_why_teaser_rejected():
+    errs, _ = sr.check(["Why did Tesla just move?", "Analysts expect more."])
+    assert any("teaser" in e for e in errs)
+
+
+def test_strong_hook_ok():
+    errs, _ = sr.check(["Tesla added $60 billion in one day, but why?", "Analysts expect more."])
+    assert not any("hook" in e for e in errs)
