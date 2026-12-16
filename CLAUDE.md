@@ -38,6 +38,11 @@ Winning formats and a strong hook pull viewers in; being helpful makes them like
 - "Helpful" means mostly-unknown, actionable information (how to read the move, what to check or watch, what it usually means for the price), still information only, never buy or sell advice. Basic definitions do not count as helpful. Explain only terms most 15-30 year olds really don't know, in a few words.
 - No filler openers ("Hey", "So", "Look", "Did you know", "Today", "Breaking") in the hook. `python pipeline/script_length.py` runs these checks and rejects the script; the reviewer re-runs `python pipeline/script_rules.py --job <id>`.
 
+## Helpful with a purpose, in plain words (Mitch, 2026-12-16, permanent, extends the two sections above; enforced by pipeline/script_rules.py)
+- Helpful is not "say known things". It means giving the story a point: when it fits, relate the move to what a viewer could do with the knowledge, for example whether a dip could be a buying opportunity, with concrete data: "Nvidia fell on the CEO scandal, but now 38 analysts rate it a strong buy, up from 29 last month." Good data: analyst ratings and price-target changes now vs before, valuation vs its own history, what similar past dips did next. Not the whole video and never a story with no point: the story and hook still lead, and it stays interesting.
+- Information only. Say what analysts rate or what happened before; never tell the viewer to buy, sell or hold ("you should buy", "buy the dip", "great time to buy" are errors). The not-advice line stays. Every number comes from the data source (topic.json "helpful_data"); a claim without data is left out. Flag any wording that could read as advice to Mitch.
+- Plain everyday language: name people and companies the way normal viewers say them. A last name alone is not enough ("Saylor's bitcoin company" is wrong); use the full name ("Michael Saylor's company") or the company itself ("Strategy, the company that buys Bitcoin"). Only very famous names (Musk, Trump, Bezos, Zuckerberg, Buffett...) may stand alone. No insider shorthand ("the Street", "sell-side").
+
 ## Voice (Mitch, 2026-12-15, locked)
 The narration voice is Kokoro am_michael (best), am_eric second best. Do not change voice or delivery settings without Mitch's ask. Defaults live in pipeline/narrate.py.
 
