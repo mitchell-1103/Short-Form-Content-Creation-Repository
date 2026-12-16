@@ -253,6 +253,13 @@ function barHtml(cur, m, snap, liveOk) {
     const z = STEPS.map((n, i) => `<span class="pill"><i>${i + 1}</i><em>${n}</em></span>`).join("");
     return `<div class="cur idle"><div class="curtop"><b>No video in progress</b><small>from the server snapshot (${ago(snap.generated_at)})</small></div><div class="steps">${z}</div><div class="now"><b>Step 0 of 8: no active workflow.</b> <span class='wait'>nothing running</span></div><div class="next">Next: step 1, the 7 AM ET research run (12:00 UTC cron). Or start it now: Actions > Daily Shorts > Run workflow.</div></div>`;
   }
+  const pa = cur.publish_at || m.publishAt;   // YouTube's own publish time when the server read it, else our record
+  if (pa && (m.step === 6 || m.step === 7)) {
+    const when = new Date(pa).toLocaleString([], {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"});
+    const from = cur.publish_at && cur.publish_at_source === "youtube" ? `read from YouTube ${ago(snap.generated_at)}` : "from our record, YouTube not confirmed";
+    m = {...m, label: m.step === 6 ? `Scheduled: goes public ${when}` : `Going public now (was set for ${when})`,
+      next: `Nothing to do. YouTube makes it public ${when} (${from}). If you change the time in YouTube Studio, this follows within about 10 minutes.`};
+  }
   const typ = cur.typical_build_min, since = m.at ? (Date.now() - new Date(m.at)) / 60000 : null;
   let extra = "";
   if (m.step === 3 && since != null) extra = ` Started ${Math.round(since)} min ago${typ ? `; the last build took about ${typ} min` : ""}.` + (typ && since > Math.max(15, typ * 2.5) ? " Taking longer than usual: check the Last workflow run tile." : "");
