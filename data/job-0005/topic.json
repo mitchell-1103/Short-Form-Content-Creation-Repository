@@ -1,0 +1,77 @@
+{
+  "company": "Tesla",
+  "ticker": "TSLA",
+  "move_percent": 1.05,
+  "price": 366.24,
+  "as_of_et": "2026-12-15T16:00:00-05:00",
+  "cause": "Confirmed by headlines: the EU voted to approve Tesla's assisted driving (full self-driving) and the stock gained.",
+  "cause_confirmed": true,
+  "sources": [
+    {
+      "headline": "Tesla stock jumps after EU votes to approve Assisted Driving",
+      "outlet": "Yahoo Finance"
+    },
+    {
+      "headline": "Tesla wins EU approval for full self-driving, stock gains",
+      "outlet": "Yahoo Finance Video"
+    }
+  ],
+  "hook_idea": "Tesla's self-driving just got approved in Europe, but the stock barely moved.",
+  "visual_idea": "TSLA chart with EU approval headline and a car photo.",
+  "story_type": "unexplained_move",
+  "scores": {
+    "hook": 18,
+    "recency": 17,
+    "curiosity": 11,
+    "audience": 10,
+    "visual": 7,
+    "freshness": 10,
+    "competition": 2,
+    "followup": 4
+  },
+  "total_score": 79,
+  "score_reasons": {
+    "hook": "Big news vs a small 1.05% move is a mild contradiction.",
+    "recency": "Dec 15 news.",
+    "curiosity": "Why so small?",
+    "audience": "Tesla is very known.",
+    "visual": "Small move, weak chart.",
+    "freshness": "No Tesla in jobs.",
+    "competition": "Saturated.",
+    "followup": "EU rollout."
+  },
+  "risks": "Move is small, so the word 'jumps' in the headline overstates it; use our number. Elon Musk context only if sourced.",
+  "returning_viewer_angle": "Series: 'Big news, small move'.",
+  "search_keyword": "Tesla EU self driving approval stock",
+  "format_id": "F02-why-did-it-move",
+  "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+  "est_spoken_s": 32,
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+  },
+  "alternatives": [
+    {
+      "format_id": "F09-what-if-you-held",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F01-shock-number",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F08-myth-buster",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "job": "job-0005",
+  "research_date": "2026-12-16",
+  "picked_from": "data/research/2026-12-16/candidates.json"
+}

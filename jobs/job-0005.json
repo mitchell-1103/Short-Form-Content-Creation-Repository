@@ -1,14 +1,19 @@
 {
   "id": "job-0005",
-  "topic": "Research 2026-12-16",
-  "stage": "research",
-  "status": "awaiting",
+  "topic": "Tesla (TSLA) +1.05%",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
-    "research_date": "2026-12-16"
+    "research_date": "2026-12-16",
+    "candidates_file": "data/research/2026-12-16/candidates.json",
+    "picked_rank": 2,
+    "ticker": "TSLA",
+    "move_percent": 1.05
   },
   "outputs": {
     "candidates": "data/research/2026-12-16/candidates.json",
-    "github_issue": 83
+    "github_issue": 83,
+    "topic": "data/job-0005/topic.json"
   },
   "logs": [
     {
@@ -39,9 +44,23 @@
       "time": "2026-12-16T05:25:58Z",
       "level": "info",
       "message": "Pick requested on GitHub issue #83"
+    },
+    {
+      "time": "2026-12-16T12:24:46Z",
+      "level": "info",
+      "message": "Picked #2 TSLA by @mitchell-1103 on GitHub issue #83"
+    },
+    {
+      "time": "2026-12-16T12:24:46Z",
+      "level": "info",
+      "message": "Script stage queued"
     }
   ],
   "checks": [],
   "created_at": "2026-12-16T05:24:27.918054Z",
-  "updated_at": "2026-12-16T05:25:58Z"
+  "updated_at": "2026-12-16T12:24:46Z",
+  "timestamps": {
+    "research_done": "2026-12-16T12:24:46Z",
+    "script_queued": "2026-12-16T12:24:46Z"
+  }
 }
