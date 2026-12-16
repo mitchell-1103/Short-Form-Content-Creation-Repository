@@ -149,13 +149,13 @@ const local = s => String(s || "").replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\
 const WHO = {schedule: "Auto-run", issue_comment: "Your issue reply", workflow_dispatch: "Run by hand"};
 const RANK = {ok: 0, guess: 1, unknown: 2, warn: 3, fail: 4};
 const WORD = {ok: "OK", guess: "GUESS", unknown: "CAN'T CHECK", warn: "CHECK", fail: "FAIL", stale: "STALE"};
-const TIMER_FIX = {MISSED: "Open Actions > Daily Shorts > Run workflow (it finds today's stories)", SKIPPED: "Nothing needed today. Tomorrow's 7 AM run is the next test.", RUNNING: "Wait for it to finish (a few minutes)", FAILED: "Open the run, read the red step"};
+const TIMER_FIX = {MISSED: "Tap 'Start research now' (top bar). GitHub dropped today's 7 AM timer; nothing else to repair", SKIPPED: "Nothing needed today. Tomorrow's 7 AM run is the next test.", RUNNING: "Wait for it to finish (a few minutes)", CANCELLED: "Nothing needed if you cancelled it. Otherwise tap 'Start research now' (top bar)", FAILED: "Tap 'Start research now' (top bar) to run it again"};
 const UPD_LIVE = "Updates within 1 min of the fix", UPD_SNAP = "Updates within 10 min of the fix";
 
 function tile(c) {
   const needsFix = ["fail", "warn", "unknown"].includes(c.state);
   const none = /^Nothing/.test(c.fix || "");
-  const fix = needsFix ? `<div class="fix"><b>${none ? "Action:" : "Fix:"}</b> ${esc(c.fix || "Open it and check")}${none ? "" : `<em>${c.cls === "live" ? UPD_LIVE : UPD_SNAP}</em>`}</div>`
+  const fix = needsFix ? `<div class="fix"><b>${none ? "Action:" : "Fix:"}</b> ${esc(c.fix || "Wait 10 min. If it stays, tell Claude the tile name")}${none ? "" : `<em>${c.cls === "live" ? UPD_LIVE : UPD_SNAP}</em>`}</div>`
     : c.state === "guess" ? `<div class="fix">Not verified. This is a guess.</div>` : "";
   return `<div class="tile ${c.state}"><div class="name">${esc(c.label)}</div>
     <div class="word"><i></i>${esc(c.word || WORD[c.state])}</div><div class="det">${esc(c.detail)}</div>${fix}<div class="spacer"></div>
@@ -539,6 +539,7 @@ function timerFromRuns(runs) {   // same rule as judge_timer in pipeline/status_
     return ["fail", "The 7 AM auto-run did not start today (GitHub skipped it).", "MISSED"];
   }
   const r = auto[0];
+  if (r.conclusion === "cancelled") return ["warn", `Today's auto-run was cancelled (started ${hhmm(r.run_started_at)}).`, "CANCELLED"];
   if (r.status !== "completed") return ["warn", `Today's auto-run is ${r.status.replace("_", " ")} (started ${hhmm(r.run_started_at)}).`, "RUNNING"];
   return r.conclusion === "success" ? ["ok", `Today's auto-run passed (started ${hhmm(r.run_started_at)}).`, "ON TIME"] : ["fail", `Today's auto-run ended '${r.conclusion}' (started ${hhmm(r.run_started_at)}).`, "FAILED"];
 }
@@ -619,11 +620,16 @@ async function refresh() {
     let state = c.state, detail = local(c.detail), tag = "SNAPSHOT " + hhmm(c.checked_at), cls = "snap", conf = c.confidence || "direct", word = c.word, fix = c.fix;
     if (stale) { state = "stale"; tag = "STALE " + ago(c.checked_at); cls = "old"; }
     else if (runs && c.id === "timer") { [state, detail, word] = timerFromRuns(runs); tag = "LIVE " + hhmm(Date.now()); cls = "live"; fix = TIMER_FIX[word] || TIMER_FIX.MISSED; }
-    else if (runs && c.id === "lastrun" && runs[0]) {
-      const r = runs[0];
-      state = r.status !== "completed" ? "warn" : r.conclusion === "success" ? "ok" : "fail";
-      detail = state === "fail" && c.state === "fail" ? local(c.detail) : `${WHO[r.event] || r.event}: ${(r.conclusion || r.status).replace("_", " ")}, started ${hhmm(r.run_started_at)}`;
-      if (state === "warn") fix = "Wait for it to finish (a few minutes)";
+    else if (runs && c.id === "lastrun" && runs.length) {
+      const r = runs.find(x => !["skipped", "cancelled", "neutral"].includes(x.conclusion));   // a fully skipped run (a comment that is not a workflow command, e.g. on a pull request) or a cancelled one is not a result
+      if (!r) { state = "ok"; detail = `No real run yet. The newest ${runs.length} were skipped or cancelled (e.g. a comment that is not a workflow command)`; }
+      else {
+        state = r.status !== "completed" ? "warn" : r.conclusion === "success" ? "ok" : "fail";
+        const same = c.run_id === r.id && c.state === "fail";   // the server already named the broken step for this very run
+        detail = same ? local(c.detail) : `${WHO[r.event] || r.event}: ${(r.conclusion || r.status).replace("_", " ")}, started ${hhmm(r.run_started_at)}`;
+        if (state === "warn") fix = "Wait for it to finish (a few minutes)";
+        else if (state === "fail" && !same) fix = "Reply `retry` on the job's issue. If it fails again, tell Claude: 'Daily Shorts failed'";
+      }
       tag = "LIVE " + hhmm(Date.now()); cls = "live";
     } else if (c.id.endsWith(":publicpage") && "api_public" in c && c.state !== "unknown") {
       const jid = c.id.split(":")[0];

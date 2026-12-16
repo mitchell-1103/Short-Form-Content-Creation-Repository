@@ -59,6 +59,27 @@ const SCEN = [
     console.log(ok ? "OK  " : "FAIL", sc.name, "expect", sc.expect, JSON.stringify(seen)); if (!ok) bad++;
     await p.close();
   }
+  // The "Last workflow run" light: a fully skipped / cancelled run is never red; a real failure is red with an exact fix.
+  for (const sc of [{name: "last run skipped (comment on a pull request): not red", runs: [run(801, "completed", 5, "skipped", "issue_comment")], state: "ok", red: false},
+                    {name: "last run cancelled: not red", runs: [run(802, "completed", 5, "cancelled")], state: "ok", red: false},
+                    {name: "skipped run on top of a good one: green", runs: [run(803, "completed", 5, "skipped", "issue_comment"), run(804, "completed", 50, "success")], state: "ok", red: false},
+                    {name: "real failure: red, with a retry fix (not 'read the red step')", runs: [run(805, "completed", 5, "failure")], state: "fail", fix: /retry/, red: true}]) {
+    const p = await b.newPage({viewport: {width: 1000, height: 900}});
+    FIX.current = {...FIX.current, ...SNAP4}; FIX.generated_at = ago(1);
+    await p.addInitScript(() => localStorage.setItem("shorts_gh_token", "t"));
+    await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
+      if (q.method() === "OPTIONS") return r.fulfill({status: 204, headers: cors});
+      if (/\/runs\/\d+\/jobs/.test(u)) return r.fulfill({json: {jobs: []}, headers: cors});
+      if (u.includes("daily-shorts.yml/runs")) return r.fulfill({json: {workflow_runs: sc.runs}, headers: cors});
+      if (u.includes("/issues/59/comments")) return r.fulfill({json: [PICK, BUILD, READY], headers: cors});
+      return r.fulfill({json: u.includes("/issues") ? [] : {workflow_runs: []}, headers: cors}); });
+    await p.route("https://www.youtube.com/**", r => r.abort());
+    await p.goto(url); await p.waitForTimeout(1800);
+    const tile = p.locator(".tile", {hasText: "Last workflow run"}), cls = await tile.getAttribute("class"), txt = await tile.textContent(), bn = await p.textContent("#banner");
+    const ok = cls.includes(sc.state) && (!sc.fix || sc.fix.test(txt)) && !/red step/.test(txt + bn) && /Last workflow run/.test(bn) === sc.red;
+    console.log(ok ? "OK  " : "FAIL", sc.name, JSON.stringify({cls, banner: bn.slice(0, 60)})); if (!ok) bad++;
+    await p.close();
+  }
   // Never go stale while open: an old snapshot makes the page start a Status lights run itself; a fresh one does not; an action does.
   for (const sc of [{name: "snapshot 20 min old: page asks for a refresh itself", age: 20, token: true, want: 1},
                     {name: "snapshot 3 min old: no extra run", age: 3, token: true, want: 0},

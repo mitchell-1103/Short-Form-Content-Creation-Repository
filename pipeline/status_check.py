@@ -105,6 +105,8 @@ def judge_timer(runs: list, now: dt.datetime) -> tuple[str, str]:
             return "warn", f"The 7 AM auto-run was skipped today. You ran it by hand at {hand[-1]['started']}."
         return "fail", "The 7 AM auto-run did not start today (GitHub skipped it)."
     r = today[0]
+    if r["conclusion"] == "cancelled":
+        return "warn", f"Today's auto-run was cancelled (started {r['started']})."
     if r["status"] != "completed":
         return "warn", f"Today's auto-run is {r['status'].replace('_', ' ')} (started {r['started']})."
     if r["conclusion"] == "success":
@@ -112,18 +114,43 @@ def judge_timer(runs: list, now: dt.datetime) -> tuple[str, str]:
     return "fail", f"Today's auto-run ended '{r['conclusion']}' (started {r['started']})."
 
 
-TIMER_FIX = {"MISSED": "Open Actions > Daily Shorts > Run workflow (it finds today's stories)",
+TIMER_FIX = {"MISSED": "Tap 'Start research now' (top bar). GitHub dropped today's 7 AM timer; nothing else to repair",
              "SKIPPED": "Nothing needed today. Tomorrow's 7 AM run is the next test.",
              "RUNNING": "Wait for it to finish (a few minutes)",
-             "FAILED": "Open the run, read the red step"}
+             "CANCELLED": "Nothing needed if you cancelled it. Otherwise tap 'Start research now' (top bar)",
+             "FAILED": "Tap 'Start research now' (top bar) to run it again"}
 
 
 def timer_word(state: str, detail: str) -> str:
     if state == "ok":
         return "ON TIME" if "passed" in detail else "WAITING"
+    if "cancelled" in detail:
+        return "CANCELLED"
     if "skipped" in detail:
         return "SKIPPED"
     return {"warn": "RUNNING", "fail": "MISSED"}.get(state, "?")
+
+
+# A run that did nothing is not a failure: every job skipped = a comment that is not a workflow command (e.g. on a pull
+# request or a non-shorts issue, which GitHub also reports as issue_comment), cancelled = someone stopped it on purpose.
+NOT_A_RESULT = ("skipped", "cancelled", "neutral")
+
+
+def last_real_run(runs: list):
+    """Newest run that actually did something, else None."""
+    return next((r for r in runs if r.get("conclusion") not in NOT_A_RESULT), None)
+
+
+def run_fix(step: str | None) -> str:
+    """One exact action for a failed run, from the failed step's name."""
+    s = (step or "").lower()
+    if "preview" in s or "upload" in s or "youtube" in s:
+        return "Reply `retry` on the job's issue. If it fails again, the YouTube sign-in tile will say if the token is the problem"
+    if "research" in s or "pick" in s:
+        return "Tap 'Start research now' (top bar) to run research again"
+    if "build" in s or "gate" in s or "helpful" in s:
+        return "Reply `retry` on the job's issue (or tap Retry above) to rebuild"
+    return "Reply `retry` on the job's issue. If it fails again, tell Claude: 'Daily Shorts failed at " + (step or "an unknown step") + "'"
 
 
 def failed_step(repo, token, run, fetch) -> str | None:
@@ -148,7 +175,7 @@ def issue_check(repo, token, now, runs, fetch) -> dict:
             raise ValueError("unexpected answer")
     except Exception as e:
         return check("issue", "Daily run", "Pick issue", "unknown", f"Could not reach GitHub ({type(e).__name__})",
-                     "GitHub API", now, url, fix="Check the Status lights run log; GitHub may be down")
+                     "GitHub API", now, url, fix="Nothing to do: GitHub did not answer this check. It asks again in 10 min")
     today = [i for i in issues if (parse(i.get("created_at")) or due) >= due - dt.timedelta(minutes=5)] if now >= due else []
     if today:
         return check("issue", "Daily run", "Pick issue", "ok", f"Issue #{today[0]['number']} opened {today[0]['created_at']}",
@@ -159,9 +186,9 @@ def issue_check(repo, token, now, runs, fetch) -> dict:
                   and (parse(r["started"]) or due) >= due - dt.timedelta(minutes=5) for r in runs)
     if auto_ok:
         return check("issue", "Daily run", "Pick issue", "fail", "The auto-run passed but opened no pick issue",
-                     "GitHub API", now, url, fix="Open the auto-run log, step 'Open the pick issue'")
+                     "GitHub API", now, url, fix="Tap 'Start research now' (top bar). Today's run ended without a pick list")
     return check("issue", "Daily run", "Pick issue", "warn", "No pick issue today (no passing auto-run)",
-                 "GitHub API", now, url, fix="Actions > Daily Shorts > Run workflow")
+                 "GitHub API", now, url, fix="Tap 'Start research now' (top bar) to get today's pick list")
 
 
 def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_get) -> tuple[list, list]:
@@ -171,7 +198,7 @@ def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_g
         runs = [run_summary(r) for r in data.get("workflow_runs", [])]
     except Exception as e:
         msg = f"Could not reach GitHub ({type(e).__name__})."
-        fix_gh = "Open the Status lights run log; GitHub may be down"
+        fix_gh = "Nothing to do: GitHub did not answer this check. It asks again in 10 min"
         return [check("timer", "Daily run", "7 AM auto-run", "unknown", msg, "GitHub API", now, fix=fix_gh),
                 check("lastrun", "Daily run", "Last workflow run", "unknown", msg, "GitHub API", now, fix=fix_gh)], []
     url = f"https://github.com/{repo}/actions/workflows/{WORKFLOW}"
@@ -180,14 +207,21 @@ def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_g
                      fix=TIMER_FIX[timer_word(st, detail)] if timer_word(st, detail) in TIMER_FIX else TIMER_FIX["MISSED"],
                      word=timer_word(st, detail)))
     out.append(issue_check(repo, token, now, runs, fetch))
-    if runs:
-        r = runs[0]
+    r = last_real_run(runs)
+    if runs and r:
         st = ("warn" if r["status"] != "completed" else "ok" if r["conclusion"] == "success" else "fail")
         step = failed_step(repo, token, r, fetch) if st == "fail" else None
-        out.append(check("lastrun", "Daily run", "Last workflow run", st,
-                         f"{r['who']}: {r['conclusion'] or r['status']}, started {r['started']}"
-                         + (f". Failed step: {step}" if step else ""),
-                         "GitHub API", now, r["url"], fix="Open the run, read the red step"))
+        c = check("lastrun", "Daily run", "Last workflow run", st,
+                  f"{r['who']}: {r['conclusion'] or r['status']}, started {r['started']}"
+                  + (f". It broke at: {step}" if step else ""),
+                  "GitHub API", now, r["url"],
+                  fix=run_fix(step) if st == "fail" else "Wait for it to finish (a few minutes)" if st == "warn" else None)
+        c["run_id"] = r["id"]
+        out.append(c)
+    elif runs:   # only skipped / cancelled runs: nothing real has run yet, which is not a problem
+        out.append(check("lastrun", "Daily run", "Last workflow run", "ok",
+                         f"No real run yet. The newest {len(runs)} were skipped or cancelled (e.g. a comment that is not a workflow command)",
+                         "GitHub API", now, url))
     else:
         out.append(check("lastrun", "Daily run", "Last workflow run", "unknown", "No runs yet", "GitHub API", now, url))
     return out, runs
@@ -288,12 +322,14 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
         good = not want_handle or str(handle).lstrip("@").lower() == want_handle.lstrip("@").lower()
         out.append(check("token", G, "YouTube sign-in", "ok" if good else "fail",
                          f"Signed in as {handle}" + ("" if good else f", must be {want_handle}"),
-                         "YouTube API", now, fix="Run tools/sign-in-youtube.bat, then update the YOUTUBE_TOKEN_JSON secret"))
+                         "YouTube API", now, fix="Run tools/sign-in-youtube.bat on your PC with the @stocksimple-n7h account, then paste the new token into the YOUTUBE_TOKEN_JSON secret" if not good else None))
         channel_id = chan["id"]
     except Exception as e:
         why = "API quota used up" if "quotaExceeded" in str(e) else f"YouTube refused the saved token ({type(e).__name__})"
-        return [check("token", G, "YouTube sign-in", "fail", why,
-                      "YouTube API", now, fix="Run tools/sign-in-youtube.bat, then update the YOUTUBE_TOKEN_JSON secret")]
+        quota = "quotaExceeded" in str(e)
+        return [check("token", G, "YouTube sign-in", "fail", why, "YouTube API", now,
+                      fix="Nothing to fix: YouTube's daily quota resets at midnight Pacific" if quota else
+                      "Run tools/sign-in-youtube.bat on your PC, then paste the new token into the YOUTUBE_TOKEN_JSON secret")]
     with_video = [j for j in jobs if (j.get("outputs") or {}).get("youtube_video_id")]
     ids = [j["outputs"]["youtube_video_id"] for j in with_video]
     items = {}
@@ -302,7 +338,7 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
             resp = yt.videos().list(part="snippet,status", id=",".join(ids)).execute()
             items = {i["id"]: i for i in resp.get("items", [])}
         except Exception as e:
-            out.append(check("videos", G, "Video lookup", "unknown", f"videos.list failed ({type(e).__name__})", "YouTube API", now))
+            out.append(check("videos", G, "Video lookup", "unknown", f"videos.list failed ({type(e).__name__})", "YouTube API", now, fix="Nothing to do: YouTube did not answer. It asks again in 10 min"))
             return out
     for j in with_video:
         vid = j["outputs"]["youtube_video_id"]
@@ -313,8 +349,9 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
             at_seen[j["id"]] = item.get("status", {}).get("publishAt") or ""
         for key, st, detail in judge_video(j, item, oembed(vid) if item else None, channel_id, now):
             label = {"onchannel": "on channel", "visibility": "privacy vs publishAt", "publicpage": "public page"}[key]
-            fix = {"onchannel": "Open Studio, check the video and the channel", "publicpage": "Make sure the checker can reach www.youtube.com",
-                   "visibility": "In Studio > Visibility, check the schedule. The API sometimes leaves publishAt out even when Studio shows Scheduled."}[key]
+            fix = {"onchannel": "Open the video link. If it is missing it was deleted or went to another account: reply `retry` on the job's issue",
+                   "publicpage": "Nothing to do: YouTube's public page did not answer. It asks again in 10 min",
+                   "visibility": "Open Studio > Visibility. If it says Scheduled, ignore this (the API sometimes hides the time)"}[key]
             src = "YouTube public page + API" if key == "publicpage" else "YouTube API"
             c = check(f"{j['id']}:{key}", G, f"{j['id']} {label}", st, detail, src, now,
                       j["outputs"].get("youtube_url"), fix=fix,
@@ -380,7 +417,11 @@ def job_checks(jobs: list, now: dt.datetime) -> list:
     if stage == "publish" and status == "done" and o.get("youtube_cover_set") is False:
         st, d = "warn", d + "; cover not set"
     out = [check("jobstage", "Job", f"{j['id']} stage", st, d, "job record", now, confidence="indirect",
-                 fix="Open the issue / Actions run for this job")]
+                 fix=("Reply `retry` on the job's issue (or tap Retry above)" if status == "failed" else
+                      "Tap Cancel workflow, then Restart from the topic" if "stuck" in d else
+                      "Reply `approve 6pm` (any time) on the job's issue to set it again" if "no publishAt" in d else
+                      "Reply `retry` on the job's issue to upload the preview" if "no private preview" in d else
+                      "Nothing needed. Upload the cover in Studio if you want one" if "cover not set" in d else None))]
     fails = [(c.get("check") or c.get("name")) for c in j.get("checks", []) if isinstance(c, dict)
              and (c.get("result") == "fail" or c.get("ok") is False)]
     total = len([c for c in j.get("checks", []) if isinstance(c, dict)])
@@ -388,7 +429,7 @@ def job_checks(jobs: list, now: dt.datetime) -> list:
         out.append(check("review", "Job", f"{j['id']} review checks", "fail" if fails else "ok",
                          (f"{len(fails)} of {total} failed: " + ", ".join(str(f) for f in fails[:2])) if fails
                          else f"All {total} reviewer checks passed", "job record", now, confidence="indirect",
-                         fix="Read the reviewer notes in the job record"))
+                         fix="Reply `retry` on the job's issue to rebuild; the failed checks are named above" if fails else None))
     return out
 
 
