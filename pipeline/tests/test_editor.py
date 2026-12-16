@@ -743,3 +743,10 @@ def test_card_is_never_cropped_more_than_3_percent():
     # a wide photo in a tall box shrinks the box height, not the picture
     w, h = ed.fit_without_clipping(1200, 600, 600, 600)
     assert (w, h) == (600, 300)
+
+
+def test_price_mismatches_flags_the_same_price_shown_two_ways():
+    import editor
+    closes = [360.0, 366.18, 363.56]
+    assert editor.price_mismatches(["$366.24", "close $366.18", "$100.00"], closes) == ["$366.24 vs chart close $366.18"]
+    assert editor.price_mismatches(["$366.18"], closes) == []
