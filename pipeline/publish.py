@@ -290,6 +290,24 @@ def _all_text(*parts) -> str:
     return "\n".join(str(p) for p in parts if p)
 
 
+HOOK_WORDS = re.compile(r"\d|\b(but|yet|despite|why|how|barely|only|never|first|biggest|worst|while|instead)\b", re.I)
+
+
+def title_cutoff_warnings(title: str, rules: dict) -> list:
+    """Retention (Mitch, 2026-12-16): the feed cuts a title near 40 characters, so the hook (a number or a
+    contradiction word) must sit inside the first 40 and the abbreviation EU never leads a title."""
+    out = []
+    within = rules.get("title", {}).get("hook_within_chars", 40)
+    if len(title) > within:
+        head, tail = title[:within], title[within:]
+        if HOOK_WORDS.search(tail) and not HOOK_WORDS.search(head):
+            out.append(f"the hook is cut off: the first {within} characters (\"{head}...\") carry no number or "
+                       f"contradiction; lead the title with the hook")
+    if re.search(r"\bEU\b", title):
+        out.append("the title uses \"EU\"; say \"the European Union\" (or lead with the hook and mention it later)")
+    return out
+
+
 def check_packaging(script: dict, rules: dict, title: str, demo: bool = False) -> tuple[list, list]:
     """Policy and packaging-block checks (templates/publish-rules.json: policy, packaging_block,
     first_comment, cta, hashtags.hard_cap_official). Errors block the upload; warnings are logged."""
@@ -320,6 +338,7 @@ def check_packaging(script: dict, rules: dict, title: str, demo: bool = False) -
     within = rules.get("title", {}).get("keyword_within_chars", 40)
     if kw and kw.lower() not in title[:within].lower():
         warnings.append(f"the keyword '{kw}' is not in the first {within} characters of the title")
+    warnings += title_cutoff_warnings(title, rules)
     pattern = pk_obj.get("title_pattern")
     patterns = rules.get("title", {}).get("patterns", {})
     if pattern and patterns and pattern not in patterns:

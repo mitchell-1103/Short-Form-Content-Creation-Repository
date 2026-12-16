@@ -28,6 +28,7 @@
       50
     ],
     "keyword_within_chars": 40,
+    "hook_within_chars": 40,
     "rules": [
       "Same promise as the spoken hook: the surprising number, contradiction or question, never a different claim.",
       "Name the thing people search for (the hype name or company, for example GTA 6 or Take-Two, or the ticker) in the first 40 characters, because the Shorts feed cuts titles near 40 characters.",
@@ -36,6 +37,7 @@
       "No hashtags, no emoji, no ALL CAPS title (one capitalized word for stress is fine), no channel name.",
       "End with a question mark when the hook is a question.",
       "Put the packaging.keyword (the hype name, company or ticker people search for) in the first 40 characters; publish.py warns if it is not.",
+      "Retention first (Mitch, 2026-12-16, permanent): the hook, the most surprising number or contradiction, sits in the first 40 characters, because the feed cuts the title there (\"EU approved Tesla's self-driving, but the stoc...\" lost its point). Lead with what grabs attention, keep it clear and human, say \"the European Union\" in full if it fits in the first 40 characters, otherwise lead with the hook and put it later; never the abbreviation \"EU\" in a title.",
       "Name the title pattern in packaging.title_pattern (one of title.patterns) so the learning loop can compare patterns later."
     ],
     "examples_good": [

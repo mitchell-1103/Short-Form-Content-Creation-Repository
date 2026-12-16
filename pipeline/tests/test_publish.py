@@ -573,3 +573,12 @@ def test_packaging_report_never_claims_a_result_early(tmp_path):
     (empty / "jobs").mkdir()
     (empty / "templates/publish-rules.json").write_text(json.dumps(publish.load_rules(publish.REPO)))
     assert "Not enough data" in "\n".join(packaging.report(empty))
+
+
+def test_title_hook_must_be_inside_first_40_characters():
+    import publish
+    rules = {"title": {"hook_within_chars": 40}}
+    bad = "The European Union gave Tesla self-driving approval, but stock barely moved"
+    assert any("cut off" in w for w in publish.title_cutoff_warnings(bad, rules))
+    assert not publish.title_cutoff_warnings("Tesla +1% on Europe's self-driving OK", rules)
+    assert any("EU" in w for w in publish.title_cutoff_warnings("EU approved Tesla, but stock barely moved", rules))

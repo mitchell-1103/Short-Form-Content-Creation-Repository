@@ -221,6 +221,29 @@ def load_edit_style(name: str | None, path: Path = EDIT_STYLES_PATH) -> tuple[di
     return style, notes
 
 
+MAX_CARD_CROP = 0.03  # Mitch (2026-12-16): a card/photo shown in the spotlight may lose at most 3% of a side
+
+
+def crop_fraction(img_w: int, img_h: int, box_w: float, box_h: float) -> float:
+    """How much of the picture a cover-crop into the box cuts away (0 = nothing, 0.06 = 6% of one side)."""
+    a, b = img_w / img_h, box_w / box_h
+    return 1.0 - min(a, b) / max(a, b)
+
+
+def fit_without_clipping(img_w: int, img_h: int, box_w: float, box_h: float,
+                         max_crop: float = MAX_CARD_CROP) -> tuple[float, float]:
+    """The biggest box inside (box_w x box_h) that shows the whole picture (up to max_crop cut away).
+    Cover-cropping a 4:3 card into a 3:2 box cut the bottom word off a card (Tesla, 2026-12-16); a designed
+    card must never lose text, so when the crop would be bigger than max_crop the box takes the picture's own
+    shape instead, still as large as the room allows."""
+    if crop_fraction(img_w, img_h, box_w, box_h) <= max_crop:
+        return box_w, box_h
+    a = img_w / img_h
+    if a > box_w / box_h:
+        return box_w, box_w / a
+    return box_h * a, box_h
+
+
 def collage_sprite(photo: Image.Image, accent_hex: str, side: int, max_w: int, max_h: int) -> Image.Image:
     """Paper-collage look for a photo: white paper border, a slight tilt, a torn
     accent-colored sheet behind it and a hard offset shadow. Returned as one RGBA
@@ -1710,6 +1733,14 @@ class Editor:
         left, right = f.col[0] + 6, f.col[1] - 6
         w = min((right - left) / s, h * 1.5)
         im = Image.open(path).convert("RGB")
+        # Safety check: never cut text or parts off a card; shrink the box to the picture's own shape instead.
+        cut = crop_fraction(im.width, im.height, w, h)
+        w, h = fit_without_clipping(im.width, im.height, w, h)
+        if cut > MAX_CARD_CROP:
+            self.warnings.append(f"{Path(path).name}: a cover-crop would have cut {cut * 100:.0f}% off the picture; "
+                                 f"shown whole instead ({int(w)}x{int(h)} px)")
+            if h < float(m.get("spotlight_min_px", 300)) * 0.6:
+                return None
         k = max(w / im.width, h / im.height)
         im = im.resize((math.ceil(im.width * k), math.ceil(im.height * k)), Image.LANCZOS)
         x0, y0 = (im.width - int(w)) // 2, (im.height - int(h)) // 2

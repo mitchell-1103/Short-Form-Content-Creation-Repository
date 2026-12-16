@@ -69,6 +69,8 @@ it as a "spotlight" while the line is spoken. The tip must never contradict the 
 (script_rules.py rejects a buy tip after a +3% or bigger move); use it on drops, flat days, or when the ratings truly
 support the story. "Analysts mostly say hold" is allowed too when hold is the biggest step: less exciting, but helpful in uncertain times (Mitch, 2026-12-16); say it plainly and let the card highlight Hold. Say only the biggest step's share aloud ("45% of analysts rate Tesla a buy"), never how many analysts picked each step: the scale card shows the full split (Mitch, 2026-12-16; script_rules.py rejects several analyst percentages in one line). If the data is missing or not from Yahoo, skip the tip. Information only, never "you should buy".
 
+Titles lead with the hook (Mitch, 2026-12-16, permanent): the feed cuts titles near 40 characters, so the surprising number or contradiction is in the first 40 characters, clear and human, optimized for retention and interaction. Say "the European Union" in full if it fits in those 40 characters, otherwise lead with the hook and mention it later; never "EU" in a title. publish.py warns when the hook is cut off; the reviewer fails it.
+
 ## Be helpful (Mitch, 2026-12-15, permanent)
 "Helpful" means mostly-unknown, actionable information (Mitch, 2026-12-16), never basics everyone knows.
 Besides the hook and a loopable ending, every script should leave the viewer with something useful: what the move
