@@ -24,6 +24,7 @@ def test_similar_moves_counts_outcomes():
 
 def test_unfetched_items_are_unverified(monkeypatch):
     monkeypatch.setattr(hd, "fetch_closes", lambda t: (_ for _ in ()).throw(RuntimeError("x")))
+    monkeypatch.setattr(hd, "fetch_yahoo_analysts", lambda t: (_ for _ in ()).throw(RuntimeError("x")))
     d = hd.build("NVDA", -4.0, None)
     assert "analysts" not in d and any("analyst" in u for u in d["unverified"])
     assert any("similar" in u for u in d["unverified"])
