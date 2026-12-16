@@ -2,7 +2,7 @@
   "id": "job-0003",
   "topic": "Oracle (ORCL) +9.86%",
   "stage": "review",
-  "status": "awaiting",
+  "status": "rejected",
   "inputs": {
     "research_date": "2026-12-15",
     "candidates_file": "data/research/2026-12-15/candidates.json",
@@ -135,6 +135,11 @@
       "time": "2026-12-16T01:16:01Z",
       "level": "info",
       "message": "Cover set from assets/job-0003/cover.jpg"
+    },
+    {
+      "time": "2026-12-16T01:21:26Z",
+      "level": "info",
+      "message": "Rejected by @mitchell-1103 on GitHub issue #71"
     }
   ],
   "checks": [
@@ -295,7 +300,7 @@
     }
   ],
   "created_at": "2026-12-16T01:05:00Z",
-  "updated_at": "2026-12-16T01:16:01Z",
+  "updated_at": "2026-12-16T01:21:26Z",
   "timestamps": {
     "research_done": "2026-12-16T01:09:17Z",
     "script_queued": "2026-12-16T01:09:17Z",
@@ -306,6 +311,7 @@
     "edit_running": "2026-12-16T01:13:26Z",
     "edit_failed": "2026-12-16T01:13:20Z",
     "edit_done": "2026-12-16T01:14:13Z",
-    "review_done": "2026-12-16T01:30:00Z"
+    "review_done": "2026-12-16T01:30:00Z",
+    "review_rejected": "2026-12-16T01:21:26Z"
   }
 }
