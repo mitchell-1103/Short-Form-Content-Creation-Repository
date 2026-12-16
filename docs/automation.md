@@ -5,7 +5,7 @@ things a day from the GitHub app on your phone: pick the story and approve the v
 
 | When | What happens | You |
 |---|---|---|
-| 7:00 AM New York (12:00 UTC, 8:00 AM in summer) | The researcher finds and scores 10 candidates and opens an issue "job-0007 · Pick today's story" | Reply `pick 3` |
+| 7:00 AM New York (12:00 UTC, 8:00 AM in summer) | The researcher finds and scores 10 candidates and opens an issue "job-0007 · Pick today's story" | Reply `pick 3` (a backup cron at 12:30 UTC runs only if the 12:00 one did not start) |
 | After your pick | Script, assets, narration (locked voice), edit, cover and review run. The video is uploaded to YouTube as **private** with no publish time, and the issue gets the link, title, description and reviewer checks | Watch it in YouTube Studio, reply `approve` or `reject` |
 | After `approve` | The same video gets its publish time: the next free slot in `templates/schedule.json` (4:00 PM New York). The issue says when and closes | Nothing |
 
