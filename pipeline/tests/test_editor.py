@@ -730,3 +730,16 @@ def test_music_is_added_by_default_and_reused(tmp_path, monkeypatch):
     wav = ed.ensure_music(paths, None)
     assert wav == paths.assets / "music.wav" and len(calls) == 1
     assert ed.ensure_music(paths, None) == wav and len(calls) == 1   # a logged track is reused
+
+
+def test_card_is_never_cropped_more_than_3_percent():
+    # a 4:3 card (1200x900) into a 3:2 box: the old cover-crop cut ~11% (the "TESLA" word, 2026-12-16)
+    assert ed.crop_fraction(1200, 900, 900, 600) > 0.1
+    w, h = ed.fit_without_clipping(1200, 900, 900, 600)
+    assert ed.crop_fraction(1200, 900, w, h) <= ed.MAX_CARD_CROP and w <= 900 and h <= 600
+    assert abs(w / h - 4 / 3) < 0.01 and h == 600           # as big as the room allows, whole picture
+    # a 3:2 card in a 3:2 box is untouched
+    assert ed.fit_without_clipping(1200, 800, 900, 600) == (900, 600)
+    # a wide photo in a tall box shrinks the box height, not the picture
+    w, h = ed.fit_without_clipping(1200, 600, 600, 600)
+    assert (w, h) == (600, 300)
