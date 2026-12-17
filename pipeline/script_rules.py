@@ -141,22 +141,32 @@ def weak_hook(hook: str) -> list[str]:
     return out
 
 
-COMPANY_SUFFIXES = {"inc", "corp", "corporation", "co", "ltd", "plc", "holdings", "group", "the", "company", "platforms",
-                    "technologies", "incorporated", "class", "a", "b"}
+PRONOUN_OPENER = re.compile(r"^\W*(?:it|this|that|these|those|they|he|she|its|their)\b", re.I)
+INDEFINITE_OPENER = re.compile(r"^\W*(?:a|an|one|some)\s", re.I)
 
 
-def hook_names_story(hook: str, company: str | None) -> list[str]:
-    """The hook must say who the story is about (Mitch, 2026-12-17, universal). A hook like "A dinner moved..." that
-    hides the company behind a teaser makes no sense, so the company's own name (any distinctive word) must be in it."""
-    words = [w for w in re.findall(r"[A-Za-z0-9&'-]+", company or "") if w.lower().strip("'-") not in COMPANY_SUFFIXES]
-    if not words:
-        return []
-    low = hook.lower()
-    if any(re.search(rf"\b{re.escape(w.lower())}", low) for w in words):
-        return []
-    return [f"scene 1 (hook): never names the story's company (\"{company}\"); a cryptic teaser like \"A dinner "
-            f"moved...\" makes no sense on its own. State the real story in the hook: who (the company) did or "
-            f"suffered what, with the number (Mitch, 2026-12-17)"]
+def hook_standalone(hook: str, company: str | None = None) -> list[str]:
+    """First-listen test (Mitch, 2026-12-17, universal): a stranger who hears only the hook, with no context from later
+    in the video (they may never get there), must understand what it is about. The hook need not name the stock,
+    but it must not lean on something the viewer has not met yet: no pronoun with no referent ("It moved 9%"), and no
+    vague indefinite subject with nothing concrete to hold on to ("A dinner moved..."). Concrete anchor = a proper
+    name (company, person, product, "the Fed"), or the company from topic.json. Judgement still decides the rest:
+    the script-writer and reviewer run the cold-read test in their agent files."""
+    out: list[str] = []
+    words = hook.split()
+    anchored = any(re.match(r"[A-Z][\w&'-]*", w.strip("\"'(")) for w in words[1:]) or \
+        bool(re.match(r"\W*The\s+[A-Z]", hook))
+    if company:
+        anchored = anchored or any(len(w) > 2 and re.search(rf"\b{re.escape(w)}", hook, re.I)
+                                   for w in re.findall(r"[A-Za-z0-9&'-]+", company))
+    if PRONOUN_OPENER.search(hook):
+        out.append("scene 1 (hook): opens with a pronoun (\"" + " ".join(words[:2]) + "...\") that refers to something "
+                   "the viewer has not met; a hook must make sense on first listen with no context (Mitch, 2026-12-17)")
+    elif INDEFINITE_OPENER.search(hook) and not anchored:
+        out.append("scene 1 (hook): vague opening subject (\"" + " ".join(words[:3]) + "...\") with nothing concrete "
+                   "to hold on to; viewers would have to watch on to understand it. Say the real thing in plain words "
+                   "so it makes sense on first listen (Mitch, 2026-12-17)")
+    return out
 
 
 # Organisations that get "the" and a full-then-short rule in speech (Mitch, 2026-12-16, universal). Add more here.
@@ -269,7 +279,7 @@ def check(lines: list[str], ticker: str | None = None, company: str | None = Non
             errors.append("scene 1 (hook): no number, question or contrast; use a proven hook type "
                           "(shocking number, contradiction, direct question, bold claim)")
         errors += weak_hook(hook)
-        errors += hook_names_story(hook, company)
+        errors += hook_standalone(hook, company)
         # filler right after the hook but still inside ~3 s of narration
         spoken_so_far = len(words)
         if spoken_so_far < FIRST_SECONDS_WORDS and len(lines) > 1 and FILLER_RE.search(lines[1]):

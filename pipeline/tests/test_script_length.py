@@ -73,7 +73,7 @@ def test_style_errors_reject_and_warnings_print(tmp_path, capsys):
     est = sl.estimate(script)
     assert not est["ok"] and est["message"].startswith("style:")
     errs, warns = sl.style_check([
-        "It is a big day because the company reported revenue that beat every single estimate analysts made",
+        "Oracle had a big day because the company reported revenue that beat every single estimate analysts made",
         "Wait... what... really — yes."])
     assert errs == []
     assert any("without a pause" in w for w in warns)
