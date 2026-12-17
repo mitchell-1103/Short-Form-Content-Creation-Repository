@@ -76,7 +76,8 @@ def test_runs_are_named_after_their_video_and_queue_per_video():
     daily = yaml.safe_load(WF.read_text())
     assert "github.event.issue.title" in daily["run-name"] and "Build again" in daily["run-name"]
     groups = {n: j.get("concurrency", {}).get("group") for n, j in daily["jobs"].items()}
-    assert groups["research"] == "shorts-research"
+    # the daily research shares one group; every New video gets its own (run id), so none waits behind or pushes out another
+    assert groups["research"].startswith("shorts-research-") and "github.run_id" in groups["research"]
     assert groups["command"] == "shorts-issue-${{ github.event.issue.number }}"
     assert groups["build"].startswith("shorts-job-")
     assert groups["publish"] == "shorts-schedule"
@@ -108,3 +109,9 @@ def test_agents_never_leave_helpers_running_in_the_background():
     assert "in the foreground" in build["run"] and "jobrecord.py stamp" in build["run"]
     told = next(s for s in steps if s.get("name") == "Tell Mitch it failed")
     assert "jobrecord.py mark-failed" in told["run"]
+
+
+def test_publish_run_catches_up_approved_videos_a_dropped_run_left_behind():
+    daily = yaml.safe_load(WF.read_text())
+    names = [st.get("name", "") for st in daily["jobs"]["publish"]["steps"]]
+    assert any(n.startswith("Catch up approved") for n in names)

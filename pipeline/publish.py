@@ -166,23 +166,41 @@ def instant_public(root: Path) -> bool:
         return False
 
 
-def taken_slots(root: Path, skip_id: str) -> set:
-    """publishAt times already used by other uploaded jobs (UTC datetimes)."""
+def taken_slots(root: Path, skip_id: str, now: dt.datetime | None = None) -> set:
+    """publishAt times other jobs still hold (UTC datetimes). A rejected or failed job, or a time already past, holds nothing."""
+    now = now or dt.datetime.now(dt.timezone.utc)
     taken = set()
     for job in jobrecord.list_jobs(root):
-        if job.get("id") == skip_id:
+        if job.get("id") == skip_id or job.get("status") in ("rejected", "failed"):
+            continue
+        if (job.get("outputs") or {}).get("cancelled_at"):
             continue
         t = _parse_utc((job.get("outputs") or {}).get("youtube_publish_at"))
-        if t:
+        if t and t > now:
             taken.add(t)
     return taken
 
 
+def snap_to_grid(hhmm: str, step: int) -> str:
+    """Round an HH:MM time UP to the slot grid (6:07 pm on a 15 min grid -> 18:15); 24:00 wraps to 23:45."""
+    h, m = map(int, hhmm.split(":"))
+    total = min(-(-(h * 60 + m) // step) * step, 24 * 60 - step)
+    return f"{total // 60:02d}:{total % 60:02d}"
+
+
 def next_slot(sched: dict, now: dt.datetime, taken: set) -> dt.datetime:
-    """Earliest slot at least min_lead_minutes after now that no other job uses (UTC)."""
+    """Earliest free publish time (UTC).
+
+    Each anchor in `slots` (for example 16:00) can stack more videos every `slot_minutes` after it (4:00, 4:15, 4:30...)
+    up to `max_per_anchor` per day. A time is free when it is at least min_lead_minutes away and no other video goes
+    public within slot_minutes of it (a time Mitch set by hand in YouTube Studio counts too).
+    """
     from zoneinfo import ZoneInfo
     tz = ZoneInfo(sched["timezone"])
     days = sched.get("days") or DAYS
+    step = max(1, int(sched.get("slot_minutes", 15)))
+    stack = max(1, int(sched.get("max_per_anchor", 1)))
+    gap = dt.timedelta(minutes=step)
     earliest = now + dt.timedelta(minutes=int(sched.get("min_lead_minutes", 45)))
     local_today = now.astimezone(tz).date()
     for offset in range(int(sched.get("max_days_ahead", 14)) + 1):
@@ -191,9 +209,10 @@ def next_slot(sched: dict, now: dt.datetime, taken: set) -> dt.datetime:
             continue
         for slot in sorted(sched["slots"]):
             h, m = map(int, slot.split(":"))
-            t = dt.datetime(day.year, day.month, day.day, h, m, tzinfo=tz).astimezone(dt.timezone.utc)
-            if t >= earliest and t not in taken:
-                return t
+            for i in range(stack):
+                t = (dt.datetime(day.year, day.month, day.day, h, m, tzinfo=tz) + i * gap).astimezone(dt.timezone.utc)
+                if t >= earliest and not any(abs(t - o) < gap for o in taken):
+                    return t
     raise PublishError(f"no free publish slot in the next {sched.get('max_days_ahead', 14)} days: "
                        f"add slots in {SCHEDULE_FILE}")
 
@@ -485,8 +504,10 @@ def build_metadata(root: Path, job_id: str, cfg: dict, now: dt.datetime | None =
         now = now or dt.datetime.now(dt.timezone.utc)
         chosen = ((jobrecord.load(root, job_id).get("inputs") or {}).get("publish_time"))   # from "approve 6pm"
         if chosen and re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(chosen)):
-            sched = {**sched, "slots": [chosen]}
-        when = next_slot(sched, now, taken_slots(root, job_id))
+            step = int(sched.get("slot_minutes", 15))
+            # A time asked for by hand is the anchor; if it is busy the video takes the next free step after it
+            sched = {**sched, "slots": [snap_to_grid(chosen, step)], "max_per_anchor": max(1, (24 * 60) // step)}
+        when = next_slot(sched, now, taken_slots(root, job_id, now))
         status["privacyStatus"] = "private"   # YouTube needs private for publishAt
         status["publishAt"] = when.strftime("%Y-%m-%dT%H:%M:%SZ")
 

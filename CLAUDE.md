@@ -118,6 +118,9 @@ Status flow:
 Agent files that mention script.json, topic.json, or sources.json mean these paths.
 jobs/sample-job.json is only an example of the record format.
 
+## No-conflict rule (Mitch, 2026-12-17, permanent, every workflow)
+Any workflow (Daily or Live/Instant) can be started at any time without colliding with another workflow, a scheduled action or time, an open chat/change, or the dashboard. Rules: publish slots sit on a 15-minute grid (templates/schedule.json slot_minutes; the 16:00 anchor stacks max_per_anchor videos 4:00, 4:15, 4:30, 4:45); `approve 3:45pm` rounds up to the grid and takes the next free step if busy; no two videos go public within slot_minutes (Studio-set times count; rejected, failed, cancelled and past times don't). Scheduling runs one at a time (concurrency `shorts-schedule`) and the last run also schedules any approved video whose run GitHub dropped (it keeps only 1 waiting run per group). Daily research has its own group, every New video's research its own (run id). Each video builds in `shorts-job-<id>`; cancel only touches its own video. New workflow code must keep this: no shared global group that can drop a waiting run, no fixed time that two videos can take.
+
 ## Manual approval
 Nothing is published unless the job status is "approved".
 Only the dashboard's Approve button, or Mitch's own "approve" reply on the job's GitHub issue (Mitch, 2026-12-15), may set "approved". The daily run (.github/workflows/daily-shorts.yml, pipeline/issuebot.py) acts on a reply only when it comes from his GitHub login with owner rights. No agent, script, or automation may set "approved" on its own.

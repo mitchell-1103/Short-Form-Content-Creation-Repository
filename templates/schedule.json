@@ -1,8 +1,10 @@
 {
-  "about": "When approved videos go public. pipeline/publish.py uploads each approved video as private with a publishAt time: the earliest slot below that is at least min_lead_minutes away and not already taken by another job. YouTube then makes it public at that time. Set enabled to false to upload plain private videos (you make them public yourself in YouTube Studio).",
+  "about": "Slots are on a slot_minutes grid (15): the anchor in slots (16:00) can hold max_per_anchor videos 15 minutes apart (4:00, 4:15, 4:30, 4:45), and no two videos go public within slot_minutes of each other. An approve time (approve 3:45pm) is rounded up to the grid and, if busy, takes the next free step. When approved videos go public. pipeline/publish.py uploads each approved video as private with a publishAt time: the earliest slot below that is at least min_lead_minutes away and not already taken by another job. YouTube then makes it public at that time. Set enabled to false to upload plain private videos (you make them public yourself in YouTube Studio).",
   "enabled": true,
   "timezone": "America/New_York",
   "slots": ["16:00"],
+  "slot_minutes": 15,
+  "max_per_anchor": 4,
   "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
   "min_lead_minutes": 45,
   "max_days_ahead": 14,
