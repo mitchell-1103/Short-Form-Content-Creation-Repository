@@ -43,12 +43,21 @@ const SCEN = [
   {name: "+ New video: once the server knows job-0006, it replaces the placeholder and stays selected", snap: SNAP4, thread: [PICK, BUILD, READY], newPending: true,
     workflows: ["CUR", {job: "job-0006", title: "Research", step: 2, of: 8, label: "Pick a story", who: "you", next: "Tap Pick", allowed: ["pick"], issue: 61, stage: "research", status: "awaiting", mode: "instant", created_at: new Date(now).toISOString()}], expect: 2, sel6: true},
   {name: "rebuild queued over a stale preview", snap: {step: 4, stage: "review", status: "awaiting", allowed: ["approve", "reject", "cancel"], who: "you", label: "Preview ready"}, thread: [PICK, BUILD, READY], runs: [run(778, "queued")], jobs: jobsOf("queued", ""), expect: 3},
+  {name: "no false alarm: that video was rejected from the phone (snapshot still says approve)", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002",
+    workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 4, of: 8, label: "Preview ready", who: "you", next: "Watch", allowed: ["approve", "reject"], issue: 61, stage: "review", status: "awaiting"}], thread61: [c("mitchell-1103", "pick 2", 30), c("github-actions[bot]", "**job-0003 is ready for your review.**\n\nhttps://www.youtube.com/shorts/ABC\n**Title:** Tesla", 20), c("mitchell-1103", "reject", 1)], ping: null, expect: 4, approve: "enabled"},
+  {name: "no false alarm: that video was rejected (bot confirmed)", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002",
+    workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 4, of: 8, label: "Preview ready", who: "you", next: "Watch", allowed: ["approve", "reject"], issue: 61, stage: "review", status: "awaiting"}], thread61: [c("github-actions[bot]", "**job-0003 is ready for your review.**\n\nhttps://www.youtube.com/shorts/ABC\n**Title:** Tesla", 20), c("mitchell-1103", "reject", 2), c("github-actions[bot]", "Rejected. Nothing was published.", 1)], ping: null, expect: 4, approve: "enabled"},
+  {name: "no false alarm: snapshot says rejected", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002",
+    workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 4, of: 8, label: "Preview ready", who: "you", next: "Watch", allowed: ["approve", "reject"], issue: 61, stage: "review", status: "rejected"}], thread61: [], ping: null, expect: 4, approve: "enabled"},
+  {name: "no guessing from the old snapshot when that video's thread can't be read", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002",
+    workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 4, of: 8, label: "Preview ready", who: "you", next: "Watch", allowed: ["approve", "reject"], issue: 61, stage: "review", status: "awaiting"}], thread61Status: 500, ping: null, expect: 4, approve: "enabled"},
 ];
 (async () => {
   const b = await chromium.launch(); let bad = 0;
   const srv = require("http").createServer((q, r) => { const u = q.url.split("?")[0]; try { r.setHeader("content-type", u.endsWith(".json") ? "application/json" : "text/html"); r.end(u === "/status.json" ? JSON.stringify(FIX) : fs.readFileSync(PAGE)); } catch (e) { r.statusCode = 404; r.end(); } }).listen(0);
   const url = "http://localhost:" + srv.address().port + "/";
   for (const sc of SCEN) {
+    if (process.env.ONLY && !sc.name.includes(process.env.ONLY)) continue;
     const p = await b.newPage({viewport: {width: 1000, height: 900}});
     FIX.current = {...FIX.current, ...sc.snap}; FIX.generated_at = new Date().toISOString();
     FIX.workflows = sc.workflows ? sc.workflows.map(w => w === "CUR" ? FIX.current : w) : [FIX.current];
@@ -60,7 +69,7 @@ const SCEN = [
       if (/\/runs\/\d+\/jobs/.test(u)) return sc.jobsStatus ? r.fulfill({status: sc.jobsStatus, json: {}, headers: cors}) : r.fulfill({json: sc.jobs || {jobs: []}, headers: cors});
       if (u.includes("daily-shorts.yml/runs")) return sc.runsStatus ? r.fulfill({status: sc.runsStatus, json: {}, headers: cors}) : r.fulfill({json: {workflow_runs: sc.runs || []}, headers: cors});
       if (u.includes("/issues/59/comments")) return r.fulfill({json: sc.thread, headers: cors});
-      if (u.includes("/issues/61/comments")) return r.fulfill({json: sc.thread61 || [], headers: cors});
+      if (u.includes("/issues/61/comments")) return sc.thread61Status ? r.fulfill({status: sc.thread61Status, json: {}, headers: cors}) : r.fulfill({json: sc.thread61 || [], headers: cors});
       return r.fulfill({json: u.includes("/issues") ? [] : {workflow_runs: []}, headers: cors}); });
     await p.route("https://www.youtube.com/**", r => r.abort());
     await p.goto(url); await p.waitForTimeout(1800);

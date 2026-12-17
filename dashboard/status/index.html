@@ -525,8 +525,8 @@ function wfHtml(snap, cur) {
   const list = snap.workflows || [], lim = snap.limits || {max_active: 3, active: list.length};
   if (!list.length && !tok()) return "";
   const full = lim.active >= lim.max_active;
-  const pinged = new Set((window.__pings || []).map(x => x.job));
-  const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${pinged.has(w.job) ? "🔔 " : ""}${esc(wfName(w))} · ${esc((w.title || "").slice(0, 26))} · ${w.step}/8${w.who === "you" ? " · Your turn" : w.who === "failed" ? " · Failed" : pinged.has(w.job) ? " · Needs you" : ""}</option>`).join("");
+  const pinged = new Set((window.__pings || []).map(x => x.job)); const yours = w => w.who === "you" && !turnDone(w);
+  const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${pinged.has(w.job) ? "🔔 " : ""}${esc(wfName(w))} · ${esc((w.title || "").slice(0, 26))} · ${w.step}/8${yours(w) ? " · Your turn" : w.who === "failed" ? " · Failed" : pinged.has(w.job) ? " · Needs you" : ""}</option>`).join("");
   const none = cur && cur.placeholder ? `<option value="__new_p" selected>W?_Live · New video · Finding stories · 1/8</option>`
     : cur && !list.find(w => w.job === cur.job) ? `<option value="" selected>${esc(cur.job)} · step ${cur.step} of 8</option>` : !cur ? `<option value="" selected>No video yet</option>` : "";
   const add = `<option value="__new" ${full ? "disabled" : ""}>+ New video${full ? ` (full: ${lim.active}/${lim.max_active})` : ` (${lim.active}/${lim.max_active})`}</option>`;
@@ -565,16 +565,20 @@ const OTHER = {};   // job -> {at, m}: that video's live step, read from its iss
 async function otherModel(w) {
   const c = OTHER[w.job];
   if (c && Date.now() - c.at < 60000) return c.m;
-  let m = snapModel(w);
-  try { const cm = await fetchComments(w.issue); if (cm) m = liveModelBase(w, cm) || m; } catch (e) {}
-  OTHER[w.job] = {at: Date.now(), m};
+  let m = null;   // never fall back to the snapshot: it can be ~10 min old and still say "your turn" for a video you just rejected
+  try { const cm = await fetchComments(w.issue); if (cm) m = liveModelBase(w, cm); } catch (e) {}
+  OTHER[w.job] = {at: Date.now() - (m ? 0 : 45000), m};   // a failed read is retried after 15 s
   return m;
 }
+// A pick/approve/reject/cancel/retry sent from this page ends that video's "your turn" at once, in every view, until a newer snapshot says otherwise.
+const ACTED = {};
+const turnDone = w => { const t = ACTED[w.job]; return !!t && (!w.since || t > +new Date(w.since)) && Date.now() - t < 20 * 60000 || ["rejected", "cancelled", "failed", "approved", "done"].includes(w.status); };
 const NEEDS = {2: "pick a story", 4: "approve it"};
 async function pingsFor(snap, cur) {
   const out = [];
   for (const w of snap.workflows || []) {
     if (cur && w.job === cur.job) continue;
+    if (turnDone(w)) continue;
     if (!(w.who === "you" && NEEDS[w.step])) continue;
     const m = await otherModel(w);
     if (m && m.who === "you" && !m.pending && NEEDS[m.step]) out.push({job: w.job, title: w.title, step: m.step, what: NEEDS[m.step]});
@@ -612,6 +616,7 @@ async function sendReply(job, text, label) {
     if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return fail("Not sent: the token stopped working", "It expired or was revoked.", "Tap 'Buttons: off' at the top and connect a new token."); }
     if (!r.ok) return fail(`Not sent: GitHub said ${r.status}`, "The token may lack Issues: Read and write on this repo.", "Make a new token with Issues: Read and write, or reply on the GitHub issue.");
     localStorage.removeItem(FLOW); renderFlow();
+    { const jid = job.job || job.id; ACTED[jid] = Date.now(); delete OTHER[jid]; }
     sessionStorage.setItem("sent:" + job.id + ":" + kind, String(Date.now()));
     scrollTo({top: 0, behavior: "smooth"}); afterAction(); await updateLive(); setTimeout(updateLive, 5000);
   } catch (e) { fail("Not sent: no connection", "Could not reach GitHub.", "Check your internet, then tap the button again."); }
