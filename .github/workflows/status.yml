@@ -52,7 +52,7 @@ jobs:
           cp dashboard/status/index.html _site/index.html
           cp dashboard/status/values.json _site/values.json
           cp dashboard/status/todo.json _site/todo.json
-          cp dashboard/status/privacy.html dashboard/status/terms.html _site/
+          cp dashboard/status/privacy.html dashboard/status/terms.html dashboard/status/youtube-icon.svg _site/
           python pipeline/status_check.py --out _site/status.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
