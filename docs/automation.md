@@ -54,3 +54,11 @@ The script-writer writes a `packaging` block for every script (rules, evidence l
 first comment to pin (the pipeline cannot post comments). Each upload saves its pattern in `outputs.packaging`, and
 `python pipeline/packaging_loop.py report` compares patterns against the numbers Mitch adds to
 `templates/formats.json` `performance.videos`. It says "not enough data" until a group has 5 videos.
+
+## Several videos at once (multi-workflow, 2026-12-17)
+
+- Up to `max_active_workflows` (3) videos can be on their way at once (steps 1 to 5). A scheduled or public video doesn't count.
+- **New workflow:** run Daily Shorts with `new_workflow` set (the dashboard's "Create new workflow"). It opens a new pick issue for a new job from today's story list (no new research, no Claude tokens), without the stories other videos already took. With no list today, it runs the normal research.
+- **Upload budget:** `daily_upload_budget` (6) uploads per 24 hours, previews and rebuilds included (YouTube API quota 10,000 units, an upload costs 1,600). A pick, `retry` or `restart topic` that would go over is refused with the time the next upload frees up. `approve` only sets publishAt, so it is never refused for this.
+- Each video has its own issue, its own run names and its own queue (`shorts-job-<id>`), so `cancel` on one never stops or changes another, and `tools/state.sh` saves only the files a run changed.
+- Posting stays 1 video a day: an extra approved video gets the next free daily slot (`templates/schedule.json`).

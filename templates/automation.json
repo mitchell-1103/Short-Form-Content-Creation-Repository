@@ -1,5 +1,8 @@
 {
   "about": "Switches for the daily run (.github/workflows/daily-shorts.yml). Mitch's approval-confidence rule (2026-12-14) says a suggestion he accepts 3 times in a row may be auto-applied later; pipeline/issuebot.py counts the streaks in data/automation-streaks.json. Both switches stay off until Mitch turns them on himself. auto_approve would also need the CLAUDE.md Manual approval rule changed first.",
   "auto_pick": false,
-  "auto_approve": false
+  "auto_approve": false,
+  "max_active_workflows": 3,
+  "daily_upload_budget": 6,
+  "workflows_about": "Several videos can be on their way at once (Mitch, 2026-12-17). max_active_workflows caps the videos at steps 1 to 5 (research, pick, build, preview, scheduling); scheduled and public ones don't count. daily_upload_budget is YouTube's limit: the API quota is 10,000 units a day and an upload costs 1,600, so about 6 uploads a day, previews and rebuilds included. pipeline/issuebot.py refuses a pick, retry, restart or new workflow that would go over either. Raise them only after the YouTube API audit raises the quota. Posting stays 1 video a day: extra approved videos take the next free daily slot (templates/schedule.json)."
 }

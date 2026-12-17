@@ -9,7 +9,7 @@
 name: Daily Shorts
 # Every run is named after the video it works on, so Cancel can stop that video's runs and nothing else
 # (issue reply runs: the job's issue title "job-0005 · Pick today's story ..."; restart builds "job-0005 · Build again").
-run-name: "${{ github.event_name == 'issue_comment' && github.event.issue.title || github.event.inputs.build_job && format('{0} · Build again', github.event.inputs.build_job) || 'Daily Shorts' }}"
+run-name: "${{ github.event_name == 'issue_comment' && github.event.issue.title || github.event.inputs.build_job && format('{0} · Build again', github.event.inputs.build_job) || github.event.inputs.new_workflow && 'Daily Shorts · New workflow' || 'Daily Shorts' }}"
 
 on:
   schedule:
@@ -19,6 +19,10 @@ on:
     inputs:
       build_job:
         description: "Only build this job again (used by the dashboard's restart-from-topic; leave empty for a normal research run)"
+        required: false
+        default: ""
+      new_workflow:
+        description: "Start one more video today next to the running ones (the dashboard's Create new workflow). Uses today's story list when there is one, else researches"
         required: false
         default: ""
   issue_comment:
@@ -78,12 +82,20 @@ jobs:
           PEXELS_KEY: ${{ secrets.PEXELS_KEY }}
           WIKIMEDIA_USER_AGENT: ${{ secrets.WIKIMEDIA_USER_AGENT }}
       - run: tools/state.sh restore
+      - name: New workflow from today's story list (no new research when there is one)
+        id: reuse
+        if: github.event.inputs.new_workflow != ''
+        run: |
+          python pipeline/issuebot.py new-workflow | tee reuse.txt
+          grep -q "^no new workflow" reuse.txt && echo "::notice::$(cat reuse.txt)" || true
       - name: Research (researcher agent)
+        if: steps.reuse.outputs.result != 'opened' && steps.reuse.outputs.result != 'refused'
         run: |
           DATE=$(TZ=America/New_York date +%F)
           claude -p "You are running unattended in GitHub Actions for the daily Shorts run; nobody can answer questions. Follow CLAUDE.md. Use the researcher agent (.claude/agents/researcher.md) for today's research, date $DATE (US Eastern): create the job record, gather, filter and score 10 candidates, save data/research/$DATE/candidates.json, and end the research stage at status awaiting. Do not pick a candidate. Never print secrets or .env." \
             --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
       - name: Open the pick issue
+        if: steps.reuse.outputs.result != 'opened' && steps.reuse.outputs.result != 'refused'
         run: python pipeline/issuebot.py research-issue --job auto
       - name: Save state
         if: always()

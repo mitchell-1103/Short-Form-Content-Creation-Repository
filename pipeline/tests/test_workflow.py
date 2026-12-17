@@ -76,3 +76,15 @@ def test_runs_are_named_after_their_video_and_queue_per_video():
     assert groups["publish"] == "shorts-schedule"
     for f in WF.parent.glob("*.yml"):
         assert "group: shorts-state" not in f.read_text(), f.name
+
+
+def test_new_workflow_dispatch_reuses_todays_list_before_research():
+    daily = yaml.safe_load(WF.read_text())
+    assert "new_workflow" in daily[True]["workflow_dispatch"]["inputs"]
+    steps = daily["jobs"]["research"]["steps"]
+    names = [s.get("name", "") for s in steps]
+    reuse = names.index("New workflow from today's story list (no new research when there is one)")
+    assert reuse < names.index("Research (researcher agent)")
+    assert "issuebot.py new-workflow" in steps[reuse]["run"]
+    for n in ("Research (researcher agent)", "Open the pick issue"):
+        assert "steps.reuse.outputs.result != 'opened'" in steps[names.index(n)]["if"]

@@ -116,9 +116,12 @@ def _pct(v) -> str:
     return f"{v:+g}%" if isinstance(v, (int, float)) else "?"
 
 
-def research_body(job: dict, data: dict) -> str:
+def research_body(job: dict, data: dict, taken: dict | None = None) -> str:
+    """taken: {ticker: job id} stories another video already picked from this list (shown, can't be picked)."""
+    taken = taken or {}
     cands = data.get("candidates", [])
-    ok = sorted([c for c in cands if not c.get("rejected")], key=lambda c: c.get("rank", 99))
+    ok = sorted([c for c in cands if not c.get("rejected") and str(c.get("ticker", "")).upper() not in taken],
+                key=lambda c: c.get("rank", 99))
     bad = [c for c in cands if c.get("rejected")]
     rec = ok[0] if ok else None
     out = [f"<!-- shorts-job: {job['id']} -->",
@@ -142,6 +145,9 @@ def research_body(job: dict, data: dict) -> str:
         if c.get("risks"):
             out.append(f"- Risks: {c.get('risks')}")
         out.append("")
+    if taken:
+        out += ["Already being made by another video: " +
+                ", ".join(f"{t} ({j})" for t, j in sorted(taken.items())), ""]
     if bad:
         out += ["<details><summary>Rejected by the researcher</summary>", ""]
         out += [f"- {c.get('company')} ({c.get('ticker')}): {c.get('rejected_reason')}" for c in bad]
@@ -273,7 +279,7 @@ def reset_for_rebuild(root: Path, job_id: str, via: str) -> None:
     """Restart from the chosen topic: same story, everything built so far is dropped. The old YouTube video (already
     made private by unschedule) is forgotten by the record so a fresh preview gets made."""
     job = jobrecord.load(root, job_id)
-    keep = {k: v for k, v in (job.get("outputs") or {}).items() if k in ("github_issue",)}
+    keep = {k: v for k, v in (job.get("outputs") or {}).items() if k in ("github_issue", "youtube_uploads")}
     old = (job.get("outputs") or {}).get("youtube_video_id")
     job["outputs"], job["checks"] = keep, []
     keep["restarted_at"] = jobrecord.now()
@@ -370,15 +376,127 @@ def guard(root: Path, job_id: str, command: str) -> str | None:
     why = flowstep.refusal(job, command)
     if why:
         return why
-    if command == "pick":   # one video at a time: another job still before the scheduling step blocks a pick
-        for other in jobrecord.list_jobs(root):
-            if other.get("id") == job_id:
-                continue
-            d = flowstep.daily_step(other)
-            if d["step"] in (1, 3, 4, 5):
-                return (f"{other.get('id')} is still at step {d['step']} of 8: {d['label']}. "
-                        f"Finish it first ({d['next']})")
+    # Several videos may run at once (up to max_active_workflows), so a pick no longer waits for the other video.
+    # The same story twice is refused in handle_comment, where the picked number is known.
+    if command in UPLOADING_COMMANDS:
+        why = budget_refusal(root)
+        if why:
+            return why
     return None
+
+
+# --------------------------------------------------------------------------
+# Several videos at once ("workflows"). Limits live in templates/automation.json.
+
+UPLOADING_COMMANDS = ("pick", "retry", "restart_topic")   # each ends in a new private preview upload
+
+
+def limits(root: Path) -> dict:
+    try:
+        cfg = jobrecord.read_json(root / "templates" / "automation.json")
+    except (OSError, ValueError):
+        cfg = {}
+    return {"max_active": int(cfg.get("max_active_workflows") or 3),
+            "upload_budget": int(cfg.get("daily_upload_budget") or 6)}
+
+
+def active_jobs(root: Path, skip: str | None = None) -> list:
+    """Videos still on their way (steps 1 to 5: research, pick, build, preview, scheduling). A scheduled or public
+    video, or an ended one, no longer takes a workflow slot."""
+    import flowstep
+    out = []
+    for j in jobrecord.list_jobs(root):
+        if j.get("id") == skip:
+            continue
+        d = flowstep.daily_step(j)
+        if d["who"] != "ended" and 1 <= d["step"] <= 5:
+            out.append((j, d))
+    return out
+
+
+def uploads_last_24h(root: Path, now=None) -> list:
+    """Times of every YouTube upload (previews and direct uploads) in the last 24 hours, oldest first."""
+    from datetime import datetime, timedelta, timezone
+    now = now or datetime.now(timezone.utc)
+    seen = []
+    for j in jobrecord.list_jobs(root):
+        for t in (j.get("outputs") or {}).get("youtube_uploads") or []:
+            try:
+                at = datetime.fromisoformat(str(t).replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if at.tzinfo is None:
+                at = at.replace(tzinfo=timezone.utc)
+            if now - at < timedelta(hours=24):
+                seen.append(at)
+    return sorted(seen)
+
+
+def budget_refusal(root: Path, now=None) -> str | None:
+    """YouTube allows about 6 uploads a day (API quota 10,000 units, an upload costs 1,600). Every pick, retry and
+    restart ends in a new upload, so refuse when the last 24 hours already used the budget."""
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
+    budget, ups = limits(root)["upload_budget"], uploads_last_24h(root, now)
+    if len(ups) < budget:
+        return None
+    free = (ups[len(ups) - budget] + timedelta(hours=24)).astimezone(ZoneInfo("America/New_York"))
+    return (f"YouTube's daily upload budget is used up ({len(ups)} of {budget} uploads in the last 24 hours). "
+            f"The next one frees up at {free.strftime('%-I:%M %p')} New York time; try again then")
+
+
+def taken_stories(root: Path, date: str | None, skip: str | None = None) -> dict:
+    """{TICKER: job id} stories from the same research day that another, not ended, video already picked."""
+    import flowstep
+    out = {}
+    for j in jobrecord.list_jobs(root):
+        inp = j.get("inputs") or {}
+        if j.get("id") == skip or not inp.get("ticker") or inp.get("research_date") != date:
+            continue
+        if flowstep.daily_step(j)["who"] != "ended":
+            out[str(inp["ticker"]).upper()] = j["id"]
+    return out
+
+
+def new_workflow(root: Path, gh, today: str | None = None) -> dict:
+    """'Create new workflow': a second (third...) video today, as its own job with its own pick issue.
+    Uses today's existing story list when there is one (no new research, no Claude tokens), minus the stories other
+    videos already took. Returns {"result": "opened" | "research" | "refused", "job", "issue", "why"}.
+    "research" means there is no list for today yet: the caller runs the normal research."""
+    import server
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    today = today or datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+    lim, active = limits(root), active_jobs(root)
+    if len(active) >= lim["max_active"]:
+        names = ", ".join(f"{j['id']} (step {d['step']})" for j, d in active)
+        return {"result": "refused", "why": f"{len(active)} of {lim['max_active']} workflows are already running: {names}. "
+                                            "Finish, schedule or cancel one first"}
+    why = budget_refusal(root)
+    if why:
+        return {"result": "refused", "why": why}
+    try:
+        data = server.load_candidates(root, today)
+    except server.ActionError:
+        return {"result": "research"}
+    if data.get("sample"):
+        return {"result": "research"}
+    taken = taken_stories(root, today)
+    left = [c for c in data.get("candidates", []) if not c.get("rejected") and str(c.get("ticker", "")).upper() not in taken]
+    if not left:
+        return {"result": "refused", "why": f"every story on today's list ({today}) is already being made. New stories come with tomorrow's research"}
+    job_id = jobrecord.next_id(root)
+    job = {"id": job_id, "topic": "", "stage": "research", "status": "awaiting", "inputs": {"research_date": today,
+           "started_as": "new workflow"}, "outputs": {}, "logs": [], "checks": [], "created_at": jobrecord.now()}
+    jobrecord.log(job, f"New workflow from today's story list ({len(left)} stories left; no new research)")
+    jobrecord.save(root, job)
+    gh.ensure_label(LABEL)
+    issue = gh.create_issue(f"{job_id} · Pick another story ({today})", research_body(job, data, taken), [LABEL])
+    job = jobrecord.load(root, job_id)
+    job["outputs"]["github_issue"] = issue.get("number")
+    jobrecord.log(job, f"Pick requested on GitHub issue #{issue.get('number')}")
+    jobrecord.save(root, job)
+    return {"result": "opened", "job": job_id, "issue": issue.get("number")}
 
 
 def handle_comment(root: Path, event: dict, gh: GitHub, approver: str) -> dict:
@@ -400,6 +518,14 @@ def handle_comment(root: Path, event: dict, gh: GitHub, approver: str) -> dict:
         if cmd[0] == "pick":
             job = jobrecord.load(root, job_id)
             date = (job.get("inputs") or {}).get("research_date")
+            try:
+                ticker = str(server.find_candidate(server.load_candidates(root, date), rank=cmd[1]).get("ticker", "")).upper()
+            except server.ActionError:
+                ticker = ""
+            other = taken_stories(root, date, skip=job_id).get(ticker) if ticker else None
+            if other:
+                return {"action": "none", "job": job_id,
+                        "reply": f"Can't do that now. {ticker} is already being made by {other}. Pick another number"}
             job = server.pick(root, date, rank=cmd[1], job_id=job_id, via=via)
             note_streak(root, "pick", cmd[1] == recommended_rank(root, date))
             return {"action": "build", "job": job_id,
@@ -534,7 +660,7 @@ def failure_text(root: Path, job_id: str, stage: str) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["research-issue", "handle-comment", "cancel-check", "cancel-comment", "preview-comment",
-                                        "published-comment", "failure-comment", "runs-to-stop"])
+                                        "published-comment", "failure-comment", "runs-to-stop", "new-workflow"])
     ap.add_argument("--job")
     ap.add_argument("--stage", default="build")
     ap.add_argument("--root", default=str(REPO), help=argparse.SUPPRESS)
@@ -569,6 +695,12 @@ def main(argv=None) -> int:
                 set_output(ok="true" if res["ok"] else "false", job=res["job"])
             else:
                 set_output(follow=cancel_job(root, event, gh, approver).get("follow", ""), job=job_of_issue(event.get("issue") or {}) or "")
+        elif a.command == "new-workflow":
+            res = new_workflow(root, gh)
+            print({"opened": f"new workflow {res.get('job')}: pick issue #{res.get('issue')}",
+                   "research": "no story list for today yet: running the normal research",
+                   "refused": f"no new workflow: {res.get('why')}"}[res["result"]])
+            set_output(result=res["result"], job=res.get("job", ""))
         elif a.command == "preview-comment":
             gh.comment(issue_number(root, a.job), preview_body(root, jobrecord.load(root, a.job)))
         elif a.command == "published-comment":

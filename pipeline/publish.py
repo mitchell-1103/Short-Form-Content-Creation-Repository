@@ -733,6 +733,8 @@ def publish_job(root: Path, job_id: str, youtube=None, dry_run: bool = False, sa
         outputs["youtube_publish_at"] = when
     outputs["youtube_preview"] = False
     outputs["youtube_uploaded_at"] = outputs.get("youtube_uploaded_at") or jobrecord.now()
+    if not preview_id:      # a new upload (not just a publish time on the preview) counts toward the daily budget
+        note_upload(outputs)
     try:
         script = jobrecord.read_json(root / "scripts" / f"{job_id}.json")
         outputs["packaging"] = packaging_record(script, body, voice=narration_voice(root, job_id))
@@ -797,6 +799,7 @@ def preview_job(root: Path, job_id: str, youtube=None, say=print, again: bool = 
                 "youtube_studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
                 "youtube_privacy": "private", "youtube_preview": True, "youtube_uploaded_at": jobrecord.now(), "youtube_cover_set": False,
                 "youtube_channel_id": channel.get("id"), "youtube_channel": channel.get("handle")})
+    note_upload(out)
     jobrecord.log(job, f"Preview uploaded private as {video_id} to {channel.get('handle') or channel.get('title')} "
                        "(not public; Approve adds the publish time)")
     for w in body.get("_warnings", []):
@@ -804,6 +807,12 @@ def preview_job(root: Path, job_id: str, youtube=None, say=print, again: bool = 
     jobrecord.save(root, job)
     cover_step(root, job_id, youtube, video_id, say=say)
     return jobrecord.load(root, job_id)
+
+
+def note_upload(outputs: dict) -> None:
+    """Remember every upload's time (outputs.youtube_uploads), so the pick guard can count today's uploads
+    against YouTube's daily budget (templates/automation.json daily_upload_budget). Rebuilds keep the list."""
+    outputs.setdefault("youtube_uploads", []).append(jobrecord.now())
 
 
 def unschedule(root: Path, job_id: str, youtube=None, say=print, dry_run: bool = False) -> str:
