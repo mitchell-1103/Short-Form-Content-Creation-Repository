@@ -75,6 +75,13 @@ Narration is natural spoken grammar, tuned for retention (Mitch, 2026-12-16, per
 - Log the source and license of every asset in sources.json.
 - Fonts: Montserrat and Inter. If they are missing, download them from Google Fonts into assets/fonts/.
 
+## Token use (Mitch, 2026-12-17, permanent, every session and run)
+Spend tokens only where they improve the video; never skip a check or lower quality to save them.
+- Read only what the step needs: `python pipeline/formats.py show <id>` for one format (never read templates/formats.json whole, 59 KB); `--help` or grep for pipeline code (editor.py is 128 KB); a one-line python/jq for the fields you need from big JSON.
+- Keep command output short: `-q` installs, `| tail -n 40` on long logs, no progress bars (the workflow sets TQDM_DISABLE).
+- Do not re-run a check that passed when nothing it reads has changed.
+- The daily run logs its tokens per step (pipeline/claude_usage.py, data/usage/); `python pipeline/claude_usage.py report` gives before/after numbers.
+
 ## Secrets
 Read keys from .env. Never print them, never commit them.
 

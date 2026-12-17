@@ -13,7 +13,7 @@ source line) that sit inside the safe zone and never overlap.
 Quick commands:
 ```
 python pipeline/formats.py list            # ids, hook types, lengths, confidence
-python pipeline/formats.py show F03        # full definition
+python pipeline/formats.py show F03        # full definition of one format (read this, not the 59 KB file)
 python pipeline/formats.py check           # validate the library (run after any edit)
 python pipeline/formats.py script scripts/<id>.json   # check a script against its format
 ```

@@ -170,7 +170,7 @@ Rewrite until it passes; never hand a rejected script to the next stage.
 Aim for 28-38 seconds (roughly 65-88 words; numbers and pauses take time) so narration has room (Mitch, 2026-12-16: third-party sources put the Shorts sweet spot near 20-40 s, unvalidated until our own Studio numbers say otherwise; the hard rule stays 25-45 s, never pad, and `script_length.py` warns outside 28-38 s). Add the result to the job's checks as
 { "check": "script_length", "seconds": <estimate>, "ok": true }.
 
-Format: read "format" (a format id) from topic.json and that format in templates/formats.json (format-library skill).
+Format: read "format" (a format id) from topic.json and that format with `python pipeline/formats.py show <id>` (format-library skill; do not read all of templates/formats.json).
 - Put "format" (the same id) at the top of the script and one scene per beat, in order, with "beat" set to the beat id and the beat's visual type.
 - Write the hooks and lines from the format's hook spec and voice/on-screen templates, inside each beat's word budget, so the video lands within the format's min_s..max_s.
 - For consistency, read the latest scripts/<id>.json with the same format and match its rhythm and phrasing pattern (never its facts).
