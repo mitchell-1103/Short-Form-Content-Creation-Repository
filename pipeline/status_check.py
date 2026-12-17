@@ -409,6 +409,9 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
             fix = {"onchannel": "Open the video link. If it is missing it was deleted or went to another account: reply `retry` on the job's issue",
                    "publicpage": "Nothing to do: YouTube's public page did not answer. It asks again in 10 min",
                    "visibility": "Open Studio > Visibility. If it says Scheduled, ignore this (the API sometimes hides the time)"}[key]
+            if key == "visibility" and st == "fail" and detail.startswith(("Public", "Unlisted")) and "expected private" in detail:
+                fix = ("It is live but you did not approve it. Open Studio > Visibility and set it to Private (or leave it public "
+                       "if you are happy). Nothing is changed for you")
             src = "YouTube public page + API" if key == "publicpage" else "YouTube API"
             c = check(f"{j['id']}:{key}", G, f"{j['id']} {label}", st, detail, src, now,
                       j["outputs"].get("youtube_url"), fix=fix,
