@@ -33,7 +33,7 @@ const SCEN = [
   {name: "video menu: the chosen second video shows its own step", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0003",
     workflows: [{job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick one story from the list.", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}, "CUR"], expect: 2},
   {name: "notification: another video waits for its pick -> banner + menu bell, this video unchanged", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002",
-    workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}], thread61: [], ping: /job-0003 needs you: choose a story/, expect: 4, approve: "enabled"},
+    workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}], thread61: [], ping: /job-0003: pick a story/, expect: 4, approve: "enabled"},
   {name: "no false alarm: that pick was already sent from the phone", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002",
     workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}], thread61: [c("mitchell-1103", "pick 2", 1)], ping: null, expect: 4, approve: "enabled"},
   {name: "INSTANT video approved: public at once -> step 8, never 'scheduled'", snap: {step: 5, stage: "publish", status: "running", allowed: ["cancel"], who: "pipeline", label: "Scheduling it on YouTube", mode: "instant"},
@@ -64,12 +64,12 @@ const SCEN = [
       const okp = sc.ping ? sc.ping.test(t) && /🔔 [^·]*· job-0003/.test(menu) && /^\(1\) /.test(title) : !t.trim() && !/🔔/.test(menu) && !/^\(\d+\)/.test(title);
       if (!okp) { console.log("FAIL", sc.name, "pings", JSON.stringify({t, menu, title})); bad++; } }
     if (sc.sel) { const v = await p.inputValue("#wfsel"), menu = await p.textContent("#wfsel");
-      if (v !== sc.sel || !/Create new workflow/.test(menu)) { console.log("FAIL", sc.name, "menu", v, menu); bad++; } }
+      if (v !== sc.sel || !/\+ New video/.test(menu)) { console.log("FAIL", sc.name, "menu", v, menu); bad++; } }
     seen["Now line"] = (/Step (\d) of 8/.exec(await p.textContent("#cur div.now")) || [])[1];
     seen["pill"] = await p.evaluate(() => { const ps = [...document.querySelectorAll("#cur .pill")], i = ps.findIndex(x => x.classList.contains("now")); return i < 0 ? null : String(i + 1); });
     const needs = await p.textContent("#needs"); const m = /step (\d) of 8/.exec(needs); if (m) seen["locked-pick line"] = m[1];
     const ap = p.locator('#cur button:has-text("Approve")'); const approve = !(await ap.count()) ? "none" : (await ap.isDisabled()) ? "disabled" : "enabled";
-    const cancel = p.locator('#cur button:has-text("Cancel workflow")');
+    const cancel = p.locator('#cur button:has-text("Cancel video")');
     if (await cancel.count() && !(await cancel.isDisabled())) { await cancel.click(); await p.waitForTimeout(500);
       const t = await p.textContent("#modalbox"); const mm = /step (\d) of 8/.exec(t); if (mm) seen["Cancel confirm"] = mm[1]; }
     const vals = Object.values(seen).map(String), wantApprove = sc.approve || (sc.expect === 4 ? "enabled" : sc.expect === 3 ? "disabled" : approve);
