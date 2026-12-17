@@ -1,0 +1,82 @@
+{
+  "company": "Micron Technology",
+  "ticker": "MU",
+  "move_percent": 7.87,
+  "price": 801.79,
+  "as_of_et": "2026-12-16T16:00:00-05:00",
+  "cause": "Expanded deal with Apple ahead of quarterly earnings, on a day chip stocks rallied on reports of Trump-Xi chip 'cooperation' (Chinese state media account). Earnings due Dec 17.",
+  "cause_confirmed": true,
+  "sources": [
+    {
+      "headline": "Micron stock surges on expanded deal with Apple ahead of highly anticipated earnings",
+      "outlet": "Yahoo Finance"
+    },
+    {
+      "headline": "Renewed AI optimism boosts stocks; Micron to report - what's moving markets",
+      "outlet": "Investing.com via Yahoo Finance"
+    }
+  ],
+  "hook_idea": "Micron jumped 7.9% in one day, and it reports earnings today.",
+  "visual_idea": "Daily chart of the jump with the Apple deal headline card.",
+  "format_id": "F01-shock-number",
+  "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+  "scores": {
+    "hook": 22,
+    "recency": 19,
+    "curiosity": 12,
+    "audience": 8,
+    "visual": 9,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 5
+  },
+  "total_score": 88,
+  "score_reasons": {
+    "hook": "exact big move plus same-day earnings",
+    "recency": "earnings day, top gainer",
+    "curiosity": "will earnings match a run of about +256% in 1 year (Yahoo history)",
+    "audience": "memory chips sit in phones and PCs",
+    "visual": "clear spike",
+    "freshness": "Micron not in jobs 1-6",
+    "competition": "earnings day is crowded",
+    "followup": "earnings result is a natural sequel"
+  },
+  "risks": "Earnings may land before publish; restate as-of time. Exact Apple deal terms unverified. Never imply buy/sell.",
+  "story_type": "big_move",
+  "returning_viewer_angle": "Follow-up: what Micron's earnings showed.",
+  "search_keyword": "Micron stock",
+  "helpful_data": {
+    "analyst_ratings": "Finnhub 2026-12-01: 18 strong buy, 34 buy, 5 hold, 0 sell; 2026-11-01: 18/35/4/0",
+    "price_target": "Baird reiterated Outperform, $1,520 target (Yahoo, Dec 2026)",
+    "one_year_change": "+255.9% (Yahoo history, 2026-12-16 close)",
+    "past_similar_moves": "unverified"
+  },
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 30
+  },
+  "alternatives": [
+    {
+      "format_id": "F02-why-did-it-move",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F08-myth-buster",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F04-hype-tie-in",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "job": "job-0007",
+  "research_date": "2026-12-17",
+  "picked_from": "data/research/2026-12-17/candidates.json"
+}
