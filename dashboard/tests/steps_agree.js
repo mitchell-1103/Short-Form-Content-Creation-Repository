@@ -33,7 +33,7 @@ const SCEN = [
   {name: "video menu: the chosen second video shows its own step", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0003",
     workflows: [{job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick one story from the list.", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}, "CUR"], expect: 2},
   {name: "notification: another video waits for its pick -> banner + menu bell, this video unchanged", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002",
-    workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}], thread61: [], ping: /job-0003: pick a story/, expect: 4, approve: "enabled"},
+    workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}], thread61: [], ping: /🔔 W3_Daily: Pick a story/, expect: 4, approve: "enabled"},
   {name: "no false alarm: that pick was already sent from the phone", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002",
     workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}], thread61: [c("mitchell-1103", "pick 2", 1)], ping: null, expect: 4, approve: "enabled"},
   {name: "INSTANT video approved: public at once -> step 8, never 'scheduled'", snap: {step: 5, stage: "publish", status: "running", allowed: ["cancel"], who: "pipeline", label: "Scheduling it on YouTube", mode: "instant"},
@@ -69,7 +69,7 @@ const SCEN = [
       const okn = sc.sel6 ? v === "job-0006" && /Step 2 of 8/.test(t) : v === "__new_p" && /Step 1 of 8: Finding stories/.test(t) && /New video/.test(t);
       if (!okn) { console.log("FAIL", sc.name, "new", v, t.slice(0, 120)); bad++; } }
     if ("ping" in sc) { const t = await p.textContent("#pings"), menu = await p.textContent("#wfsel"), title = await p.title();
-      const okp = sc.ping ? sc.ping.test(t) && /🔔 [^·]*· job-0003/.test(menu) && /^\(1\) /.test(title) : !t.trim() && !/🔔/.test(menu) && !/^\(\d+\)/.test(title);
+      const okp = sc.ping ? sc.ping.test(t) && /🔔 W3_Daily · [^\n]*(Your turn|Needs you)/.test(menu) && /^\(1\) /.test(title) : !t.trim() && !/🔔|Needs you/.test(menu) && !/^\(\d+\)/.test(title);
       if (!okp) { console.log("FAIL", sc.name, "pings", JSON.stringify({t, menu, title})); bad++; } }
     if (sc.sel) { const v = await p.inputValue("#wfsel"), menu = await p.textContent("#wfsel");
       if (v !== sc.sel || !/\+ New video/.test(menu)) { console.log("FAIL", sc.name, "menu", v, menu); bad++; } }
