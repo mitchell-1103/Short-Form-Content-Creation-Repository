@@ -121,6 +121,25 @@ def mark_failed(root: Path, job_id: str, why: str) -> bool:
     return True
 
 
+def mark_claude_limit(root: Path, job_id: str, why: str = "") -> bool:
+    """Claude's usage limit stopped this job's Claude step. Not an error: the stage is set to failed (so `retry` and
+    the dashboard's Restart work) with a warn log and outputs.claude_limit, and nothing is uploaded. job_id "auto" =
+    the newest job still at research queued/running (the daily research, whose id the researcher chose)."""
+    if job_id == "auto":
+        cand = [j for j in list_jobs(root) if j.get("stage") == "research" and j.get("status") in ("queued", "running")]
+        if not cand:
+            return False
+        job_id = cand[0]["id"]
+    job = load(root, job_id)
+    if job.get("status") not in ("queued", "running") or job.get("stage") not in STAGES:
+        return False
+    set_state(job, job["stage"], "failed",
+              "Paused: Claude usage limit reached. Nothing is broken; retry once your Claude usage resets." + (f" {why}" if why else ""), "warn")
+    job.setdefault("outputs", {})["claude_limit"] = {"at": now(), "stage": job["stage"]}
+    save(root, job)
+    return True
+
+
 def stamp(root: Path, job_id: str, key: str) -> None:
     """Write timestamps[key] = now (for example build_started, which the dashboard uses for the build time)."""
     job = load(root, job_id)
@@ -135,12 +154,17 @@ if __name__ == "__main__":
     mf = sub.add_parser("mark-failed", help="mark a stage that was left queued/running as failed")
     mf.add_argument("--job", required=True)
     mf.add_argument("--why", required=True)
+    cl = sub.add_parser("claude-limit", help="pause a job because Claude's usage limit is used up (not an error)")
+    cl.add_argument("--job", required=True)
     st = sub.add_parser("stamp", help="write timestamps.<key> = now")
     st.add_argument("--job", required=True)
     st.add_argument("--key", required=True, choices=["build_started"])
-    for sp in (mf, st):
+    for sp in (mf, cl, st):
         sp.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
     a = ap.parse_args()
+    if a.command == "claude-limit":
+        print("paused (Claude limit)" if mark_claude_limit(Path(a.root), a.job) else "left as it is")
+        raise SystemExit(0)
     if not valid_id(a.job):
         ap.error(f"bad job id: {a.job}")
     if a.command == "stamp":
