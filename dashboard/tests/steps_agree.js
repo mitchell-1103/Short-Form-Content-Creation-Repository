@@ -19,7 +19,7 @@ const jobsOf = (st, step) => ({jobs: [{name: "command", status: "completed", ste
 const SCEN = [
   {name: "pick waiting", snap: {step: 2, stage: "research", status: "awaiting", allowed: ["pick", "cancel"], who: "you", label: "Waiting for your pick"}, thread: [], expect: 2},
   {name: "building", snap: {step: 3, stage: "assets", status: "running", allowed: ["cancel"], who: "pipeline", label: "Building"}, thread: [PICK, BUILD], expect: 3},
-  {name: "preview ready", snap: {step: 4, stage: "review", status: "awaiting", allowed: ["approve", "reject", "cancel"], who: "you", label: "Preview ready"}, thread: [PICK, BUILD, READY], expect: 4},
+  {name: "preview ready", barColor: "daily", snap: {step: 4, stage: "review", status: "awaiting", allowed: ["approve", "reject", "cancel"], who: "you", label: "Preview ready"}, thread: [PICK, BUILD, READY], expect: 4},
   {name: "rebuild running over a stale preview", snap: {step: 4, stage: "review", status: "awaiting", allowed: ["approve", "reject", "cancel"], who: "you", label: "Preview ready"}, thread: [PICK, BUILD, READY], runs: [run(777, "in_progress")], jobs: jobsOf("in_progress", "Build the video (script, assets, edit, cover, review)"), expect: 3},
   {name: "GitHub run list fails (e.g. rate limit): paused, not guessed", snap: SNAP4, thread: [PICK, BUILD, READY], runsStatus: 403, expect: 4, approve: "disabled"},
   {name: "run just started, its jobs unreadable: paused", snap: SNAP4, thread: [PICK, BUILD, READY], runs: [run(779, "in_progress")], jobsStatus: 500, expect: 4, approve: "disabled"},
@@ -38,7 +38,7 @@ const SCEN = [
     workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}], thread61: [c("mitchell-1103", "pick 2", 1)], ping: null, expect: 4, approve: "enabled"},
   {name: "INSTANT video approved: public at once -> step 8, never 'scheduled'", snap: {step: 5, stage: "publish", status: "running", allowed: ["cancel"], who: "pipeline", label: "Scheduling it on YouTube", mode: "instant"},
     thread: [PICK, BUILD, READY, c("mitchell-1103", "approve", 3), c("github-actions[bot]", "Done. https://www.youtube.com/shorts/JV3v7HXrocQ is uploaded (public).", 1)], expect: 8, approve: "none"},
-  {name: "+ New video: lands on the new video at once (Step 1, finding stories), other video untouched", snap: SNAP4, thread: [PICK, BUILD, READY], newPending: true,
+  {name: "+ New video: lands on the new video at once (Step 1, finding stories), other video untouched", snap: SNAP4, thread: [PICK, BUILD, READY], newPending: true, barColor: "live",
     runs: [{...run(795, "in_progress"), display_title: "Daily Shorts · New workflow"}], jobs: researchRun, expect: 1, approve: "none"},
   {name: "+ New video: once the server knows job-0006, it replaces the placeholder and stays selected", snap: SNAP4, thread: [PICK, BUILD, READY], newPending: true,
     workflows: ["CUR", {job: "job-0006", title: "Research", step: 2, of: 8, label: "Pick a story", who: "you", next: "Tap Pick", allowed: ["pick"], issue: 61, stage: "research", status: "awaiting", mode: "instant", created_at: new Date(now).toISOString()}], expect: 2, sel6: true},
@@ -75,6 +75,12 @@ const SCEN = [
       if (v !== sc.sel || !/\+ New video/.test(menu)) { console.log("FAIL", sc.name, "menu", v, menu); bad++; } }
     seen["Now line"] = (/Step (\d) of 8/.exec(await p.textContent("#cur div.now")) || [])[1];
     seen["bar"] = await p.evaluate(() => { const b = document.querySelector("#cur .prog"); return b ? b.getAttribute("aria-valuenow") : null; });
+    // the bar must LOOK filled only up to the step: measured fill width, and the empty part keeps the dark track colour
+    seen["bar fill"] = await p.evaluate(() => { const b = document.querySelector("#cur .prog"), f = b && b.querySelector("span"); if (!b) return null;
+      if (getComputedStyle(b).backgroundColor !== "rgb(29, 35, 53)") return "track painted over";
+      return String(Math.round(f.getBoundingClientRect().width / b.getBoundingClientRect().width * 8)); });
+    const barCls = await p.evaluate(() => { const b = document.querySelector("#cur .prog"); return b ? b.className : ""; });
+    if (barCls && sc.barColor && !barCls.includes("pg-" + sc.barColor)) { console.log("FAIL", sc.name, "bar colour", barCls); bad++; }
     if (!(await p.evaluate(() => [...document.querySelectorAll("#cur .pill.done i")].every((x, i) => x.textContent === "✓" + (i + 1))))) seen["done pill number"] = "missing";
     seen["pill"] = await p.evaluate(() => { const ps = [...document.querySelectorAll("#cur .pill")], i = ps.findIndex(x => x.classList.contains("now")); return i < 0 ? null : String(i + 1); });
     const needs = await p.textContent("#needs"); const m = /step (\d) of 8/.exec(needs); if (m) seen["locked-pick line"] = m[1];

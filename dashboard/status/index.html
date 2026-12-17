@@ -102,12 +102,11 @@ body.dense .flow{padding:9px 40px 9px 14px;margin-bottom:8px}body.dense .flow b.
 .steps{display:flex;gap:4px;margin:8px 0;flex-wrap:nowrap}
 .pill{flex:1;min-width:0;text-align:center;border-radius:8px;background:#1d2335;padding:4px 2px;color:#6f7893;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill i{font-style:normal;font-weight:800;margin-right:3px}
-.prog{position:relative;height:14px;margin:6px 0 2px;border-radius:7px;background:#1d2335;overflow:hidden}
-.prog span{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,#2f6feb,#2ecc71,#2f6feb);background-size:200% 100%;transition:width .6s ease;animation:progmove 3s linear infinite}
-.prog.you span{background:#2ecc71;animation:none}.prog.bad span{background:var(--fail);animation:none}
+.cur .prog{background:#1d2335;padding:0;border-radius:7px}.prog{position:relative;height:14px;margin:6px 0 2px;border-radius:7px;background:#1d2335;overflow:hidden}
+.prog span{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:#2f6feb;transition:width .6s ease}
+.prog.pg-daily span{background:linear-gradient(90deg,#1f5fd1,#4d8dff)}.prog.pg-live span{background:linear-gradient(90deg,#1f9d55,#2ecc71)}.prog.pg-bad span{background:var(--fail)}
 .prog b{position:absolute;top:3px;bottom:3px;width:2px;margin-left:-1px;background:#0b0f1a99}
 .prog em{position:absolute;right:6px;top:0;font-style:normal;font-size:10px;line-height:14px;font-weight:800;color:#fff;text-shadow:0 0 3px #000}
-@keyframes progmove{from{background-position:0 0}to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.prog span{animation:none;transition:none}}.pill em{font-style:normal}
 .pill.done{background:#12391f;color:var(--ok)}.pill.now{background:#2f6feb;color:#fff;font-weight:700;box-shadow:0 0 0 2px #2f6feb55}.pill.bad{background:var(--fail);color:#fff;font-weight:700}
 .cur.you .pill.now{background:var(--ok);color:#06210f;box-shadow:0 0 0 2px #2ecc7155}
@@ -165,8 +164,8 @@ h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);co
 <div id="wf" class="wf"></div>
 <div id="cur"></div>
 <div id="flow"></div>
-<div id="banner" class="banner"><b>Loading…</b></div>
 <div id="needs"></div>
+<div id="banner" class="banner"><b>Loading…</b></div>
 <div id="todo"></div>
 <div id="modal"><div class="box" id="modalbox"></div></div><div id="toast"></div>
 <div id="checks" class="grid"></div>
@@ -383,9 +382,9 @@ function previewAge(cur, m) {
 }
 // Progress bar under the step pills: filled up to the step the page shows (0 = empty, 8 = full). Reads only the step
 // liveModel() gave, so it can never disagree with the "Step N of 8" line. Pure CSS, no libraries.
-function progBar(step, who) {
+function progBar(step, who, mode) {   // Daily = blue, Live = green, failed = red (classes start "pg-" so no other style can hit them)
   const s = Math.max(0, Math.min(8, +step || 0)), ticks = [1, 2, 3, 4, 5, 6, 7].map(i => `<b style="left:${i * 12.5}%"></b>`).join("");
-  return `<div class="prog ${who === "failed" ? "bad" : who === "you" ? "you" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="${s}" title="Step ${s} of 8"><span style="width:${s * 12.5}%"></span>${ticks}<em>${s}/8</em></div>`;
+  return `<div class="prog pg-${who === "failed" ? "bad" : mode === "instant" ? "live" : "daily"}" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="${s}" title="Step ${s} of 8"><span style="width:${s * 12.5}%"></span>${ticks}<em>${s}/8</em></div>`;
 }
 function barCore(cur, m, snap, liveOk, run) {
   if (!cur || !m || m.step === 0) {
@@ -426,7 +425,7 @@ function barCore(cur, m, snap, liveOk, run) {
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live` : `${ago(snap.generated_at)}`;
   return `<div class="cur ${m.who}"><div class="curtop"><b>${esc(cur.title || cur.job)}${modeBadge(cur)}</b><small>${esc(cur.job)} · ${src}</small></div>
-    <div class="steps">${pills}</div>${progBar(m.step, m.who)}${previewAge(cur, m)}
+    <div class="steps">${pills}</div>${progBar(m.step, m.who, cur.mode)}${previewAge(cur, m)}
     <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>sending…</span>" : m.who === "you" ? "<span class='you'>Your turn</span>" : m.who === "failed" ? "<span class='bad'>Failed</span>" : "<span class='wait'>working</span>"}${esc(extra)}</div>${err}
     <div class="next">${esc(m.next)}</div><div class="row2">${buttons}</div></div>`;
 }
@@ -492,7 +491,7 @@ function placeholderBar(cur) {
   if (r && r.status !== "completed") now = `Finding stories. Started ${hhmm(r.run_started_at || r.created_at)}.`;
   else if (r && r.conclusion === "success") { now = "Stories found. Loading…"; next = "Wait a minute. Your pick list shows up here."; }
   else if (r) { now = "Didn't start."; who = "failed"; next = "Open the run to see why."; extra = `<div class="row2"><a class="b" href="${esc(r.html_url || "#")}" target="_blank" rel="noopener">Open the run</a><button class="b" onclick="dropNew()">OK</button></div>`; }
-  return `<div class="cur ${who}"><div class="curtop"><b>New video${modeBadge(cur)}</b><small>live</small></div><div class="steps">${pills}</div>${progBar(1)}
+  return `<div class="cur ${who}"><div class="curtop"><b>New video${modeBadge(cur)}</b><small>live</small></div><div class="steps">${pills}</div>${progBar(1, "", "instant")}
     <div class="now"><b>Step 1 of 8: ${esc(now)}</b> <span class='${who === "failed" ? "bad" : "wait"}'>${who === "failed" ? "Failed" : "working"}</span></div><div class="next">${esc(next)}</div>${extra}</div>`;
 }
 window.dropNew = () => { localStorage.removeItem(NEWKEY); localStorage.removeItem(WFKEY); $("cur").dataset.h = ""; updateLive(); };
