@@ -93,6 +93,9 @@ jobs:
         run: |
           python pipeline/issuebot.py new-workflow | tee reuse.txt
           grep -q "^no new workflow" reuse.txt && echo "::notice::$(cat reuse.txt)" || true
+      - name: Save the new video's job now (the dashboard menu shows it at step 1 while research runs)
+        if: steps.reuse.outputs.result == 'reserved'
+        run: tools/state.sh save "Reserve ${{ steps.reuse.outputs.job }}"
       - name: Research (researcher agent)
         if: steps.reuse.outputs.result != 'refused'
         env:

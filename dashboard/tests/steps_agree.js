@@ -38,6 +38,10 @@ const SCEN = [
     workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}], thread61: [c("mitchell-1103", "pick 2", 1)], ping: null, expect: 4, approve: "enabled"},
   {name: "INSTANT video approved: public at once -> step 8, never 'scheduled'", snap: {step: 5, stage: "publish", status: "running", allowed: ["cancel"], who: "pipeline", label: "Scheduling it on YouTube", mode: "instant"},
     thread: [PICK, BUILD, READY, c("mitchell-1103", "approve", 3), c("github-actions[bot]", "Done. https://www.youtube.com/shorts/JV3v7HXrocQ is uploaded (public).", 1)], expect: 8, approve: "none"},
+  {name: "+ New video: lands on the new video at once (Step 1, finding stories), other video untouched", snap: SNAP4, thread: [PICK, BUILD, READY], newPending: true,
+    runs: [{...run(795, "in_progress"), display_title: "Daily Shorts · New workflow"}], jobs: researchRun, expect: 1, approve: "none"},
+  {name: "+ New video: once the server knows job-0006, it replaces the placeholder and stays selected", snap: SNAP4, thread: [PICK, BUILD, READY], newPending: true,
+    workflows: ["CUR", {job: "job-0006", title: "Research", step: 2, of: 8, label: "Pick a story", who: "you", next: "Tap Pick", allowed: ["pick"], issue: 61, stage: "research", status: "awaiting", mode: "instant", created_at: new Date(now).toISOString()}], expect: 2, sel6: true},
   {name: "rebuild queued over a stale preview", snap: {step: 4, stage: "review", status: "awaiting", allowed: ["approve", "reject", "cancel"], who: "you", label: "Preview ready"}, thread: [PICK, BUILD, READY], runs: [run(778, "queued")], jobs: jobsOf("queued", ""), expect: 3},
 ];
 (async () => {
@@ -49,7 +53,8 @@ const SCEN = [
     FIX.current = {...FIX.current, ...sc.snap}; FIX.generated_at = new Date().toISOString();
     FIX.workflows = sc.workflows ? sc.workflows.map(w => w === "CUR" ? FIX.current : w) : [FIX.current];
     FIX.limits = {max_active: 3, active: FIX.workflows.length, upload_budget: 6};
-    await p.addInitScript(sel => { localStorage.setItem("shorts_gh_token", "t"); if (sel) localStorage.setItem("shorts_wf", sel); else localStorage.removeItem("shorts_wf"); }, sc.sel || "");
+    await p.addInitScript(([sel, np]) => { localStorage.setItem("shorts_gh_token", "t"); if (sel) localStorage.setItem("shorts_wf", sel); else localStorage.removeItem("shorts_wf");
+      if (np) { localStorage.setItem("shorts_wf_new", JSON.stringify({at: np})); localStorage.setItem("shorts_wf", "__new"); } else localStorage.removeItem("shorts_wf_new"); }, [sc.sel || "", sc.newPending ? now - 90000 : 0]);
     await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
       if (q.method() === "OPTIONS") return r.fulfill({status: 204, headers: cors});
       if (/\/runs\/\d+\/jobs/.test(u)) return sc.jobsStatus ? r.fulfill({status: sc.jobsStatus, json: {}, headers: cors}) : r.fulfill({json: sc.jobs || {jobs: []}, headers: cors});
@@ -60,12 +65,17 @@ const SCEN = [
     await p.route("https://www.youtube.com/**", r => r.abort());
     await p.goto(url); await p.waitForTimeout(1800);
     const seen = {};
+    if (sc.newPending) { const v = await p.inputValue("#wfsel"), t = await p.textContent("#cur");
+      const okn = sc.sel6 ? v === "job-0006" && /Step 2 of 8/.test(t) : v === "__new_p" && /Step 1 of 8: Finding stories/.test(t) && /New video/.test(t);
+      if (!okn) { console.log("FAIL", sc.name, "new", v, t.slice(0, 120)); bad++; } }
     if ("ping" in sc) { const t = await p.textContent("#pings"), menu = await p.textContent("#wfsel"), title = await p.title();
       const okp = sc.ping ? sc.ping.test(t) && /🔔 [^·]*· job-0003/.test(menu) && /^\(1\) /.test(title) : !t.trim() && !/🔔/.test(menu) && !/^\(\d+\)/.test(title);
       if (!okp) { console.log("FAIL", sc.name, "pings", JSON.stringify({t, menu, title})); bad++; } }
     if (sc.sel) { const v = await p.inputValue("#wfsel"), menu = await p.textContent("#wfsel");
       if (v !== sc.sel || !/\+ New video/.test(menu)) { console.log("FAIL", sc.name, "menu", v, menu); bad++; } }
     seen["Now line"] = (/Step (\d) of 8/.exec(await p.textContent("#cur div.now")) || [])[1];
+    seen["bar"] = await p.evaluate(() => { const b = document.querySelector("#cur .prog"); return b ? b.getAttribute("aria-valuenow") : null; });
+    if (!(await p.evaluate(() => [...document.querySelectorAll("#cur .pill.done i")].every((x, i) => x.textContent === "✓" + (i + 1))))) seen["done pill number"] = "missing";
     seen["pill"] = await p.evaluate(() => { const ps = [...document.querySelectorAll("#cur .pill")], i = ps.findIndex(x => x.classList.contains("now")); return i < 0 ? null : String(i + 1); });
     const needs = await p.textContent("#needs"); const m = /step (\d) of 8/.exec(needs); if (m) seen["locked-pick line"] = m[1];
     const ap = p.locator('#cur button:has-text("Approve")'); const approve = !(await ap.count()) ? "none" : (await ap.isDisabled()) ? "disabled" : "enabled";
@@ -191,7 +201,8 @@ const SCEN = [
     FIX.current = {...FIX.current, ...sc.snap}; FIX.generated_at = new Date().toISOString();
     FIX.workflows = sc.workflows ? sc.workflows.map(w => w === "CUR" ? FIX.current : w) : [FIX.current];
     FIX.limits = {max_active: 3, active: FIX.workflows.length, upload_budget: 6};
-    await p.addInitScript(sel => { localStorage.setItem("shorts_gh_token", "t"); if (sel) localStorage.setItem("shorts_wf", sel); else localStorage.removeItem("shorts_wf"); }, sc.sel || "");
+    await p.addInitScript(([sel, np]) => { localStorage.setItem("shorts_gh_token", "t"); if (sel) localStorage.setItem("shorts_wf", sel); else localStorage.removeItem("shorts_wf");
+      if (np) { localStorage.setItem("shorts_wf_new", JSON.stringify({at: np})); localStorage.setItem("shorts_wf", "__new"); } else localStorage.removeItem("shorts_wf_new"); }, [sc.sel || "", sc.newPending ? now - 90000 : 0]);
     await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
       if (q.method() === "OPTIONS") return r.fulfill({status: 204, headers: cors});
       if (q.method() === "POST") { posts.push(u); return r.fulfill({status: 201, json: {}, headers: cors}); }

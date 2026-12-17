@@ -581,7 +581,7 @@ def _bar_item(j: dict, r: dict, d: dict, jobs: list) -> dict:
             "publish_at": (j.get("outputs") or {}).get("youtube_publish_at"),
             "publish_at_source": (j.get("outputs") or {}).get("_publish_at_source") or "record",
             "since": r.get("updated"), "typical_build_min": typical_build_minutes(jobs),
-            "stage": j.get("stage"), "status": j.get("status"), "mode": jobrecord.mode(j)}
+            "stage": j.get("stage"), "status": j.get("status"), "mode": jobrecord.mode(j), "created_at": j.get("created_at")}
     if d["step"] == 8:
         vid = (j.get("outputs") or {}).get("youtube_video_id")
         item["first_comment"] = first_comment_of(j)
