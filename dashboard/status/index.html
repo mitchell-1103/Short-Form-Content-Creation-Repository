@@ -101,7 +101,14 @@ body.dense .flow{padding:9px 40px 9px 14px;margin-bottom:8px}body.dense .flow b.
 .curtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.curtop b{font-size:18px}.curtop small{color:var(--mut);font-size:12px}
 .steps{display:flex;gap:4px;margin:8px 0;flex-wrap:nowrap}
 .pill{flex:1;min-width:0;text-align:center;border-radius:8px;background:#1d2335;padding:4px 2px;color:#6f7893;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pill i{font-style:normal;font-weight:800;margin-right:3px}.pill em{font-style:normal}
+.pill i{font-style:normal;font-weight:800;margin-right:3px}
+.prog{position:relative;height:14px;margin:6px 0 2px;border-radius:7px;background:#1d2335;overflow:hidden}
+.prog span{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,#2f6feb,#2ecc71,#2f6feb);background-size:200% 100%;transition:width .6s ease;animation:progmove 3s linear infinite}
+.prog.you span{background:#2ecc71;animation:none}.prog.bad span{background:var(--fail);animation:none}
+.prog b{position:absolute;top:3px;bottom:3px;width:2px;margin-left:-1px;background:#0b0f1a99}
+.prog em{position:absolute;right:6px;top:0;font-style:normal;font-size:10px;line-height:14px;font-weight:800;color:#fff;text-shadow:0 0 3px #000}
+@keyframes progmove{from{background-position:0 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.prog span{animation:none;transition:none}}.pill em{font-style:normal}
 .pill.done{background:#12391f;color:var(--ok)}.pill.now{background:#2f6feb;color:#fff;font-weight:700;box-shadow:0 0 0 2px #2f6feb55}.pill.bad{background:var(--fail);color:#fff;font-weight:700}
 .cur.you .pill.now{background:var(--ok);color:#06210f;box-shadow:0 0 0 2px #2ecc7155}
 .cur .now{font-size:15px;margin-bottom:2px}.cur .you{background:var(--ok);color:#06210f;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:4px}
@@ -374,14 +381,20 @@ function previewAge(cur, m) {
     return t ? `<div class="pvage">Preview ready ${ago(t)} (private).</div>` : "";
   } catch (e) { return ""; }
 }
+// Progress bar under the step pills: filled up to the step the page shows (0 = empty, 8 = full). Reads only the step
+// liveModel() gave, so it can never disagree with the "Step N of 8" line. Pure CSS, no libraries.
+function progBar(step, who) {
+  const s = Math.max(0, Math.min(8, +step || 0)), ticks = [1, 2, 3, 4, 5, 6, 7].map(i => `<b style="left:${i * 12.5}%"></b>`).join("");
+  return `<div class="prog ${who === "failed" ? "bad" : who === "you" ? "you" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="${s}" title="Step ${s} of 8"><span style="width:${s * 12.5}%"></span>${ticks}<em>${s}/8</em></div>`;
+}
 function barCore(cur, m, snap, liveOk, run) {
   if (!cur || !m || m.step === 0) {
     if (run) {   // a research run is going (the 7 AM cron, a run by hand, or a restart from the beginning)
       const z1 = STEPS.map((n, i) => `<span class="pill ${i === 0 ? "now" : ""}"><i>${i + 1}</i><em>${n}</em></span>`).join("");
-      return `<div class="cur"><div class="curtop"><b>Finding stories</b><small>live</small></div><div class="steps">${z1}</div><div class="now"><b>Step 1 of 8: Finding stories.</b> <span class='wait'>working</span> Started ${hhmm(run.run_started_at || run.created_at)}.</div><div class="next">Wait. Stories show up here.</div></div>`;
+      return `<div class="cur"><div class="curtop"><b>Finding stories</b><small>live</small></div><div class="steps">${z1}</div>${progBar(1)}<div class="now"><b>Step 1 of 8: Finding stories.</b> <span class='wait'>working</span> Started ${hhmm(run.run_started_at || run.created_at)}.</div><div class="next">Wait. Stories show up here.</div></div>`;
     }
     const z = STEPS.map((n, i) => `<span class="pill"><i>${i + 1}</i><em>${n}</em></span>`).join("");
-    return `<div class="cur idle"><div class="curtop"><b>No video yet</b><small>${ago(snap.generated_at)}</small></div><div class="steps">${z}</div><div class="now"><b>Step 0 of 8: idle.</b></div><div class="next">Next video starts 7 AM. Or start one now.</div><div class="row2"><button class="b go" onclick="startRun()">Start research now</button></div></div>`;
+    return `<div class="cur idle"><div class="curtop"><b>No video yet</b><small>${ago(snap.generated_at)}</small></div><div class="steps">${z}</div>${progBar(0)}<div class="now"><b>Step 0 of 8: idle.</b></div><div class="next">Next video starts 7 AM. Or start one now.</div><div class="row2"><button class="b go" onclick="startRun()">Start research now</button></div></div>`;
   }
   const pa = cur.publish_at || m.publishAt;   // YouTube's own publish time when the server read it, else our record
   if (pa && (m.step === 6 || m.step === 7)) {
@@ -394,7 +407,7 @@ function barCore(cur, m, snap, liveOk, run) {
   let extra = "";
   if (m.step === 3 && since != null) extra = ` Started ${Math.round(since)} min ago${typ ? `; the last build took about ${typ} min` : ""}.` + (typ && since > Math.max(15, typ * 2.5) ? " Taking longer than usual: check the Last workflow run tile." : "");
   const pills = STEPS.map((n, i) => { const k = i + 1, c = k < m.step ? "done" : k === m.step ? (m.who === "failed" ? "bad" : "now") : "";
-    return `<span class="pill ${c}"><i>${k < m.step ? "✓" : k}</i><em>${n}</em></span>`; }).join("");
+    return `<span class="pill ${c}"><i>${k < m.step ? "✓" + k : k}</i><em>${n}</em></span>`; }).join("");
   const can = a => !window.__updating && (m.allowed || []).includes(a);
   const whyRetry = "Restart only works after a failed build"; const why = window.__updating ? "Dashboard is updating, wait a few minutes" : `Not now: step ${m.step} of 8 (${m.label})`;
   const b = (a, label, cls) => `<button class="b ${cls}" ${can(a) ? "" : `disabled title="${esc(a === "retry" && !window.__updating ? whyRetry + ". Now: step " + m.step + " of 8" : why)}"`} onclick="act('${esc(cur.job)}','${a}')">${label}</button>`;
@@ -413,7 +426,7 @@ function barCore(cur, m, snap, liveOk, run) {
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live` : `${ago(snap.generated_at)}`;
   return `<div class="cur ${m.who}"><div class="curtop"><b>${esc(cur.title || cur.job)}${modeBadge(cur)}</b><small>${esc(cur.job)} · ${src}</small></div>
-    <div class="steps">${pills}</div>${previewAge(cur, m)}
+    <div class="steps">${pills}</div>${progBar(m.step, m.who)}${previewAge(cur, m)}
     <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>sending…</span>" : m.who === "you" ? "<span class='you'>YOUR TURN</span>" : m.who === "failed" ? "<span class='bad'>FAILED</span>" : "<span class='wait'>working</span>"}${esc(extra)}</div>${err}
     <div class="next">${esc(m.next)}</div><div class="row2">${buttons}</div></div>`;
 }
@@ -451,23 +464,47 @@ const runFor = (r, job) => { const o = runJob(r); return !o || o === job; };
 const WFKEY = "shorts_wf";   // the video you chose in the menu (this browser only)
 const WFC = ["#6cb6ff", "#f0a35e", "#b78cff", "#5fd3a0", "#ff7aa8", "#e6d36a"];
 const wfColor = id => WFC[(parseInt(String(id || "").replace(/\D/g, "") || "0", 10)) % WFC.length];
+// "+ New video" lands you on the new video at once: a placeholder (Step 1: finding stories) until status.json knows its job,
+// then the real job (the newest INSTANT one created since you tapped) takes its place in the menu and stays selected.
+const NEWKEY = "shorts_wf_new";
+const pendingNew = () => { try { const p = JSON.parse(localStorage.getItem(NEWKEY)); return p && Date.now() - p.at < 45 * 60000 ? p : null; } catch (e) { return null; } };
+const newRun = p => (window.__runs || []).find(r => /New workflow/.test(r.display_title || "") && +new Date(r.created_at) >= p.at - 90000);
 function chosen(snap) {
-  const list = snap.workflows || [], sel = localStorage.getItem(WFKEY);
+  const list = snap.workflows || [], p = pendingNew();
+  if (p) {
+    const hit = list.find(w => w.mode === "instant" && w.created_at && +new Date(w.created_at) >= p.at - 120000);
+    if (hit) { localStorage.setItem(WFKEY, hit.job); localStorage.removeItem(NEWKEY); }
+    else if (localStorage.getItem(WFKEY) === "__new") return {job: "__new", placeholder: true, step: 1, mode: "instant", title: "New video", at: p.at};
+  }
+  const sel = localStorage.getItem(WFKEY);
   return list.find(w => w.job === sel) || snap.current;
 }
+function placeholderBar(cur) {
+  const r = newRun(cur), pills = STEPS.map((n, i) => `<span class="pill ${i === 0 ? "now" : ""}"><i>${i + 1}</i><em>${n}</em></span>`).join("");
+  let now = "Starting…", next = "Wait. Stories show up here.", who = "pipeline", extra = "";
+  if (r && r.status !== "completed") now = `Finding stories. Started ${hhmm(r.run_started_at || r.created_at)}.`;
+  else if (r && r.conclusion === "success") { now = "Stories found. Loading…"; next = "Wait a minute. Your pick list shows up here."; }
+  else if (r) { now = "Didn't start."; who = "failed"; next = "Open the run to see why."; extra = `<div class="row2"><a class="b" href="${esc(r.html_url || "#")}" target="_blank" rel="noopener">Open the run</a><button class="b" onclick="dropNew()">OK</button></div>`; }
+  return `<div class="cur ${who}"><div class="curtop"><b>New video${modeBadge(cur)}</b><small>live</small></div><div class="steps">${pills}</div>${progBar(1)}
+    <div class="now"><b>Step 1 of 8: ${esc(now)}</b> <span class='${who === "failed" ? "bad" : "wait"}'>${who === "failed" ? "FAILED" : "working"}</span></div><div class="next">${esc(next)}</div>${extra}</div>`;
+}
+window.dropNew = () => { localStorage.removeItem(NEWKEY); localStorage.removeItem(WFKEY); $("cur").dataset.h = ""; updateLive(); };
 function wfHtml(snap, cur) {
   const list = snap.workflows || [], lim = snap.limits || {max_active: 3, active: list.length};
   if (!list.length && !tok()) return "";
   const full = lim.active >= lim.max_active;
   const pinged = new Set((window.__pings || []).map(x => x.job));
   const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${pinged.has(w.job) ? "🔔 " : ""}${w.mode === "instant" ? "⚡ INSTANT" : "DAILY"} · ${esc(w.job)} · ${esc((w.title || "").slice(0, 26))} · ${w.step}/8${w.who === "you" ? " · YOUR TURN" : w.who === "failed" ? " · FAILED" : ""}</option>`).join("");
-  const none = cur && !list.find(w => w.job === cur.job) ? `<option value="" selected>${esc(cur.job)} · step ${cur.step} of 8</option>` : !cur ? `<option value="" selected>No video yet</option>` : "";
+  const none = cur && cur.placeholder ? `<option value="__new_p" selected>⚡ INSTANT · New video · finding stories · 1/8</option>`
+    : cur && !list.find(w => w.job === cur.job) ? `<option value="" selected>${esc(cur.job)} · step ${cur.step} of 8</option>` : !cur ? `<option value="" selected>No video yet</option>` : "";
   const add = `<option value="__new" ${full ? "disabled" : ""}>+ New video${full ? ` (full: ${lim.active}/${lim.max_active})` : ` (${lim.active}/${lim.max_active})`}</option>`;
   const c = cur ? wfColor(cur.job) : "#556";
   return `<label for="wfsel">Video</label><select id="wfsel" style="--wf:${c}" onchange="pickWf(this.value)">${none}${opts}${add}</select>
     <span><span class="sw" style="background:${c}"></span>this video<span class="sw" style="background:#556"></span>all videos</span>`;
 }
 window.pickWf = v => {
+  if (v === "__new_p") return;
+  if (v !== "__new" && v) localStorage.removeItem(NEWKEY);   // you chose another video: stop waiting for the new one
   if (v === "__new") { const s = $("wfsel"); if (s) s.value = (window.__cur && window.__cur.job) || ""; return newWorkflow(); }
   if (v) localStorage.setItem(WFKEY, v);
   $("cur").dataset.h = ""; $("needs").dataset.h = ""; refresh();   // re-reads which run belongs to the chosen video
@@ -483,7 +520,8 @@ window.newWorkflow = async () => {
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs: {new_workflow: "yes"}})});
-    if (r.status === 204) { toast("Started! It shows in the Video menu soon.", 8000); afterAction(); return; }
+    if (r.status === 204) { localStorage.setItem(NEWKEY, JSON.stringify({at: Date.now()})); localStorage.setItem(WFKEY, "__new");
+      $("cur").dataset.h = ""; $("needs").dataset.h = ""; toast("Started! Here's your new video.", 5000); afterAction(); refresh(); scrollTo({top: 0, behavior: "smooth"}); return; }
     if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
     toast(`Not started: GitHub said ${r.status}. The token needs Actions: Read and write.`, 8000);
   } catch (e) { toast("Not started: no connection to GitHub.", 6000); }
@@ -514,8 +552,8 @@ async function pingsFor(snap, cur) {
 window.__pings = [];
 async function updateLive() {
   const snap = window.__snap; if (!snap) return;
-  const cur = chosen(snap), comments = cur ? await fetchComments(cur.issue) : null;
-  const m = cur ? liveModel(cur, comments) : null;
+  const cur = chosen(snap), comments = cur && !cur.placeholder ? await fetchComments(cur.issue) : null;
+  const m = cur && !cur.placeholder ? liveModel(cur, comments) : null;
   window.__cur = cur; window.__model = m; window.__comments = comments;
   try { window.__pings = await pingsFor(snap, cur); } catch (e) {}
   const pg = window.__pings.map(x => `<div class="ping" style="--wf:${wfColor(x.job)}"><span class="w"><b>🔔 ${esc(x.job)}: ${esc(x.what)}</b><br><small>${esc((x.title || "").slice(0, 40))}</small></span><button class="b go" onclick="pickWf('${esc(x.job)}')">Open</button></div>`).join("");
@@ -525,7 +563,7 @@ async function updateLive() {
   if ($("wf").dataset.h !== w && !$("modal").classList.contains("on")) { $("wf").innerHTML = w; $("wf").dataset.h = w; }
   const per = cur && (snap.workflows || []).length > 1;   // the coloured edge only matters when there is more than one video
   for (const id of ["cur", "needs"]) { $(id).classList.toggle("per", !!per); $(id).style.setProperty("--wf", cur ? wfColor(cur.job) : "#556"); }
-  const bar = barHtml(cur, m, snap, !!comments);
+  const bar = cur && cur.placeholder ? placeholderBar(cur) : barHtml(cur, m, snap, !!comments);
   if ($("cur").dataset.h !== bar && !$("modal").classList.contains("on")) { $("cur").innerHTML = bar; $("cur").dataset.h = bar; }
   const c = cur && m && cur.step !== 8 ? candHtml(cur, m) : "";
   if ($("needs").dataset.h !== c && !$("modal").classList.contains("on")) { $("needs").innerHTML = c; $("needs").dataset.h = c; }
