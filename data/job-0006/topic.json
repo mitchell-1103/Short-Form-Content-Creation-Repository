@@ -42,10 +42,49 @@
   "returning_viewer_angle": "Series: 'Why it moved today'; follow-up if U.S. confirms the export change.",
   "search_keyword": "AMD stock why up today",
   "helpful_data": {
-    "analyst_ratings": "Finnhub: Dec 2026 17 strong buy, 34 buy, 8 hold, 0 sell vs Nov 2026 17, 33, 10, 0 (info only).",
-    "price_target": "unverified (Finnhub price-target not available on our plan)",
-    "past_similar_moves": "yfinance: 26 days up 7%+ in 2 years; average change after 1/5/20 trading days -0.3%, -0.1%, +4.0%; 13 of 26 higher after 20 days.",
-    "valuation": "unverified"
+    "ticker": "AMD",
+    "fetched": "2026-12-17T04:07Z",
+    "note": "information only, never buy or sell advice; say sources on screen, never aloud",
+    "unverified": [
+      "past similar moves: the move size was not given",
+      "valuation vs history: not fetched; leave it out of the script"
+    ],
+    "analysts": {
+      "now": {
+        "period": "2026-12-01",
+        "strong_buy": 6,
+        "buy": 42,
+        "hold": 6,
+        "sell": 0,
+        "strong_sell": 0,
+        "buy_or_strong_buy": 48,
+        "sell_or_strong_sell": 0,
+        "total": 54,
+        "pct_buy_or_strong_buy": 89,
+        "pct_strong_buy": 11,
+        "pct_hold": 11,
+        "pct_sell_or_strong_sell": 0
+      },
+      "source": "Yahoo Finance analyst ratings",
+      "as_of": "2026-12-01",
+      "before": {
+        "period": "2026-11-01",
+        "strong_buy": 6,
+        "buy": 42,
+        "hold": 6,
+        "sell": 0,
+        "strong_sell": 0,
+        "buy_or_strong_buy": 48,
+        "sell_or_strong_sell": 0,
+        "total": 54,
+        "pct_buy_or_strong_buy": 89,
+        "pct_strong_buy": 11,
+        "pct_hold": 11,
+        "pct_sell_or_strong_sell": 0
+      },
+      "strong_buy_change": 0,
+      "buy_or_strong_buy_change": 0
+    }
   },
   "as_of_et": "2026-12-16T16:00:00-05:00",
   "total_score": 84,
