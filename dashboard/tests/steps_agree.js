@@ -80,18 +80,21 @@ const SCEN = [
     console.log(ok ? "OK  " : "FAIL", sc.name, JSON.stringify({cls, banner: bn.slice(0, 60)})); if (!ok) bad++;
     await p.close();
   }
+  // (This block pins the page's clock to 18:00 UTC: "did the 7 AM run happen" depends on the time of day, and the test must not.)
+  const _d = new Date(); let FIXED = Date.UTC(_d.getUTCFullYear(), _d.getUTCMonth(), _d.getUTCDate(), 18); if (FIXED > Date.now()) FIXED -= 86400000;
+  const fagos = m => new Date(FIXED - m * 60000).toISOString(), frun = (id, status, minAgo, conclusion = null, event = "workflow_dispatch") => ({id, event, status, conclusion, created_at: fagos(minAgo), run_started_at: fagos(minAgo)});
   // No false alarms: today's research is judged by its OUTCOME. A late duplicate run that failed must not turn the tiles red.
-  for (const sc of [{name: "today's job exists, late schedule run failed: 7 AM tile green (DONE), banner clean", rt: {job: "job-0005", created_at: ago(300)}, runs: [run(810, "completed", 5, "failure", "schedule")], timer: "ok", word: /DONE/, banner: false},
-                    {name: "no job today and the run failed: 7 AM tile red with a Start research fix", rt: null, runs: [run(811, "completed", 5, "failure", "schedule")], timer: "fail", word: /FAILED|MISSED/, banner: true, fix: /Start research now/},
-                    {name: "wrong advice guarded: job in review, a red tile says Start research now -> it is replaced and links to the run", rt: {job: "job-0002", created_at: ago(300)}, runs: [run(813, "completed", 5, "failure")],
+  for (const sc of [{name: "today's job exists, late schedule run failed: 7 AM tile green (DONE), banner clean", rt: {job: "job-0005", created_at: fagos(300)}, runs: [frun(810, "completed", 5, "failure", "schedule")], timer: "ok", word: /DONE/, banner: false},
+                    {name: "no job today and the run failed: 7 AM tile red with a Start research fix", rt: null, runs: [frun(811, "completed", 5, "failure", "schedule")], timer: "fail", word: /FAILED|MISSED/, banner: true, fix: /Start research now/},
+                    {name: "wrong advice guarded: job in review, a red tile says Start research now -> it is replaced and links to the run", rt: {job: "job-0002", created_at: fagos(300)}, runs: [frun(813, "completed", 5, "failure")],
                      last: {run_id: 813, state: "fail", detail: "x", fix: "Tap 'Start research now' (top bar) to run research again", url: "https://github.com/o/r/actions/runs/813"}, lastState: "fail", noStart: true},
-                    {name: "a real failure links straight to the run (Direct)", rt: null, runs: [run(814, "completed", 5, "failure")],
+                    {name: "a real failure links straight to the run (Direct)", rt: null, runs: [frun(814, "completed", 5, "failure")],
                      last: {run_id: 814, state: "fail", detail: "x", fix: "Reply `retry` on the job's issue", url: "https://github.com/o/r/actions/runs/814"}, lastState: "fail", link: /Open the run/},
-                    {name: "server judged that failed run a harmless duplicate: Last workflow run stays green", rt: {job: "job-0005", created_at: ago(300)}, runs: [run(812, "completed", 5, "failure", "schedule")], last: {run_id: 812, state: "ok", detail: "A late duplicate research run failed", fix: null}, lastState: "ok"}]) {
+                    {name: "server judged that failed run a harmless duplicate: Last workflow run stays green", rt: {job: "job-0005", created_at: fagos(300)}, runs: [frun(812, "completed", 5, "failure", "schedule")], last: {run_id: 812, state: "ok", detail: "A late duplicate research run failed", fix: null}, lastState: "ok"}]) {
     const p = await b.newPage({viewport: {width: 1000, height: 900}}), F = JSON.parse(JSON.stringify(FIX));
-    F.current = {...F.current, ...SNAP4}; F.generated_at = ago(1); F.research_today = sc.rt;
+    F.current = {...F.current, ...SNAP4}; F.generated_at = fagos(1); F.research_today = sc.rt;
     if (sc.last) F.checks = F.checks.map(c => c.id === "lastrun" ? {...c, ...sc.last} : c);
-    await p.addInitScript(() => localStorage.setItem("shorts_gh_token", "t"));
+    await p.addInitScript(() => localStorage.setItem("shorts_gh_token", "t")); await p.clock.setFixedTime(new Date(FIXED));
     await p.route("**/status.json*", r => r.fulfill({json: F}));
     await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
       if (q.method() === "OPTIONS") return r.fulfill({status: 204, headers: cors});
@@ -111,8 +114,9 @@ const SCEN = [
   }
   // To-do: only when something is outstanding; open pull requests show up live; a closed (done) item is hidden.
   for (const sc of [{name: "to-do hidden when nothing is outstanding", todo: [], prs: [], want: false},
+                    {name: "to-do item closed by its done_when rule (server says so) disappears; the page shows nothing", todo: [{id: "auto1", what: "Verify starter", status: "watch"}], prs: [], doneIds: {auto1: "a run exists"}, want: false},
                     {name: "to-do shows a watched item and an open PR, hides a done one", todo: [{what: "Verify starter", status: "watch", link: "https://x"}, {what: "Old thing", status: "watch", done: true}], prs: [{number: 7, title: "Fix it", html_url: "https://github.com/o/r/pull/7"}], want: true, has: [/Verify starter/, /PR 7: Fix it/, /To-do \(2\)/], not: /Old thing/}]) {
-    const p = await b.newPage({viewport: {width: 1000, height: 900}}), F = JSON.parse(JSON.stringify(FIX)); F.generated_at = ago(1);
+    const p = await b.newPage({viewport: {width: 1000, height: 900}}), F = JSON.parse(JSON.stringify(FIX)); F.generated_at = ago(1); if (sc.doneIds) F.todo_done = sc.doneIds;
     await p.route("**/status.json*", r => r.fulfill({json: F})); await p.route("**/todo.json*", r => r.fulfill({json: {items: sc.todo}}));
     await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
       if (q.method() === "OPTIONS") return r.fulfill({status: 204, headers: cors});
