@@ -684,6 +684,54 @@ def chat_block(cur, last, runs: list, jobs: list, now: dt.datetime | None = None
             "last_video": last.get("youtube_url") if last else None}
 
 
+CHATTERBOX_VOICES = ("af_heart", "bm_george", "af_heart_uk")
+
+
+def todo_done(root: Path, repo: str, token, now: dt.datetime, runs: list, jobs: list, privacy_map: dict, fetch=github_get) -> dict:
+    """To-do items that close THEMSELVES: dashboard/status/todo.json items with a "done_when" rule. Returns {item id: why}.
+    Free: only GitHub calls the status job already makes (plus one cached list per workflow rule) and the job records. Items
+    without a rule stay manual. Rules: workflow_success {workflow}, daily_run_since {at}, chatterbox_build {since},
+    job_public {publish_between: [from, to]}. A rule that cannot be checked just leaves the item open."""
+    done: dict = {}
+    try:
+        items = json.loads((root / "dashboard" / "status" / "todo.json").read_text(encoding="utf-8")).get("items", [])
+    except (OSError, ValueError):
+        return done
+    for i in items:
+        rule, iid = i.get("done_when") or {}, i.get("id")
+        if not iid or not rule:
+            continue
+        try:
+            t = rule.get("type")
+            if t == "workflow_success":
+                data = fetch(repo, f"/actions/workflows/{rule['workflow']}/runs?status=success&per_page=3", token)
+                since = parse(rule.get("since"))
+                ok = [r for r in data.get("workflow_runs", []) if not since or (parse(r.get("run_started_at") or r.get("created_at")) or since) >= since]
+                if ok:
+                    done[iid] = f"a successful {rule['workflow']} run exists"
+            elif t == "daily_run_since":
+                at = parse(rule["at"])
+                hit = [r for r in runs if r.get("trigger") in ("schedule", "workflow_dispatch") and r.get("conclusion") not in ("cancelled", "skipped")
+                       and (parse(r["started"]) or at) >= at]
+                if hit:
+                    done[iid] = f"Daily Shorts started {hit[-1]['started']}"
+            elif t == "chatterbox_build":
+                since = parse(rule["since"])
+                hit = [j for j in jobs if (parse(j.get("created_at")) or since) >= since
+                       and ((j.get("outputs") or {}).get("packaging") or {}).get("voice") in CHATTERBOX_VOICES]
+                if hit:
+                    done[iid] = f"{hit[0].get('id')} was narrated with Chatterbox ({hit[0]['outputs']['packaging']['voice']}), no Kokoro fallback"
+            elif t == "job_public":
+                lo, hi = (parse(x) for x in rule["publish_between"])
+                hit = [j for j in jobs if lo <= (parse((j.get("outputs") or {}).get("youtube_publish_at")) or lo - dt.timedelta(days=1)) <= hi
+                       and privacy_map.get(j.get("id")) == "public"]
+                if hit:
+                    done[iid] = f"{hit[0].get('id')} is public"
+        except Exception:  # noqa: BLE001  (unknown or failing rule: the item simply stays open)
+            continue
+    return done
+
+
 def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, want_handle=None,
                  fetch=github_get, oembed=oembed_public) -> dict:
     jobs = load_jobs(root)
@@ -714,6 +762,7 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
         c["fix"] = guard_fix(c.get("fix"), cur, rtj)
     return {"generated_at": iso(now), "build": {"sha": os.environ.get("GITHUB_SHA", "")[:12]}, "repo": repo, "overall": overall(checks), "checks": checks,
             "current": cur, "last_video": last, "chat": chat, "runs": runs[:8], "jobs": rows,
+            "todo_done": todo_done(root, repo, token, now, runs, jobs, privacy_map, fetch),
             "research_today": ({"job": rt.get("id"), "created_at": rt.get("created_at")} if (rt := todays_job(jobs, now)) else None),
             "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."}
 

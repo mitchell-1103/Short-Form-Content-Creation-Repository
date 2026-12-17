@@ -486,3 +486,40 @@ def test_no_fix_ever_says_start_research_while_todays_job_is_in_flight():
     for step in (2, 3, 4, 5, 6, 7):
         assert sc.guard_fix(bad, dict(cur, step=step), JOB_TODAY).startswith("Nothing")
     assert sc.guard_fix(bad, dict(cur, step=8), JOB_TODAY) == bad                 # only the pin-comment is left: new research is fine
+
+
+# ---- To-do items that close themselves (done_when rules) ----
+def _todo_root(tmp_path, items):
+    d = tmp_path / "dashboard" / "status"
+    d.mkdir(parents=True)
+    (d / "todo.json").write_text(json.dumps({"items": items}))
+    return tmp_path
+
+
+def test_todo_rules_close_items_and_manual_items_stay(tmp_path):
+    root = _todo_root(tmp_path, [
+        {"id": "a", "what": "x", "done_when": {"type": "workflow_success", "workflow": "verify-cancel.yml"}},
+        {"id": "b", "what": "x", "done_when": {"type": "daily_run_since", "at": "2026-12-17T12:00:00Z"}},
+        {"id": "c", "what": "x", "done_when": {"type": "chatterbox_build", "since": "2026-12-17T00:00:00Z"}},
+        {"id": "d", "what": "x", "done_when": {"type": "job_public", "publish_between": ["2026-12-17T20:30:00Z", "2026-12-17T21:30:00Z"]}},
+        {"id": "manual", "what": "no rule"}])
+    fetch = lambda repo, path, token: {"workflow_runs": [{"run_started_at": "2026-12-17T01:00:00Z"}]}
+    runs = [run("workflow_dispatch", "2026-12-17T12:07:00Z")]
+    jobs = [{"id": "job-0007", "created_at": "2026-12-17T12:30:00Z", "outputs": {"packaging": {"voice": "bm_george"}, "youtube_publish_at": "2026-12-17T21:00:00Z"}}]
+    done = sc.todo_done(root, "o/r", None, T("2026-12-17T22:00:00Z"), runs, jobs, {"job-0007": "public"}, fetch)
+    assert set(done) == {"a", "b", "c", "d"} and "manual" not in done
+
+
+def test_todo_rules_stay_open_when_the_check_is_not_met_or_fails(tmp_path):
+    root = _todo_root(tmp_path, [
+        {"id": "a", "what": "x", "done_when": {"type": "workflow_success", "workflow": "verify-cancel.yml"}},
+        {"id": "b", "what": "x", "done_when": {"type": "daily_run_since", "at": "2026-12-17T12:00:00Z"}},
+        {"id": "c", "what": "x", "done_when": {"type": "chatterbox_build", "since": "2026-12-17T00:00:00Z"}},
+        {"id": "d", "what": "x", "done_when": {"type": "job_public", "publish_between": ["2026-12-17T20:30:00Z", "2026-12-17T21:30:00Z"]}},
+        {"id": "e", "what": "x", "done_when": {"type": "nonsense"}}])
+    def boom(repo, path, token):
+        raise OSError("down")
+    runs = [run("workflow_dispatch", "2026-12-16T12:07:00Z"), run("workflow_dispatch", "2026-12-17T12:07:00Z", conclusion="cancelled")]
+    jobs = [{"id": "job-0007", "created_at": "2026-12-17T12:30:00Z", "outputs": {"packaging": {"voice": "am_michael"}, "youtube_publish_at": "2026-12-17T21:00:00Z"}}]
+    assert sc.todo_done(root, "o/r", None, T("2026-12-17T22:00:00Z"), runs, jobs, {"job-0007": "private"}, boom) == {}
+    assert sc.todo_done(tmp_path / "missing", "o/r", None, T("2026-12-17T22:00:00Z"), runs, jobs, {}, boom) == {}

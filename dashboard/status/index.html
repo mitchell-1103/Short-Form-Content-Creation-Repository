@@ -839,7 +839,7 @@ async function loadTodo() {
   if (window.__todoAt && Date.now() - window.__todoAt < 55000) return;
   window.__todoAt = Date.now();
   const items = [];
-  try { const t = await (await fetch("todo.json?" + Date.now(), {cache: "no-store"})).json(); for (const i of t.items || []) if (!i.done) items.push(i); } catch (e) {}
+  try { const t = await (await fetch("todo.json?" + Date.now(), {cache: "no-store"})).json(); /* auto[id] = closed by its done_when rule on the server */ const auto = (window.__snap && window.__snap.todo_done) || {}; for (const i of t.items || []) if (!i.done && !auto[i.id]) items.push(i); } catch (e) {}
   try { const r = await ghGet(`https://api.github.com/repos/${REPO}/pulls?state=open&per_page=20`);
     if (r.ok) for (const p of await r.json()) items.push({what: `PR ${p.number}: ${p.title}`, status: "you", note: "open pull request, needs your merge OK", link: p.html_url}); } catch (e) {}
   window.__todo = items; renderTodo();

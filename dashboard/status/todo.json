@@ -1,5 +1,5 @@
 {
- "_about": "Outstanding things to track. Shown on the status page ONLY while something is listed here or a pull request is open. To add: append an item. To close: set \"done\": true (or delete it). status: \"you\" = waiting on Mitch, \"watch\" = a check of an automatic process. due = ISO time after which the page says CHECK NOW. Nothing else reads this file.",
+ "_about": "Outstanding things to track. Shown on the status page ONLY while something is listed here or a pull request is open. To add: append an item. To close: set \"done\": true (or delete it). status: \"you\" = waiting on Mitch, \"watch\" = a check of an automatic process. due = ISO time after which the page says CHECK NOW. Nothing else reads this file. Optional \"done_when\" rule closes an item by itself (checked by pipeline/status_check.py todo_done every ~10 min, no tokens): workflow_success {workflow, since?}, daily_run_since {at}, chatterbox_build {since}, job_public {publish_between:[from,to]}. No rule = stays until you set done:true.",
  "items": [
   {
    "id": "starter-dec17",
@@ -7,14 +7,22 @@
    "status": "watch",
    "due": "2026-12-17T12:20:00Z",
    "note": "It should start Daily Shorts at about 7:07 AM ET if GitHub's timer does not",
-   "link": "https://github.com/mitchell-1103/Short-Form-Content-Creation-Repository/actions/workflows/daily-shorts.yml"
+   "link": "https://github.com/mitchell-1103/Short-Form-Content-Creation-Repository/actions/workflows/daily-shorts.yml",
+   "done_when": {
+    "type": "daily_run_since",
+    "at": "2026-12-17T12:00:00Z"
+   }
   },
   {
    "id": "chatterbox-first",
    "what": "First Chatterbox build is the live test: watch the narration warnings",
    "status": "watch",
    "note": "Read the build log's narration step for warnings",
-   "link": "https://github.com/mitchell-1103/Short-Form-Content-Creation-Repository/actions/workflows/daily-shorts.yml"
+   "link": "https://github.com/mitchell-1103/Short-Form-Content-Creation-Repository/actions/workflows/daily-shorts.yml",
+   "done_when": {
+    "type": "chatterbox_build",
+    "since": "2026-12-17T00:00:00Z"
+   }
   },
   {
    "id": "publish-4pm",
@@ -22,7 +30,14 @@
    "status": "watch",
    "due": "2026-12-17T21:15:00Z",
    "note": "Check it is Public in Studio, then pin the first comment",
-   "link": "https://studio.youtube.com"
+   "link": "https://studio.youtube.com",
+   "done_when": {
+    "type": "job_public",
+    "publish_between": [
+     "2026-12-17T20:30:00Z",
+     "2026-12-17T21:30:00Z"
+    ]
+   }
   },
   {
    "id": "verify-cancel",
@@ -30,7 +45,11 @@
    "status": "you",
    "note": "Actions > Run workflow; it changes nothing",
    "link": "https://github.com/mitchell-1103/Short-Form-Content-Creation-Repository/actions/workflows/verify-cancel.yml",
-   "done": true
+   "done": true,
+   "done_when": {
+    "type": "workflow_success",
+    "workflow": "verify-cancel.yml"
+   }
   }
  ]
 }
