@@ -44,6 +44,12 @@ env:
   TQDM_DISABLE: "1"
   HF_HUB_DISABLE_PROGRESS_BARS: "1"
   TRANSFORMERS_VERBOSITY: error
+  # Helpers always run in the foreground (2026-12-17, W6_Live failure): the build's Claude had sent the
+  # asset-finder off as a background task and ended its turn; `claude -p` waits only 10 min for background
+  # tasks, then kills them, so a slow narration (Chatterbox) died half-way. No background tasks at all, and
+  # no 10-min cut as a second guard: each job's timeout-minutes is the only limit.
+  CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
+  CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0"
 
 jobs:
   guard:
@@ -192,8 +198,9 @@ jobs:
         run: python pipeline/helpful_data.py --job "$JOB" || echo "helpful_data skipped"
       - name: Build the video (script, assets, edit, cover, review)
         run: |
+          python pipeline/jobrecord.py stamp --job "$JOB" --key build_started   # the dashboard's "last build took"
           python pipeline/claude_usage.py run --label build --job "$JOB" -- \
-          claude -p "You are running unattended in GitHub Actions for the daily Shorts run; nobody can answer questions. Mitch picked the story for $JOB (data/$JOB/topic.json). Follow CLAUDE.md and the agent files, in order: script-writer (.claude/agents/script-writer.md) writes scripts/$JOB.json; asset-finder (.claude/agents/asset-finder.md) gets the narration and assets, with creative, on-topic visuals, not generic stock; editor renders output/$JOB.mp4 with pipeline/editor.py (it adds the background music by itself: never pass --no-music); then run python pipeline/cover.py --job $JOB; then the reviewer (.claude/agents/reviewer.md) saves its checks and ends at review/awaiting. Update the job record at every stage; if a stage fails, set it to failed with the error and stop. Keep the narration settings exactly as pipeline/narrate.py's defaults (the voice engine and the day's A/B voice are set there). Never set approved or rejected, never upload, never print secrets or .env." \
+          claude -p "You are running unattended in GitHub Actions for the daily Shorts run; nobody can answer questions. Mitch picked the story for $JOB (data/$JOB/topic.json). Follow CLAUDE.md and the agent files, in order: script-writer (.claude/agents/script-writer.md) writes scripts/$JOB.json; asset-finder (.claude/agents/asset-finder.md) gets the narration and assets, with creative, on-topic visuals, not generic stock; editor renders output/$JOB.mp4 with pipeline/editor.py (it adds the background music by itself: never pass --no-music); then run python pipeline/cover.py --job $JOB; then the reviewer (.claude/agents/reviewer.md) saves its checks and ends at review/awaiting. Run every sub-agent and command in the foreground and wait for it to finish before going on; never end while one is still working. Update the job record at every stage; if a stage fails, set it to failed with the error and stop. Keep the narration settings exactly as pipeline/narrate.py's defaults (the voice engine and the day's A/B voice are set there). Never set approved or rejected, never upload, never print secrets or .env." \
             --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
           python -c "import sys,json; j=json.load(open('jobs/$JOB.json')); sys.exit(0 if (j['stage'], j['status']) == ('review', 'awaiting') else 1)" \
             || { echo "the build did not reach review/awaiting"; exit 1; }
@@ -232,7 +239,11 @@ jobs:
         run: python pipeline/issuebot.py preview-comment --job "$JOB"
       - name: Tell Mitch it failed
         if: failure()
-        run: python pipeline/issuebot.py failure-comment --job "$JOB" --stage build
+        # A build that dies mid-stage (killed, timed out) left the record at "running"; mark that stage failed
+        # so the record, the dashboard and Restart all agree. A stage the agents already ended is left alone.
+        run: |
+          python pipeline/jobrecord.py mark-failed --job "$JOB" --why "the build run stopped before review: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          python pipeline/issuebot.py failure-comment --job "$JOB" --stage build
       - name: Save state
         if: always()
         run: tools/state.sh save "Build $JOB"

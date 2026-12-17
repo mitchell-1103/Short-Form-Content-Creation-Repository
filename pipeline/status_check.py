@@ -554,11 +554,15 @@ def job_rows(jobs: list, repo: str, root: Path | None = None) -> list:
 def typical_build_minutes(jobs: list):
     """A typical build time in minutes: the middle value of the last 5 finished builds (script queued -> review awaiting).
     A span over 60 min is not a build (a rebuild days later, a retry after a failure, a night in a queue) and is left out,
-    so one odd job can't show "the last build took about 112 min"."""
+    so one odd job can't show "the last build took about 112 min". A build run stamps build_started (2026-12-17), which
+    is used first: script queued also counts the wait before a retry."""
     spans = []
     for j in jobs:
         ts = j.get("timestamps") or {}
-        a, b = parse(ts.get("script_queued")), parse(ts.get("review_awaiting"))
+        b = parse(ts.get("review_awaiting"))
+        a = parse(ts.get("build_started"))
+        if not (a and b and b > a):
+            a = parse(ts.get("script_queued"))
         if a and b and b > a:
             m = (b - a).total_seconds() / 60
             if 3 <= m <= 60:
