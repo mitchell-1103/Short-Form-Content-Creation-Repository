@@ -15,12 +15,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+LIMIT_EXIT = 75   # EX_TEMPFAIL: Claude's usage limit is used up. Not a pipeline bug; the workflow keeps going without Claude.
+LIMIT_RE = re.compile(r"usage limit|limit reached|hit your (?:\w+ )?limit|out of (?:extra )?usage|rate.?limit|"
+                      r"credit balance is too low|quota (?:exceeded|exhausted)|too many requests|\b429\b", re.I)
 USAGE_DIR = ROOT / "data" / "usage"
 TOKEN_KEYS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
 
@@ -79,17 +83,45 @@ def save(label: str, job: str | None, s: dict) -> Path:
     return path
 
 
+def is_limit(text: str) -> bool:
+    """True when claude's message says the plan's usage limit (daily, weekly, session) is used up."""
+    return bool(LIMIT_RE.search(text or ""))
+
+
+def report_limit(label: str, job: str | None) -> None:
+    print(f"[claude usage] {label}: Claude usage limit reached. Nothing else here needs Claude; "
+          "the job is paused and `retry` runs it again once the limit resets.", flush=True)
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a") as f:
+            f.write("claude_limit=true\n")
+    try:
+        USAGE_DIR.mkdir(parents=True, exist_ok=True)
+        (USAGE_DIR / "claude_limit.json").write_text(json.dumps(
+            {"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "label": label, "job": job}) + "\n")
+    except OSError:
+        pass
+
+
 def cmd_run(args) -> int:
     cmd = with_json_output(args.cmd[1:] if args.cmd[:1] == ["--"] else args.cmd)
-    proc = subprocess.run(cmd, stdout=subprocess.PIPE, text=True)
+    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    if proc.stderr:
+        sys.stderr.write(proc.stderr)
     try:
         result = json.loads(proc.stdout)
     except ValueError:
-        sys.stdout.write(proc.stdout)                   # not JSON (old CLI, crash): show it as it came
+        sys.stdout.write(proc.stdout)
+        if proc.returncode and is_limit(proc.stdout + (proc.stderr or "")):
+            report_limit(args.label, args.job)
+            return LIMIT_EXIT                   # not JSON (old CLI, crash): show it as it came
         print(f"[claude usage] {args.label}: no usage data (claude output was not JSON)")
         return proc.returncode
     print(result.get("result") or "", flush=True)
     s = summarize(result)
+    if (s["is_error"] or proc.returncode) and is_limit(str(result.get("result") or "") + (proc.stderr or "")):
+        report_limit(args.label, args.job)
+        return LIMIT_EXIT
     print(usage_line(args.label, s), flush=True)
     try:
         save(args.label, args.job, s)

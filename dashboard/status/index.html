@@ -122,6 +122,7 @@ body.dense .flow{padding:9px 40px 9px 14px;margin-bottom:8px}body.dense .flow b.
 .prog em{position:absolute;right:6px;top:0;font-style:normal;font-size:10px;line-height:14px;font-weight:800;color:#fff;text-shadow:0 0 3px #000}
 @media (prefers-reduced-motion:reduce){.prog span{animation:none;transition:none}}.pill em{font-style:normal}
 .pill.done{background:#12391f;color:var(--ok)}.pill.now{background:#f5c518;color:#2a2100;font-weight:800;box-shadow:0 0 0 2px #f5c51855}.pill.bad{background:var(--fail);color:#fff;font-weight:700}
+.cur.failed.held{border-color:#2a3042;background:var(--card)}.cur .bad.held{background:#2a3042;color:var(--mut)}.pill.held{background:#2a3042;color:var(--mut)}.prog.pg-held span{background:#5b6477}
 .cur.m-daily{border-color:#4d8dff;background:#101a30}.cur.m-live{border-color:#2ecc71;background:#0f2a1c}.cur.failed{border-color:var(--fail);background:#2a1216}
 .cur .now{font-size:15px;margin-bottom:2px}.cur .you{background:var(--ok);color:#06210f;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:4px}
 .cur .bad{background:var(--fail);color:#fff;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:4px}.cur .wait{color:var(--mut);font-size:12.5px;margin-left:4px}
@@ -330,6 +331,7 @@ function threadModel(comments, cur) {
       ev = {...(past ? M(8, "Live! Pin the first comment", "you", "Post the comment below and pin it.")
         : M(6, "Scheduled", "pipeline", "Nothing to do. It will go live on its own at the set time.", STOPA)), at, publishAt: w}; }
     else if (/^Rejected\./.test(t)) ev = {...M(0, "Rejected", "ended", "Nothing to do."), at};
+    else if (/^Claude usage limit reached for/.test(t)) ev = {...M(3, "Paused: Claude limit", "failed", "Claude usage is used up. Tap Restart after it resets.", ["retry", ...STOPA]), at};
     else if (/step failed for/.test(t)) { const pub = /^The publish step/.test(t);
       ev = {...M(pub ? 5 : 3, pub ? "Upload failed" : "Build failed", "failed", pub ? "Tap Approve to try again." : "Tap Restart.", pub ? ["approve", "reject", ...STOPA] : ["retry", ...STOPA]), at,
         error: t.match(/Last error: (.+)/)?.[1], runLog: t.match(/Run log: (\S+)/)?.[1]}; }
@@ -395,9 +397,10 @@ function previewAge(cur, m) {
 }
 // Progress bar under the step pills: filled up to the step the page shows (0 = empty, 8 = full). Reads only the step
 // liveModel() gave, so it can never disagree with the "Step N of 8" line. Pure CSS, no libraries.
-function progBar(step, who, mode) {   // Daily = blue, Live = green, failed = red (classes start "pg-" so no other style can hit them)
+const isHeld = m => !!m && m.who === "failed" && /^Paused/.test(m.label || "");
+function progBar(step, who, mode, held) {   // Daily = blue, Live = green, failed = red (classes start "pg-" so no other style can hit them)
   const s = Math.max(0, Math.min(8, +step || 0)), ticks = [1, 2, 3, 4, 5, 6, 7].map(i => `<b style="left:${i * 12.5}%"></b>`).join("");
-  return `<div class="prog pg-${who === "failed" ? "bad" : mode === "instant" ? "live" : "daily"}" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="${s}" title="Step ${s} of 8"><span style="width:${s * 12.5}%"></span>${ticks}<em>${s}/8</em></div>`;
+  return `<div class="prog pg-${who === "failed" ? (held ? "held" : "bad") : mode === "instant" ? "live" : "daily"}" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="${s}" title="Step ${s} of 8"><span style="width:${s * 12.5}%"></span>${ticks}<em>${s}/8</em></div>`;
 }
 function barCore(cur, m, snap, liveOk, run) {
   if (!cur || !m || m.step === 0) {
@@ -418,7 +421,7 @@ function barCore(cur, m, snap, liveOk, run) {
   const typ = cur.typical_build_min, since = m.at ? (Date.now() - new Date(m.at)) / 60000 : null;
   let extra = "";
   if (m.step === 3 && m.who !== "failed" && since != null) extra = ` Started ${Math.round(since)} minute${Math.round(since) === 1 ? "" : "s"} ago. ${typ ? `Builds usually take about ${typ} minutes.` : "Builds usually take 10 to 20 minutes."}` + (typ && since > Math.max(15, typ * 2.5) ? " This one is slower than usual. Check the Last workflow run tile." : "");
-  const pills = STEPS.map((n, i) => { const k = i + 1, c = k < m.step ? "done" : k === m.step ? (m.who === "failed" ? "bad" : "now") : "";
+  const pills = STEPS.map((n, i) => { const k = i + 1, c = k < m.step ? "done" : k === m.step ? (m.who === "failed" ? (isHeld(m) ? "held" : "bad") : "now") : "";
     return `<span class="pill ${c}"><i>${k < m.step ? "✓" + k : k}</i><em>${n}</em></span>`; }).join("");
   const can = a => !window.__updating && (m.allowed || []).includes(a);
   const whyRetry = "Restart only works after a failed build"; const why = window.__updating ? "Dashboard is updating, wait a few minutes" : `Not now: step ${m.step} of 8 (${m.label})`;
@@ -437,9 +440,9 @@ function barCore(cur, m, snap, liveOk, run) {
     <div class="grp"><small>Stop or redo</small><div class="row2">${stopBtn("restart", "Restart…", canStop, "Restart works from step 2 on")}${stopBtn("cancel", "Cancel video", can("cancel"), "Cancel works until the video is live")}</div></div>${lockNote ? `<p class="lock">${esc(lockNote)}</p>` : ""}`
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live` : `${ago(snap.generated_at)}`;
-  return `<div class="cur ${m.who} ${cur.mode === "instant" ? "m-live" : "m-daily"}"><div class="curtop"><b>${esc(cur.title || cur.job)}${modeBadge(cur, m)}</b><small>${esc(cur.job)} · ${src}</small></div>
-    <div class="steps">${pills}</div>${progBar(m.step, m.who, cur.mode)}${previewAge(cur, m)}
-    <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>sending…</span>" : m.who === "you" ? "<span class='you'>Your turn</span>" : m.who === "failed" ? "<span class='bad'>Failed</span>" : "<span class='wait'>working</span>"}${esc(extra)}</div>${err}
+  return `<div class="cur ${m.who}${isHeld(m) ? " held" : ""} ${cur.mode === "instant" ? "m-live" : "m-daily"}"><div class="curtop"><b>${esc(cur.title || cur.job)}${modeBadge(cur, m)}</b><small>${esc(cur.job)} · ${src}</small></div>
+    <div class="steps">${pills}</div>${progBar(m.step, m.who, cur.mode, isHeld(m))}${previewAge(cur, m)}
+    <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>sending…</span>" : m.who === "you" ? "<span class='you'>Your turn</span>" : m.who === "failed" ? (isHeld(m) ? "<span class='bad held'>Paused</span>" : "<span class='bad'>Failed</span>") : "<span class='wait'>working</span>"}${esc(extra)}</div>${err}
     <div class="next">${esc(m.next)}</div><div class="row2">${buttons}</div></div>`;
 }
 function candHtml(cur, m) {
@@ -526,7 +529,7 @@ function wfHtml(snap, cur) {
   if (!list.length && !tok()) return "";
   const full = lim.active >= lim.max_active;
   const pinged = new Set((window.__pings || []).map(x => x.job));
-  const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${pinged.has(w.job) ? "🔔 " : ""}${esc(wfName(w))} · ${esc((w.title || "").slice(0, 26))} · ${w.step}/8${w.who === "you" ? " · Your turn" : w.who === "failed" ? " · Failed" : pinged.has(w.job) ? " · Needs you" : ""}</option>`).join("");
+  const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${pinged.has(w.job) ? "🔔 " : ""}${esc(wfName(w))} · ${esc((w.title || "").slice(0, 26))} · ${w.step}/8${w.who === "you" ? " · Your turn" : w.who === "failed" ? (/^Paused/.test(w.label || "") ? " · Paused" : " · Failed") : pinged.has(w.job) ? " · Needs you" : ""}</option>`).join("");
   const none = cur && cur.placeholder ? `<option value="__new_p" selected>W?_Live · New video · Finding stories · 1/8</option>`
     : cur && !list.find(w => w.job === cur.job) ? `<option value="" selected>${esc(cur.job)} · step ${cur.step} of 8</option>` : !cur ? `<option value="" selected>No video yet</option>` : "";
   const add = `<option value="__new" ${full ? "disabled" : ""}>+ New video${full ? ` (full: ${lim.active}/${lim.max_active})` : ` (${lim.active}/${lim.max_active})`}</option>`;
