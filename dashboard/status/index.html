@@ -409,7 +409,7 @@ function barCore(cur, m, snap, liveOk, run) {
   }
   const typ = cur.typical_build_min, since = m.at ? (Date.now() - new Date(m.at)) / 60000 : null;
   let extra = "";
-  if (m.step === 3 && since != null) extra = ` Started ${Math.round(since)} minute${Math.round(since) === 1 ? "" : "s"} ago. ${typ ? `Builds usually take about ${typ} minutes.` : "Builds usually take 10 to 20 minutes."}` + (typ && since > Math.max(15, typ * 2.5) ? " This one is slower than usual. Check the Last workflow run tile." : "");
+  if (m.step === 3 && m.who !== "failed" && since != null) extra = ` Started ${Math.round(since)} minute${Math.round(since) === 1 ? "" : "s"} ago. ${typ ? `Builds usually take about ${typ} minutes.` : "Builds usually take 10 to 20 minutes."}` + (typ && since > Math.max(15, typ * 2.5) ? " This one is slower than usual. Check the Last workflow run tile." : "");
   const pills = STEPS.map((n, i) => { const k = i + 1, c = k < m.step ? "done" : k === m.step ? (m.who === "failed" ? "bad" : "now") : "";
     return `<span class="pill ${c}"><i>${k < m.step ? "✓" + k : k}</i><em>${n}</em></span>`; }).join("");
   const can = a => !window.__updating && (m.allowed || []).includes(a);
@@ -467,9 +467,9 @@ function badgeWhat(w, m) {
   if (step === 7) return "Going public now";
   if (step === 6) return when ? `Private, public ${when}` : "Private, scheduled";
   if (step === 5) return live ? "Going public" : "Uploading to YouTube";
-  if (step === 4) return live ? "Private preview, public on approve" : "Private preview, public 4 PM after approve";
+  if (step === 4) return live ? "Private preview, live on approval" : "Private preview, public 4 PM after approval";
   if (step === 3) return "Building, private preview next";
-  return live ? "Public on approve" : "Public 4 PM after approve";
+  return live ? "Goes live on approval" : "Public 4 PM after approval";
 }
 const modeBadge = (w, m) => w ? `<span class="mode ${w.mode === "instant" ? "instant" : "daily"}" title="${w.mode === "instant" ? "Live video: goes public when you approve" : "Daily video: goes public at the 4 PM slot"}">${esc(wfName(w))} · ${esc(badgeWhat(w, m))}</span>` : "";
 // Every video's name: W<number>_Daily or W<number>_Live. The number is its job number (job-0006 = W6), so no two videos
