@@ -14,7 +14,12 @@ h1{font-size:20px;margin:0}.chip{font-size:12.5px;color:var(--mut);background:va
 .banner.ok{border-left-color:var(--ok)}.banner.guess{border-left-color:var(--guess)}.banner.unknown{border-left-color:var(--unk)}.banner.warn{border-left-color:var(--warn)}.banner.fail,.banner.stale{border-left-color:var(--fail)}
 .need{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#2a2410;border:1px solid var(--warn);border-radius:14px;padding:10px 14px;margin-bottom:14px}
 .need .t{flex:1;min-width:200px}.need span{color:var(--mut);font-size:13px;display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-flow:row dense;gap:10px}
+/* Tiles size to what they say (Mitch, 2026-12-17): a tile with a problem (not green) is two columns wide with its full text and Fix;
+   a green tile is a short card (name, word, tag), so the Agents panel below stays on the first screen. */
+#checks .tile:not(.ok){grid-column:span 2;grid-row:span 2}
+#checks .tile.ok{padding:8px 10px 6px}#checks .tile.ok .det{display:none}#checks .tile.ok .word{font-size:18px;margin:0 0 2px}
+#checks .tile.ok .foot a,#checks .tile.ok .foot .snap,#checks .tile.ok .foot .live{display:none}
 .tile{position:relative;background:var(--card);border:1px solid #262c3d;border-radius:16px;padding:12px 12px 8px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .tile::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--unk)}
 .tile.ok::before{background:var(--ok)}.tile.guess::before{background:var(--guess)}.tile.warn::before{background:var(--warn)}.tile.fail::before{background:var(--fail)}.tile.unknown::before{background:var(--unk)}
@@ -968,10 +973,7 @@ function crew() {
       return `<div class="ag ${on ? "on" : ""}" title="${esc(a.name)}${on ? " is working" : " is idle"}"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">${a.svg}</svg><span>${esc(a.name)}</span></div>`;
     }).join("") + `</div>`;
     grid.appendChild(el);
-    // fill the empty cells of the last row: span the leftover columns (at least 2, at most all)
-    const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
-    const n = grid.children.length - 1, left = cols - (n % cols || cols);
-    el.style.gridColumn = "span " + Math.min(cols, Math.max(left < 2 ? left + cols : left, 2));
+    el.style.gridColumn = "1 / -1";   // its own full-width row under the tiles (tiles now have mixed sizes)
   } catch (e) { const c = document.getElementById("crew"); if (c) c.remove(); }
 }
 addEventListener("resize", () => { try { crew(); } catch (e) {} });
