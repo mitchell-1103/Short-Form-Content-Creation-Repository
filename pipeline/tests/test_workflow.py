@@ -34,8 +34,8 @@ def test_every_claude_call_uses_the_model_from_the_workflow_env():
 
 def test_cancel_workflow_is_outside_the_state_queue_for_its_stop_job():
     wf = yaml.safe_load((WF.parent / "cancel-workflow.yml").read_text())
-    assert "concurrency" not in wf["jobs"]["stop"]          # a running build holds shorts-state
-    assert wf["jobs"]["mark"]["concurrency"]["group"] == "shorts-state"
+    assert "concurrency" not in wf["jobs"]["stop"]          # a running build holds its video's group
+    assert wf["jobs"]["mark"]["concurrency"]["group"] == "shorts-job-${{ needs.stop.outputs.job }}"
     assert wf["jobs"]["mark"]["needs"] == "stop"
     daily = yaml.safe_load(WF.read_text())
     assert "startsWith(github.event.comment.body, 'cancel')" in daily["jobs"]["command"]["if"]
@@ -54,3 +54,25 @@ def test_build_uploads_a_new_preview_on_every_build():
     from pathlib import Path
     wf = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "daily-shorts.yml").read_text()
     assert 'publish.py --preview "$JOB" --again' in wf
+
+
+def test_cancel_stops_only_this_videos_runs():
+    """Cancel/restart on one video must never stop another video's build, a research run or a schedule."""
+    text = (WF.parent / "cancel-workflow.yml").read_text()
+    assert "issuebot.py runs-to-stop --job" in text
+    wf = yaml.safe_load(text)
+    assert wf["jobs"]["stop"]["outputs"]["job"] == "${{ steps.check.outputs.job }}"
+
+
+def test_runs_are_named_after_their_video_and_queue_per_video():
+    """GitHub keeps only ONE waiting run per concurrency group (a third silently cancels the second), so no
+    shared group for all videos: each video has its own, research and scheduling have one each."""
+    daily = yaml.safe_load(WF.read_text())
+    assert "github.event.issue.title" in daily["run-name"] and "Build again" in daily["run-name"]
+    groups = {n: j.get("concurrency", {}).get("group") for n, j in daily["jobs"].items()}
+    assert groups["research"] == "shorts-research"
+    assert groups["command"] == "shorts-issue-${{ github.event.issue.number }}"
+    assert groups["build"].startswith("shorts-job-")
+    assert groups["publish"] == "shorts-schedule"
+    for f in WF.parent.glob("*.yml"):
+        assert "group: shorts-state" not in f.read_text(), f.name

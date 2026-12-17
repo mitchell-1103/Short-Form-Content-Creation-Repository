@@ -392,3 +392,22 @@ def test_no_job_for_today_is_still_an_error(tmp_path):
     setup(tmp_path, stage="review", status="awaiting")   # job is from 2026-12-15, not today
     with pytest.raises(issuebot.BotError, match="no job is waiting"):
         issuebot.waiting_for_pick(tmp_path)
+
+
+def test_cancel_stops_only_runs_of_its_own_video():
+    runs = [{"id": 1, "display_title": "job-0005 · Pick today's story (2026-12-16)"},
+            {"id": 2, "display_title": "job-0005 · Build again"},
+            {"id": 3, "display_title": "job-0006 · Pick today's story (2026-12-17)"},   # another video's build
+            {"id": 4, "display_title": "Daily Shorts"},                                 # a research run
+            {"id": 5, "display_title": "job-00055 · Build again"},                      # a look-alike id
+            {"id": 6, "display_title": None}]
+    assert issuebot.runs_to_stop(runs, "job-0005") == [1, 2]
+    assert issuebot.runs_to_stop(runs, "") == []
+
+
+def test_runs_to_stop_command_reads_stdin(monkeypatch, capsys):
+    import io, json
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps([{"id": 7, "display_title": "job-0002 · Build again"},
+                                                              {"id": 8, "display_title": "job-0003 · Build again"}])))
+    assert issuebot.main(["runs-to-stop", "--job", "job-0002"]) == 0
+    assert capsys.readouterr().out.split() == ["7"]

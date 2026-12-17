@@ -5,9 +5,14 @@
 # Saved: jobs/job-*.json, data/ (topics, candidates, streaks), scripts/, and each job's
 # assets/<id>/sources.json, cover.jpg and cover.json. Videos, clips and audio are not saved here
 # (the MP4 is a workflow artifact). Secrets never are: .env and the YouTube files are not copied.
+#
+# Several runs can be active at once (one per video), so save writes back ONLY the files this run changed or
+# added since its restore (a fingerprint list is kept at restore), on top of the newest branch. A push that loses
+# the race fetches again and re-applies those files, so one video's run never overwrites another video's state.
 set -euo pipefail
 BRANCH=pipeline-state
 DIR="${RUNNER_TEMP:-/tmp}/pipeline-state"
+MANIFEST="${RUNNER_TEMP:-/tmp}/pipeline-state.restored"
 
 checkout_state() {
   rm -rf "$DIR"
@@ -40,24 +45,51 @@ copy_state() {  # $1 from, $2 to
   return 0
 }
 
+state_files() {  # $1 dir: every saved file, relative to $1
+  ( cd "$1" && {
+      find jobs -maxdepth 1 -name 'job-*.json' 2>/dev/null
+      find data -type f 2>/dev/null
+      find scripts -maxdepth 1 -name 'job-*.json' 2>/dev/null
+      find assets -mindepth 2 -maxdepth 2 -path 'assets/job-*' \( -name sources.json -o -name cover.jpg -o -name cover.json \) 2>/dev/null
+    } | sort ) || true
+}
+
+changed_files() {  # files in this checkout that are new or differ from what restore brought in
+  local f
+  state_files . | while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    if [ ! -f "$MANIFEST" ] || ! grep -qxF "$(sha1sum "$f" | cut -c1-40)  $f" "$MANIFEST"; then echo "$f"; fi
+  done
+}
+
 case "${1:-}" in
   restore)
     checkout_state
     copy_state "$DIR" .
     git worktree remove -f "$DIR"
+    state_files . | while IFS= read -r f; do [ -n "$f" ] && sha1sum "$f"; done > "$MANIFEST"
     echo "state restored"
     ;;
   save)
     msg=${2:-"Update job state"}
-    checkout_state
-    copy_state . "$DIR"
-    git -C "$DIR" add -A -f jobs data scripts assets README.md 2>/dev/null || git -C "$DIR" add -A -f .
-    if git -C "$DIR" diff --cached --quiet; then echo "state unchanged"; git worktree remove -f "$DIR"; exit 0; fi
-    git -C "$DIR" -c user.name="shorts-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-      commit -q -m "$msg"
-    for i in 1 2 3 4; do git -C "$DIR" push -q origin "HEAD:$BRANCH" && break; sleep $((2 ** i)); done
-    git worktree remove -f "$DIR"
-    echo "state saved"
+    mapfile -t CHANGED < <(changed_files)
+    if [ "${#CHANGED[@]}" -eq 0 ]; then echo "state unchanged"; exit 0; fi
+    printf 'saving %s\n' "${CHANGED[@]}"
+    for i in 1 2 3 4 5; do
+      checkout_state   # the newest branch, so other videos' saves since our restore are kept
+      for f in "${CHANGED[@]}"; do mkdir -p "$DIR/$(dirname "$f")"; cp "$f" "$DIR/$f"; done
+      [ -f "$DIR/README.md" ] || printf 'Job state for the daily Shorts run (tools/state.sh). Not code; do not merge.\n' > "$DIR/README.md"
+      git -C "$DIR" add -A -f -- "${CHANGED[@]}" README.md
+      if git -C "$DIR" diff --cached --quiet; then git worktree remove -f "$DIR"; echo "state unchanged"; exit 0; fi
+      git -C "$DIR" -c user.name="shorts-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+        commit -q -m "$msg"
+      if git -C "$DIR" push -q origin "HEAD:$BRANCH"; then git worktree remove -f "$DIR"; echo "state saved"; exit 0; fi
+      git worktree remove -f "$DIR"
+      echo "push lost a race with another run (try $i); fetching the newest state and trying again"
+      sleep $((2 ** i))
+    done
+    echo "state NOT saved after 5 tries" >&2
+    exit 1
     ;;
   *) echo "usage: tools/state.sh restore|save [message]" >&2; exit 2 ;;
 esac

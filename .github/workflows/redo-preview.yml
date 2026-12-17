@@ -23,7 +23,7 @@ jobs:
   redo:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    concurrency: { group: shorts-state, cancel-in-progress: false }
+    concurrency: { group: "shorts-job-${{ inputs.job }}", cancel-in-progress: false }
     env:
       JOB: ${{ inputs.job }}
     steps:
