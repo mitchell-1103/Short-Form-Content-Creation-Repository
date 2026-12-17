@@ -89,6 +89,15 @@ def list_jobs(root: Path) -> list[dict]:
     return jobs
 
 
+def candidates_file(job: dict) -> str | None:
+    """The story list this job picks from (relative path). A workflow started with "Create new workflow" does its own
+    research into its own file (inputs.candidates_file); otherwise it is the day's list."""
+    inp = job.get("inputs") or {}
+    if inp.get("candidates_file"):
+        return str(inp["candidates_file"])
+    return f"data/research/{inp['research_date']}/candidates.json" if inp.get("research_date") else None
+
+
 def next_id(root: Path) -> str:
     nums = [int(p.stem.split("-")[1]) for p in (root / "jobs").glob("job-*.json") if valid_id(p.stem)]
     nums += [int(p.name.split("-")[1]) for p in (root / "data").glob("job-*") if valid_id(p.name)]

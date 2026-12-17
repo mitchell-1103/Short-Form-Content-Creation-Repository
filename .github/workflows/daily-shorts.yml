@@ -22,7 +22,7 @@ on:
         required: false
         default: ""
       new_workflow:
-        description: "Start one more video today next to the running ones (the dashboard's Create new workflow). Uses today's story list when there is one, else researches"
+        description: "Start one more video next to the running ones (the dashboard's Create new workflow): its own research, story list, pick, build, preview and approve"
         required: false
         default: ""
   issue_comment:
@@ -82,21 +82,46 @@ jobs:
           PEXELS_KEY: ${{ secrets.PEXELS_KEY }}
           WIKIMEDIA_USER_AGENT: ${{ secrets.WIKIMEDIA_USER_AGENT }}
       - run: tools/state.sh restore
-      - name: New workflow from today's story list (no new research when there is one)
+      - name: New workflow, reserve its own job and story list
         id: reuse
         if: github.event.inputs.new_workflow != ''
         run: |
           python pipeline/issuebot.py new-workflow | tee reuse.txt
           grep -q "^no new workflow" reuse.txt && echo "::notice::$(cat reuse.txt)" || true
       - name: Research (researcher agent)
-        if: steps.reuse.outputs.result != 'opened' && steps.reuse.outputs.result != 'refused'
+        if: steps.reuse.outputs.result != 'refused'
+        env:
+          NEW_JOB: ${{ steps.reuse.outputs.job }}
+          NEW_FILE: ${{ steps.reuse.outputs.file }}
+          AVOID: ${{ steps.reuse.outputs.avoid }}
         run: |
           DATE=$(TZ=America/New_York date +%F)
-          claude -p "You are running unattended in GitHub Actions for the daily Shorts run; nobody can answer questions. Follow CLAUDE.md. Use the researcher agent (.claude/agents/researcher.md) for today's research, date $DATE (US Eastern): create the job record, gather, filter and score 10 candidates, save data/research/$DATE/candidates.json, and end the research stage at status awaiting. Do not pick a candidate. Never print secrets or .env." \
+          if [ -n "$NEW_JOB" ]; then
+            # A second (third) workflow: the job record already exists; its own list file keeps the day's list untouched.
+            WHAT="research for $NEW_JOB, an extra video today (date $DATE, US Eastern). The job record jobs/$NEW_JOB.json already exists at research/running: use it, do not create another. Save the 10 candidates to $NEW_FILE (not data/research/$DATE/candidates.json, which belongs to another video) and run formats.py fit on that file.${AVOID:+ Other videos are already being made about these tickers, so leave them out: $AVOID.} End the research stage of $NEW_JOB at status awaiting."
+          else
+            WHAT="today's research, date $DATE (US Eastern): create the job record, gather, filter and score 10 candidates, save data/research/$DATE/candidates.json, and end the research stage at status awaiting."
+          fi
+          claude -p "You are running unattended in GitHub Actions for the daily Shorts run; nobody can answer questions. Follow CLAUDE.md. Use the researcher agent (.claude/agents/researcher.md) for $WHAT Do not pick a candidate. Never print secrets or .env." \
             --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
       - name: Open the pick issue
-        if: steps.reuse.outputs.result != 'opened' && steps.reuse.outputs.result != 'refused'
-        run: python pipeline/issuebot.py research-issue --job auto
+        if: steps.reuse.outputs.result != 'refused'
+        run: python pipeline/issuebot.py research-issue --job "${{ steps.reuse.outputs.job || 'auto' }}"
+      - name: Mark the new workflow's research failed
+        if: failure() && steps.reuse.outputs.job != ''
+        env:
+          NEW_JOB: ${{ steps.reuse.outputs.job }}
+        run: |
+          python - <<'PY'
+          import os, sys
+          sys.path.insert(0, "pipeline")
+          from pathlib import Path
+          import jobrecord
+          j = jobrecord.load(Path("."), os.environ["NEW_JOB"])
+          if j.get("stage") == "research" and j.get("status") != "awaiting":
+              jobrecord.set_state(j, "research", "failed", "Research for the new workflow failed; see the run log")
+              jobrecord.save(Path("."), j)
+          PY
       - name: Save state
         if: always()
         run: tools/state.sh save "Research $(date -u +%F)"

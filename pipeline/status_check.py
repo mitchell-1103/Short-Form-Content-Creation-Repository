@@ -499,7 +499,7 @@ def pick_candidates(root: Path, job: dict) -> list:
     if not date:
         return []
     try:
-        data = jobrecord.read_json(root / "data" / "research" / str(date) / "candidates.json")
+        data = jobrecord.read_json(root / (jobrecord.candidates_file(job) or f"data/research/{date}/candidates.json"))
     except Exception:
         return []
     cands = data.get("candidates", []) if isinstance(data, dict) else data

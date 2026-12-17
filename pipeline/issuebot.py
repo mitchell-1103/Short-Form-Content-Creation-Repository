@@ -379,7 +379,7 @@ def guard(root: Path, job_id: str, command: str) -> str | None:
     # Several videos may run at once (up to max_active_workflows), so a pick no longer waits for the other video.
     # The same story twice is refused in handle_comment, where the picked number is known.
     if command in UPLOADING_COMMANDS:
-        why = budget_refusal(root)
+        why = budget_refusal(root, skip=job_id)
         if why:
             return why
     return None
@@ -432,16 +432,22 @@ def uploads_last_24h(root: Path, now=None) -> list:
     return sorted(seen)
 
 
-def budget_refusal(root: Path, now=None) -> str | None:
+def budget_refusal(root: Path, now=None, skip: str | None = None) -> str | None:
     """YouTube allows about 6 uploads a day (API quota 10,000 units, an upload costs 1,600). Every pick, retry and
-    restart ends in a new upload, so refuse when the last 24 hours already used the budget."""
+    restart ends in a new upload, so refuse when the last 24 hours' uploads PLUS the other videos still building (each
+    will upload its preview soon) already use the budget. Shared by every workflow, so parallel videos can't overrun it."""
     from datetime import timedelta
     from zoneinfo import ZoneInfo
     budget, ups = limits(root)["upload_budget"], uploads_last_24h(root, now)
-    if len(ups) < budget:
+    building = [j["id"] for j, d in active_jobs(root, skip=skip) if d["step"] == 3]
+    if len(ups) + len(building) < budget:
         return None
+    soon = f" plus {len(building)} still building ({', '.join(building)})" if building else ""
+    if not ups or len(ups) < budget:
+        return (f"YouTube's daily upload budget is full: {len(ups)} uploads in the last 24 hours{soon}, of {budget}. "
+                "Wait for a build to finish, or try again tomorrow")
     free = (ups[len(ups) - budget] + timedelta(hours=24)).astimezone(ZoneInfo("America/New_York"))
-    return (f"YouTube's daily upload budget is used up ({len(ups)} of {budget} uploads in the last 24 hours). "
+    return (f"YouTube's daily upload budget is used up ({len(ups)} of {budget} uploads in the last 24 hours{soon}). "
             f"The next one frees up at {free.strftime('%-I:%M %p')} New York time; try again then")
 
 
@@ -458,12 +464,11 @@ def taken_stories(root: Path, date: str | None, skip: str | None = None) -> dict
     return out
 
 
-def new_workflow(root: Path, gh, today: str | None = None) -> dict:
-    """'Create new workflow': a second (third...) video today, as its own job with its own pick issue.
-    Uses today's existing story list when there is one (no new research, no Claude tokens), minus the stories other
-    videos already took. Returns {"result": "opened" | "research" | "refused", "job", "issue", "why"}.
-    "research" means there is no list for today yet: the caller runs the normal research."""
-    import server
+def new_workflow(root: Path, today: str | None = None) -> dict:
+    """'Create new workflow': one more video, the WHOLE process like any other (Mitch, 2026-12-17): its own research,
+    own story list, own pick issue, build, preview, approve. This only reserves the job (research/running) with its own
+    list file, so the research step writes there and never overwrites another video's list.
+    Returns {"result": "reserved" | "refused", "job", "file", "avoid", "why"}."""
     from datetime import datetime
     from zoneinfo import ZoneInfo
     today = today or datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
@@ -475,28 +480,15 @@ def new_workflow(root: Path, gh, today: str | None = None) -> dict:
     why = budget_refusal(root)
     if why:
         return {"result": "refused", "why": why}
-    try:
-        data = server.load_candidates(root, today)
-    except server.ActionError:
-        return {"result": "research"}
-    if data.get("sample"):
-        return {"result": "research"}
-    taken = taken_stories(root, today)
-    left = [c for c in data.get("candidates", []) if not c.get("rejected") and str(c.get("ticker", "")).upper() not in taken]
-    if not left:
-        return {"result": "refused", "why": f"every story on today's list ({today}) is already being made. New stories come with tomorrow's research"}
     job_id = jobrecord.next_id(root)
-    job = {"id": job_id, "topic": "", "stage": "research", "status": "awaiting", "inputs": {"research_date": today,
-           "started_as": "new workflow"}, "outputs": {}, "logs": [], "checks": [], "created_at": jobrecord.now()}
-    jobrecord.log(job, f"New workflow from today's story list ({len(left)} stories left; no new research)")
+    file = f"data/research/{today}/{job_id}.json"
+    avoid = sorted(taken_stories(root, today))
+    job = {"id": job_id, "topic": f"Research {today}", "stage": "research", "status": "running",
+           "inputs": {"research_date": today, "candidates_file": file, "started_as": "new workflow", "avoid_tickers": avoid},
+           "outputs": {"candidates": file}, "logs": [], "checks": [], "created_at": jobrecord.now()}
+    jobrecord.log(job, "New workflow: own research started" + (f" (skipping {', '.join(avoid)}, already being made)" if avoid else ""))
     jobrecord.save(root, job)
-    gh.ensure_label(LABEL)
-    issue = gh.create_issue(f"{job_id} · Pick another story ({today})", research_body(job, data, taken), [LABEL])
-    job = jobrecord.load(root, job_id)
-    job["outputs"]["github_issue"] = issue.get("number")
-    jobrecord.log(job, f"Pick requested on GitHub issue #{issue.get('number')}")
-    jobrecord.save(root, job)
-    return {"result": "opened", "job": job_id, "issue": issue.get("number")}
+    return {"result": "reserved", "job": job_id, "file": file, "avoid": " ".join(avoid)}
 
 
 def handle_comment(root: Path, event: dict, gh: GitHub, approver: str) -> dict:
@@ -519,7 +511,7 @@ def handle_comment(root: Path, event: dict, gh: GitHub, approver: str) -> dict:
             job = jobrecord.load(root, job_id)
             date = (job.get("inputs") or {}).get("research_date")
             try:
-                ticker = str(server.find_candidate(server.load_candidates(root, date), rank=cmd[1]).get("ticker", "")).upper()
+                ticker = str(server.find_candidate(server.load_candidates(root, date, jobrecord.candidates_file(job)), rank=cmd[1]).get("ticker", "")).upper()
             except server.ActionError:
                 ticker = ""
             other = taken_stories(root, date, skip=job_id).get(ticker) if ticker else None
@@ -527,7 +519,7 @@ def handle_comment(root: Path, event: dict, gh: GitHub, approver: str) -> dict:
                 return {"action": "none", "job": job_id,
                         "reply": f"Can't do that now. {ticker} is already being made by {other}. Pick another number"}
             job = server.pick(root, date, rank=cmd[1], job_id=job_id, via=via)
-            note_streak(root, "pick", cmd[1] == recommended_rank(root, date))
+            note_streak(root, "pick", cmd[1] == recommended_rank(root, date, jobrecord.candidates_file(job)))
             return {"action": "build", "job": job_id,
                     "reply": f"Picked #{cmd[1]}: {job.get('topic')}. Building the video now; "
                              "I'll post the preview here."}
@@ -562,9 +554,9 @@ def handle_comment(root: Path, event: dict, gh: GitHub, approver: str) -> dict:
         return {"action": "none", "job": job_id, "reply": f"Can't do that: {e}"}
 
 
-def recommended_rank(root: Path, date: str | None):
+def recommended_rank(root: Path, date: str | None, file: str | None = None):
     try:
-        cands = jobrecord.read_json(root / "data" / "research" / str(date) / "candidates.json")
+        cands = jobrecord.read_json(root / (file or f"data/research/{date}/candidates.json"))
     except (OSError, ValueError):
         return None
     if isinstance(cands, dict):
@@ -622,11 +614,11 @@ def open_research_issue(root: Path, job_id: str, gh: GitHub) -> int:
         job_id = waiting_for_pick(root)
     job = jobrecord.load(root, job_id)
     date = (job.get("inputs") or {}).get("research_date")
-    data = server.load_candidates(root, date)
+    data = server.load_candidates(root, date, jobrecord.candidates_file(job))
     if data.get("sample"):
         raise BotError("the candidates file is made-up sample data; no issue opened")
     gh.ensure_label(LABEL)
-    issue = gh.create_issue(f"{job_id} · Pick today's story ({date})", research_body(job, data), [LABEL])
+    issue = gh.create_issue(f"{job_id} · Pick today's story ({date})", research_body(job, data, taken_stories(root, date, skip=job_id)), [LABEL])
     job = jobrecord.load(root, job_id)
     job.setdefault("outputs", {})["github_issue"] = issue.get("number")
     jobrecord.log(job, f"Pick requested on GitHub issue #{issue.get('number')}")
@@ -666,6 +658,12 @@ def main(argv=None) -> int:
     ap.add_argument("--root", default=str(REPO), help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     root = Path(a.root)
+    if a.command == "new-workflow":   # needs no GitHub token: it only reserves the job record
+        res = new_workflow(root)
+        print(f"new workflow {res['job']}: researching into {res['file']}" if res["result"] == "reserved"
+              else f"no new workflow: {res.get('why')}")
+        set_output(result=res["result"], job=res.get("job", ""), file=res.get("file", ""), avoid=res.get("avoid", ""))
+        return 0
     if a.command == "runs-to-stop":   # stdin: JSON list of {id, display_title}; prints the ids that are this job's
         for rid in runs_to_stop(json.load(sys.stdin), a.job or ""):
             print(rid)
@@ -695,12 +693,6 @@ def main(argv=None) -> int:
                 set_output(ok="true" if res["ok"] else "false", job=res["job"])
             else:
                 set_output(follow=cancel_job(root, event, gh, approver).get("follow", ""), job=job_of_issue(event.get("issue") or {}) or "")
-        elif a.command == "new-workflow":
-            res = new_workflow(root, gh)
-            print({"opened": f"new workflow {res.get('job')}: pick issue #{res.get('issue')}",
-                   "research": "no story list for today yet: running the normal research",
-                   "refused": f"no new workflow: {res.get('why')}"}[res["result"]])
-            set_output(result=res["result"], job=res.get("job", ""))
         elif a.command == "preview-comment":
             gh.comment(issue_number(root, a.job), preview_body(root, jobrecord.load(root, a.job)))
         elif a.command == "published-comment":

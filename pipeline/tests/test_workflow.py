@@ -78,13 +78,14 @@ def test_runs_are_named_after_their_video_and_queue_per_video():
         assert "group: shorts-state" not in f.read_text(), f.name
 
 
-def test_new_workflow_dispatch_reuses_todays_list_before_research():
+def test_new_workflow_dispatch_runs_its_own_research_into_its_own_list():
     daily = yaml.safe_load(WF.read_text())
     assert "new_workflow" in daily[True]["workflow_dispatch"]["inputs"]
     steps = daily["jobs"]["research"]["steps"]
     names = [s.get("name", "") for s in steps]
-    reuse = names.index("New workflow from today's story list (no new research when there is one)")
-    assert reuse < names.index("Research (researcher agent)")
-    assert "issuebot.py new-workflow" in steps[reuse]["run"]
-    for n in ("Research (researcher agent)", "Open the pick issue"):
-        assert "steps.reuse.outputs.result != 'opened'" in steps[names.index(n)]["if"]
+    reserve = names.index("New workflow, reserve its own job and story list")
+    research = names.index("Research (researcher agent)")
+    assert reserve < research and "issuebot.py new-workflow" in steps[reserve]["run"]
+    assert "Save the 10 candidates to $NEW_FILE" in steps[research]["run"]
+    assert "steps.reuse.outputs.job || 'auto'" in steps[names.index("Open the pick issue")]["run"]
+    assert "failure()" in steps[names.index("Mark the new workflow's research failed")]["if"]

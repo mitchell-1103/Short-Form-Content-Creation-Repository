@@ -32,6 +32,10 @@ const SCEN = [
   {name: "THIS video's named rebuild running over its stale preview", snap: SNAP4, thread: [PICK, BUILD, READY], runs: [{...run(791, "in_progress"), display_title: "job-0002 · Build again"}], jobs: jobsOf("in_progress", "Build the video (script, assets, edit, cover, review)"), expect: 3},
   {name: "video menu: the chosen second video shows its own step", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0003",
     workflows: [{job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick one story from the list.", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}, "CUR"], expect: 2},
+  {name: "notification: another video waits for its pick -> banner + menu bell, this video unchanged", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002",
+    workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}], thread61: [], ping: /job-0003 needs you: choose a story/, expect: 4, approve: "enabled"},
+  {name: "no false alarm: that pick was already sent from the phone", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002",
+    workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}], thread61: [c("mitchell-1103", "pick 2", 1)], ping: null, expect: 4, approve: "enabled"},
   {name: "rebuild queued over a stale preview", snap: {step: 4, stage: "review", status: "awaiting", allowed: ["approve", "reject", "cancel"], who: "you", label: "Preview ready"}, thread: [PICK, BUILD, READY], runs: [run(778, "queued")], jobs: jobsOf("queued", ""), expect: 3},
 ];
 (async () => {
@@ -49,10 +53,14 @@ const SCEN = [
       if (/\/runs\/\d+\/jobs/.test(u)) return sc.jobsStatus ? r.fulfill({status: sc.jobsStatus, json: {}, headers: cors}) : r.fulfill({json: sc.jobs || {jobs: []}, headers: cors});
       if (u.includes("daily-shorts.yml/runs")) return sc.runsStatus ? r.fulfill({status: sc.runsStatus, json: {}, headers: cors}) : r.fulfill({json: {workflow_runs: sc.runs || []}, headers: cors});
       if (u.includes("/issues/59/comments")) return r.fulfill({json: sc.thread, headers: cors});
+      if (u.includes("/issues/61/comments")) return r.fulfill({json: sc.thread61 || [], headers: cors});
       return r.fulfill({json: u.includes("/issues") ? [] : {workflow_runs: []}, headers: cors}); });
     await p.route("https://www.youtube.com/**", r => r.abort());
     await p.goto(url); await p.waitForTimeout(1800);
     const seen = {};
+    if ("ping" in sc) { const t = await p.textContent("#pings"), menu = await p.textContent("#wfsel"), title = await p.title();
+      const okp = sc.ping ? sc.ping.test(t) && /🔔 job-0003/.test(menu) && /^\(1\) /.test(title) : !t.trim() && !/🔔/.test(menu) && !/^\(\d+\)/.test(title);
+      if (!okp) { console.log("FAIL", sc.name, "pings", JSON.stringify({t, menu, title})); bad++; } }
     if (sc.sel) { const v = await p.inputValue("#wfsel"), menu = await p.textContent("#wfsel");
       if (v !== sc.sel || !/Create new workflow/.test(menu)) { console.log("FAIL", sc.name, "menu", v, menu); bad++; } }
     seen["Now line"] = (/Step (\d) of 8/.exec(await p.textContent("#cur div.now")) || [])[1];
