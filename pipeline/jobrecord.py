@@ -89,6 +89,12 @@ def list_jobs(root: Path) -> list[dict]:
     return jobs
 
 
+def mode(job: dict) -> str:
+    """"daily": the main workflow (7 AM research, 4 PM publish slot). "instant": one made with Create new workflow
+    (starts on its own research right away; see templates/automation.json instant_public_on_approve)."""
+    return "instant" if (job.get("inputs") or {}).get("mode") == "instant" else "daily"
+
+
 def candidates_file(job: dict) -> str | None:
     """The story list this job picks from (relative path). A workflow started with "Create new workflow" does its own
     research into its own file (inputs.candidates_file); otherwise it is the day's list."""

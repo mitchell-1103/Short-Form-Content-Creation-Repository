@@ -495,3 +495,13 @@ def test_upload_budget_counts_other_videos_still_building(tmp_path):
     assert "budget" in msg and "job-0004" in msg
     _job(tmp_path, "job-0004", "review", "awaiting")                     # its preview upload failed: no longer building
     assert issuebot.guard(tmp_path, "job-0005", "pick") is None
+
+
+def test_new_workflow_is_instant_and_an_instant_public_video_reaches_step_8(tmp_path):
+    import flowstep
+    setup(tmp_path)
+    res = issuebot.new_workflow(tmp_path, today=DATE)
+    assert jobrecord.mode(jobrecord.load(tmp_path, res["job"])) == "instant"
+    assert jobrecord.mode(jobrecord.load(tmp_path, "job-0005")) == "daily"
+    pub = {"id": "job-0009", "stage": "publish", "status": "done", "outputs": {"youtube_privacy": "public"}}
+    assert flowstep.daily_step(pub)["step"] == 8

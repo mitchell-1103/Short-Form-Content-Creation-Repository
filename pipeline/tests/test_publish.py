@@ -676,3 +676,17 @@ def test_title_word_count_warning():
     assert any("words" in w for w in publish.title_cutoff_warnings("Tesla", rules))
     long = "Tesla fell 9% today and nobody can really explain exactly why it happened at all"
     assert any("words" in w for w in publish.title_cutoff_warnings(long, rules))
+
+
+def test_instant_workflow_goes_public_on_approve_and_takes_no_slot(tmp_path):
+    """Mitch 2026-12-17: an INSTANT video (Create new workflow) is public the moment he approves; the DAILY slot stays free."""
+    setup_job(tmp_path, status="approved")
+    real_cfg(tmp_path)
+    (tmp_path / "templates/automation.json").write_text(json.dumps({"instant_public_on_approve": True}))
+    r = rec(tmp_path); r["inputs"]["mode"] = "instant"; (tmp_path / "jobs/job-0001.json").write_text(json.dumps(r))
+    body = publish.build_metadata(tmp_path, "job-0001", publish.settings(tmp_path))
+    assert body["status"]["privacyStatus"] == "public" and "publishAt" not in body["status"]
+    r["inputs"]["publish_time"] = "18:00"; (tmp_path / "jobs/job-0001.json").write_text(json.dumps(r))   # "approve 6pm"
+    assert "publishAt" in publish.build_metadata(tmp_path, "job-0001", publish.settings(tmp_path))["status"]
+    r["inputs"].pop("publish_time"); r["inputs"]["mode"] = "daily"; (tmp_path / "jobs/job-0001.json").write_text(json.dumps(r))
+    assert "publishAt" in publish.build_metadata(tmp_path, "job-0001", publish.settings(tmp_path))["status"]   # the DAILY one keeps its slot

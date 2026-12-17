@@ -149,6 +149,7 @@ h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);co
 .wf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--mut)}.wf select{background:#151a26;color:var(--tx);border:1px solid #34406a;border-left:5px solid var(--wf,#556);border-radius:10px;padding:8px 10px;font-size:14px;min-height:40px;max-width:100%}
 .wf .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 6px;vertical-align:-1px}
 #cur.per>.cur,#needs.per>.act{border-left:5px solid var(--wf)}
+.mode{font-size:10.5px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:3px}.mode.daily{background:#14304f;color:#8ab4ff;border:1px solid #3d6db0}.mode.instant{background:#3a2410;color:#ffb25e;border:1px solid #c97a2c}
 .ping{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#2a2410;border:1px solid var(--warn);border-left:5px solid var(--wf,var(--warn));border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:14px}.ping b{color:var(--warn)}.ping .w{flex:1;min-width:180px}
 </style></head><body>
 <div class="top"><h1 id="h1"><i></i>Shorts status</h1><span class="chips"><span id="keychip" class="chip btnchip" role="button" tabindex="0"></span><span id="clock" class="chip">…</span><span id="rate" class="chip" style="display:none"></span></span></div>
@@ -306,7 +307,7 @@ function threadModel(comments, cur) {
     else if (/is ready for your review/.test(t)) ev = {...M(4, "Preview ready: waiting for you", "you", "Watch the preview, then Approve or Reject.", ["approve", "reject", ...STOPA]), at,
       preview: t.match(/https:\/\/www\.youtube\.com\/shorts\/[\w-]+/)?.[0], title: t.match(/\*\*Title:\*\* (.+)/)?.[1]};
     else if (/^Approved\./.test(t)) ev = {...M(5, "Scheduling it on YouTube", "pipeline", "Nothing to do. This moves on when the publish time is set.", STOPA), at};
-    else if (/^Done\./.test(t)) { const w = t.match(/goes public at ([^ ]+) \(UTC\)/)?.[1], past = w && Date.now() > new Date(w).getTime() + 15 * 60000;
+    else if (/^Done\./.test(t)) { const w = t.match(/goes public at ([^ ]+) \(UTC\)/)?.[1], past = /is uploaded \(public\)/.test(t) || (w && Date.now() > new Date(w).getTime() + 15 * 60000);   // an Instant video is public at once
       ev = {...(past ? M(8, "Public. Your last step: pin the first comment", "you", "Post the first comment below as your channel and pin it. The page can't check this step.")
         : M(6, "Scheduled: waiting for its publish time", "pipeline", "Nothing to do. YouTube makes it public at publishAt.", STOPA)), at, publishAt: w}; }
     else if (/^Rejected\./.test(t)) ev = {...M(0, "Rejected: nothing will be published", "ended", "Nothing to do. New stories come with tomorrow's 7 AM run."), at};
@@ -411,7 +412,7 @@ function barCore(cur, m, snap, liveOk, run) {
     <div class="grp"><small>Stop or redo (asks you to confirm)</small><div class="row2">${stopBtn("restart", "Restart workflow…", canStop, "Restart works from step 2 on")}${stopBtn("cancel", "Cancel workflow", can("cancel"), "Cancel works until the video is public")}</div></div>${lockNote ? `<p class="lock">${esc(lockNote)}</p>` : ""}`
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live from the issue replies` : `from the server snapshot (${ago(snap.generated_at)})`;
-  return `<div class="cur ${m.who}"><div class="curtop"><b>${esc(cur.title || cur.job)}</b><small>${esc(cur.job)} · ${src}</small></div>
+  return `<div class="cur ${m.who}"><div class="curtop"><b>${esc(cur.title || cur.job)}${modeBadge(cur)}</b><small>${esc(cur.job)} · ${src}</small></div>
     <div class="steps">${pills}</div>${previewAge(cur, m)}
     <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>waiting for GitHub to confirm…</span>" : m.who === "you" ? "<span class='you'>YOUR TURN</span>" : m.who === "failed" ? "<span class='bad'>FAILED</span>" : "<span class='wait'>pipeline working</span>"}${esc(extra)}</div>${err}
     <div class="next">Next: ${esc(m.next)}</div><div class="row2">${buttons}</div></div>`;
@@ -439,6 +440,10 @@ async function fetchComments(issue) {
   } catch (e) { return null; }
 }
 // ---------- Several videos at once: the video menu ----------
+// DAILY = the main workflow (7 AM research, goes public at its 4 PM slot). INSTANT = made with Create new workflow
+// (own research right away, goes public the moment you approve). Shown on the bar and in the menu.
+const modeBadge = w => w && w.mode === "instant" ? `<span class="mode instant" title="Made with Create new workflow: goes public the moment you approve">INSTANT</span>`
+  : w ? `<span class="mode daily" title="The main workflow: goes public at its daily publish slot (4 PM)">DAILY · 4 PM</span>` : "";
 // Runs are named after their video (run-name in daily-shorts.yml: "job-0005 · ..."). A run named after ANOTHER video never
 // changes this video's bar or buttons; an unnamed run (research, or one from before the names) still counts, as before.
 const runJob = r => ((r && r.display_title) || "").match(/^(job-\d{4,})(\s|$)/)?.[1] || null;
@@ -455,7 +460,7 @@ function wfHtml(snap, cur) {
   if (!list.length && !tok()) return "";
   const full = lim.active >= lim.max_active;
   const pinged = new Set((window.__pings || []).map(x => x.job));
-  const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${pinged.has(w.job) ? "🔔 " : ""}${esc(w.job)} · ${esc((w.title || "").slice(0, 34))} · step ${w.step} of 8${w.who === "you" ? " · YOUR TURN" : w.who === "failed" ? " · FAILED" : ""}</option>`).join("");
+  const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${pinged.has(w.job) ? "🔔 " : ""}${w.mode === "instant" ? "⚡ INSTANT" : "DAILY"} · ${esc(w.job)} · ${esc((w.title || "").slice(0, 34))} · step ${w.step} of 8${w.who === "you" ? " · YOUR TURN" : w.who === "failed" ? " · FAILED" : ""}</option>`).join("");
   const none = cur && !list.find(w => w.job === cur.job) ? `<option value="" selected>${esc(cur.job)} · step ${cur.step} of 8</option>` : !cur ? `<option value="" selected>No video in progress</option>` : "";
   const add = `<option value="__new" ${full ? "disabled" : ""}>+ Create new workflow${full ? ` (${lim.active} of ${lim.max_active} running: finish or cancel one)` : ` (${lim.active} of ${lim.max_active} running)`}</option>`;
   const c = cur ? wfColor(cur.job) : "#556";
@@ -473,7 +478,7 @@ window.newWorkflow = async () => {
   const lim = (window.__snap && window.__snap.limits) || {};
   const res = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment" && !runJob(r));
   if (res) return toast("A research run is going right now. One research at a time: try again when its pick list appears (a few minutes).", 8000);
-  const ok = await ask("Create a new workflow?", `Starts one more video next to the ones in progress (${lim.active ?? "?"} of ${lim.max_active ?? 3} now), the whole process: its own research and story list (skipping stories your other videos took), then its own pick, build, preview and approve. Your other videos are not touched, and one already scheduled keeps its publish time. YouTube allows about ${lim.upload_budget ?? 6} uploads a day for all videos together (previews and rebuilds count). Posting stays 1 a day: an extra approved video gets the next free 4 PM slot.`, "Create workflow", "go");
+  const ok = await ask("Create a new workflow?", `Starts one more video next to the ones in progress (${lim.active ?? "?"} of ${lim.max_active ?? 3} now), the whole process: its own research and story list (skipping stories your other videos took), then its own pick, build, preview and approve. Your other videos are not touched, and one already scheduled keeps its publish time. YouTube allows about ${lim.upload_budget ?? 6} uploads a day for all videos together (previews and rebuilds count). It's an ⚡ INSTANT video: it goes public the moment you approve it (your DAILY video keeps its 4 PM slot).`, "Create workflow", "go");
   if (!ok) return;
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
@@ -591,7 +596,9 @@ window.act = async (jid, kind, n) => {
   }
   if (kind === "pick") { const c = job.candidates.find(c => c.rank === n); label = `#${n} ${c.company}`;
     ok = await ask(`Pick #${n}: ${c.company} (${c.ticker})?`, "This starts building the video for that story. You get a private preview to watch before anything goes public.", "Yes, pick it", "go"); text = "pick " + n; }
-  else if (kind === "approve") ok = await ask("Approve this video?", `<b>${esc(title)}</b><br>It gets its publishAt time and YouTube makes it public then. Usual slot: 4 PM ET.<br><label>Different time (New York time)? <input type="time" id="aptime" step="900"></label><br><small>Leave empty for the usual slot. If that time already passed today, it uses tomorrow.</small>`, "Yes, approve", "go"), text = "approve" + (/^\d\d:\d\d$/.test(window.__askval || "") ? " " + window.__askval : "");
+  else if (kind === "approve") ok = await ask("Approve this video?", job.mode === "instant" || (window.__cur && window.__cur.job === jid && window.__cur.mode === "instant")
+      ? `<b>${esc(title)}</b><br>⚡ INSTANT: it goes <b>public right away</b>.<br><label>Or pick a time (New York)? <input type="time" id="aptime" step="900"></label><br><small>Leave empty to post now.</small>`
+      : `<b>${esc(title)}</b><br>It gets its publishAt time and YouTube makes it public then. Usual slot: 4 PM ET.<br><label>Different time (New York time)? <input type="time" id="aptime" step="900"></label><br><small>Leave empty for the usual slot. If that time already passed today, it uses tomorrow.</small>`, "Yes, approve", "go"), text = "approve" + (/^\d\d:\d\d$/.test(window.__askval || "") ? " " + window.__askval : "");
   else if (kind === "reject") ok = await ask("Reject this video?", "Nothing will be published. The private preview stays private.", "Yes, reject", "no"), text = "reject";
   else if (kind === "cancel") {
     const st = m.step, what = st === 2 ? "Nothing is built or uploaded yet. The job ends and its issue closes."

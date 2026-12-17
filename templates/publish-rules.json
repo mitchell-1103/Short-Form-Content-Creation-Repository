@@ -195,7 +195,7 @@
   "about": "Frequency and timing (Mitch, 2026-12-16). Sources disagree (2-3 a day, 1-2 a day, 3-5 a week) and most come from vendors that sell video tools, so there is no evidence to change it.",
   "videos_per_day": 1,
   "rules": [
-    "Stay at 1 video a day (templates/schedule.json slots) until packaging_loop.py report has at least 5 videos with Studio numbers; then Mitch decides whether a second slot is worth testing.",
+    "The Daily workflow stays at 1 video a day (templates/schedule.json slots) until packaging_loop.py report has at least 5 videos with Studio numbers; then Mitch decides whether a second slot is worth testing. Instant workflows (Create new workflow) go public on approve by Mitch's choice (2026-12-17), on top of the Daily video.",
     "Keep the 4 PM ET slot: it follows the 4 PM market close, which suits today's-move stories (reasoning, not tested). Revisit with Studio's 'When your viewers are on YouTube' after about 5 videos.",
     "Change one thing at a time (slot, frequency, format) so the loop can attribute a change."
   ]

@@ -484,7 +484,8 @@ def new_workflow(root: Path, today: str | None = None) -> dict:
     file = f"data/research/{today}/{job_id}.json"
     avoid = sorted(taken_stories(root, today))
     job = {"id": job_id, "topic": f"Research {today}", "stage": "research", "status": "running",
-           "inputs": {"research_date": today, "candidates_file": file, "started_as": "new workflow", "avoid_tickers": avoid},
+           "inputs": {"research_date": today, "candidates_file": file, "started_as": "new workflow", "mode": "instant",
+                      "avoid_tickers": avoid},
            "outputs": {"candidates": file}, "logs": [], "checks": [], "created_at": jobrecord.now()}
     jobrecord.log(job, "New workflow: own research started" + (f" (skipping {', '.join(avoid)}, already being made)" if avoid else ""))
     jobrecord.save(root, job)

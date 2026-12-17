@@ -543,7 +543,7 @@ def job_rows(jobs: list, repo: str, root: Path | None = None) -> list:
                      "youtube_url": o.get("youtube_url"), "publish_at": o.get("youtube_publish_at"),
                      "uploaded_at": o.get("youtube_uploaded_at"),
                      "updated": (j.get("timestamps") or {}).get(f"{j.get('stage')}_{j.get('status')}"),
-                     "issue": issue, "actions": job_actions(j),
+                     "issue": issue, "actions": job_actions(j), "mode": jobrecord.mode(j),
                      "candidates": pick_candidates(root, j) if root and (j.get("inputs") or {}).get("research_date") else [],
                      "picked_rank": (j.get("inputs") or {}).get("picked_rank"),
                      "step": flowstep.daily_step(j),
@@ -581,7 +581,7 @@ def _bar_item(j: dict, r: dict, d: dict, jobs: list) -> dict:
             "publish_at": (j.get("outputs") or {}).get("youtube_publish_at"),
             "publish_at_source": (j.get("outputs") or {}).get("_publish_at_source") or "record",
             "since": r.get("updated"), "typical_build_min": typical_build_minutes(jobs),
-            "stage": j.get("stage"), "status": j.get("status")}
+            "stage": j.get("stage"), "status": j.get("status"), "mode": jobrecord.mode(j)}
     if d["step"] == 8:
         vid = (j.get("outputs") or {}).get("youtube_video_id")
         item["first_comment"] = first_comment_of(j)

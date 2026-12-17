@@ -36,6 +36,8 @@ const SCEN = [
     workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}], thread61: [], ping: /job-0003 needs you: choose a story/, expect: 4, approve: "enabled"},
   {name: "no false alarm: that pick was already sent from the phone", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002",
     workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}], thread61: [c("mitchell-1103", "pick 2", 1)], ping: null, expect: 4, approve: "enabled"},
+  {name: "INSTANT video approved: public at once -> step 8, never 'scheduled'", snap: {step: 5, stage: "publish", status: "running", allowed: ["cancel"], who: "pipeline", label: "Scheduling it on YouTube", mode: "instant"},
+    thread: [PICK, BUILD, READY, c("mitchell-1103", "approve", 3), c("github-actions[bot]", "Done. https://www.youtube.com/shorts/JV3v7HXrocQ is uploaded (public).", 1)], expect: 8, approve: "none"},
   {name: "rebuild queued over a stale preview", snap: {step: 4, stage: "review", status: "awaiting", allowed: ["approve", "reject", "cancel"], who: "you", label: "Preview ready"}, thread: [PICK, BUILD, READY], runs: [run(778, "queued")], jobs: jobsOf("queued", ""), expect: 3},
 ];
 (async () => {
@@ -59,7 +61,7 @@ const SCEN = [
     await p.goto(url); await p.waitForTimeout(1800);
     const seen = {};
     if ("ping" in sc) { const t = await p.textContent("#pings"), menu = await p.textContent("#wfsel"), title = await p.title();
-      const okp = sc.ping ? sc.ping.test(t) && /🔔 job-0003/.test(menu) && /^\(1\) /.test(title) : !t.trim() && !/🔔/.test(menu) && !/^\(\d+\)/.test(title);
+      const okp = sc.ping ? sc.ping.test(t) && /🔔 [^·]*· job-0003/.test(menu) && /^\(1\) /.test(title) : !t.trim() && !/🔔/.test(menu) && !/^\(\d+\)/.test(title);
       if (!okp) { console.log("FAIL", sc.name, "pings", JSON.stringify({t, menu, title})); bad++; } }
     if (sc.sel) { const v = await p.inputValue("#wfsel"), menu = await p.textContent("#wfsel");
       if (v !== sc.sel || !/Create new workflow/.test(menu)) { console.log("FAIL", sc.name, "menu", v, menu); bad++; } }

@@ -63,6 +63,7 @@ def daily_step(job: dict, now: dt.datetime | None = None, privacy: str | None = 
         return out(5, "Scheduling it on YouTube", "pipeline", "Nothing to do. This moves on when the publish time is set.", STOP)
     if stage == "publish" and status == "done":
         at = _t(o.get("youtube_publish_at"))
+        privacy = privacy or (o.get("youtube_privacy") if o.get("youtube_privacy") == "public" else None)   # an Instant video
         if privacy == "public" or (privacy is None and at and now >= at + dt.timedelta(minutes=PUBLIC_GRACE_MIN)):
             return out(8, "Public. Your last step: pin the first comment", "you",
                        "Post the first comment below as your channel and pin it. The page can't check this step.")

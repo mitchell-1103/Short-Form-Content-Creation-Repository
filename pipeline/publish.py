@@ -158,6 +158,14 @@ def _parse_utc(text: str) -> dt.datetime | None:
         return None
 
 
+def instant_public(root: Path) -> bool:
+    """templates/automation.json instant_public_on_approve: Instant workflows go public on approve (else they queue)."""
+    try:
+        return bool(jobrecord.read_json(root / "templates" / "automation.json").get("instant_public_on_approve"))
+    except (OSError, ValueError):
+        return False
+
+
 def taken_slots(root: Path, skip_id: str) -> set:
     """publishAt times already used by other uploaded jobs (UTC datetimes)."""
     taken = set()
@@ -463,6 +471,16 @@ def build_metadata(root: Path, job_id: str, cfg: dict, now: dt.datetime | None =
 
     status = {"privacyStatus": cfg["privacy"], "selfDeclaredMadeForKids": False}
     sched = cfg.get("schedule") or {}
+    try:
+        job_now = jobrecord.load(root, job_id)
+    except (OSError, ValueError):
+        job_now = {}   # metadata previews (tests, issue text) may have no record: a daily video
+    if jobrecord.mode(job_now) == "instant" and instant_public(root) and not demo \
+            and not (job_now.get("inputs") or {}).get("publish_time"):   # "approve 6pm" still schedules it
+        # An Instant workflow (Create new workflow): public the moment Mitch approves, no 4 PM slot, so it never takes
+        # or moves the Daily video's publish time (Mitch, 2026-12-17).
+        status["privacyStatus"] = "public"
+        sched = {}
     if sched.get("enabled"):
         now = now or dt.datetime.now(dt.timezone.utc)
         chosen = ((jobrecord.load(root, job_id).get("inputs") or {}).get("publish_time"))   # from "approve 6pm"
@@ -738,6 +756,7 @@ def publish_job(root: Path, job_id: str, youtube=None, dry_run: bool = False, sa
     try:
         script = jobrecord.read_json(root / "scripts" / f"{job_id}.json")
         outputs["packaging"] = packaging_record(script, body, voice=narration_voice(root, job_id))
+        outputs["packaging"]["workflow_mode"] = jobrecord.mode(job)   # daily or instant, for the Studio comparison later
         if outputs["packaging"].get("first_comment"):
             jobrecord.log(job, "First comment to pin in YouTube Studio: " + outputs["packaging"]["first_comment"])
     except (OSError, ValueError):
