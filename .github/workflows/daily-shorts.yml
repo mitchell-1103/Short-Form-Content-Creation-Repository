@@ -105,6 +105,7 @@ jobs:
         if: steps.reuse.outputs.result == 'reserved'
         run: tools/state.sh save "Reserve ${{ steps.reuse.outputs.job }}"
       - name: Research (researcher agent)
+        id: research
         if: steps.reuse.outputs.result != 'refused'
         env:
           NEW_JOB: ${{ steps.reuse.outputs.job }}
@@ -119,11 +120,20 @@ jobs:
             WHAT="today's research, date $DATE (US Eastern): create the job record, gather, filter and score 10 candidates, save data/research/$DATE/candidates.json, and end the research stage at status awaiting."
           fi
           # claude_usage.py runs the same command and logs its tokens (data/usage/, run summary).
+          # Exit 75 = Claude's usage limit is used up: not a failure of the pipeline (see the next step).
           python pipeline/claude_usage.py run --label research --job "$NEW_JOB" -- \
           claude -p "You are running unattended in GitHub Actions for the daily Shorts run; nobody can answer questions. Follow CLAUDE.md. Use the researcher agent (.claude/agents/researcher.md) for $WHAT Do not pick a candidate. Never print secrets or .env." \
-            --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
+            --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent" \
+            || { rc=$?; [ "$rc" = 75 ] && exit 0; exit "$rc"; }
+      - name: Claude limit, pause the research (grey note, no retry loop)
+        if: steps.research.outputs.claude_limit == 'true'
+        env:
+          NEW_JOB: ${{ steps.reuse.outputs.job }}
+        run: |
+          python pipeline/jobrecord.py claude-limit --job "${NEW_JOB:-auto}"
+          echo "::notice::Claude usage limit reached. Research paused; nothing else is affected. Start a new video after it resets."
       - name: Open the pick issue
-        if: steps.reuse.outputs.result != 'refused'
+        if: steps.reuse.outputs.result != 'refused' && steps.research.outputs.claude_limit != 'true'
         run: python pipeline/issuebot.py research-issue --job "${{ steps.reuse.outputs.job || 'auto' }}"
       - name: Mark the new workflow's research failed
         if: failure() && steps.reuse.outputs.job != ''
@@ -199,18 +209,27 @@ jobs:
         # Never blocks the build: whatever cannot be fetched is listed as unverified and the script leaves it out.
         run: python pipeline/helpful_data.py --job "$JOB" || echo "helpful_data skipped"
       - name: Build the video (script, assets, edit, cover, review)
+        id: build
         run: |
           python pipeline/jobrecord.py stamp --job "$JOB" --key build_started   # the dashboard's "last build took"
           python pipeline/claude_usage.py run --label build --job "$JOB" -- \
           claude -p "You are running unattended in GitHub Actions for the daily Shorts run; nobody can answer questions. Mitch picked the story for $JOB (data/$JOB/topic.json). Follow CLAUDE.md and the agent files, in order: script-writer (.claude/agents/script-writer.md) writes scripts/$JOB.json; asset-finder (.claude/agents/asset-finder.md) gets the narration and assets, with creative, on-topic visuals, not generic stock; editor renders output/$JOB.mp4 with pipeline/editor.py (it adds the background music by itself: never pass --no-music); then run python pipeline/cover.py --job $JOB; then the reviewer (.claude/agents/reviewer.md) saves its checks and ends at review/awaiting. Run every sub-agent and command in the foreground and wait for it to finish before going on; never end while one is still working. Update the job record at every stage; if a stage fails, set it to failed with the error and stop. Keep the narration settings exactly as pipeline/narrate.py's defaults (the voice engine and the day's A/B voice are set there). Never set approved or rejected, never upload, never print secrets or .env." \
-            --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
+            --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent" \
+            || { rc=$?; [ "$rc" = 75 ] && exit 0; exit "$rc"; }   # 75 = Claude usage limit: paused below, not failed
           python -c "import sys,json; j=json.load(open('jobs/$JOB.json')); sys.exit(0 if (j['stage'], j['status']) == ('review', 'awaiting') else 1)" \
             || { echo "the build did not reach review/awaiting"; exit 1; }
+      - name: Claude limit, pause the build (grey note, nothing uploaded)
+        if: steps.build.outputs.claude_limit == 'true'
+        run: |
+          python pipeline/jobrecord.py claude-limit --job "$JOB"
+          python pipeline/issuebot.py failure-comment --job "$JOB" --stage build
       - name: Gate, the last line must run into the hook
+        if: steps.build.outputs.claude_limit != 'true'
         # A bad loop (the ending repeats the hook's opening words, or stops dead) is a script bug the
         # agents can miss. It fails the build before any upload; Mitch replies `retry` for a new script.
         run: python pipeline/loop_check.py --job "$JOB"
       - name: Gate, the video must have music (logged with its license)
+        if: steps.build.outputs.claude_limit != 'true'
         # Music is permanent for every production video (Mitch, 2026-12-16). The editor adds it by itself;
         # this fails the build before any upload if a video came out without it.
         run: python pipeline/music.py --check "$JOB"
@@ -226,6 +245,7 @@ jobs:
           if-no-files-found: ignore
       - name: Private preview on YouTube
         id: preview
+        if: steps.build.outputs.claude_limit != 'true'
         continue-on-error: true
         run: |
           python - <<'PY'
@@ -238,6 +258,7 @@ jobs:
           # old preview was kept, and the issue comment and the dashboard linked the stale video (Mitch, 2026-12-16).
           python pipeline/publish.py --preview "$JOB" --again
       - name: Ask Mitch to review
+        if: steps.build.outputs.claude_limit != 'true'
         run: python pipeline/issuebot.py preview-comment --job "$JOB"
       - name: Tell Mitch it failed
         if: failure()

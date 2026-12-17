@@ -530,6 +530,7 @@ def handle_comment(root: Path, event: dict, gh: GitHub, approver: str) -> dict:
                 if job.get("status") != "failed" or job.get("stage") not in RETRY_STAGES:
                     raise server.ActionError(f"{job_id} is {job.get('stage')}/{job.get('status')}; "
                                              "retry is for a failed build")
+                (job.get("outputs") or {}).pop("claude_limit", None)
                 jobrecord.set_state(job, "script", "queued", f"Build retried {via}")
                 jobrecord.save(root, job)
             return {"action": "build", "job": job_id, "reply": "Building it again. I'll post the preview here."}
@@ -635,6 +636,13 @@ def issue_number(root: Path, job_id: str) -> int:
 
 
 def failure_text(root: Path, job_id: str, stage: str) -> str:
+    try:
+        if (jobrecord.load(root, job_id).get("outputs") or {}).get("claude_limit"):
+            return (f"Claude usage limit reached for {job_id}. Nothing is broken and nothing was uploaded; "
+                    "the dashboard, approving, rejecting and scheduling still work.\n\n"
+                    "Reply `retry` after your Claude usage resets.")
+    except (OSError, ValueError):
+        pass
     try:
         job = jobrecord.load(root, job_id)
         errs = [l.get("message") for l in job.get("logs") or [] if isinstance(l, dict) and l.get("level") == "error"]

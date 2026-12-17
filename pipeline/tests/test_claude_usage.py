@@ -63,3 +63,26 @@ def test_report(root, capsys):
     capsys.readouterr()
     cu.main(["report"])
     assert "build: 1 runs" in capsys.readouterr().out
+
+
+def test_limit_message_is_recognised_and_exits_75(root, capsys, monkeypatch):
+    out = root / "gh_out"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out))
+    r = {"is_error": True, "result": "Claude AI usage limit reached|1766000000", "usage": {}}
+    import subprocess as sp
+    monkeypatch.setattr(cu.subprocess, "run", lambda *a, **k: sp.CompletedProcess(a, 1, json.dumps(r), ""))
+    assert cu.main(["run", "--label", "build", "--", "claude", "-p", "x"]) == cu.LIMIT_EXIT
+    assert "claude_limit=true" in out.read_text()
+    assert cu.is_limit("You've hit your weekly limit") and not cu.is_limit("script failed: bad hook")
+
+
+def test_mark_claude_limit_pauses_job_and_retry_clears_it(tmp_path):
+    import jobrecord, flowstep
+    (tmp_path / "jobs").mkdir()
+    job = {"id": "job-0009", "topic": "t", "stage": "script", "status": "running", "outputs": {}, "logs": [], "checks": [], "timestamps": {}}
+    jobrecord.save(tmp_path, job)
+    assert jobrecord.mark_claude_limit(tmp_path, "job-0009")
+    j = jobrecord.load(tmp_path, "job-0009")
+    assert j["status"] == "failed" and j["outputs"]["claude_limit"] and j["logs"][-1]["level"] == "warn"
+    st = flowstep.daily_step(j)
+    assert st["label"].startswith("Paused") and "retry" in st["allowed"]
