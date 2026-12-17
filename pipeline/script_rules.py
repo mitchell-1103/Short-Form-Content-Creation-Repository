@@ -92,6 +92,11 @@ SHORTHAND_RES = [
     # Say what a human would say (Mitch, 2026-12-16): spoken words and hook text use the everyday word.
     (re.compile(r"\bFOMC\b"), "say \"the Fed\", not \"FOMC\""),
     (re.compile(r"\b(YoY|QoQ)\b", re.I), "say \"from a year ago\" or \"from last quarter\""),
+    # Market jargon a 15-30 year old may not know (Mitch, 2026-12-17, universal): say the plain thing.
+    (re.compile(r"\b(rall(?:y|ies|ied|ying)|sell-?offs?|bullish|bearish|headwinds?|tailwinds?|capitulat\w+|"
+                r"drawdowns?|pullbacks?|risk-(?:on|off)|bellwethers?|outperform\w*|underperform\w*|pared|"
+                r"basis points?|bps|catalysts?|sentiment|volatil\w+)\b", re.I),
+     "market jargon viewers may not know; say it plainly (\"jumped\", \"went up together\", \"fell\", \"optimistic\")"),
 ]
 ADVICE_RES = [
     re.compile(r"\byou (should|need to|ought to|must|better) (buy|sell|hold|invest|get in|load up)\b", re.I),

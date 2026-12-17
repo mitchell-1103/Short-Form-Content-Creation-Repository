@@ -116,6 +116,7 @@ Name people and companies the way normal viewers talk. A last name alone is not 
 nobody knows who Saylor is). Write "Michael Saylor's company" or better "Strategy, the company that buys Bitcoin". Only very
 famous people (Musk, Trump, Bezos, Zuckerberg, Buffett) may stand alone. No insider shorthand ("the Street", "sell-side"); say
 "Wall Street analysts". `script_rules.py` rejects last-name-only people and shorthand.
+No market jargon a 15-30 year old may not know (Mitch, 2026-12-17, permanent, every video): not "rallied", "sell-off", "bullish", "bearish", "headwinds", "pullback", "volatility", "catalyst", "sentiment", "basis points" and the like. Say the plain thing: "jumped", "went up together", "fell", "optimistic". `script_rules.py` rejects the list; for any other word a normal 15-year-old might not know, use the plain one anyway.
 
 ## Spoken-word style (every voiceover line)
 Write each voiceover line as a spoken-word script meant to be read aloud naturally, with realistic human pacing,
