@@ -13,15 +13,16 @@ The sign-in token is stored only in the channel owner's private storage (their c
 It collects no data from viewers or other users, uses no tracking, cookies or ads, and shares no data with third parties.
 
 ## Google API use
-This tool's use of information received from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements. It also follows the YouTube Terms of Service (https://www.youtube.com/t/terms) and the Google Privacy Policy (https://policies.google.com/privacy).
+This tool uses YouTube API Services. By using it, the channel owner is bound by the [YouTube Terms of Service](https://www.youtube.com/t/terms). This tool's use of information received from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements. It also follows the YouTube Terms of Service (https://www.youtube.com/t/terms) and the Google Privacy Policy (https://policies.google.com/privacy).
 
 ## Data retention and deletion
 The tool keeps no user data beyond the channel owner's own sign-in token. Access can be removed at any time at https://myaccount.google.com/permissions, which makes the stored token stop working.
+
+## Terms
+The terms for this tool are at the Terms page linked from the same site, and it also follows the [YouTube API Services Terms of Service](https://developers.google.com/youtube/terms/api-services-terms-of-service) and the [Developer Policies](https://developers.google.com/youtube/terms/developer-policies).
 
 ## Changes
 Any changes to this policy will be posted at this same address with a new "Last updated" date.
 
 ## Contact
 Through the StockSimple YouTube channel: https://www.youtube.com/@stocksimple-n7h
-
-https://github.com/mitchell-1103/Short-Form-Content-Creation-Repository/blob/3329fd72e8869d007590bcf427c3386a939a91d8/privacy-policy.md
