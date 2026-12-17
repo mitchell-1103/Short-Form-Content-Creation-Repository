@@ -1,0 +1,82 @@
+{
+  "company": "Advanced Micro Devices (AMD)",
+  "ticker": "AMD",
+  "move_percent": 9.3,
+  "price": 454.45,
+  "cause": "China's readout of a Trump-Xi dinner said Trump is 'willing to export more chips to China'; chipmakers rallied. The China statement is China's account, not a U.S. confirmation.",
+  "cause_confirmed": true,
+  "sources": [
+    {
+      "headline": "AMD Rises 4% as China Says Trump Is \"Willing to Export More Chips to China\"",
+      "outlet": "Yahoo Finance"
+    },
+    {
+      "headline": "Nvidia and AMD Stocks Rise as Trump-Xi Talks Raise China Chip Hopes",
+      "outlet": "Yahoo Finance"
+    }
+  ],
+  "story_type": "big_move",
+  "hook_idea": "AMD just jumped 9.3% in a single day, and it came from a dinner.",
+  "visual_idea": "One-day jump chart, then the 1-month -9.9% and 52-week high 649.42 as a comparison, headline card.",
+  "scores": {
+    "hook": 22,
+    "recency": 19,
+    "curiosity": 11,
+    "audience": 8,
+    "visual": 8,
+    "freshness": 9,
+    "competition": 3,
+    "followup": 4
+  },
+  "score_reasons": {
+    "hook": "Exact 9.3% jump, a dinner as cause.",
+    "recency": "Dec 16 headlines, trade-hope rally is the day's top market story.",
+    "curiosity": "Still about 30% under its 52-week high (649.42).",
+    "audience": "AMD chips are in consoles and PCs; Trump-Xi news is widely discussed.",
+    "visual": "Clear jump chart and 52-week-high comparison.",
+    "freshness": "Chips covered via Nvidia (job-0002, 2 days ago, a different story type: CEO scandal); AMD itself new.",
+    "competition": "Many chip-rally videos; no different angle yet.",
+    "followup": "Export decision follow-up."
+  },
+  "risks": "China-side readout only; say 'China says'. Do not imply chips will keep rising. Nvidia story (job-0002) was rejected so little overlap.",
+  "returning_viewer_angle": "Series: 'Why it moved today'; follow-up if U.S. confirms the export change.",
+  "search_keyword": "AMD stock why up today",
+  "helpful_data": {
+    "analyst_ratings": "Finnhub: Dec 2026 17 strong buy, 34 buy, 8 hold, 0 sell vs Nov 2026 17, 33, 10, 0 (info only).",
+    "price_target": "unverified (Finnhub price-target not available on our plan)",
+    "past_similar_moves": "yfinance: 26 days up 7%+ in 2 years; average change after 1/5/20 trading days -0.3%, -0.1%, +4.0%; 13 of 26 higher after 20 days.",
+    "valuation": "unverified"
+  },
+  "as_of_et": "2026-12-16T16:00:00-05:00",
+  "total_score": 84,
+  "format_id": "F01-shock-number",
+  "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 30
+  },
+  "alternatives": [
+    {
+      "format_id": "F02-why-did-it-move",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F08-myth-buster",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F04-hype-tie-in",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "job": "job-0006",
+  "research_date": "2026-12-16",
+  "picked_from": "data/research/2026-12-16/candidates.json"
+}
