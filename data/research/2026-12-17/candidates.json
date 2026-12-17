@@ -1,0 +1,692 @@
+{
+  "generated_as_of_et": "2026-12-16T16:00:00-05:00",
+  "data_note": "Prices are the Dec 16 2026 close (yfinance + Finnhub quote). News via Finnhub to Dec 17 midday ET.",
+  "candidates": [
+    {
+      "company": "Micron Technology",
+      "ticker": "MU",
+      "move_percent": 7.87,
+      "price": 801.79,
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "cause": "Expanded deal with Apple ahead of quarterly earnings, on a day chip stocks rallied on reports of Trump-Xi chip 'cooperation' (Chinese state media account). Earnings due Dec 17.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Micron stock surges on expanded deal with Apple ahead of highly anticipated earnings",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Renewed AI optimism boosts stocks; Micron to report - what's moving markets",
+          "outlet": "Investing.com via Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Micron jumped 7.9% in one day, and it reports earnings today.",
+      "visual_idea": "Daily chart of the jump with the Apple deal headline card.",
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 22,
+        "recency": 19,
+        "curiosity": 12,
+        "audience": 8,
+        "visual": 9,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 5
+      },
+      "total_score": 88,
+      "score_reasons": {
+        "hook": "exact big move plus same-day earnings",
+        "recency": "earnings day, top gainer",
+        "curiosity": "will earnings match a run of about +256% in 1 year (Yahoo history)",
+        "audience": "memory chips sit in phones and PCs",
+        "visual": "clear spike",
+        "freshness": "Micron not in jobs 1-6",
+        "competition": "earnings day is crowded",
+        "followup": "earnings result is a natural sequel"
+      },
+      "risks": "Earnings may land before publish; restate as-of time. Exact Apple deal terms unverified. Never imply buy/sell.",
+      "story_type": "big_move",
+      "returning_viewer_angle": "Follow-up: what Micron's earnings showed.",
+      "search_keyword": "Micron stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "helpful_data": {
+        "analyst_ratings": "Finnhub 2026-12-01: 18 strong buy, 34 buy, 5 hold, 0 sell; 2026-11-01: 18/35/4/0",
+        "price_target": "Baird reiterated Outperform, $1,520 target (Yahoo, Dec 2026)",
+        "one_year_change": "+255.9% (Yahoo history, 2026-12-16 close)",
+        "past_similar_moves": "unverified"
+      },
+      "rank": 1,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Broadcom",
+      "ticker": "AVGO",
+      "move_percent": 3.07,
+      "price": 360.68,
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "cause": "Reuters reported SpaceX is developing an AI chip with Broadcom; Elon Musk says the report is 'not true'. Cause of the move is unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "SpaceX partners with Broadcom to develop custom AI chip, Reuters reports",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Elon Musk Denies the SpaceX and Broadcom Chip Report but Broadcom Stock Is Rising Anyway",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Elon Musk says it is not true, and Broadcom still rose 3%.",
+      "visual_idea": "Report headline vs Musk denial split card beside the chart.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 20,
+        "recency": 19,
+        "curiosity": 14,
+        "audience": 7,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 84,
+      "score_reasons": {
+        "hook": "denial vs rise",
+        "recency": "report last night, denial this morning",
+        "curiosity": "report vs denial",
+        "audience": "Musk pulls attention",
+        "visual": "split card",
+        "freshness": "new",
+        "competition": "widely covered",
+        "followup": "if confirmed or denied again"
+      },
+      "risks": "Disputed report: label unconfirmed. The Dec 16 gain predates the Dec 17 denial; do not claim either caused the move.",
+      "story_type": "unexplained_move",
+      "returning_viewer_angle": "Follow-up: confirmed or denied chip deal.",
+      "search_keyword": "Broadcom SpaceX chip",
+      "rejected": false,
+      "rejected_reason": null,
+      "helpful_data": {
+        "analyst_ratings": "Finnhub 2026-12-01: 17 strong buy, 36 buy, 4 hold, 0 sell; 2026-11-01: 17/37/3/0",
+        "price_target": "unverified",
+        "past_similar_moves": "unverified"
+      },
+      "rank": 2,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "AMC Entertainment",
+      "ticker": "AMC",
+      "move_percent": -9.82,
+      "price": 3.49,
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "cause": "Fell almost 10% on a day AMC announced over $100 million in advance ticket sales for two big films; no source explains the drop. Cause unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "AMC Entertainment Holdings Tops $100 Million In Advance Ticket Sales Record",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Adam Aron's AMC sold $100M of Dunesday tickets before opening day",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "AMC hit a record $100 million in ticket presales, and the stock fell almost 10%.",
+      "visual_idea": "Drop on the chart beside a record-presales headline card.",
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 19,
+        "recency": 15,
+        "curiosity": 14,
+        "audience": 9,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 80,
+      "score_reasons": {
+        "hook": "good news vs drop",
+        "recency": "films open this week",
+        "curiosity": "why fall on good news",
+        "audience": "movie fans",
+        "visual": "big drop",
+        "freshness": "new",
+        "competition": "moderate",
+        "followup": "opening weekend"
+      },
+      "risks": "Drop cause is unsourced; label unconfirmed, never guess a sell-the-news reason.",
+      "story_type": "good_news_bad_stock",
+      "returning_viewer_angle": "Follow-up: opening weekend numbers.",
+      "search_keyword": "AMC stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "helpful_data": {
+        "analyst_ratings": "Finnhub 2026-12-01: 3 strong buy, 4 buy, 5 hold, 0 sell, 1 strong sell; unchanged vs 2026-11-01",
+        "past_similar_moves": "unverified"
+      },
+      "rank": 3,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Take-Two Interactive",
+      "ticker": "TTWO",
+      "move_percent": -2.94,
+      "price": 201.58,
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "cause": "Dipped while the market rose; a Yahoo opinion piece cites a 'GTA VI problem' without confirming it caused the move. Cause unconfirmed; GTA VI hype link is commentary only.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "TTWO Stock Has a GTA VI Problem Investors Can't Ignore",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Take-Two Interactive (TTWO) Stock Dips While Market Gains: Key Facts",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "The company behind GTA VI fell 3% on a day the market rose.",
+      "visual_idea": "Chart plus credited official GTA VI card.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 18,
+        "recency": 14,
+        "curiosity": 9,
+        "audience": 10,
+        "visual": 6,
+        "freshness": 9,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 73,
+      "score_reasons": {
+        "hook": "GTA hype tie-in",
+        "recency": "ongoing",
+        "curiosity": "fell in a rising market",
+        "audience": "gamers know GTA",
+        "visual": "small move",
+        "freshness": "no Take-Two video in jobs 1-6",
+        "competition": "GTA saturated",
+        "followup": "release news"
+      },
+      "risks": "Small move; cause only opinion. Do not say GTA caused the drop.",
+      "story_type": "unexplained_move",
+      "returning_viewer_angle": "GTA VI series potential.",
+      "search_keyword": "Take-Two GTA 6 stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 4,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Pfizer",
+      "ticker": "PFE",
+      "move_percent": -4.1,
+      "price": 25.5,
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "cause": "2027 outlook came in below Wall Street estimates a day earlier; Goldman Sachs and Morgan Stanley cut price targets to $24.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Pfizer Falls 3% as Goldman, Morgan Stanley Cut Targets to $24 After Soft 2027 Outlook",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Why Pfizer Stock Keeps Dropping",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Pfizer fell 4.1% after two big banks cut their targets to $24.",
+      "visual_idea": "Chart with outlook headline and target-cut card.",
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 15,
+        "recency": 16,
+        "curiosity": 9,
+        "audience": 6,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 68,
+      "score_reasons": {
+        "hook": "clear cause",
+        "recency": "fresh guidance",
+        "curiosity": "modest",
+        "audience": "low for 15-30",
+        "visual": "modest",
+        "freshness": "new",
+        "competition": "moderate",
+        "followup": "low"
+      },
+      "risks": "Target-cut framing: stay informational.",
+      "story_type": "big_move",
+      "returning_viewer_angle": "",
+      "search_keyword": "Pfizer stock drop",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 5,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Intel",
+      "ticker": "INTC",
+      "move_percent": 4.54,
+      "price": 53.65,
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "cause": "Chip rally on Trump-Xi chip reports; Intel also picked Bechtel to finish Arizona Fab 62 and (Dec 17) a Toray packaging partnership; Cantor cut its target to $60 from $90.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Intel Stocks Climb 3.52% With Chip Rally Though Export Readout Changes Little for It",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Bechtel to Complete Intel's Arizona Chipmaking Facility",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Intel rose 4.5% even as one bank cut its target by a third.",
+      "visual_idea": "Chart plus target-cut card.",
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 14,
+        "recency": 14,
+        "curiosity": 8,
+        "audience": 8,
+        "visual": 6,
+        "freshness": 9,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 65,
+      "score_reasons": {
+        "hook": "rise vs target cut",
+        "recency": "yes",
+        "curiosity": "modest",
+        "audience": "moderate",
+        "visual": "modest",
+        "freshness": "new",
+        "competition": "moderate",
+        "followup": "low"
+      },
+      "risks": "Mixed causes; Cantor cut date unverified (headline Dec 16).",
+      "story_type": "good_news_bad_stock",
+      "returning_viewer_angle": "",
+      "search_keyword": "Intel stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 6,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Nvidia",
+      "ticker": "NVDA",
+      "move_percent": 3.41,
+      "price": 123.28,
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "cause": "Chip stocks rose after Chinese state media said Trump vowed chip 'cooperation' with Xi; a Dec 17 headline says Nvidia halts China shipments (detail unverified).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Semiconductor stocks rise after China says Trump vowed to 'cooperate' in chip sector",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "NVDA Halts China Shipments: How Much Revenue At Risk?",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Nvidia rose 3.4%, then news said it halted China shipments.",
+      "visual_idea": "Chart with two headline cards.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 15,
+        "recency": 15,
+        "curiosity": 9,
+        "audience": 10,
+        "visual": 7,
+        "freshness": 3,
+        "competition": 2,
+        "followup": 4
+      },
+      "total_score": 65,
+      "score_reasons": {
+        "hook": "two-sided news",
+        "recency": "yes",
+        "curiosity": "modest",
+        "audience": "high",
+        "visual": "ok",
+        "freshness": "Nvidia covered in job-0002",
+        "competition": "saturated",
+        "followup": "yes"
+      },
+      "risks": "Covered recently; shipment halt unverified.",
+      "story_type": "unexplained_move",
+      "returning_viewer_angle": "",
+      "search_keyword": "Nvidia China",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 7,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Advanced Micro Devices",
+      "ticker": "AMD",
+      "move_percent": 9.3,
+      "price": 454.45,
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "cause": "Chip rally on China chip cooperation reports.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "NVDA, AVGO, MU, AMD Jump Overnight: China Reportedly Says Trump Is Open To More Chip Exports",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "AMD jumped 9.3%.",
+      "visual_idea": "Chart.",
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 14,
+        "recency": 10,
+        "curiosity": 6,
+        "audience": 8,
+        "visual": 8,
+        "freshness": 0,
+        "competition": 2,
+        "followup": 3
+      },
+      "total_score": 51,
+      "score_reasons": {
+        "freshness": "same story as job-0006 yesterday"
+      },
+      "risks": "Same story as yesterday's video.",
+      "story_type": "big_move",
+      "returning_viewer_angle": "",
+      "search_keyword": "AMD stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 8,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Coinbase",
+      "ticker": "COIN",
+      "move_percent": -4.13,
+      "price": 86.57,
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "cause": "No sourced cause; stock-perpetuals headline came after the close.",
+      "cause_confirmed": false,
+      "sources": [],
+      "hook_idea": "",
+      "visual_idea": "",
+      "format_id": null,
+      "format_reason": null,
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "score_reasons": {},
+      "risks": "",
+      "story_type": "",
+      "returning_viewer_angle": "",
+      "search_keyword": "",
+      "rejected": true,
+      "rejected_reason": "Fails filter a: no reliable source for the cause of the Dec 16 move.",
+      "rank": 9
+    },
+    {
+      "company": "Roblox",
+      "ticker": "RBLX",
+      "move_percent": -3.06,
+      "price": 69.46,
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "cause": "Only a generic market recap.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Roblox (RBLX) Stock Sinks As Market Gains: Here's Why",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "",
+      "visual_idea": "",
+      "format_id": null,
+      "format_reason": null,
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "score_reasons": {},
+      "risks": "",
+      "story_type": "",
+      "returning_viewer_angle": "",
+      "search_keyword": "",
+      "rejected": true,
+      "rejected_reason": "Fails filter a: only an auto-generated recap, no real cause.",
+      "rank": 10
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "job-0007",
+  "topic": "Research 2026-12-17",
+  "stage": "research",
+  "status": "awaiting",
+  "inputs": {
+    "research_date": "2026-12-17"
+  },
+  "outputs": {
+    "candidates": "data/research/2026-12-17/candidates.json",
+    "github_issue": 142
+  },
+  "logs": [
+    {
+      "time": "2026-12-17T12:11:29+00:00",
+      "message": "research started"
+    },
+    {
+      "time": "2026-12-17T12:13:13+00:00",
+      "message": "data: yfinance closes Dec 16 2026 + Finnhub news and recommendation trends (key set)"
+    },
+    {
+      "time": "2026-12-17T12:13:13+00:00",
+      "message": "10 candidates scored (8 pass, 2 rejected), formats fitted, saved candidates.json"
+    },
+    {
+      "time": "2026-12-17T12:13:13+00:00",
+      "message": "research awaiting user pick"
+    },
+    {
+      "time": "2026-12-17T12:13:29Z",
+      "level": "info",
+      "message": "Pick requested on GitHub issue #142"
+    }
+  ],
+  "checks": [],
+  "created_at": "2026-12-17T12:11:29+00:00",
+  "updated_at": "2026-12-17T12:13:29Z"
+}
