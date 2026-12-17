@@ -376,6 +376,7 @@ def test_approved_preview_is_scheduled_not_uploaded_again(tmp_path):
     assert len(yt.bodies) == 1 and yt.updates[0]["id"] == "pv2"
     assert yt.updates[0]["status"]["publishAt"] == job["outputs"]["youtube_publish_at"]
     assert (job["stage"], job["status"]) == ("publish", "done") and job["outputs"]["youtube_preview"] is False
+    assert len(job["outputs"]["youtube_uploads"]) == 1    # the schedule update is not a new upload: budget counts 1
 
 
 # ---- channel guard (templates/youtube-channel.json) ----

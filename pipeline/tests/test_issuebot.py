@@ -198,12 +198,12 @@ def test_guard_refuses_out_of_step_commands(tmp_path):
     assert issuebot.guard(tmp_path, "job-0002", "retry")                     # nothing failed
 
 
-def test_guard_allows_the_right_step_and_blocks_a_second_pick(tmp_path):
+def test_guard_lets_a_second_video_run_next_to_one_waiting_for_approval(tmp_path):
+    """Multi-workflow (Mitch, 2026-12-17): a pick no longer waits for the other video, and never touches it."""
     _job(tmp_path, "job-0003", "research", "awaiting")
     assert issuebot.guard(tmp_path, "job-0003", "pick") is None
     _job(tmp_path, "job-0002", "review", "awaiting")   # another job still waits for approval
-    msg = issuebot.guard(tmp_path, "job-0003", "pick")
-    assert "job-0002" in msg and "step 4" in msg
+    assert issuebot.guard(tmp_path, "job-0003", "pick") is None
     assert issuebot.guard(tmp_path, "job-0002", "approve") is None
 
 
@@ -411,3 +411,66 @@ def test_runs_to_stop_command_reads_stdin(monkeypatch, capsys):
                                                               {"id": 8, "display_title": "job-0003 · Build again"}])))
     assert issuebot.main(["runs-to-stop", "--job", "job-0002"]) == 0
     assert capsys.readouterr().out.split() == ["7"]
+
+
+# ---- several videos at once ----
+def _uploads(n, hours_ago=1):
+    import datetime as dt
+    t = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours_ago)
+    return [t.isoformat() for _ in range(n)]
+
+
+def test_upload_budget_refuses_pick_retry_restart_but_not_approve(tmp_path):
+    _job(tmp_path, "job-0003", "research", "awaiting")
+    _job(tmp_path, "job-0002", "review", "awaiting", outputs={"youtube_uploads": _uploads(6)})
+    msg = issuebot.guard(tmp_path, "job-0003", "pick")
+    assert "6 of 6 uploads" in msg and "New York time" in msg
+    assert issuebot.guard(tmp_path, "job-0002", "approve") is None      # approving only sets publishAt
+    _job(tmp_path, "job-0002", "review", "awaiting", outputs={"youtube_uploads": _uploads(6, hours_ago=25)})
+    assert issuebot.guard(tmp_path, "job-0003", "pick") is None         # older than 24 h: free again
+
+
+def test_same_story_twice_is_refused(tmp_path):
+    setup(tmp_path)
+    _job(tmp_path, "job-0004", "review", "awaiting", inputs={"research_date": DATE, "ticker": "CMG"})
+    res = issuebot.handle_comment(tmp_path, event("pick 2"), FakeGH(), "mitchell-1103")
+    assert res["action"] == "none" and "CMG is already being made by job-0004" in res["reply"]
+    assert issuebot.handle_comment(tmp_path, event("pick 1"), FakeGH(), "mitchell-1103")["action"] == "build"
+
+
+def test_new_workflow_reuses_todays_list_without_the_taken_story(tmp_path):
+    setup(tmp_path, stage="review", status="awaiting")
+    job = jobrecord.load(tmp_path, "job-0005")
+    job["inputs"]["ticker"] = "TTWO"
+    jobrecord.save(tmp_path, job)
+    gh = FakeGH()
+    res = issuebot.new_workflow(tmp_path, gh, today=DATE)
+    assert res["result"] == "opened" and res["job"] == "job-0006"
+    title, body, _ = gh.issues[0]
+    assert title.startswith("job-0006 · ") and "<!-- shorts-job: job-0006 -->" in body
+    assert "### #2 Chipotle" in body and "### #1 Take-Two" not in body and "TTWO (job-0005)" in body
+    new = jobrecord.load(tmp_path, "job-0006")
+    assert (new["stage"], new["status"], new["outputs"]["github_issue"]) == ("research", "awaiting", 7)
+    old = jobrecord.load(tmp_path, "job-0005")                           # the other video is left exactly as it was
+    assert (old["stage"], old["status"]) == ("review", "awaiting")
+
+
+def test_new_workflow_needs_research_when_there_is_no_list_today(tmp_path):
+    setup(tmp_path)
+    assert issuebot.new_workflow(tmp_path, FakeGH(), today="2026-12-20")["result"] == "research"
+
+
+def test_new_workflow_respects_the_max(tmp_path):
+    setup(tmp_path)                                                       # job-0005 waits for its pick (step 2)
+    _job(tmp_path, "job-0003", "script", "running")
+    _job(tmp_path, "job-0004", "review", "awaiting")
+    _job(tmp_path, "job-0002", "publish", "done", outputs={"youtube_publish_at": "2099-01-01T21:00:00Z"})  # scheduled: free
+    gh = FakeGH()
+    res = issuebot.new_workflow(tmp_path, gh, today=DATE)
+    assert res["result"] == "refused" and "3 of 3 workflows" in res["why"] and not gh.issues
+
+
+def test_rebuild_keeps_the_upload_history(tmp_path):
+    _job(tmp_path, "job-0002", "review", "awaiting", outputs={"github_issue": 3, "youtube_uploads": _uploads(2)})
+    issuebot.reset_for_rebuild(tmp_path, "job-0002", "by test")
+    assert len(jobrecord.load(tmp_path, "job-0002")["outputs"]["youtube_uploads"]) == 2
