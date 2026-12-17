@@ -40,38 +40,38 @@ def daily_step(job: dict, now: dt.datetime | None = None, privacy: str | None = 
         return {"step": step, "of": 8, "label": label, "who": who, "next": nxt, "allowed": list(allowed)}
 
     if status == "rejected" and o.get("cancelled_at"):
-        return out(0, "Cancelled: nothing more will happen", "ended", "Nothing to do. New stories come with tomorrow's 7 AM run.")
+        return out(0, "Cancelled", "ended", "Nothing to do.")
     if status == "rejected":
-        return out(0, "Rejected: nothing will be published", "ended", "Nothing to do. New stories come with tomorrow's 7 AM run.")
+        return out(0, "Rejected", "ended", "Nothing to do.")
     if status == "failed":
         if stage == "publish":
-            return out(5, "Upload failed", "failed", "Approve again to retry the upload.", ["approve", "reject"] + STOP)
+            return out(5, "Upload failed", "failed", "Tap Approve to try again.", ["approve", "reject"] + STOP)
         if stage == "research":
-            return out(1, "Research failed", "failed", "Run Daily Shorts by hand (Actions > Daily Shorts > Run workflow).")
-        return out(3, f"Build failed at {stage}", "failed", "Tap Restart: from the topic, or from the very beginning. If it fails again, open the run log.", ["retry"] + STOP)
+            return out(1, "Research failed", "failed", "Start it again.")
+        return out(3, f"Build failed ({stage})", "failed", "Tap Restart.", ["retry"] + STOP)
     if stage == "research" and status in ("queued", "running"):
-        return out(1, "Finding today's stories", "pipeline", "Nothing to do. A pick list appears here when it finishes.")
+        return out(1, "Finding stories", "pipeline", "Wait. Stories show up here.")
     if stage == "research" and status == "awaiting":
-        return out(2, "Waiting for your pick", "you", "Pick one story from the list.", ["pick", "cancel", "restart_all"])
+        return out(2, "Pick a story", "you", "Tap Pick on one story.", ["pick", "cancel", "restart_all"])
     if (stage == "research" and status == "done") or (stage in BUILD_STAGES and stage != "review" and status in ("queued", "running", "done")) \
             or (stage == "review" and status in ("queued", "running")):
-        return out(3, "Building the video" + (f" ({stage})" if stage in BUILD_STAGES else ""), "pipeline",
-                   "Nothing to do. Watch and Approve buttons appear when the private preview is ready.", STOP)
+        return out(3, "Building video" + (f" ({stage})" if stage in BUILD_STAGES else ""), "pipeline",
+                   "Wait. The preview shows up here.", STOP)
     if stage == "review" and status == "awaiting":
-        return out(4, "Preview ready: waiting for you", "you", "Watch the preview, then Approve or Reject.", ["approve", "reject"] + STOP)
+        return out(4, "Watch, then approve", "you", "Watch it. Then tap Approve or Reject.", ["approve", "reject"] + STOP)
     if status == "approved" or (stage == "publish" and status in ("queued", "running")):
-        return out(5, "Scheduling it on YouTube", "pipeline", "Nothing to do. This moves on when the publish time is set.", STOP)
+        return out(5, "Posting to YouTube", "pipeline", "Wait. Almost done.", STOP)
     if stage == "publish" and status == "done":
         at = _t(o.get("youtube_publish_at"))
         privacy = privacy or (o.get("youtube_privacy") if o.get("youtube_privacy") == "public" else None)   # an Instant video
         if privacy == "public" or (privacy is None and at and now >= at + dt.timedelta(minutes=PUBLIC_GRACE_MIN)):
-            return out(8, "Public. Your last step: pin the first comment", "you",
-                       "Post the first comment below as your channel and pin it. The page can't check this step.")
+            return out(8, "Live! Pin the first comment", "you",
+                       "Post the comment below and pin it.")
         if at and now < at:
-            return out(6, "Scheduled: waiting for its publish time", "pipeline", "Nothing to do. YouTube makes it public at publishAt.", STOP)
+            return out(6, "Scheduled", "pipeline", "Wait. It goes live at its time.", STOP)
         if at:
-            return out(7, "Going public now", "pipeline", "Nothing to do. YouTube flips it within about 15 minutes.")
-        return out(6, "Uploaded, no publish time set", "pipeline", "Open YouTube Studio to set visibility.")
+            return out(7, "Going live", "pipeline", "Wait. About 15 min.")
+        return out(6, "Uploaded, no time set", "pipeline", "Set it in YouTube Studio.")
     return out(0, f"{stage}: {status}", "pipeline", "")
 
 

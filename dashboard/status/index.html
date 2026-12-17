@@ -290,29 +290,29 @@ function threadModel(comments, cur) {
     let m;
     if (mine) {
       const before = ev;
-      if (/^\/?restart\s+(topic|pick)\b/i.test(t)) ev = {...M(3, "Restart sent: rebuilding from the topic", "pipeline", "Nothing to do. Watch and Approve buttons appear when the preview is ready.", ["cancel"]), at, prev: before};
-      else if (/^\/?restart\s+all\b/i.test(t)) ev = {...M(cur?.step || 3, "Restart sent: cancelling, then starting over", "pipeline", "Nothing to do. A new pick list appears here in a few minutes."), at, prev: before};
-      else if (/^\/?cancel\b/i.test(t)) ev = {...M(cur?.step || 3, "Cancel sent: stopping it", "pipeline", "Nothing to do. This ends at Step 0 in about a minute."), at, prev: before};
-      else if ((m = t.match(/^\/?pick\s*#?\s*(\d+)/i))) ev = {...M(3, "Pick sent: starting the build", "pipeline", "Nothing to do. Watch and Approve buttons appear when the private preview is ready.", STOPA), at, pickN: +m[1]};
-      else if (/^\/?approve\b/i.test(t)) ev = {...M(5, "Approve sent: scheduling it", "pipeline", "Nothing to do. This moves on when the publish time is set.", STOPA), at};
+      if (/^\/?restart\s+(topic|pick)\b/i.test(t)) ev = {...M(3, "Restart sent", "pipeline", "Wait. The preview shows up here.", ["cancel"]), at, prev: before};
+      else if (/^\/?restart\s+all\b/i.test(t)) ev = {...M(cur?.step || 3, "Restart sent", "pipeline", "Wait. New stories show up soon."), at, prev: before};
+      else if (/^\/?cancel\b/i.test(t)) ev = {...M(cur?.step || 3, "Cancel sent", "pipeline", "Wait about a minute."), at, prev: before};
+      else if ((m = t.match(/^\/?pick\s*#?\s*(\d+)/i))) ev = {...M(3, "Pick sent", "pipeline", "Wait. The preview shows up here.", STOPA), at, pickN: +m[1]};
+      else if (/^\/?approve\b/i.test(t)) ev = {...M(5, "Approve sent", "pipeline", "Wait. Almost done.", STOPA), at};
       else if (/^\/?reject\b/i.test(t)) ev = {...M(0, "Reject sent", "ended", "Nothing to do."), at};
-      else if (/^\/?retry\b/i.test(t)) ev = {...M(3, "Retry sent: building again", "pipeline", "Nothing to do. Watch and Approve buttons appear when the preview is ready.", STOPA), at};
+      else if (/^\/?retry\b/i.test(t)) ev = {...M(3, "Retry sent", "pipeline", "Wait. The preview shows up here.", STOPA), at};
       if (ev && ev !== before) { ev.pending = true; if (!ev.prev) ev.prev = before; }
       continue;
     }
     if (/^(Can't do that|Couldn't (cancel|restart)|It already went public)/.test(t)) { if (ev && ev.prev !== undefined) ev = ev.prev; continue; }   // refused: nothing changed
-    if (/^Restarting from the chosen topic/.test(t)) ev = {...M(3, "Building the video again", "pipeline", "Nothing to do. Watch and Approve buttons appear when the private preview is ready.", STOPA), at};
-    else if (/^Cancelled\./.test(t)) ev = {...M(0, "Cancelled: nothing more will happen", "ended", "Nothing to do. New stories come with tomorrow's 7 AM run."), at};
-    if ((m = t.match(/^Picked #\d+: (.+?)\. Building/))) ev = {...M(3, "Building the video", "pipeline", "Nothing to do. Watch and Approve buttons appear when the private preview is ready.", STOPA), at, topic: m[1]};
-    else if (/is ready for your review/.test(t)) ev = {...M(4, "Preview ready: waiting for you", "you", "Watch the preview, then Approve or Reject.", ["approve", "reject", ...STOPA]), at,
+    if (/^Restarting from the chosen topic/.test(t)) ev = {...M(3, "Building again", "pipeline", "Wait. The preview shows up here.", STOPA), at};
+    else if (/^Cancelled\./.test(t)) ev = {...M(0, "Cancelled", "ended", "Nothing to do."), at};
+    if ((m = t.match(/^Picked #\d+: (.+?)\. Building/))) ev = {...M(3, "Building video", "pipeline", "Wait. The preview shows up here.", STOPA), at, topic: m[1]};
+    else if (/is ready for your review/.test(t)) ev = {...M(4, "Watch, then approve", "you", "Watch it. Then tap Approve or Reject.", ["approve", "reject", ...STOPA]), at,
       preview: t.match(/https:\/\/www\.youtube\.com\/shorts\/[\w-]+/)?.[0], title: t.match(/\*\*Title:\*\* (.+)/)?.[1]};
-    else if (/^Approved\./.test(t)) ev = {...M(5, "Scheduling it on YouTube", "pipeline", "Nothing to do. This moves on when the publish time is set.", STOPA), at};
+    else if (/^Approved\./.test(t)) ev = {...M(5, "Posting to YouTube", "pipeline", "Wait. Almost done.", STOPA), at};
     else if (/^Done\./.test(t)) { const w = t.match(/goes public at ([^ ]+) \(UTC\)/)?.[1], past = /is uploaded \(public\)/.test(t) || (w && Date.now() > new Date(w).getTime() + 15 * 60000);   // an Instant video is public at once
-      ev = {...(past ? M(8, "Public. Your last step: pin the first comment", "you", "Post the first comment below as your channel and pin it. The page can't check this step.")
-        : M(6, "Scheduled: waiting for its publish time", "pipeline", "Nothing to do. YouTube makes it public at publishAt.", STOPA)), at, publishAt: w}; }
-    else if (/^Rejected\./.test(t)) ev = {...M(0, "Rejected: nothing will be published", "ended", "Nothing to do. New stories come with tomorrow's 7 AM run."), at};
+      ev = {...(past ? M(8, "Live! Pin the first comment", "you", "Post the comment below and pin it.")
+        : M(6, "Scheduled", "pipeline", "Wait. It goes live at its time.", STOPA)), at, publishAt: w}; }
+    else if (/^Rejected\./.test(t)) ev = {...M(0, "Rejected", "ended", "Nothing to do."), at};
     else if (/step failed for/.test(t)) { const pub = /^The publish step/.test(t);
-      ev = {...M(pub ? 5 : 3, pub ? "Upload failed" : "Build failed", "failed", pub ? "Approve again to retry the upload." : "Tap Restart: from the topic, or from the very beginning.", pub ? ["approve", "reject", ...STOPA] : ["retry", ...STOPA]), at,
+      ev = {...M(pub ? 5 : 3, pub ? "Upload failed" : "Build failed", "failed", pub ? "Tap Approve to try again." : "Tap Restart.", pub ? ["approve", "reject", ...STOPA] : ["retry", ...STOPA]), at,
         error: t.match(/Last error: (.+)/)?.[1], runLog: t.match(/Run log: (\S+)/)?.[1]}; }
   }
   return ev && {...ev, source: "issue"};
@@ -329,8 +329,8 @@ function liveModel(cur, comments) {
   const run = runs.find(r => r.status !== "completed" && r.event !== "issue_comment" && runFor(r, cur && cur.job));
   if (run) {
     if (ph && ph.runId === run.id && ph.kind === "build")   // a rebuild is running or queued: the old preview is not what you should approve
-      return {...m, step: 3, label: "Building the video (rebuild running)", who: "pipeline", pending: false, error: null,
-        next: `A new build ${ph.waiting ? "is queued and starts as soon as GitHub frees a runner" : "started " + hhmm(run.run_started_at || run.created_at)}. Approve and Reject unlock when its preview is ready.`,
+      return {...m, step: 3, label: "Building again", who: "pipeline", pending: false, error: null,
+        next: `Wait. ${ph.waiting ? "It starts soon" : "Started " + hhmm(run.run_started_at || run.created_at)}. New preview shows up here.`,
         allowed: (m.allowed || []).filter(a => !["approve", "reject", "retry"].includes(a))};
     if (!ph || ph.runId !== run.id || ph.kind === "starting") return lock("A workflow run just started. Approve and Reject are paused until the page sees what it is doing.");
     return m;   // a research run (a new day) does not touch this preview
@@ -371,24 +371,24 @@ function previewAge(cur, m) {
   try {
     if (m.step !== 4) return "";
     const t = m.source === "issue" && m.at ? m.at : cur.uploaded_at;
-    return t ? `<div class="pvage">Preview uploaded to YouTube (private) ${ago(t)}.</div>` : "";
+    return t ? `<div class="pvage">Preview ready ${ago(t)} (private).</div>` : "";
   } catch (e) { return ""; }
 }
 function barCore(cur, m, snap, liveOk, run) {
   if (!cur || !m || m.step === 0) {
     if (run) {   // a research run is going (the 7 AM cron, a run by hand, or a restart from the beginning)
       const z1 = STEPS.map((n, i) => `<span class="pill ${i === 0 ? "now" : ""}"><i>${i + 1}</i><em>${n}</em></span>`).join("");
-      return `<div class="cur"><div class="curtop"><b>New run started: finding today's stories</b><small>Daily Shorts run · live from GitHub</small></div><div class="steps">${z1}</div><div class="now"><b>Step 1 of 8: Research.</b> <span class='wait'>pipeline working</span> Started ${hhmm(run.run_started_at || run.created_at)}.</div><div class="next">Next: a pick list appears here when it finishes (usually a few minutes).</div></div>`;
+      return `<div class="cur"><div class="curtop"><b>Finding stories</b><small>live</small></div><div class="steps">${z1}</div><div class="now"><b>Step 1 of 8: Finding stories.</b> <span class='wait'>working</span> Started ${hhmm(run.run_started_at || run.created_at)}.</div><div class="next">Wait. Stories show up here.</div></div>`;
     }
     const z = STEPS.map((n, i) => `<span class="pill"><i>${i + 1}</i><em>${n}</em></span>`).join("");
-    return `<div class="cur idle"><div class="curtop"><b>No video in progress</b><small>from the server snapshot (${ago(snap.generated_at)})</small></div><div class="steps">${z}</div><div class="now"><b>Step 0 of 8: no active workflow.</b> <span class='wait'>nothing running</span></div><div class="next">Next: step 1, the 7 AM ET research run (12:00 UTC cron), or start it now.</div><div class="row2"><button class="b go" onclick="startRun()">Start research now</button></div></div>`;
+    return `<div class="cur idle"><div class="curtop"><b>No video yet</b><small>${ago(snap.generated_at)}</small></div><div class="steps">${z}</div><div class="now"><b>Step 0 of 8: idle.</b></div><div class="next">Next video starts 7 AM. Or start one now.</div><div class="row2"><button class="b go" onclick="startRun()">Start research now</button></div></div>`;
   }
   const pa = cur.publish_at || m.publishAt;   // YouTube's own publish time when the server read it, else our record
   if (pa && (m.step === 6 || m.step === 7)) {
     const when = new Date(pa).toLocaleString([], {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"});
     const from = cur.publish_at && cur.publish_at_source === "youtube" ? `read from YouTube ${ago(snap.generated_at)}` : "from our record, YouTube not confirmed";
-    m = {...m, label: m.step === 6 ? `Scheduled: goes public ${when}` : `Going public now (was set for ${when})`,
-      next: `Nothing to do. YouTube makes it public ${when} (${from}). If you change the time in YouTube Studio, this follows within about 10 minutes.`};
+    m = {...m, label: m.step === 6 ? `Goes live ${when}` : `Going live (set for ${when})`,
+      next: `Wait. Nothing to do.`, fromNote: from};
   }
   const typ = cur.typical_build_min, since = m.at ? (Date.now() - new Date(m.at)) / 60000 : null;
   let extra = "";
@@ -402,20 +402,20 @@ function barCore(cur, m, snap, liveOk, run) {
   const err = m.error ? `<p class="err">${esc(m.error)}${m.runLog ? ` <a href="${esc(m.runLog)}" target="_blank" rel="noopener">run log</a>` : ""}</p>` : "";
   const canStop = can("restart_topic") || can("restart_all");
   const stopBtn = (act, label, ok, tip) => `<button class="b red" ${ok ? "" : `disabled title="${esc(tip)}"`} onclick="act('${esc(cur.job)}','${act}')">${label}</button>`;
-  const lockNote = m.pending ? "Sent. Waiting for GitHub to confirm. The page checks every 5 seconds and unlocks the buttons when it answers."
-    : [m.lockWhy ? m.lockWhy : "", !m.lockWhy && !can("approve") ? (m.step < 4 ? "Approve and Reject unlock when the preview is ready (step 4)." : "Approve and Reject are already done for this video.") : "",
-       !canStop && !can("cancel") ? (m.step >= 7 ? "Restart and Cancel are off: the video is public or about to be, and they never touch a public video." : "Restart and Cancel are off right now.") : ""].filter(Boolean).join(" ");
+  const lockNote = m.pending ? "Sent. Buttons unlock in a few seconds."
+    : [m.lockWhy ? m.lockWhy : "", !m.lockWhy && !can("approve") ? (m.step < 4 ? "Approve unlocks at step 4." : "Already approved.") : "",
+       !canStop && !can("cancel") ? (m.step >= 7 ? "It's live: Cancel is off." : "Cancel is off right now.") : ""].filter(Boolean).join(" ");
   const pinBox = () => cur.first_comment
     ? `<div class="pinbox"><ol><li>Tap Copy.</li><li>Open the video and paste it as a comment (as your channel).</li><li>Tap the ⋮ on your comment, then Pin.</li><li>Tap Done.</li></ol><textarea id="pintext" readonly rows="4" onclick="this.select()">${esc(cur.first_comment)}</textarea><div class="row2"><button class="b go" onclick="copyPin(this)">Copy comment</button>${cur.studio_comments_url ? `<a class="b" href="${esc(cur.studio_comments_url)}" target="_blank" rel="noopener">Open Studio comments</a>` : ""}</div></div>`
     : `<p class="err">No comment text was saved for this video. Write your own, post it and pin it.</p>`;
-  const buttons = (m.step === 8 ? pinBox() + (cur.youtube_url ? `<a class="b" href="${esc(cur.youtube_url)}" target="_blank" rel="noopener">Open the video</a> ` : "") + `<button class="b go" onclick="pinDone('${esc(cur.job)}')">Done: I pinned it</button>` : tok() ? `<div class="grp"><small>Your move</small><div class="row2">${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}</div></div>
-    <div class="grp"><small>Stop or redo (asks you to confirm)</small><div class="row2">${stopBtn("restart", "Restart workflow…", canStop, "Restart works from step 2 on")}${stopBtn("cancel", "Cancel workflow", can("cancel"), "Cancel works until the video is public")}</div></div>${lockNote ? `<p class="lock">${esc(lockNote)}</p>` : ""}`
+  const buttons = (m.step === 8 ? pinBox() + (cur.youtube_url ? `<a class="b" href="${esc(cur.youtube_url)}" target="_blank" rel="noopener">Open the video</a> ` : "") + `<button class="b go" onclick="pinDone('${esc(cur.job)}')">Done: I pinned it</button>` : tok() ? `<div class="grp"><small>Choose</small><div class="row2">${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}</div></div>
+    <div class="grp"><small>Stop or redo</small><div class="row2">${stopBtn("restart", "Restart…", canStop, "Restart works from step 2 on")}${stopBtn("cancel", "Cancel video", can("cancel"), "Cancel works until the video is live")}</div></div>${lockNote ? `<p class="lock">${esc(lockNote)}</p>` : ""}`
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
-  const src = m.source === "issue" ? `live from the issue replies` : `from the server snapshot (${ago(snap.generated_at)})`;
+  const src = m.source === "issue" ? `live` : `${ago(snap.generated_at)}`;
   return `<div class="cur ${m.who}"><div class="curtop"><b>${esc(cur.title || cur.job)}${modeBadge(cur)}</b><small>${esc(cur.job)} · ${src}</small></div>
     <div class="steps">${pills}</div>${previewAge(cur, m)}
-    <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>waiting for GitHub to confirm…</span>" : m.who === "you" ? "<span class='you'>YOUR TURN</span>" : m.who === "failed" ? "<span class='bad'>FAILED</span>" : "<span class='wait'>pipeline working</span>"}${esc(extra)}</div>${err}
-    <div class="next">Next: ${esc(m.next)}</div><div class="row2">${buttons}</div></div>`;
+    <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>sending…</span>" : m.who === "you" ? "<span class='you'>YOUR TURN</span>" : m.who === "failed" ? "<span class='bad'>FAILED</span>" : "<span class='wait'>working</span>"}${esc(extra)}</div>${err}
+    <div class="next">${esc(m.next)}</div><div class="row2">${buttons}</div></div>`;
 }
 function candHtml(cur, m) {
   if (!cur) return "";
@@ -423,14 +423,14 @@ function candHtml(cur, m) {
   if (!job || !(job.candidates || []).length || !job.issue) return "";
   const on = !!tok(), open = m.step === 2 && !window.__updating, picked = job.picked_rank || m.pickN;
   const pickedC = job.candidates.find(c => c.rank === picked);
-  const lockMsg = `${pickedC ? `You already picked #${pickedC.rank} ${pickedC.company}` : "A pick was already sent"}. Now at step ${m.step} of 8.`;
-  const rows = job.candidates.map(c => `<div class="cand ${!open ? "locked" : ""} ${c.rank === picked ? "picked" : ""}"><div class="t"><b>#${c.rank} ${esc(c.company)} (${esc(c.ticker)}) ${c.move_percent != null ? (c.move_percent > 0 ? "+" : "") + esc(c.move_percent) + "%" : ""}${c.recommended && open ? '<span class="rec">TOP SCORE</span>' : ""}${c.rank === picked ? '<span class="rec">PICKED</span>' : ""}</b>
-    <span>Score ${esc(c.score)} · ${c.confirmed ? "cause confirmed" : "cause not confirmed"}${c.hook ? " · " + esc(c.hook) : ""}</span></div>
+  const lockMsg = `${pickedC ? `Picked #${pickedC.rank} ${pickedC.company}` : "Already picked"} · step ${m.step} of 8`;
+  const rows = job.candidates.map(c => `<div class="cand ${!open ? "locked" : ""} ${c.rank === picked ? "picked" : ""}"><div class="t"><b>#${c.rank} ${esc(c.company)} (${esc(c.ticker)}) ${c.move_percent != null ? (c.move_percent > 0 ? "+" : "") + esc(c.move_percent) + "%" : ""}${c.recommended && open ? '<span class="rec">BEST</span>' : ""}${c.rank === picked ? '<span class="rec">PICKED</span>' : ""}</b>
+    <span>${c.hook ? esc(c.hook) : ""}<br><small>Score ${esc(c.score)} · ${c.confirmed ? "cause ✓" : "cause ?"}</small></span></div>
     ${on || !open ? `<button class="b ${c.recommended && open ? "go" : ""}" ${open ? "" : `disabled title="${esc(lockMsg)}"`} onclick="act('${esc(job.id)}','pick',${c.rank})">${c.rank === picked ? "Picked" : "Pick"}</button>` : ""}</div>`).join("");
-  const head = open ? `<h2>${esc(job.id)}: pick today's story</h2>${on ? "" : `<div class="row2"><button class="b" onclick="connectPanel()">Connect to use buttons</button> <a href="${esc(job.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a></div>`}` : "";
+  const head = open ? `<h2>Pick a story</h2>${on ? "" : `<div class="row2"><button class="b" onclick="connectPanel()">Connect to use buttons</button> <a href="${esc(job.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a></div>`}` : "";
   const body = `<div class="cands">${rows}</div>`;
   return open ? `<div class="act">${head}${body}</div>`
-    : `<details class="act lockd"><summary>Today's stories: LOCKED. ${esc(lockMsg)}</summary>${body}</details>`;
+    : `<details class="act lockd"><summary>🔒 Stories · ${esc(lockMsg)}</summary>${body}</details>`;
 }
 async function fetchComments(issue) {
   if (!issue) return null;
@@ -442,8 +442,8 @@ async function fetchComments(issue) {
 // ---------- Several videos at once: the video menu ----------
 // DAILY = the main workflow (7 AM research, goes public at its 4 PM slot). INSTANT = made with Create new workflow
 // (own research right away, goes public the moment you approve). Shown on the bar and in the menu.
-const modeBadge = w => w && w.mode === "instant" ? `<span class="mode instant" title="Made with Create new workflow: goes public the moment you approve">INSTANT</span>`
-  : w ? `<span class="mode daily" title="The main workflow: goes public at its daily publish slot (4 PM)">DAILY · 4 PM</span>` : "";
+const modeBadge = w => w && w.mode === "instant" ? `<span class="mode instant" title="Goes live when you approve">⚡ INSTANT</span>`
+  : w ? `<span class="mode daily" title="Goes live at 4 PM">DAILY · 4 PM</span>` : "";
 // Runs are named after their video (run-name in daily-shorts.yml: "job-0005 · ..."). A run named after ANOTHER video never
 // changes this video's bar or buttons; an unnamed run (research, or one from before the names) still counts, as before.
 const runJob = r => ((r && r.display_title) || "").match(/^(job-\d{4,})(\s|$)/)?.[1] || null;
@@ -460,12 +460,12 @@ function wfHtml(snap, cur) {
   if (!list.length && !tok()) return "";
   const full = lim.active >= lim.max_active;
   const pinged = new Set((window.__pings || []).map(x => x.job));
-  const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${pinged.has(w.job) ? "🔔 " : ""}${w.mode === "instant" ? "⚡ INSTANT" : "DAILY"} · ${esc(w.job)} · ${esc((w.title || "").slice(0, 34))} · step ${w.step} of 8${w.who === "you" ? " · YOUR TURN" : w.who === "failed" ? " · FAILED" : ""}</option>`).join("");
-  const none = cur && !list.find(w => w.job === cur.job) ? `<option value="" selected>${esc(cur.job)} · step ${cur.step} of 8</option>` : !cur ? `<option value="" selected>No video in progress</option>` : "";
-  const add = `<option value="__new" ${full ? "disabled" : ""}>+ Create new workflow${full ? ` (${lim.active} of ${lim.max_active} running: finish or cancel one)` : ` (${lim.active} of ${lim.max_active} running)`}</option>`;
+  const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${pinged.has(w.job) ? "🔔 " : ""}${w.mode === "instant" ? "⚡ INSTANT" : "DAILY"} · ${esc(w.job)} · ${esc((w.title || "").slice(0, 26))} · ${w.step}/8${w.who === "you" ? " · YOUR TURN" : w.who === "failed" ? " · FAILED" : ""}</option>`).join("");
+  const none = cur && !list.find(w => w.job === cur.job) ? `<option value="" selected>${esc(cur.job)} · step ${cur.step} of 8</option>` : !cur ? `<option value="" selected>No video yet</option>` : "";
+  const add = `<option value="__new" ${full ? "disabled" : ""}>+ New video${full ? ` (full: ${lim.active}/${lim.max_active})` : ` (${lim.active}/${lim.max_active})`}</option>`;
   const c = cur ? wfColor(cur.job) : "#556";
-  return `<label for="wfsel">Video:</label><select id="wfsel" style="--wf:${c}" onchange="pickWf(this.value)">${none}${opts}${add}</select>
-    <span><span class="sw" style="background:${c}"></span>this video only (step bar, buttons, stories)<span class="sw" style="background:#556"></span>all videos (status lights, to-do)</span>`;
+  return `<label for="wfsel">Video</label><select id="wfsel" style="--wf:${c}" onchange="pickWf(this.value)">${none}${opts}${add}</select>
+    <span><span class="sw" style="background:${c}"></span>this video<span class="sw" style="background:#556"></span>all videos</span>`;
 }
 window.pickWf = v => {
   if (v === "__new") { const s = $("wfsel"); if (s) s.value = (window.__cur && window.__cur.job) || ""; return newWorkflow(); }
@@ -477,13 +477,13 @@ window.newWorkflow = async () => {
   if (window.__updating) return toast("Dashboard is updating, wait a few minutes.", 5000);
   const lim = (window.__snap && window.__snap.limits) || {};
   const res = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment" && !runJob(r));
-  if (res) return toast("A research run is going right now. One research at a time: try again when its pick list appears (a few minutes).", 8000);
-  const ok = await ask("Create a new workflow?", `Starts one more video next to the ones in progress (${lim.active ?? "?"} of ${lim.max_active ?? 3} now), the whole process: its own research and story list (skipping stories your other videos took), then its own pick, build, preview and approve. Your other videos are not touched, and one already scheduled keeps its publish time. YouTube allows about ${lim.upload_budget ?? 6} uploads a day for all videos together (previews and rebuilds count). It's an ⚡ INSTANT video: it goes public the moment you approve it (your DAILY video keeps its 4 PM slot).`, "Create workflow", "go");
+  if (res) return toast("Stories are loading for another video. Try again in a few minutes.", 8000);
+  const ok = await ask("Start a new video?", `⚡ INSTANT: new stories, then you pick, then you approve, then it goes live right away.<br>Your other videos stay as they are.<br><small>${lim.active ?? "?"}/${lim.max_active ?? 3} running · max ${lim.upload_budget ?? 6} uploads a day</small>`, "Start", "go");
   if (!ok) return;
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs: {new_workflow: "yes"}})});
-    if (r.status === 204) { toast("Started. The new video shows up in the Video menu in a minute or two; its own pick list follows when its research finishes.", 8000); afterAction(); return; }
+    if (r.status === 204) { toast("Started! It shows in the Video menu soon.", 8000); afterAction(); return; }
     if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
     toast(`Not started: GitHub said ${r.status}. The token needs Actions: Read and write.`, 8000);
   } catch (e) { toast("Not started: no connection to GitHub.", 6000); }
@@ -500,7 +500,7 @@ async function otherModel(w) {
   OTHER[w.job] = {at: Date.now(), m};
   return m;
 }
-const NEEDS = {2: "choose a story", 4: "approve or reject the preview"};
+const NEEDS = {2: "pick a story", 4: "approve it"};
 async function pingsFor(snap, cur) {
   const out = [];
   for (const w of snap.workflows || []) {
@@ -518,7 +518,7 @@ async function updateLive() {
   const m = cur ? liveModel(cur, comments) : null;
   window.__cur = cur; window.__model = m; window.__comments = comments;
   try { window.__pings = await pingsFor(snap, cur); } catch (e) {}
-  const pg = window.__pings.map(x => `<div class="ping" style="--wf:${wfColor(x.job)}"><span class="w"><b>🔔 ${esc(x.job)} needs you:</b> ${esc(x.what)} (step ${x.step} of 8). ${esc((x.title || "").slice(0, 48))}</span><button class="b go" onclick="pickWf('${esc(x.job)}')">Show it</button></div>`).join("");
+  const pg = window.__pings.map(x => `<div class="ping" style="--wf:${wfColor(x.job)}"><span class="w"><b>🔔 ${esc(x.job)}: ${esc(x.what)}</b><br><small>${esc((x.title || "").slice(0, 40))}</small></span><button class="b go" onclick="pickWf('${esc(x.job)}')">Open</button></div>`).join("");
   if ($("pings").dataset.h !== pg) { $("pings").innerHTML = pg; $("pings").dataset.h = pg; }
   const base = document.title.replace(/^\(\d+\) /, ""); document.title = (window.__pings.length ? `(${window.__pings.length}) ` : "") + base;
   const w = wfHtml(snap, cur);
@@ -597,8 +597,8 @@ window.act = async (jid, kind, n) => {
   if (kind === "pick") { const c = job.candidates.find(c => c.rank === n); label = `#${n} ${c.company}`;
     ok = await ask(`Pick #${n}: ${c.company} (${c.ticker})?`, "This starts building the video for that story. You get a private preview to watch before anything goes public.", "Yes, pick it", "go"); text = "pick " + n; }
   else if (kind === "approve") ok = await ask("Approve this video?", job.mode === "instant" || (window.__cur && window.__cur.job === jid && window.__cur.mode === "instant")
-      ? `<b>${esc(title)}</b><br>⚡ INSTANT: it goes <b>public right away</b>.<br><label>Or pick a time (New York)? <input type="time" id="aptime" step="900"></label><br><small>Leave empty to post now.</small>`
-      : `<b>${esc(title)}</b><br>It gets its publishAt time and YouTube makes it public then. Usual slot: 4 PM ET.<br><label>Different time (New York time)? <input type="time" id="aptime" step="900"></label><br><small>Leave empty for the usual slot. If that time already passed today, it uses tomorrow.</small>`, "Yes, approve", "go"), text = "approve" + (/^\d\d:\d\d$/.test(window.__askval || "") ? " " + window.__askval : "");
+      ? `<b>${esc(title)}</b><br>⚡ Goes <b>live now</b>.<br><label>Or set a time: <input type="time" id="aptime" step="900"></label>`
+      : `<b>${esc(title)}</b><br>Goes live at <b>4 PM</b> (New York).<br><label>Or set a time: <input type="time" id="aptime" step="900"></label><br><small>A time already past today means tomorrow.</small>`, "Yes, approve", "go"), text = "approve" + (/^\d\d:\d\d$/.test(window.__askval || "") ? " " + window.__askval : "");
   else if (kind === "reject") ok = await ask("Reject this video?", "Nothing will be published. The private preview stays private.", "Yes, reject", "no"), text = "reject";
   else if (kind === "cancel") {
     const st = m.step, what = st === 2 ? "Nothing is built or uploaded yet. The job ends and its issue closes."
