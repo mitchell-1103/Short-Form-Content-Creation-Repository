@@ -13,6 +13,20 @@
     "engine": "chatterbox"
   },
   {
+    "file": "assets/job-0007/chart_MU_2025-12-17_2026-12-16.mp4",
+    "asset": "chart:chart_MU_2025-12-17_2026-12-16.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_MU_2025-12-17_2026-12-16.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2026-12-17T14:29:19+00:00",
+    "scene": 3,
+    "role": "main"
+  },
+  {
     "asset": "music",
     "type": "music",
     "file": "assets/job-0007/music.wav",
@@ -25,7 +39,7 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "credit_required": true,
-    "credit_line": "\"Disco con Tutti\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 27.7 s from 0.0 s, faded out, level matched)",
+    "credit_line": "\"Disco con Tutti\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 27.0 s from 0.0 s, faded out, level matched)",
     "commercial_use": true,
     "isrc": "USUAN1200091",
     "feels": [
@@ -39,10 +53,10 @@
     "instruments": "synths, electric piano, drum kit, trumpets, trombones, guitar",
     "mood": "upbeat",
     "track_seconds": 236.0,
-    "seconds": 27.746,
+    "seconds": 27.011,
     "start_in_track": 0.0,
-    "modified": "cut to 27.7 s from 0.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-17T14:06:47Z",
+    "modified": "cut to 27.0 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-17T14:30:15Z",
     "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
   },
   {
@@ -57,10 +71,10 @@
     "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
     "credit_required": true,
     "credit_line": "Logo: Micron Technology",
-    "modified": "logo recolored white, rendered with Playwright, placed on own circuit-board background (Pillow, Montserrat ExtraBold)",
+    "modified": "logo recolored to a mid cyan tint (not pale), rendered with Playwright, on own dark circuit-board background (Pillow, Montserrat ExtraBold)",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-17T14:06:55Z"
+    "downloaded_at": "2026-12-17T14:30:15Z"
   },
   {
     "file": "assets/job-0007/card_micron_chip.png",
@@ -74,10 +88,10 @@
     "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
     "credit_required": true,
     "credit_line": "Logo: Micron Technology",
-    "modified": "logo recolored white, rendered with Playwright, placed on own circuit-board background (Pillow, Montserrat ExtraBold); chip drawing is our own",
+    "modified": "logo recolored to a mid cyan tint (not pale), rendered with Playwright, on own dark circuit-board background (Pillow, Montserrat ExtraBold); chip drawing is our own",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-17T14:06:55Z"
+    "downloaded_at": "2026-12-17T14:30:15Z"
   },
   {
     "file": "assets/job-0007/card_apple_micron.png",
@@ -91,10 +105,10 @@
     "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
     "credit_required": true,
     "credit_line": "Logos: Apple, Micron Technology",
-    "modified": "logo recolored white, rendered with Playwright, placed on own circuit-board background (Pillow, Montserrat ExtraBold)",
+    "modified": "logo recolored to a mid cyan tint (not pale), rendered with Playwright, on own dark circuit-board background (Pillow, Montserrat ExtraBold)",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-17T14:06:55Z"
+    "downloaded_at": "2026-12-17T14:30:15Z"
   },
   {
     "file": "assets/job-0007/card_apple_micron.png",
@@ -108,10 +122,10 @@
     "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
     "credit_required": true,
     "credit_line": "Logos: Apple, Micron Technology",
-    "modified": "logo recolored white, rendered with Playwright, placed on own circuit-board background (Pillow, Montserrat ExtraBold)",
+    "modified": "logo recolored to a mid cyan tint (not pale), rendered with Playwright, on own dark circuit-board background (Pillow, Montserrat ExtraBold)",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-17T14:06:55Z"
+    "downloaded_at": "2026-12-17T14:30:15Z"
   },
   {
     "file": "assets/job-0007/card_year.png",
@@ -120,15 +134,15 @@
     "scene": 5,
     "role": "backdrop",
     "source": "generated",
-    "data_source": "Yahoo Finance price history (about +256% in 1 year, topic.json)",
-    "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg), news commentary",
-    "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
-    "credit_required": true,
-    "credit_line": "Logo: Micron Technology",
-    "modified": "logo recolored white, rendered with Playwright, placed on own circuit-board background (Pillow, Montserrat ExtraBold); line is a decorative sketch, not real prices",
+    "data_source": "Yahoo Finance price history (close Dec 17, 2025 $225.52 to $801.79 = +255.5%, about +256%)",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": "own work, decorative rising-line sketch (no data points), Pillow, Montserrat ExtraBold",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-17T14:06:55Z"
+    "downloaded_at": "2026-12-17T14:30:15Z"
   },
   {
     "file": "assets/job-0007/card_year.png",
@@ -138,14 +152,14 @@
     "role": "spotlight",
     "source": "generated",
     "data_source": "same card, shown sharp in the empty space",
-    "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg), news commentary",
-    "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
-    "credit_required": true,
-    "credit_line": "Logo: Micron Technology",
-    "modified": "logo recolored white, rendered with Playwright, placed on own circuit-board background (Pillow, Montserrat ExtraBold)",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": "own work, decorative rising-line sketch (no data points), Pillow, Montserrat ExtraBold",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-17T14:06:55Z"
+    "downloaded_at": "2026-12-17T14:30:15Z"
   },
   {
     "file": "assets/job-0007/card_earnings.png",
@@ -162,21 +176,7 @@
     "modified": "own calendar graphic, no logo, Pillow",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-17T14:06:55Z"
-  },
-  {
-    "file": "assets/job-0007/chart_MU_2026-10-02_2026-12-16.mp4",
-    "asset": "chart:chart_MU_2026-10-02_2026-12-16.mp4",
-    "type": "price chart",
-    "source": "generated",
-    "data_source": "Yahoo Finance via yfinance",
-    "data_file": "chart_MU_2026-10-02_2026-12-16.prices.csv",
-    "sample_data": false,
-    "license": "own work",
-    "credit_required": false,
-    "created_at": "2026-12-17T13:58:24+00:00",
-    "scene": 3,
-    "role": "main"
+    "downloaded_at": "2026-12-17T14:30:15Z"
   },
   {
     "asset": "editor-cards",
@@ -220,31 +220,31 @@
         "sound": "hit"
       },
       {
-        "time": 1.051,
+        "time": 1.014,
         "sound": "hit"
       },
       {
-        "time": 3.426,
+        "time": 3.314,
         "sound": "whoosh"
       },
       {
-        "time": 5.892,
+        "time": 5.843,
         "sound": "whoosh"
       },
       {
-        "time": 11.693,
+        "time": 11.638,
         "sound": "whoosh"
       },
       {
-        "time": 17.595,
+        "time": 17.591,
         "sound": "whoosh"
       },
       {
-        "time": 19.041,
+        "time": 18.571,
         "sound": "hit"
       },
       {
-        "time": 21.689,
+        "time": 21.3,
         "sound": "whoosh"
       }
     ]

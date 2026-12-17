@@ -14,10 +14,11 @@
     "github_issue": 142,
     "youtube_uploads": [
       "2026-12-17T12:49:48Z",
-      "2026-12-17T14:08:36Z"
+      "2026-12-17T14:08:36Z",
+      "2026-12-17T14:35:12Z"
     ],
     "restarted_at": "2026-12-17T13:54:13Z",
-    "previous_youtube_video_id": "UATzvrQyGuI",
+    "previous_youtube_video_id": "U2AZSXRt9Jc",
     "video": "output/job-0007.mp4",
     "cover": "assets/job-0007/cover.jpg",
     "claude_usage": [
@@ -38,18 +39,36 @@
           "claude-sonnet-5-5"
         ],
         "is_error": false
+      },
+      {
+        "label": "build",
+        "job": "job-0007",
+        "at": "2026-12-17T14:35:07Z",
+        "run_id": "50073883573",
+        "input_tokens": 36,
+        "cache_creation_input_tokens": 37686,
+        "cache_read_input_tokens": 697500,
+        "output_tokens": 5005,
+        "total_tokens": 740227,
+        "num_turns": 20,
+        "duration_s": 814,
+        "cost_usd_equiv": 1.116,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
       }
     ],
-    "build_run_id": "50068990524",
-    "youtube_video_id": "U2AZSXRt9Jc",
-    "youtube_url": "https://www.youtube.com/shorts/U2AZSXRt9Jc",
-    "youtube_studio_url": "https://studio.youtube.com/video/U2AZSXRt9Jc/edit",
+    "build_run_id": "50073883573",
     "youtube_privacy": "private",
     "youtube_preview": true,
-    "youtube_uploaded_at": "2026-12-17T14:08:36Z",
     "youtube_cover_set": true,
     "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
-    "youtube_channel": "@stocksimple-n7h"
+    "youtube_channel": "@stocksimple-n7h",
+    "youtube_video_id": "mLZoTCcQLb4",
+    "youtube_url": "https://www.youtube.com/shorts/mLZoTCcQLb4",
+    "youtube_studio_url": "https://studio.youtube.com/video/mLZoTCcQLb4/edit",
+    "youtube_uploaded_at": "2026-12-17T14:35:12Z"
   },
   "logs": [
     {
@@ -194,6 +213,72 @@
       "time": "2026-12-17T14:09:09Z",
       "level": "info",
       "message": "Cover set from assets/job-0007/cover.jpg"
+    },
+    {
+      "time": "2026-12-17T14:21:43Z",
+      "stage": "script",
+      "message": "kept existing scripts/job-0007.json; script_rules ok"
+    },
+    {
+      "time": "2026-12-17T14:30:21Z",
+      "stage": "assets",
+      "level": "info",
+      "message": "Assets done: narration (af_heart_uk, 27.0 s), music (Disco con Tutti, CC BY 4.0), 5 dark themed cards (Micron, chip, Apple+Micron, 1-year, earnings), price chart Dec 17 2025 to Dec 16 2026 (225.52 -> 801.79, +255.5%, matches script +256%, event +7.87%). No Pexels/Pixabay keys, no stock clips; scene 2 uses own chip card. No pale wordmark backdrops; no real-person photos."
+    },
+    {
+      "time": "2026-12-17T14:30:31Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-17T14:31:42Z",
+      "stage": "edit",
+      "message": "rendered output/job-0007.mp4 (27.1 s)"
+    },
+    {
+      "time": "2026-12-17T14:31:51Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.75 s (score 0.63, from the hook)"
+    },
+    {
+      "time": "2026-12-17T14:32:35Z",
+      "level": "info",
+      "message": "review done: 0 fails, 2 warns (chart header -25.4% vs story; scene 2 title over chip pins). Awaiting user decision."
+    },
+    {
+      "time": "2026-12-17T14:33:00Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-17T14:34:11Z",
+      "stage": "edit",
+      "message": "rendered output/job-0007.mp4 (27.1 s)"
+    },
+    {
+      "time": "2026-12-17T14:34:13Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.75 s (score 0.63, from the hook)"
+    },
+    {
+      "time": "2026-12-17T14:34:55Z",
+      "level": "info",
+      "message": "re-review done: 0 fails, 1 warn (helpful point light; scene 2 title near chip pins noted). Awaiting user decision."
+    },
+    {
+      "time": "2026-12-17T14:35:09Z",
+      "level": "info",
+      "message": "Old preview U2AZSXRt9Jc replaced by a new upload"
+    },
+    {
+      "time": "2026-12-17T14:35:12Z",
+      "level": "info",
+      "message": "Preview uploaded private as mLZoTCcQLb4 to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-17T14:35:48Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0007/cover.jpg"
     }
   ],
   "checks": [
@@ -212,7 +297,7 @@
       "name": "hook (first 3 s)",
       "stage": "edit",
       "result": "warn",
-      "detail": "hook card words not spoken in the hook: technology; the hook's first sentence ends at 3.21 s (aim for 3.0 s or less)"
+      "detail": "hook card words not spoken in the hook: technology; the hook's first sentence ends at 3.09 s (aim for 3.0 s or less)"
     },
     {
       "name": "centering",
@@ -242,13 +327,13 @@
       "name": "visual change at least every 3 s",
       "stage": "edit",
       "result": "pass",
-      "detail": "longest gap 2.7 s, from 25.2 s"
+      "detail": "longest gap 2.3 s, from 24.8 s"
     },
     {
       "name": "edit style E01 (Punchy news)",
       "stage": "edit",
-      "result": "warn",
-      "detail": "longest still stretch 2.7 s is over the style's 2.5 s; add a photo or clip behind a card, or split the scene"
+      "result": "pass",
+      "detail": "captions word_pop, cuts cut_flash, longest still stretch 2.3 s (target 2.5 s), real visuals: scene 1 backdrop, scene 2 main, scene 4 backdrop, scene 5 backdrop"
     },
     {
       "name": "article screenshots",
@@ -260,7 +345,7 @@
       "name": "length",
       "stage": "edit",
       "result": "pass",
-      "detail": "27.9 s"
+      "detail": "27.1 s"
     },
     {
       "name": "format F01 (Shock number)",
@@ -272,115 +357,132 @@
       "name": "1 hook visible 0-1.5s",
       "stage": "review",
       "result": "pass",
-      "detail": "+7.87% card with kicker on screen at 0.0/0.5/1.5 s; hook spoken at 0 s (3.21 s sentence, 0.2 s over aim)"
+      "detail": "Green +7.87% card with MICRON TECHNOLOGY (MU) kicker at 0.0/0.5/1.5 s plus caption 'Micron jumped 7.87%'. Hook sentence ends about 3.09 s (editor note, slightly over aim).",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
       "name": "2 safe zone",
       "stage": "review",
       "result": "pass",
-      "detail": "editor layout check passed; nothing in the top/bottom/left/right margins"
+      "detail": "Editor layout check passed; all text in top 13/bottom 28/left 6/right 14 percent.",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
       "name": "3 captions legible",
       "stage": "review",
-      "result": "warn",
-      "detail": "captions white on dimmed backdrop; in the cause scene ghost lettering 'ANDED D' sits right behind the caption line (dim, but same family)"
+      "result": "pass",
+      "detail": "White outlined word-pop captions with yellow highlight in own band; ghost words (PANDED DE, N ONE YEAR) sit below the band.",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
       "name": "4 no black/empty frames",
       "stage": "review",
       "result": "pass",
-      "detail": "none"
+      "detail": "None in 11 sampled frames.",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
       "name": "5 visual change every 3 s",
       "stage": "review",
       "result": "pass",
-      "detail": "longest gap 2.7 s (editor); style E01 limit 2.5 s warns"
+      "detail": "6 scenes, longest 5.95 s scene is the headline card but chart/captions animate; editor reports longest gap under 3 s (word-pop captions + chart draw).",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
       "name": "6 length",
       "stage": "review",
       "result": "pass",
-      "detail": "27.9 s"
+      "detail": "27.13 s",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
       "name": "7 voice over music",
       "stage": "review",
       "result": "pass",
-      "detail": "editor mix voice -16 / music -28.5 LUFS, master about -14; music Disco con Tutti CC BY logged"
+      "detail": "Mix voice -16 / music -28.5 LUFS (about 12 dB), master -14.1 LUFS measured; Disco con Tutti CC BY 4.0, music.py --check ok.",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
       "name": "8 numbers vs data",
       "stage": "review",
-      "result": "warn",
-      "detail": "all script numbers match topic.json (7.87, 801.79, 256%). But chart header shows -25.4% (Oct 2 to Dec 16, also -13.6%/-30.9% while animating), a red down figure that is not in the script and clashes with 'up 256% in a year'; confusing to a viewer"
+      "result": "pass",
+      "detail": "Chart now Dec 17 2025 to Dec 16 2026 with green header: first close 225.52, last 801.79 = +255.5% (spoken about 256%), Dec 16 +7.9% (7.87), $801.79, Dec 15 $743.26 all match CSV/topic.json. Animating header values are intermediate chart points (e.g. +22.5%, +229.6%), consistent with the data. Old red -25.4% problem is fixed.",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
-      "name": "9 format F01 and overlaps",
+      "name": "9 format and overlaps",
       "stage": "review",
       "result": "pass",
-      "detail": "F01 boxes, length and beats ok; no element overlaps in editor check. Note: topic.json format is null, script format F01-shock-number"
+      "detail": "F01-shock-number, number first, 6 beats, 27 s inside 27-34 window (check against format); no element overlaps.",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
-      "name": "10 publish --check",
+      "name": "10 packaging",
       "stage": "review",
       "result": "pass",
-      "detail": "ok, no errors or warnings; title, hook and first comment make the same promise"
+      "detail": "publish.py --check ok (no errors, no warnings). Title 'Micron stock jumped 7.87% on an Apple deal' matches hook and first comment promise; no buy/sell wording; hashtags relevant.",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
       "name": "10a cryptic hook / text-on-text",
       "stage": "review",
-      "result": "fail",
-      "detail": "Context scene (about 3-5 s): white 'MICRON TECHNOLOGY (MU)' printed directly over the large pale 'micron' wordmark on the chip card, text on text, hard to read. Also last scene chart header over ghost 'micron/MEMORY CHI' backdrop. Hook itself reads fine to a stranger."
+      "result": "pass",
+      "detail": "Hook 'Micron jumped 7.87% on Apple news.' clear to a stranger. Scene 5 faint dark-green ghost '256%' behind white sub line and scene 2 chip pins behind title are dimmed, not same colour as text. Minor: scene 2 title 'MICRON TECHNOLOGY (MU)' sits over dimmed chip pin stubs at its edges (visual clutter only).",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
       "name": "10b content rules",
       "stage": "review",
       "result": "pass",
-      "detail": "script_rules: content rules ok; actor in hook; no source/ticker read aloud; analyst tip skipped with reason (+7.87% jump); title first 40 chars keep the number and Apple. Last-line payoff 'Which brings us to' loops"
+      "detail": "script_rules.py: ok. No analyst tip in script. Title first 40 chars 'Micron stock jumped 7.87% on an Apple de' keep number and actor. Hook has actor (Micron/Apple); spoken grammar natural; 'Chinese state media' wording plain.",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
       "name": "10c helpful and plain",
       "stage": "review",
-      "result": "pass",
-      "detail": "no advice wording; helpful tie is earnings due Dec 17 and 1-year gain; Trump/China claim worded as Chinese state media claimed"
+      "result": "warn",
+      "detail": "No ERROR. Helpful point is light (earnings due Dec 17, run of 256%); helpful_data analysts exist but the script does not use them (analyst numbers flat 90 percent buy, nothing new). No advice wording.",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
       "name": "11 cover",
       "stage": "review",
       "result": "pass",
-      "detail": "assets/job-0007/cover.jpg exists (frame at 3.00 s of the hook per log; confirm it shows the +7.87% card)"
+      "detail": "assets/job-0007/cover.jpg exists, regenerated: +7.87% IN ONE DAY with Micron logo and 'ON APPLE NEWS', readable.",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
       "name": "12 centered",
       "stage": "review",
       "result": "pass",
-      "detail": "axis x=535 px, 0.5 percent left"
+      "detail": "All elements on the axis (0.5 percent left of center); none hugging an edge.",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
       "name": "13 empty space",
       "stage": "review",
       "result": "pass",
-      "detail": "no band over 172 px"
+      "detail": "Content fills top of content area; space below captions is the bottom safe zone; no band above 20 percent inside content area observed.",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     },
     {
-      "name": "14 retention / loop",
+      "name": "14 retention",
       "stage": "review",
       "result": "pass",
-      "detail": "loop_check ok; seam reads '...Which brings us to | Micron jumped 7.87% on Apple news.'; comment question 'Will the run last?' in payoff"
+      "detail": "loop_check ok; seam reads 'Which brings us to / Micron jumped 7.87% on Apple news.' natural; comment question 'Will the run last?' in payoff; changes every under 3 s.",
+      "reviewed_at": "2026-12-17T14:34:55Z"
     }
   ],
   "created_at": "2026-12-17T12:11:29+00:00",
-  "updated_at": "2026-12-17T14:09:09Z",
+  "updated_at": "2026-12-17T14:35:48Z",
   "timestamps": {
     "research_done": "2026-12-17T12:37:19Z",
     "script_queued": "2026-12-17T13:54:13Z",
-    "build_started": "2026-12-17T13:56:54Z",
+    "build_started": "2026-12-17T14:21:32Z",
     "script_done": "2026-12-17T13:57:46Z",
-    "assets_done": "2026-12-17T12:47:35Z",
-    "edit_running": "2026-12-17T14:07:10Z",
+    "assets_done": "2026-12-17T14:30:21Z",
+    "edit_running": "2026-12-17T14:33:00Z",
     "edit_failed": "2026-12-17T12:47:44Z",
-    "edit_done": "2026-12-17T14:07:42Z"
+    "edit_done": "2026-12-17T14:34:11Z"
   }
 }

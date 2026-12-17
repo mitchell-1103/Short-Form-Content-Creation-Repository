@@ -47,7 +47,7 @@
   "search_keyword": "Micron stock",
   "helpful_data": {
     "ticker": "MU",
-    "fetched": "2026-12-17T13:56Z",
+    "fetched": "2026-12-17T14:21Z",
     "note": "information only, never buy or sell advice; say sources on screen, never aloud",
     "unverified": [
       "past similar moves: the move size was not given",
@@ -121,7 +121,7 @@
   "chart": {
     "ticker": "MU",
     "kind": "climb",
-    "start": "2026-10-02",
+    "start": "2025-12-17",
     "end": "2026-12-16",
     "event_date": "2026-12-16"
   }
