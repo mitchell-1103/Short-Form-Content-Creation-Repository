@@ -552,13 +552,23 @@ def job_rows(jobs: list, repo: str, root: Path | None = None) -> list:
 
 
 def typical_build_minutes(jobs: list):
-    """How long the last finished build took, from its own timestamps (script queued -> review awaiting)."""
+    """A typical build time in minutes: the middle value of the last 5 finished builds (script queued -> review awaiting).
+    A span over 60 min is not a build (a rebuild days later, a retry after a failure, a night in a queue) and is left out,
+    so one odd job can't show "the last build took about 112 min"."""
+    spans = []
     for j in jobs:
         ts = j.get("timestamps") or {}
         a, b = parse(ts.get("script_queued")), parse(ts.get("review_awaiting"))
         if a and b and b > a:
-            return round((b - a).total_seconds() / 60)
-    return None
+            m = (b - a).total_seconds() / 60
+            if 3 <= m <= 60:
+                spans.append(m)
+        if len(spans) == 5:
+            break
+    if not spans:
+        return None
+    spans.sort()
+    return round(spans[len(spans) // 2])
 
 
 def first_comment_of(j: dict) -> str | None:

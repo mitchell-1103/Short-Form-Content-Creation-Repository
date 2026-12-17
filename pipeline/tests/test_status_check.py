@@ -537,3 +537,13 @@ def test_workflows_lists_every_video_on_its_way_for_the_menu(tmp_path):
     assert sc.pick_current(jobs, rows)[0]["job"] == "job-0007"         # the default stays the newest
     lim = sc._limits(tmp_path, jobs, {}, None)
     assert lim == {"max_active": 3, "active": 2, "upload_budget": 6}   # the scheduled video takes no slot
+
+
+def test_typical_build_ignores_a_rebuild_days_later():
+    """Mitch saw 'the last build took about 112 min': one odd job (rebuilt later) must not set the estimate."""
+    from pipeline.status_check import typical_build_minutes
+    J = lambda a, b: {"timestamps": {"script_queued": a, "review_awaiting": b}}
+    jobs = [J("2026-12-16T10:00:00Z", "2026-12-16T11:52:00Z"), J("2026-12-15T10:00:00Z", "2026-12-15T10:14:00Z"),
+            J("2026-12-14T10:00:00Z", "2026-12-14T10:16:00Z"), J("2026-12-13T10:00:00Z", "2026-12-13T10:12:00Z")]
+    assert typical_build_minutes(jobs) == 14
+    assert typical_build_minutes([J("2026-12-16T10:00:00Z", "2026-12-16T11:52:00Z")]) is None
