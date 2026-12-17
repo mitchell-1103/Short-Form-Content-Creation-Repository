@@ -11,7 +11,8 @@
    "done_when": {
     "type": "daily_run_since",
     "at": "2026-12-17T12:00:00Z"
-   }
+   },
+   "done": true
   },
   {
    "id": "chatterbox-first",
