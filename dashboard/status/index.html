@@ -14,7 +14,12 @@ h1{font-size:20px;margin:0}.chip{font-size:12.5px;color:var(--mut);background:va
 .banner.ok{border-left-color:var(--ok)}.banner.guess{border-left-color:var(--guess)}.banner.unknown{border-left-color:var(--unk)}.banner.warn{border-left-color:var(--warn)}.banner.fail,.banner.stale{border-left-color:var(--fail)}
 .need{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#2a2410;border:1px solid var(--warn);border-radius:14px;padding:10px 14px;margin-bottom:14px}
 .need .t{flex:1;min-width:200px}.need span{color:var(--mut);font-size:13px;display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-flow:row dense;gap:10px}
+/* Tiles size to what they say (Mitch, 2026-12-17): a tile with a problem (not green) is two columns wide with its full text and Fix;
+   a green tile is a short card (name, word, tag), so the Agents panel below stays on the first screen. */
+#checks .tile:not(.ok){grid-column:span 2;grid-row:span 2}
+#checks .tile.ok{padding:8px 10px 6px}#checks .tile.ok .det{display:none}#checks .tile.ok .word{font-size:18px;margin:0 0 2px}
+#checks .tile.ok .foot a,#checks .tile.ok .foot .snap,#checks .tile.ok .foot .live{display:none}
 .tile{position:relative;background:var(--card);border:1px solid #262c3d;border-radius:16px;padding:12px 12px 8px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .tile::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--unk)}
 .tile.ok::before{background:var(--ok)}.tile.guess::before{background:var(--guess)}.tile.warn::before{background:var(--warn)}.tile.fail::before{background:var(--fail)}.tile.unknown::before{background:var(--unk)}
@@ -108,8 +113,8 @@ body.dense .flow{padding:9px 40px 9px 14px;margin-bottom:8px}body.dense .flow b.
 .prog b{position:absolute;top:3px;bottom:3px;width:2px;margin-left:-1px;background:#0b0f1a99}
 .prog em{position:absolute;right:6px;top:0;font-style:normal;font-size:10px;line-height:14px;font-weight:800;color:#fff;text-shadow:0 0 3px #000}
 @media (prefers-reduced-motion:reduce){.prog span{animation:none;transition:none}}.pill em{font-style:normal}
-.pill.done{background:#12391f;color:var(--ok)}.pill.now{background:#2f6feb;color:#fff;font-weight:700;box-shadow:0 0 0 2px #2f6feb55}.pill.bad{background:var(--fail);color:#fff;font-weight:700}
-.cur.you .pill.now{background:var(--ok);color:#06210f;box-shadow:0 0 0 2px #2ecc7155}
+.pill.done{background:#12391f;color:var(--ok)}.pill.now{background:#f5c518;color:#2a2100;font-weight:800;box-shadow:0 0 0 2px #f5c51855}.pill.bad{background:var(--fail);color:#fff;font-weight:700}
+.cur.m-daily{border-color:#4d8dff;background:#101a30}.cur.m-live{border-color:#2ecc71;background:#0f2a1c}.cur.failed{border-color:var(--fail);background:#2a1216}
 .cur .now{font-size:15px;margin-bottom:2px}.cur .you{background:var(--ok);color:#06210f;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:4px}
 .cur .bad{background:var(--fail);color:#fff;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:4px}.cur .wait{color:var(--mut);font-size:12.5px;margin-left:4px}
 .cur .next{margin:6px 0;background:#ffffff14;border-radius:10px;padding:7px 12px;font-size:14.5px;font-weight:600}.cur .err{color:#ffb4b4;margin:4px 0;font-size:13px}
@@ -155,7 +160,7 @@ h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);co
 .wf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--mut)}.wf select{background:#151a26;color:var(--tx);border:1px solid #34406a;border-left:5px solid var(--wf,#556);border-radius:10px;padding:8px 10px;font-size:14px;min-height:40px;max-width:100%}
 .wf .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 6px;vertical-align:-1px}
 #cur.per>.cur,#needs.per>.act{border-left:5px solid var(--wf)}
-.mode{font-size:10.5px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:3px}.mode.daily{background:#14304f;color:#8ab4ff;border:1px solid #3d6db0}.mode.instant{background:#3a2410;color:#ffb25e;border:1px solid #c97a2c}
+.mode{font-size:10.5px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:3px}.mode.daily{background:#14304f;color:#8ab4ff;border:1px solid #3d6db0}.mode.instant{background:#0f3320;color:#5fe39a;border:1px solid #2e9d5c}
 .ping{display:flex;gap:10px;align-items:center;flex-wrap:nowrap;background:#2a2410;border:1px solid var(--warn);border-left:5px solid var(--wf,var(--warn));border-radius:10px;padding:3px 6px 3px 12px;margin:0 0 6px;font-size:14px}.ping b{color:var(--warn)}.ping .w{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ping .b{padding:4px 14px;font-size:13px}
 </style></head><body>
 <div class="top"><h1 id="h1"><i></i>Shorts status</h1><span class="chips"><span id="keychip" class="chip btnchip" role="button" tabindex="0"></span><span id="clock" class="chip">…</span><span id="rate" class="chip" style="display:none"></span></span></div>
@@ -296,26 +301,26 @@ function threadModel(comments, cur) {
     let m;
     if (mine) {
       const before = ev;
-      if (/^\/?restart\s+(topic|pick)\b/i.test(t)) ev = {...M(3, "Restart sent", "pipeline", "Wait. The preview shows up here.", ["cancel"]), at, prev: before};
-      else if (/^\/?restart\s+all\b/i.test(t)) ev = {...M(cur?.step || 3, "Restart sent", "pipeline", "Wait. New stories show up soon."), at, prev: before};
-      else if (/^\/?cancel\b/i.test(t)) ev = {...M(cur?.step || 3, "Cancel sent", "pipeline", "Wait about a minute."), at, prev: before};
-      else if ((m = t.match(/^\/?pick\s*#?\s*(\d+)/i))) ev = {...M(3, "Pick sent", "pipeline", "Wait. The preview shows up here.", STOPA), at, pickN: +m[1]};
-      else if (/^\/?approve\b/i.test(t)) ev = {...M(5, "Approve sent", "pipeline", "Wait. Almost done.", STOPA), at};
+      if (/^\/?restart\s+(topic|pick)\b/i.test(t)) ev = {...M(3, "Restart sent", "pipeline", "Wait about 10 to 20 minutes. The preview will show up here.", ["cancel"]), at, prev: before};
+      else if (/^\/?restart\s+all\b/i.test(t)) ev = {...M(cur?.step || 3, "Restart sent", "pipeline", "Wait about 5 to 10 minutes. New stories will show up here."), at, prev: before};
+      else if (/^\/?cancel\b/i.test(t)) ev = {...M(cur?.step || 3, "Cancel sent", "pipeline", "Wait about a minute. The page will update by itself."), at, prev: before};
+      else if ((m = t.match(/^\/?pick\s*#?\s*(\d+)/i))) ev = {...M(3, "Pick sent", "pipeline", "Wait about 10 to 20 minutes. The preview will show up here.", STOPA), at, pickN: +m[1]};
+      else if (/^\/?approve\b/i.test(t)) ev = {...M(5, "Approve sent", "pipeline", "Wait about 1 to 2 minutes. YouTube is taking the video.", STOPA), at};
       else if (/^\/?reject\b/i.test(t)) ev = {...M(0, "Reject sent", "ended", "Nothing to do."), at};
-      else if (/^\/?retry\b/i.test(t)) ev = {...M(3, "Retry sent", "pipeline", "Wait. The preview shows up here.", STOPA), at};
+      else if (/^\/?retry\b/i.test(t)) ev = {...M(3, "Retry sent", "pipeline", "Wait about 10 to 20 minutes. The preview will show up here.", STOPA), at};
       if (ev && ev !== before) { ev.pending = true; if (!ev.prev) ev.prev = before; }
       continue;
     }
     if (/^(Can't do that|Couldn't (cancel|restart)|It already went public)/.test(t)) { if (ev && ev.prev !== undefined) ev = ev.prev; continue; }   // refused: nothing changed
-    if (/^Restarting from the chosen topic/.test(t)) ev = {...M(3, "Building again", "pipeline", "Wait. The preview shows up here.", STOPA), at};
+    if (/^Restarting from the chosen topic/.test(t)) ev = {...M(3, "Building again", "pipeline", "Wait about 10 to 20 minutes. The preview will show up here.", STOPA), at};
     else if (/^Cancelled\./.test(t)) ev = {...M(0, "Cancelled", "ended", "Nothing to do."), at};
-    if ((m = t.match(/^Picked #\d+: (.+?)\. Building/))) ev = {...M(3, "Building video", "pipeline", "Wait. The preview shows up here.", STOPA), at, topic: m[1]};
+    if ((m = t.match(/^Picked #\d+: (.+?)\. Building/))) ev = {...M(3, "Building video", "pipeline", "Wait about 10 to 20 minutes. The preview will show up here.", STOPA), at, topic: m[1]};
     else if (/is ready for your review/.test(t)) ev = {...M(4, "Watch, then approve", "you", "Watch it. Then tap Approve or Reject.", ["approve", "reject", ...STOPA]), at,
       preview: t.match(/https:\/\/www\.youtube\.com\/shorts\/[\w-]+/)?.[0], title: t.match(/\*\*Title:\*\* (.+)/)?.[1]};
-    else if (/^Approved\./.test(t)) ev = {...M(5, "Posting to YouTube", "pipeline", "Wait. Almost done.", STOPA), at};
+    else if (/^Approved\./.test(t)) ev = {...M(5, "Posting to YouTube", "pipeline", "Wait about 1 to 2 minutes. YouTube is taking the video.", STOPA), at};
     else if (/^Done\./.test(t)) { const w = t.match(/goes public at ([^ ]+) \(UTC\)/)?.[1], past = /is uploaded \(public\)/.test(t) || (w && Date.now() > new Date(w).getTime() + 15 * 60000);   // an Instant video is public at once
       ev = {...(past ? M(8, "Live! Pin the first comment", "you", "Post the comment below and pin it.")
-        : M(6, "Scheduled", "pipeline", "Wait. It goes live at its time.", STOPA)), at, publishAt: w}; }
+        : M(6, "Scheduled", "pipeline", "Nothing to do. It will go live on its own at the set time.", STOPA)), at, publishAt: w}; }
     else if (/^Rejected\./.test(t)) ev = {...M(0, "Rejected", "ended", "Nothing to do."), at};
     else if (/step failed for/.test(t)) { const pub = /^The publish step/.test(t);
       ev = {...M(pub ? 5 : 3, pub ? "Upload failed" : "Build failed", "failed", pub ? "Tap Approve to try again." : "Tap Restart.", pub ? ["approve", "reject", ...STOPA] : ["retry", ...STOPA]), at,
@@ -336,7 +341,7 @@ function liveModel(cur, comments) {
   if (run) {
     if (ph && ph.runId === run.id && ph.kind === "build")   // a rebuild is running or queued: the old preview is not what you should approve
       return {...m, step: 3, label: "Building again", who: "pipeline", pending: false, error: null,
-        next: `Wait. ${ph.waiting ? "It starts soon" : "Started " + hhmm(run.run_started_at || run.created_at)}. New preview shows up here.`,
+        next: `${ph.waiting ? "It starts in a minute or two" : "Started " + hhmm(run.run_started_at || run.created_at)}. Wait about 10 to 20 minutes. The new preview will show up here.`,
         allowed: (m.allowed || []).filter(a => !["approve", "reject", "retry"].includes(a))};
     if (!ph || ph.runId !== run.id || ph.kind === "starting") return lock("A workflow run just started. Approve and Reject are paused until the page sees what it is doing.");
     return m;   // a research run (a new day) does not touch this preview
@@ -390,7 +395,7 @@ function barCore(cur, m, snap, liveOk, run) {
   if (!cur || !m || m.step === 0) {
     if (run) {   // a research run is going (the 7 AM cron, a run by hand, or a restart from the beginning)
       const z1 = STEPS.map((n, i) => `<span class="pill ${i === 0 ? "now" : ""}"><i>${i + 1}</i><em>${n}</em></span>`).join("");
-      return `<div class="cur"><div class="curtop"><b>Finding stories</b><small>live</small></div><div class="steps">${z1}</div>${progBar(1)}<div class="now"><b>Step 1 of 8: Finding stories.</b> <span class='wait'>working</span> Started ${hhmm(run.run_started_at || run.created_at)}.</div><div class="next">Wait. Stories show up here.</div></div>`;
+      return `<div class="cur"><div class="curtop"><b>Finding stories</b><small>live</small></div><div class="steps">${z1}</div>${progBar(1)}<div class="now"><b>Step 1 of 8: Finding stories.</b> <span class='wait'>working</span> Started ${hhmm(run.run_started_at || run.created_at)}.</div><div class="next">Research usually takes 5 to 10 minutes. Your story list will show up here.</div></div>`;
     }
     const z = STEPS.map((n, i) => `<span class="pill"><i>${i + 1}</i><em>${n}</em></span>`).join("");
     return `<div class="cur idle"><div class="curtop"><b>No video yet</b><small>${ago(snap.generated_at)}</small></div><div class="steps">${z}</div>${progBar(0)}<div class="now"><b>Step 0 of 8: idle.</b></div><div class="next">Next video starts 7 AM. Or start one now.</div><div class="row2"><button class="b go" onclick="startRun()">Start research now</button></div></div>`;
@@ -400,11 +405,11 @@ function barCore(cur, m, snap, liveOk, run) {
     const when = new Date(pa).toLocaleString([], {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short"});
     const from = cur.publish_at && cur.publish_at_source === "youtube" ? `read from YouTube ${ago(snap.generated_at)}` : "from our record, YouTube not confirmed";
     m = {...m, label: m.step === 6 ? `Goes live ${when}` : `Going live (set for ${when})`,
-      next: `Wait. Nothing to do.`, fromNote: from};
+      next: `Nothing to do. It will go live on its own.`, fromNote: from};
   }
   const typ = cur.typical_build_min, since = m.at ? (Date.now() - new Date(m.at)) / 60000 : null;
   let extra = "";
-  if (m.step === 3 && since != null) extra = ` Started ${Math.round(since)} min ago${typ ? `; the last build took about ${typ} min` : ""}.` + (typ && since > Math.max(15, typ * 2.5) ? " Taking longer than usual: check the Last workflow run tile." : "");
+  if (m.step === 3 && m.who !== "failed" && since != null) extra = ` Started ${Math.round(since)} minute${Math.round(since) === 1 ? "" : "s"} ago. ${typ ? `Builds usually take about ${typ} minutes.` : "Builds usually take 10 to 20 minutes."}` + (typ && since > Math.max(15, typ * 2.5) ? " This one is slower than usual. Check the Last workflow run tile." : "");
   const pills = STEPS.map((n, i) => { const k = i + 1, c = k < m.step ? "done" : k === m.step ? (m.who === "failed" ? "bad" : "now") : "";
     return `<span class="pill ${c}"><i>${k < m.step ? "✓" + k : k}</i><em>${n}</em></span>`; }).join("");
   const can = a => !window.__updating && (m.allowed || []).includes(a);
@@ -424,7 +429,7 @@ function barCore(cur, m, snap, liveOk, run) {
     <div class="grp"><small>Stop or redo</small><div class="row2">${stopBtn("restart", "Restart…", canStop, "Restart works from step 2 on")}${stopBtn("cancel", "Cancel video", can("cancel"), "Cancel works until the video is live")}</div></div>${lockNote ? `<p class="lock">${esc(lockNote)}</p>` : ""}`
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live` : `${ago(snap.generated_at)}`;
-  return `<div class="cur ${m.who}"><div class="curtop"><b>${esc(cur.title || cur.job)}${modeBadge(cur)}</b><small>${esc(cur.job)} · ${src}</small></div>
+  return `<div class="cur ${m.who} ${cur.mode === "instant" ? "m-live" : "m-daily"}"><div class="curtop"><b>${esc(cur.title || cur.job)}${modeBadge(cur, m)}</b><small>${esc(cur.job)} · ${src}</small></div>
     <div class="steps">${pills}</div>${progBar(m.step, m.who, cur.mode)}${previewAge(cur, m)}
     <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>sending…</span>" : m.who === "you" ? "<span class='you'>Your turn</span>" : m.who === "failed" ? "<span class='bad'>Failed</span>" : "<span class='wait'>working</span>"}${esc(extra)}</div>${err}
     <div class="next">${esc(m.next)}</div><div class="row2">${buttons}</div></div>`;
@@ -454,8 +459,19 @@ async function fetchComments(issue) {
 // ---------- Several videos at once: the video menu ----------
 // DAILY = the main workflow (7 AM research, goes public at its 4 PM slot). INSTANT = made with Create new workflow
 // (own research right away, goes public the moment you approve). Shown on the bar and in the menu.
-const modeBadge = w => w && w.mode === "instant" ? `<span class="mode instant" title="Goes live when you approve">${esc(wfName(w))} · Goes live on approve</span>`
-  : w ? `<span class="mode daily" title="Goes live at 4 PM">${esc(wfName(w))} · 4 PM</span>` : "";
+// The badge says what YouTube is doing with this video and when, in a few characters: "W4_Daily · Private, public Dec 17 4 PM".
+const shortWhen = t => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleString([], {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}).replace(",", "").replace(":00", ""); };
+function badgeWhat(w, m) {
+  const live = w.mode === "instant", step = (m && m.step) || w.step || 0, pa = w.publish_at || (m && m.publishAt), when = pa ? shortWhen(pa) : "";
+  if (step >= 8) return "Public";
+  if (step === 7) return "Going public now";
+  if (step === 6) return when ? `Private, public ${when}` : "Private, scheduled";
+  if (step === 5) return live ? "Going public" : "Uploading to YouTube";
+  if (step === 4) return live ? "Private preview, live on approval" : "Private preview, public 4 PM after approval";
+  if (step === 3) return "Building, private preview next";
+  return live ? "Goes live on approval" : "Public 4 PM after approval";
+}
+const modeBadge = (w, m) => w ? `<span class="mode ${w.mode === "instant" ? "instant" : "daily"}" title="${w.mode === "instant" ? "Live video: goes public when you approve" : "Daily video: goes public at the 4 PM slot"}">${esc(wfName(w))} · ${esc(badgeWhat(w, m))}</span>` : "";
 // Every video's name: W<number>_Daily or W<number>_Live. The number is its job number (job-0006 = W6), so no two videos
 // ever share one, whatever their type (Mitch, 2026-12-17). A new video whose job isn't known yet is "W?_Live".
 function wfName(w) {
@@ -469,7 +485,9 @@ const runJob = r => ((r && r.display_title) || "").match(/^(job-\d{4,})(\s|$)/)?
 const runFor = (r, job) => { const o = runJob(r); return !o || o === job; };
 const WFKEY = "shorts_wf";   // the video you chose in the menu (this browser only)
 const WFC = ["#6cb6ff", "#f0a35e", "#b78cff", "#5fd3a0", "#ff7aa8", "#e6d36a"];
-const wfColor = id => WFC[(parseInt(String(id || "").replace(/\D/g, "") || "0", 10)) % WFC.length];
+// A video's colour is its type: Live = green, Daily = blue (Mitch, 2026-12-17). Its W number tells two of a kind apart.
+const wfColor = id => { const w = ((window.__snap && window.__snap.workflows) || []).find(x => x.job === id);
+  return id === "__new" || (w && w.mode === "instant") || (window.__cur && window.__cur.job === id && window.__cur.mode === "instant") ? "#2ecc71" : "#4d8dff"; };
 // "+ New video" lands you on the new video at once: a placeholder (Step 1: finding stories) until status.json knows its job,
 // then the real job (the newest INSTANT one created since you tapped) takes its place in the menu and stays selected.
 const NEWKEY = "shorts_wf_new";
@@ -487,11 +505,11 @@ function chosen(snap) {
 }
 function placeholderBar(cur) {
   const r = newRun(cur), pills = STEPS.map((n, i) => `<span class="pill ${i === 0 ? "now" : ""}"><i>${i + 1}</i><em>${n}</em></span>`).join("");
-  let now = "Starting…", next = "Wait. Stories show up here.", who = "pipeline", extra = "";
+  let now = "Starting…", next = "Research usually takes 5 to 10 minutes. Your story list will show up here.", who = "pipeline", extra = "";
   if (r && r.status !== "completed") now = `Finding stories. Started ${hhmm(r.run_started_at || r.created_at)}.`;
-  else if (r && r.conclusion === "success") { now = "Stories found. Loading…"; next = "Wait a minute. Your pick list shows up here."; }
+  else if (r && r.conclusion === "success") { now = "Stories found. Loading…"; next = "Wait about a minute. Your story list will show up here."; }
   else if (r) { now = "Didn't start."; who = "failed"; next = "Open the run to see why."; extra = `<div class="row2"><a class="b" href="${esc(r.html_url || "#")}" target="_blank" rel="noopener">Open the run</a><button class="b" onclick="dropNew()">OK</button></div>`; }
-  return `<div class="cur ${who}"><div class="curtop"><b>New video${modeBadge(cur)}</b><small>live</small></div><div class="steps">${pills}</div>${progBar(1, "", "instant")}
+  return `<div class="cur ${who} m-live"><div class="curtop"><b>New video${modeBadge(cur)}</b><small>live</small></div><div class="steps">${pills}</div>${progBar(1, "", "instant")}
     <div class="now"><b>Step 1 of 8: ${esc(now)}</b> <span class='${who === "failed" ? "bad" : "wait"}'>${who === "failed" ? "Failed" : "working"}</span></div><div class="next">${esc(next)}</div>${extra}</div>`;
 }
 window.dropNew = () => { localStorage.removeItem(NEWKEY); localStorage.removeItem(WFKEY); $("cur").dataset.h = ""; updateLive(); };
@@ -955,10 +973,7 @@ function crew() {
       return `<div class="ag ${on ? "on" : ""}" title="${esc(a.name)}${on ? " is working" : " is idle"}"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">${a.svg}</svg><span>${esc(a.name)}</span></div>`;
     }).join("") + `</div>`;
     grid.appendChild(el);
-    // fill the empty cells of the last row: span the leftover columns (at least 2, at most all)
-    const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
-    const n = grid.children.length - 1, left = cols - (n % cols || cols);
-    el.style.gridColumn = "span " + Math.min(cols, Math.max(left < 2 ? left + cols : left, 2));
+    el.style.gridColumn = "1 / -1";   // its own full-width row under the tiles (tiles now have mixed sizes)
   } catch (e) { const c = document.getElementById("crew"); if (c) c.remove(); }
 }
 addEventListener("resize", () => { try { crew(); } catch (e) {} });
