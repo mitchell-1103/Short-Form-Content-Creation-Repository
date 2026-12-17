@@ -5,27 +5,27 @@
   {
    "rank": 1,
    "text": "A dinner moved Advanced Micro Devices 9.3%.",
-   "reason": "Contradiction plus exact number: a dinner moved a chip giant; stands alone. Trimmed to fit the 3.7 s beat."
+   "reason": "Exact number plus a contradiction (a dinner moved a chip giant); stands alone with no payoff needed."
   },
   {
    "rank": 2,
-   "text": "Advanced Micro Devices jumped 9.3% in one day.",
-   "reason": "F01 template, plain number first, but no surprising cause."
+   "text": "China says Trump will export more chips, and the stock jumped 9.3%.",
+   "reason": "Names who said it and the number, but longer and the company is implied."
   },
   {
    "rank": 3,
-   "text": "China says Trump will export more chips, and AMD jumped 9.3%.",
-   "reason": "Actor plus number, longer."
+   "text": "Advanced Micro Devices jumped 9.3% in one day.",
+   "reason": "Plain F01 template, number first, no surprising cause."
   },
   {
    "rank": 4,
-   "text": "Why did AMD jump 9.3% after a dinner?",
-   "reason": "Direct question, payoff hidden, weaker alone."
+   "text": "Advanced Micro Devices is still 30% under its high, even after jumping 9.3%.",
+   "reason": "Contrast, but needs the second number for context."
   },
   {
    "rank": 5,
-   "text": "AMD is still 30% below its high, even after +9.3%.",
-   "reason": "Contrast, but needs context."
+   "text": "Why did Advanced Micro Devices jump 9.3% after a dinner?",
+   "reason": "Direct question, but the answer is hidden until later."
   }
  ],
  "scenes": [
@@ -37,17 +37,17 @@
    "source": "Yahoo Finance daily closes, Dec 16, 2026",
    "delivery": "excited",
    "card": {
-    "kicker": "AMD (AMD)",
+    "kicker": "ADVANCED MICRO DEVICES (AMD)",
     "big": "+9.3%",
     "sub": "in one day"
    }
   },
   {
    "beat": "context",
-   "voiceover": "They make the chips inside PCs and game consoles.",
-   "on_screen_text": "AMD (AMD)",
+   "voiceover": "It's a chipmaker, and chipmakers all rallied together that day.",
+   "on_screen_text": "ADVANCED MICRO DEVICES (AMD)",
    "visual": "stock clip",
-   "source": ""
+   "source": "Yahoo Finance"
   },
   {
    "beat": "chart",
@@ -58,7 +58,7 @@
   },
   {
    "beat": "cause",
-   "voiceover": "After a dinner with Trump, China says he's willing to export more chips to China.",
+   "voiceover": "After a dinner with Xi, China says Trump is willing to export more chips to China.",
    "on_screen_text": "CHINA SAYS: MORE CHIPS",
    "visual": "headline card",
    "source": "Yahoo Finance",
@@ -80,18 +80,18 @@
    "card": {
     "kicker": "52-WEEK HIGH",
     "big": "$649.42",
-    "sub": "still about 30% above today's price"
+    "sub": "today's price is about 30% below it"
    }
   },
   {
    "beat": "payoff",
-   "voiceover": "That's China's version, not a U.S. confirmation. Will Washington confirm it? Because",
+   "voiceover": "That's only China's version, so watch for a U.S. confirmation. Will it come? Because",
    "on_screen_text": "CHINA'S VERSION ONLY",
    "visual": "price chart",
    "source": "Yahoo Finance"
   }
  ],
- "title": "AMD stock jumped 9.3% after a dinner",
+ "title": "AMD stock up 9.3% after a dinner",
  "description": "AMD rose 9.3% to $454.45 after China's Trump chip claim.\n\nThat is China's account of a Trump-Xi dinner, not a U.S. confirmation. The stock is still down 9.9% over the past month and about 30% under its 52-week high of $649.42.\n\nA new stock story every weekday.\n\n#AMD #stockmarket #stocks #shorts",
  "hashtags": [
   "#AMD",
@@ -105,19 +105,19 @@
   "hook_type": "shocking number",
   "hashtag_set": "mover",
   "cta_type": "end_question",
-  "cta_text": "Will Washington confirm it?",
-  "first_comment": "Will the U.S. confirm what China says about chip exports? Tomorrow: another big mover.",
+  "cta_text": "Will it come?",
+  "first_comment": "Will the U.S. confirm what China says about chip exports?",
   "comment_type": "prediction_not_advice",
   "series": null,
   "returning_viewer_angle": "Follow-up if the U.S. confirms the chip export change, plus a new mover every weekday.",
   "title_alternatives": [
    {
-    "title": "AMD +9.3% in a day: China says Trump agreed",
-    "reason": "Number first with the cause."
+    "title": "AMD stock +9.3%: China says Trump will export chips",
+    "reason": "Number first with the actor."
    },
    {
-    "title": "A dinner moved AMD stock 9.3% in a day",
-    "reason": "Same promise, contradiction."
+    "title": "A dinner lifted AMD stock 9.3% in one day",
+    "reason": "Contradiction hook, same promise."
    }
   ]
  },
@@ -125,14 +125,20 @@
   "China's readout is China's account, not a U.S. confirmation; script says 'China says'.",
   "Previous close not in topic.json, not used.",
   "Headline in sources says 'rises 4%'; our number is 9.3% from topic.json.",
-  "'Chips inside PCs and game consoles' is general knowledge (audience note), no source.",
   "'About 30% under high' comes from topic.json score_reasons; $649.42 from visual_idea.",
   "Analyst tip skipped: +9.3% move (no buy-side tip after +3%); ratings unchanged month to month.",
   "Valuation vs history and past similar moves: unverified, not used.",
-  "Voice name (packaging.voice) is set at narration time."
+  "Voice name (packaging.voice) is set at narration time.",
+  "Context line only says chipmakers rallied (from topic.json cause); no product claims."
  ],
  "advice_risk": [
   "None: no buy/sell wording; analyst data not used."
  ],
- "checks": []
+ "checks": [
+  {
+   "check": "script_length",
+   "seconds": 31.5,
+   "ok": true
+  }
+ ]
 }

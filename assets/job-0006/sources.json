@@ -9,7 +9,9 @@
     "sample_data": false,
     "license": "own work",
     "credit_required": false,
-    "created_at": "2026-12-17T04:09:11+00:00"
+    "created_at": "2026-12-17T04:49:47+00:00",
+    "scene": 3,
+    "role": "main"
   },
   {
     "asset": "narration",
@@ -23,5 +25,166 @@
     "file": "narration.wav",
     "voice": "af_heart_uk",
     "engine": "chatterbox"
+  },
+  {
+    "file": "assets/job-0006/card_amd.png",
+    "asset": "card:amd",
+    "type": "themed title card",
+    "scene": 1,
+    "role": "backdrop",
+    "source": "generated",
+    "data_source": "Yahoo Finance daily closes, Dec 16, 2026 (+9.3%)",
+    "license": "own work; logo: public domain (Wikimedia Commons File:AMD Logo.svg), news commentary",
+    "license_url": "https://commons.wikimedia.org/wiki/File:AMD_Logo.svg",
+    "credit_required": true,
+    "credit_line": "Logo: AMD",
+    "modified": "logo recolored white, rendered with Playwright, placed on own background",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-17T05:01:20Z"
+  },
+  {
+    "file": "assets/job-0006/card_amd.png",
+    "asset": "card:amd",
+    "type": "themed title card",
+    "scene": 2,
+    "role": "main",
+    "source": "generated",
+    "data_source": "own work",
+    "license": "own work; logo: public domain (Wikimedia Commons File:AMD Logo.svg), news commentary",
+    "license_url": "https://commons.wikimedia.org/wiki/File:AMD_Logo.svg",
+    "credit_required": true,
+    "credit_line": "Logo: AMD",
+    "modified": "same AMD card reused as the context-beat visual (no stock clip; no free on-topic clip found)",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-17T05:01:20Z"
+  },
+  {
+    "file": "assets/job-0006/card_chips.png",
+    "asset": "card:chip-exports",
+    "type": "themed title card",
+    "scene": 4,
+    "role": "backdrop",
+    "source": "generated",
+    "data_source": "China's readout as reported by Yahoo Finance headline, Dec 2026; labeled China's version only",
+    "license": "own work, news commentary",
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-17T05:01:20Z"
+  },
+  {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0006/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ethernight%20Club.mp3",
+    "title": "Ethernight Club",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Ethernight Club\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 28.8 s from 0.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN2100002",
+    "feels": [
+      "grooving",
+      "driving",
+      "mysterious"
+    ],
+    "collection": "Medium Electronic",
+    "bpm": 117.0,
+    "instruments": "marimba, bells, percussion, synths",
+    "mood": "neutral",
+    "track_seconds": 306.0,
+    "seconds": 28.759,
+    "start_in_track": 0.0,
+    "modified": "cut to 28.8 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-17T05:01:32Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "file": "assets/job-0006/card-52wk-high.png",
+    "asset": "card:52wk-high",
+    "type": "stat card (bar comparison)",
+    "scene": 5,
+    "role": "spotlight",
+    "source": "generated",
+    "data_source": "Yahoo Finance (topic.json: 52-week high 649.42, price 454.45)",
+    "license": "own work",
+    "credit_required": false,
+    "sample_data": false
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0006.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 1,
+        "visual": "stat",
+        "data_source": "Yahoo Finance daily closes, Dec 16, 2026"
+      },
+      {
+        "scene": 2,
+        "visual": "media",
+        "data_source": "Yahoo Finance"
+      },
+      {
+        "scene": 4,
+        "visual": "headline",
+        "data_source": "Yahoo Finance"
+      },
+      {
+        "scene": 5,
+        "visual": "stat",
+        "data_source": "Yahoo Finance"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 1.955,
+        "sound": "hit"
+      },
+      {
+        "time": 3.996,
+        "sound": "whoosh"
+      },
+      {
+        "time": 7.443,
+        "sound": "whoosh"
+      },
+      {
+        "time": 13.34,
+        "sound": "whoosh"
+      },
+      {
+        "time": 17.88,
+        "sound": "whoosh"
+      },
+      {
+        "time": 22.443,
+        "sound": "whoosh"
+      }
+    ]
   }
 ]

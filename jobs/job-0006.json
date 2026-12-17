@@ -1,8 +1,8 @@
 {
   "id": "job-0006",
   "topic": "Advanced Micro Devices (AMD) (AMD) +9.3%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-16",
     "candidates_file": "data/research/2026-12-16/job-0006.json",
@@ -15,7 +15,44 @@
   },
   "outputs": {
     "github_issue": 135,
-    "restarted_at": "2026-12-17T04:34:16Z"
+    "restarted_at": "2026-12-17T04:34:16Z",
+    "script": "scripts/job-0006.json",
+    "assets": "assets/job-0006/sources.json",
+    "video": "output/job-0006.mp4",
+    "cover": "assets/job-0006/cover.jpg",
+    "claude_usage": [
+      {
+        "label": "build",
+        "job": "job-0006",
+        "at": "2026-12-17T05:05:01Z",
+        "run_id": "49976725050",
+        "input_tokens": 20,
+        "cache_creation_input_tokens": 26021,
+        "cache_read_input_tokens": 309958,
+        "output_tokens": 3562,
+        "total_tokens": 339561,
+        "num_turns": 11,
+        "duration_s": 1711,
+        "cost_usd_equiv": 1.2562,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "build_run_id": "49976725050",
+    "youtube_video_id": "b5BamUnLgls",
+    "youtube_url": "https://www.youtube.com/shorts/b5BamUnLgls",
+    "youtube_studio_url": "https://studio.youtube.com/video/b5BamUnLgls/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_uploaded_at": "2026-12-17T05:05:05Z",
+    "youtube_cover_set": true,
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h",
+    "youtube_uploads": [
+      "2026-12-17T05:05:05Z"
+    ]
   },
   "logs": [
     {
@@ -72,13 +109,302 @@
       "time": "2026-12-17T04:34:16Z",
       "level": "info",
       "message": "Restarted from the chosen topic by @mitchell-1103 on GitHub issue #135"
+    },
+    {
+      "time": "2026-12-17T04:37:35Z",
+      "level": "info",
+      "message": "Script stage running"
+    },
+    {
+      "time": "2026-12-17T04:37:35Z",
+      "level": "info",
+      "message": "Script rewritten (F01, \"China says\" wording, no advice): script_length 31.5 s ok, script_rules ok, formats OK, publish --check ok; analyst tip skipped (+9.3% move)"
+    },
+    {
+      "time": "2026-12-17T04:39:19Z",
+      "level": "info",
+      "message": "Assets stage running (refresh for rewritten script)"
+    },
+    {
+      "time": "2026-12-17T05:01:20Z",
+      "level": "info",
+      "message": "Assets done: narration (af_heart_uk, 28.8 s), AMD price chart (Yahoo Finance), AMD card with public-domain logo, chip-exports card; no article URL in topic data so no headline screenshot; no stock clip used"
+    },
+    {
+      "time": "2026-12-17T05:01:31Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-17T05:01:33Z",
+      "stage": "edit",
+      "message": "editor failed: the chart needs start and end dates, or an event"
+    },
+    {
+      "time": "2026-12-17T05:01:40Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-17T05:02:16Z",
+      "stage": "edit",
+      "message": "rendered output/job-0006.mp4 (28.9 s)"
+    },
+    {
+      "time": "2026-12-17T05:02:38Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-17T05:03:14Z",
+      "stage": "edit",
+      "message": "rendered output/job-0006.mp4 (28.9 s)"
+    },
+    {
+      "time": "2026-12-17T05:03:27Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-17T05:04:02Z",
+      "stage": "edit",
+      "message": "rendered output/job-0006.mp4 (28.9 s)"
+    },
+    {
+      "time": "2026-12-17T05:04:04Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 3.00 s (score 0.72, from the hook)"
+    },
+    {
+      "time": "2026-12-17T05:04:49Z",
+      "stage": "review",
+      "level": "info",
+      "message": "Review done: 0 fails, 5 warnings (hook sentence ends 3.67 s; 3.7 s visual gap from 18.7 s; packaging.voice missing; chart header shows -28.3% next to the 9.9% month line; big backdrop letters behind scene 2 title). Awaiting Mitch's decision."
+    },
+    {
+      "time": "2026-12-17T05:05:05Z",
+      "level": "info",
+      "message": "Preview uploaded private as b5BamUnLgls to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-17T05:05:05Z",
+      "level": "warning",
+      "message": "Title/description rule: packaging.voice is missing"
+    },
+    {
+      "time": "2026-12-17T05:05:38Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0006/cover.jpg"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 31.5,
+      "ok": true
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 30 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "the hook's first sentence ends at 3.67 s (aim for 3.0 s or less)"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no empty band over 172 px"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "prices match the chart",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every price with cents matches a chart close"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest gap 3.7 s, from 18.7 s"
+    },
+    {
+      "name": "edit style E01 (Punchy news)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest still stretch 3.7 s is over the style's 2.5 s; add a photo or clip behind a card, or split the scene"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "28.9 s"
+    },
+    {
+      "name": "format F01 (Shock number)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "name": "1 hook visible in 1.5 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "Frames 0.0/0.5/1.5 s show the +9.3% card with the company kicker; the spoken words are captioned from 0.0 s. Hook is on screen, not caption only.",
+      "review": true
+    },
+    {
+      "name": "2 safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "Editor layout check passed; frames show text inside the 13/28/6/14 percent margins.",
+      "review": true
+    },
+    {
+      "name": "3 captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": "White/yellow bold captions with outline in their own band y 1232-1382, readable on the dark background.",
+      "review": true
+    },
+    {
+      "name": "4 no black/empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": "blackdetect found nothing; eight sampled frames all have content.",
+      "review": true
+    },
+    {
+      "name": "5 visual change every 3 s",
+      "stage": "review",
+      "result": "warn",
+      "detail": "Longest gap 3.7 s from 18.7 s (editor and E01 style check, 2.5 s still limit). Scene 2 reuses the same AMD card as scene 1.",
+      "review": true
+    },
+    {
+      "name": "6 length",
+      "stage": "review",
+      "result": "pass",
+      "detail": "28.9 s (25-45).",
+      "review": true
+    },
+    {
+      "name": "7 voice above music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "Mix set by the editor: voice -16 LUFS, music -28.5 LUFS ducked (about 24 dB under words, 16 dB in pauses); master -14.2 LUFS. Not separately measured on the mixed stem.",
+      "review": true
+    },
+    {
+      "name": "8 numbers match data",
+      "stage": "review",
+      "result": "pass",
+      "detail": "Editor trace passed. +9.3%, $454.45, -9.9% month, $649.42 high and 30% match topic.json. Note: the chart header shows -28.3% (Oct 2 to Dec 16) and an animated $415.79 while the voice says 'down 9.9% over the past month'; both derive from the data but two different periods on screen next to that line could confuse viewers.",
+      "review": true
+    },
+    {
+      "name": "9 format F01 layout/beats",
+      "stage": "review",
+      "result": "pass",
+      "detail": "F01 layout, length and hook rules applied; 6 beats in order. Minor: scene 5 and 6 are charts/cards without a photo (no clip used). Scene 2 big backdrop letters 'MD' sit behind the title text and reduce its legibility (warn).",
+      "review": true
+    },
+    {
+      "name": "10 publish check",
+      "stage": "review",
+      "result": "warn",
+      "detail": "publish.py --check: ok, one warning: packaging.voice is missing (voice is af_heart_uk per narration.json). First comment: 'Will the U.S. confirm what China says about chip exports?'",
+      "review": true
+    },
+    {
+      "name": "10b content rules",
+      "stage": "review",
+      "result": "pass",
+      "detail": "script_rules.py: content rules ok. No source or ticker spoken, full name 'Advanced Micro Devices' said once and in full, no advice wording. Analyst tip skipped on purpose (+9.3% jump; ratings unchanged 48 of 54 buy). Title 'AMD stock up 9.3% after a dinner' (32 chars) carries the number. Hook warn: it says 'A dinner' as the actor, not who (China says Trump); the Trump/Xi actor comes in the cause beat. Hook reads as curiosity, passes the rules.",
+      "review": true
+    },
+    {
+      "name": "hook timing",
+      "stage": "review",
+      "result": "warn",
+      "detail": "Hook sentence ends 3.67 s (aim 3.0). A 0.9 s gap after 'moved' (0.56 to 1.44 s) makes the hook feel slow; the first caption disappears at 0.8 s and the next appears at 1.4 s.",
+      "review": true
+    },
+    {
+      "name": "10c helpful and plain",
+      "stage": "review",
+      "result": "pass",
+      "detail": "No last-name-only person or buy/sell wording. Helpful beat: 30% under the 52-week high and 'watch for a U.S. confirmation' (information only); numbers match topic.json. Nothing reads as advice.",
+      "review": true
+    },
+    {
+      "name": "packaging consistency",
+      "stage": "review",
+      "result": "pass",
+      "detail": "Title, spoken hook and first comment all promise the 'dinner moved AMD 9.3%' story and the China-says caveat; hashtags #AMD #stockmarket #stocks #shorts fit; no begging CTA.",
+      "review": true
+    },
+    {
+      "name": "11 cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "assets/job-0006/cover.jpg exists (frame at 3.0 s); +9.3% and company name large and clear; a stray caption 'DEVICES 9.3%' is baked in under the card (minor).",
+      "review": true
+    },
+    {
+      "name": "12 centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "Axis x=535 px, 0.5 percent left of center.",
+      "review": true
+    },
+    {
+      "name": "13 empty space",
+      "stage": "review",
+      "result": "pass",
+      "detail": "No empty band over 172 px.",
+      "review": true
+    },
+    {
+      "name": "14 retention / loop",
+      "stage": "review",
+      "result": "pass",
+      "detail": "loop_check ok. Seam reads: '...Will it come? Because | A dinner moved Advanced Micro Devices 9.3%.' It reads as one sentence with no repeated words. Comment question 'Will it come?' in payoff. Weak points: long hook sentence and the 3.7 s still stretch.",
+      "review": true
+    }
+  ],
   "created_at": "2026-12-17T03:30:20Z",
-  "updated_at": "2026-12-17T04:34:16Z",
+  "updated_at": "2026-12-17T05:05:38Z",
   "timestamps": {
     "research_done": "2026-12-17T04:05:36Z",
-    "script_queued": "2026-12-17T04:34:16Z"
+    "script_queued": "2026-12-17T04:34:16Z",
+    "build_started": "2026-12-17T04:36:29Z",
+    "script_done": "2026-12-17T04:37:35Z",
+    "edit_running": "2026-12-17T05:03:27Z",
+    "edit_failed": "2026-12-17T05:01:33Z",
+    "edit_done": "2026-12-17T05:04:02Z"
   }
 }

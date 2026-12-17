@@ -43,7 +43,7 @@
   "search_keyword": "AMD stock why up today",
   "helpful_data": {
     "ticker": "AMD",
-    "fetched": "2026-12-17T04:07Z",
+    "fetched": "2026-12-17T04:36Z",
     "note": "information only, never buy or sell advice; say sources on screen, never aloud",
     "unverified": [
       "past similar moves: the move size was not given",
@@ -117,5 +117,12 @@
   ],
   "job": "job-0006",
   "research_date": "2026-12-16",
-  "picked_from": "data/research/2026-12-16/candidates.json"
+  "picked_from": "data/research/2026-12-16/candidates.json",
+  "chart": {
+    "ticker": "AMD",
+    "kind": "news",
+    "event_date": "2026-12-16",
+    "start": "2026-10-02",
+    "end": "2026-12-16"
+  }
 }
