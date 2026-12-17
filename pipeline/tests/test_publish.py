@@ -690,3 +690,13 @@ def test_instant_workflow_goes_public_on_approve_and_takes_no_slot(tmp_path):
     assert "publishAt" in publish.build_metadata(tmp_path, "job-0001", publish.settings(tmp_path))["status"]
     r["inputs"].pop("publish_time"); r["inputs"]["mode"] = "daily"; (tmp_path / "jobs/job-0001.json").write_text(json.dumps(r))
     assert "publishAt" in publish.build_metadata(tmp_path, "job-0001", publish.settings(tmp_path))["status"]   # the DAILY one keeps its slot
+
+
+def test_instant_preview_body_stays_private(tmp_path):
+    """job-0006 AMD (Instant) went public unapproved: the preview upload must stay private."""
+    setup_job(tmp_path, status="approved")
+    real_cfg(tmp_path)
+    (tmp_path / "templates/automation.json").write_text(json.dumps({"instant_public_on_approve": True}))
+    r = rec(tmp_path); r["inputs"]["mode"] = "instant"; (tmp_path / "jobs/job-0001.json").write_text(json.dumps(r))
+    cfg = publish.settings(tmp_path); cfg["schedule"] = {"enabled": False}; cfg["privacy"] = "private"; cfg["preview"] = True
+    assert publish.build_metadata(tmp_path, "job-0001", cfg)["status"]["privacyStatus"] == "private"

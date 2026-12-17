@@ -475,7 +475,7 @@ def build_metadata(root: Path, job_id: str, cfg: dict, now: dt.datetime | None =
         job_now = jobrecord.load(root, job_id)
     except (OSError, ValueError):
         job_now = {}   # metadata previews (tests, issue text) may have no record: a daily video
-    if jobrecord.mode(job_now) == "instant" and instant_public(root) and not demo \
+    if not cfg.get("preview") and jobrecord.mode(job_now) == "instant" and instant_public(root) and not demo \
             and not (job_now.get("inputs") or {}).get("publish_time"):   # "approve 6pm" still schedules it
         # An Instant workflow (Create new workflow): public the moment Mitch approves, no 4 PM slot, so it never takes
         # or moves the Daily video's publish time (Mitch, 2026-12-17).
@@ -800,6 +800,7 @@ def preview_job(root: Path, job_id: str, youtube=None, say=print, again: bool = 
     cfg = settings(root)
     cfg["schedule"] = {"enabled": False}
     cfg["privacy"] = "private"
+    cfg["preview"] = True   # a preview is never public, even for an Instant workflow (job-0006 AMD went public unapproved)
     body = build_metadata(root, job_id, cfg, demo=bool((job.get("inputs") or {}).get("demo")))
     try:
         if youtube is None:
