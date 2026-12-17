@@ -141,6 +141,24 @@ def weak_hook(hook: str) -> list[str]:
     return out
 
 
+COMPANY_SUFFIXES = {"inc", "corp", "corporation", "co", "ltd", "plc", "holdings", "group", "the", "company", "platforms",
+                    "technologies", "incorporated", "class", "a", "b"}
+
+
+def hook_names_story(hook: str, company: str | None) -> list[str]:
+    """The hook must say who the story is about (Mitch, 2026-12-17, universal). A hook like "A dinner moved..." that
+    hides the company behind a teaser makes no sense, so the company's own name (any distinctive word) must be in it."""
+    words = [w for w in re.findall(r"[A-Za-z0-9&'-]+", company or "") if w.lower().strip("'-") not in COMPANY_SUFFIXES]
+    if not words:
+        return []
+    low = hook.lower()
+    if any(re.search(rf"\b{re.escape(w.lower())}", low) for w in words):
+        return []
+    return [f"scene 1 (hook): never names the story's company (\"{company}\"); a cryptic teaser like \"A dinner "
+            f"moved...\" makes no sense on its own. State the real story in the hook: who (the company) did or "
+            f"suffered what, with the number (Mitch, 2026-12-17)"]
+
+
 # Organisations that get "the" and a full-then-short rule in speech (Mitch, 2026-12-16, universal). Add more here.
 TERMS = {"European Union": "EU", "Federal Reserve": "Fed", "Securities and Exchange Commission": "SEC",
          "Department of Justice": "DOJ", "Federal Trade Commission": "FTC", "Food and Drug Administration": "FDA",
@@ -251,6 +269,7 @@ def check(lines: list[str], ticker: str | None = None, company: str | None = Non
             errors.append("scene 1 (hook): no number, question or contrast; use a proven hook type "
                           "(shocking number, contradiction, direct question, bold claim)")
         errors += weak_hook(hook)
+        errors += hook_names_story(hook, company)
         # filler right after the hook but still inside ~3 s of narration
         spoken_so_far = len(words)
         if spoken_so_far < FIRST_SECONDS_WORDS and len(lines) > 1 and FILLER_RE.search(lines[1]):

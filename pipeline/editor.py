@@ -332,6 +332,22 @@ def rgb(hex_color: str) -> tuple[int, int, int]:
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
+BACKDROP_MAX_LUMA = 80   # 0-255: nothing behind captions/cards may be as light as the white text on top of it
+BACKDROP_MAX_DIM = 0.9
+
+
+def backdrop_dim_for_contrast(im: Image.Image, bg, dim: float, max_luma: float = BACKDROP_MAX_LUMA) -> float:
+    """Same-colour text on text (Mitch, 2026-12-17, universal): a backdrop that is itself a card or headline (white
+    letters) shows through the blur as a light ghost word and clashes with the white caption or title over it.
+    Raise the dim until the lightest 3 percent of the backdrop is darker than max_luma (never past BACKDROP_MAX_DIM)."""
+    small = np.asarray(im.convert("L").resize((96, 170)), dtype=float)
+    lo = float(np.dot(np.array(bg, dtype=float), [0.299, 0.587, 0.114]))
+    p97 = float(np.percentile(small, 97))
+    while dim < BACKDROP_MAX_DIM and lo + (p97 - lo) * (1 - dim) > max_luma:
+        dim = min(BACKDROP_MAX_DIM, dim + 0.02)
+    return dim
+
+
 def boxes_overlap(a, b, pad: float = 0.0) -> bool:
     return a[0] < b[2] + pad and b[0] < a[2] + pad and a[1] < b[3] + pad and b[1] < a[3] + pad
 
@@ -1401,8 +1417,10 @@ class MediaSource:
         if blur:
             from PIL import ImageFilter
             im = im.filter(ImageFilter.GaussianBlur(blur))
-        dim = float(self.backdrop.get("backdrop_dim", 0.6))
-        return Image.blend(im, Image.new("RGB", im.size, self.backdrop.get("_bg", (15, 19, 40))), dim)
+        bg = self.backdrop.get("_bg", (15, 19, 40))
+        dim = backdrop_dim_for_contrast(im, bg, float(self.backdrop.get("backdrop_dim", 0.6)),
+                                        float(self.backdrop.get("backdrop_max_luma", BACKDROP_MAX_LUMA)))
+        return Image.blend(im, Image.new("RGB", im.size, bg), dim)
 
     def punch_times(self) -> list[float]:
         if self.every <= 0 or self.punch <= 1.0:
