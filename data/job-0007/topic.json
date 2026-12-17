@@ -46,10 +46,49 @@
   "returning_viewer_angle": "Follow-up: what Micron's earnings showed.",
   "search_keyword": "Micron stock",
   "helpful_data": {
-    "analyst_ratings": "Finnhub 2026-12-01: 18 strong buy, 34 buy, 5 hold, 0 sell; 2026-11-01: 18/35/4/0",
-    "price_target": "Baird reiterated Outperform, $1,520 target (Yahoo, Dec 2026)",
-    "one_year_change": "+255.9% (Yahoo history, 2026-12-16 close)",
-    "past_similar_moves": "unverified"
+    "ticker": "MU",
+    "fetched": "2026-12-17T12:40Z",
+    "note": "information only, never buy or sell advice; say sources on screen, never aloud",
+    "unverified": [
+      "past similar moves: the move size was not given",
+      "valuation vs history: not fetched; leave it out of the script"
+    ],
+    "analysts": {
+      "now": {
+        "period": "2026-12-01",
+        "strong_buy": 8,
+        "buy": 35,
+        "hold": 5,
+        "sell": 0,
+        "strong_sell": 0,
+        "buy_or_strong_buy": 43,
+        "sell_or_strong_sell": 0,
+        "total": 48,
+        "pct_buy_or_strong_buy": 90,
+        "pct_strong_buy": 17,
+        "pct_hold": 10,
+        "pct_sell_or_strong_sell": 0
+      },
+      "source": "Yahoo Finance analyst ratings",
+      "as_of": "2026-12-01",
+      "before": {
+        "period": "2026-11-01",
+        "strong_buy": 8,
+        "buy": 36,
+        "hold": 5,
+        "sell": 0,
+        "strong_sell": 0,
+        "buy_or_strong_buy": 44,
+        "sell_or_strong_sell": 0,
+        "total": 49,
+        "pct_buy_or_strong_buy": 90,
+        "pct_strong_buy": 16,
+        "pct_hold": 10,
+        "pct_sell_or_strong_sell": 0
+      },
+      "strong_buy_change": 0,
+      "buy_or_strong_buy_change": -1
+    }
   },
   "format_fit": {
     "ok": true,
@@ -78,5 +117,12 @@
   ],
   "job": "job-0007",
   "research_date": "2026-12-17",
-  "picked_from": "data/research/2026-12-17/candidates.json"
+  "picked_from": "data/research/2026-12-17/candidates.json",
+  "chart": {
+    "ticker": "MU",
+    "kind": "climb",
+    "start": "2026-10-02",
+    "end": "2026-12-16",
+    "event_date": "2026-12-16"
+  }
 }

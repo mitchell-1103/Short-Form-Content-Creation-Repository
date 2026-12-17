@@ -1,0 +1,200 @@
+[
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
+    "source": "https://github.com/resemble-ai/chatterbox",
+    "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "af_heart_uk",
+    "engine": "chatterbox"
+  },
+  {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0007/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Rising%20Tide.mp3",
+    "title": "Rising Tide",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Rising Tide\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 27.3 s from 0.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1900010",
+    "feels": [
+      "mysterious",
+      "grooving",
+      "driving"
+    ],
+    "collection": "Medium Electronic",
+    "bpm": 106.0,
+    "instruments": "synths, percussion",
+    "mood": "neutral",
+    "track_seconds": 277.0,
+    "seconds": 27.258,
+    "start_in_track": 0.0,
+    "modified": "cut to 27.3 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-17T12:46:39Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "file": "assets/job-0007/chart_MU_2026-10-02_2026-12-16.mp4",
+    "asset": "chart:chart_MU_2026-10-02_2026-12-16.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_MU_2026-10-02_2026-12-16.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2026-12-17T12:46:59+00:00",
+    "scene": 3,
+    "role": "main"
+  },
+  {
+    "file": "assets/job-0007/card_micron.png",
+    "asset": "card:micron",
+    "type": "themed title card",
+    "scene": 1,
+    "role": "backdrop",
+    "source": "generated",
+    "data_source": "Yahoo Finance daily closes, Dec 16, 2026 (+7.87%)",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg), news commentary",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
+    "credit_required": true,
+    "credit_line": "Logo: Micron Technology",
+    "modified": "logo recolored white, rendered with Playwright, placed on own background",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-17T12:47:35Z"
+  },
+  {
+    "file": "assets/job-0007/card_micron.png",
+    "asset": "card:micron",
+    "type": "themed title card",
+    "scene": 2,
+    "role": "main",
+    "source": "generated",
+    "data_source": "own work",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg), news commentary",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
+    "credit_required": true,
+    "credit_line": "Logo: Micron Technology",
+    "modified": "same card reused for the context beat (no free on-topic clip found; no Pexels key)",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-17T12:47:35Z"
+  },
+  {
+    "file": "assets/job-0007/card_apple_micron.png",
+    "asset": "card:apple_micron",
+    "type": "themed title card",
+    "scene": 4,
+    "role": "backdrop",
+    "source": "generated",
+    "data_source": "Yahoo Finance headline 'Micron stock surges on expanded deal with Apple', Dec 2026",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg; File:Apple logo black.svg), news commentary",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
+    "credit_required": true,
+    "credit_line": "Logos: Apple, Micron Technology",
+    "modified": "logo recolored white, rendered with Playwright, placed on own background",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-17T12:47:35Z"
+  },
+  {
+    "file": "assets/job-0007/card_year.png",
+    "asset": "card:year",
+    "type": "themed title card",
+    "scene": 5,
+    "role": "backdrop",
+    "source": "generated",
+    "data_source": "Yahoo Finance price history (+256% in 1 year, topic.json)",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg), news commentary",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
+    "credit_required": true,
+    "credit_line": "Logo: Micron Technology",
+    "modified": "logo recolored white, rendered with Playwright, placed on own background",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-17T12:47:35Z"
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0007.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 1,
+        "visual": "stat",
+        "data_source": "Yahoo Finance daily closes, Dec 16, 2026"
+      },
+      {
+        "scene": 2,
+        "visual": "media",
+        "data_source": "Yahoo Finance"
+      },
+      {
+        "scene": 4,
+        "visual": "headline",
+        "data_source": "Yahoo Finance"
+      },
+      {
+        "scene": 5,
+        "visual": "stat",
+        "data_source": "Yahoo Finance price history"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 1.298,
+        "sound": "hit"
+      },
+      {
+        "time": 3.195,
+        "sound": "whoosh"
+      },
+      {
+        "time": 5.884,
+        "sound": "whoosh"
+      },
+      {
+        "time": 10.047,
+        "sound": "whoosh"
+      },
+      {
+        "time": 15.747,
+        "sound": "whoosh"
+      },
+      {
+        "time": 18.024,
+        "sound": "hit"
+      },
+      {
+        "time": 21.008,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]
