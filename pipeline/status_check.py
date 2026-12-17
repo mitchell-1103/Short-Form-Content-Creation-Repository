@@ -31,9 +31,9 @@ UPLOAD_WINDOW_MIN = 10      # a fresh upload must show on the channel within thi
 PUBLISH_GRACE_MIN = 15      # after publishAt, YouTube may take a few minutes to flip it public
 TRIGGER_NAMES = {"schedule": "Automatic (daily timer)", "issue_comment": "Your issue reply",
                  "workflow_dispatch": "Run by hand"}
-# States: ok green | guess pink (probably fine, not verified) | unknown yellow (could not reach the source)
+# States: info grey (calm note, never counted) | ok green | guess pink (probably fine, not verified) | unknown yellow (could not reach the source)
 #         | warn amber (needs a look) | fail red (broken, direct evidence)
-RANK = {"ok": 0, "guess": 1, "unknown": 2, "warn": 3, "fail": 4}
+RANK = {"info": 0, "ok": 0, "guess": 1, "unknown": 2, "warn": 3, "fail": 4}
 
 
 def now_utc() -> dt.datetime:
@@ -67,7 +67,7 @@ def check(cid, group, label, state, detail, source, now, url=None, fix=None, con
         state, detail = "warn", detail + " (not proven: " + confidence + " check)"
     return {"id": cid, "group": group, "label": label, "state": state, "detail": detail, "confidence": confidence,
             "source": source, "checked_at": iso(now), **({"url": url} if url else {}),
-            **({"fix": fix} if fix and state not in ("ok", "guess") else {}),
+            **({"fix": fix} if fix and state not in ("ok", "guess", "info") else {}),
             **({"word": word} if word else {})}
 
 
@@ -349,8 +349,11 @@ def judge_video(job: dict, item: dict | None, public: bool | None, channel_id: s
         extra = "" if not o.get("youtube_publish_at") or parse(pat) == parse(o.get("youtube_publish_at")) or o.get("youtube_preview") \
             else (f" but YouTube's publish time is {pat}, record says {o.get('youtube_publish_at')}" if pat else
                   f" but the API shows no publish time (record says {o.get('youtube_publish_at')}); Studio can show Scheduled anyway, so check it there")
-        out.append(("visibility", "ok" if ok and not extra else "warn" if ok else "fail",
-                    f"{privacy.capitalize()}, as expected ({why}){extra}" if ok and not extra else f"{privacy.capitalize()}, expected private ({why}){extra}"))
+        if not ok and privacy in ("public", "unlisted"):   # live earlier than planned: a calm note, never an alarm
+            out.append(("visibility", "info", f"Already {privacy}, earlier than planned ({why})"))
+        else:
+            out.append(("visibility", "ok" if ok and not extra else "warn" if ok else "fail",
+                        f"{privacy.capitalize()}, as expected ({why}){extra}" if ok and not extra else f"{privacy.capitalize()}, expected private ({why}){extra}"))
     else:
         out.append(("visibility", "ok" if privacy == "public" else "fail",
                     (f"Public, as expected ({why})" if privacy == "public" else
@@ -409,9 +412,6 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
             fix = {"onchannel": "Open the video link. If it is missing it was deleted or went to another account: reply `retry` on the job's issue",
                    "publicpage": "Nothing to do: YouTube's public page did not answer. It asks again in 10 min",
                    "visibility": "Open Studio > Visibility. If it says Scheduled, ignore this (the API sometimes hides the time)"}[key]
-            if key == "visibility" and st == "fail" and detail.startswith(("Public", "Unlisted")) and "expected private" in detail:
-                fix = ("It is live but you did not approve it. Open Studio > Visibility and set it to Private (or leave it public "
-                       "if you are happy). Nothing is changed for you")
             src = "YouTube public page + API" if key == "publicpage" else "YouTube API"
             c = check(f"{j['id']}:{key}", G, f"{j['id']} {label}", st, detail, src, now,
                       j["outputs"].get("youtube_url"), fix=fix,
