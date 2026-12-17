@@ -336,6 +336,19 @@ def cancel_job(root: Path, event: dict, gh, approver: str, youtube=None) -> dict
     return {**none, "follow": "research" if cmd == "restart_all" else ""}
 
 
+def owns_run(display_title: str, job_id: str) -> bool:
+    """Is this Daily Shorts run working on job_id? Its run-name starts with the job id: an issue reply run is named
+    after the job's issue ("job-0005 · Pick today's story ..."), a restart build "job-0005 · Build again".
+    A research run ("Daily Shorts") or another video's run is never this job's, so cancel leaves it alone."""
+    t = (display_title or "").strip()
+    return bool(job_id) and (t == job_id or t.startswith(job_id + " "))
+
+
+def runs_to_stop(runs: list, job_id: str) -> list:
+    """The ids of the active runs that belong to job_id only (cancel/restart must never stop another video's run)."""
+    return [r["id"] for r in runs if owns_run(r.get("display_title") or "", job_id)]
+
+
 def job_of_issue(issue: dict) -> str | None:
     labels = [(l.get("name") if isinstance(l, dict) else l) for l in issue.get("labels") or []]
     if LABEL not in labels:
@@ -521,12 +534,16 @@ def failure_text(root: Path, job_id: str, stage: str) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["research-issue", "handle-comment", "cancel-check", "cancel-comment", "preview-comment",
-                                        "published-comment", "failure-comment"])
+                                        "published-comment", "failure-comment", "runs-to-stop"])
     ap.add_argument("--job")
     ap.add_argument("--stage", default="build")
     ap.add_argument("--root", default=str(REPO), help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     root = Path(a.root)
+    if a.command == "runs-to-stop":   # stdin: JSON list of {id, display_title}; prints the ids that are this job's
+        for rid in runs_to_stop(json.load(sys.stdin), a.job or ""):
+            print(rid)
+        return 0
     try:
         gh = github_from_env()
         if a.command == "research-issue":

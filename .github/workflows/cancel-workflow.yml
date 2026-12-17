@@ -2,9 +2,11 @@
 #   cancel         end the job.  restart topic  same story, build the video again.
 #   restart all    end the job and start a fresh research run.
 #   1. stop: owner check + "does cancel make sense at this step?" (a refusal is posted on the issue), then
-#      cancel every queued or running Daily Shorts run. It has NO concurrency group on purpose: a running
-#      build holds the shorts-state group, so a cancel that waited in that queue would only run after the build.
-#   2. mark: once the stopped runs let go of shorts-state, end the job (rejected + outputs.cancelled_at),
+#      cancel the queued or running Daily Shorts runs of THIS video only (runs are named after their job, see
+#      run-name in daily-shorts.yml). Another video's build, research run or schedule is never stopped.
+#      It has NO concurrency group on purpose: a running build holds its video's group, so a cancel that waited
+#      in that queue would only run after the build.
+#   2. mark: once the stopped runs let go of the video's group (shorts-job-<id>), end the job (rejected + outputs.cancelled_at),
 #      keep any uploaded video PRIVATE and clear its publishAt, close the issue.
 # A public video is never touched or deleted. Only the owner's reply counts (same rule as Daily Shorts).
 name: Cancel or restart workflow
@@ -33,6 +35,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       ok: ${{ steps.check.outputs.ok }}
+      job: ${{ steps.check.outputs.job }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -42,14 +45,17 @@ jobs:
         run: python pipeline/issuebot.py cancel-check
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - name: Stop the running Daily Shorts runs
+      - name: Stop this video's running Daily Shorts runs (never another video's)
         if: steps.check.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          JOB: ${{ steps.check.outputs.job }}
         run: |
           for s in in_progress queued waiting pending; do
-            for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daily-shorts.yml/runs?status=$s&per_page=50" --jq '.workflow_runs[].id'); do
-              echo "stopping run $id ($s)"
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daily-shorts.yml/runs?status=$s&per_page=100" \
+              --jq '[.workflow_runs[] | {id, display_title}]' > runs.json
+            for id in $(python pipeline/issuebot.py runs-to-stop --job "$JOB" < runs.json); do
+              echo "stopping run $id ($s) of $JOB"
               gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/cancel" || true
             done
           done
@@ -59,7 +65,7 @@ jobs:
     if: needs.stop.outputs.ok == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    concurrency: { group: shorts-state, cancel-in-progress: false }
+    concurrency: { group: "shorts-job-${{ needs.stop.outputs.job }}", cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
