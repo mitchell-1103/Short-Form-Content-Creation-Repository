@@ -23,7 +23,8 @@
    "done_when": {
     "type": "chatterbox_build",
     "since": "2026-12-17T00:00:00Z"
-   }
+   },
+   "done": true
   },
   {
    "id": "publish-4pm",
