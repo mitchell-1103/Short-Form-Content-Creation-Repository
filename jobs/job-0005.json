@@ -2,7 +2,7 @@
   "id": "job-0005",
   "topic": "Tesla (TSLA) +1.05%",
   "stage": "review",
-  "status": "awaiting",
+  "status": "rejected",
   "inputs": {
     "research_date": "2026-12-16",
     "candidates_file": "data/research/2026-12-16/candidates.json",
@@ -501,6 +501,11 @@
       "time": "2026-12-16T14:31:56Z",
       "level": "error",
       "message": "Preview upload failed: YouTube API error 400: The user has exceeded the number of videos they may upload. [uploadLimitExceeded]"
+    },
+    {
+      "time": "2026-12-17T00:03:29Z",
+      "level": "info",
+      "message": "Rejected by @mitchell-1103 on GitHub issue #83"
     }
   ],
   "checks": [
@@ -631,7 +636,7 @@
     }
   ],
   "created_at": "2026-12-16T05:24:27.918054Z",
-  "updated_at": "2026-12-16T14:31:56Z",
+  "updated_at": "2026-12-17T00:03:29Z",
   "timestamps": {
     "research_done": "2026-12-16T12:24:46Z",
     "script_queued": "2026-12-16T12:24:46Z",
@@ -641,6 +646,7 @@
     "review_done": "2026-12-16T13:33:12Z",
     "script_done": "2026-12-16T14:08:56Z",
     "assets_done": "2026-12-16T14:08:57Z",
-    "review_awaiting": "2026-12-16T14:16:17Z"
+    "review_awaiting": "2026-12-16T14:16:17Z",
+    "review_rejected": "2026-12-17T00:03:29Z"
   }
 }
