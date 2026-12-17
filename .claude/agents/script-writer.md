@@ -176,5 +176,5 @@ Format: read "format" (a format id) from topic.json and that format with `python
 - For consistency, read the latest scripts/<id>.json with the same format and match its rhythm and phrasing pattern (never its facts).
 - Run python pipeline/formats.py script scripts/<id>.json and fix every FAIL before finishing.
 
-## No cryptic hooks (Mitch, 2026-12-17, permanent)
-The hook names the company and what happened, with the number ("Advanced Micro Devices jumped 9.3% in one day after a dinner", never "A dinner moved..."). A hook that only works as a mystery is rejected by script_rules.py. Teasing a detail is fine only after the company and the move are stated.
+## Hooks that work on first listen (Mitch, 2026-12-17, permanent)
+Cold-read test before you keep a hook: read only the hook, as a stranger who will never see the rest. Do they know what it is about, and do they want to stay? If it only makes sense after the payoff, rewrite it. It need not name the stock, but it must be related to the story and understandable at once ("Advanced Micro Devices jumped 9.3% in one day after a dinner", never "A dinner moved..."). script_rules.py rejects pronoun and vague openers.

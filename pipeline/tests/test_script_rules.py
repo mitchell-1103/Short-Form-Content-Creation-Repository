@@ -130,11 +130,14 @@ def test_one_analyst_percent_next_to_a_price_move_is_fine_but_two_analyst_percen
     assert "several analyst" in flat(bad)
 
 
-def test_hook_must_name_the_company_not_tease():
-    """Mitch 2026-12-17: "A dinner moved..." hid the story (AMD). The hook names the company and the real event."""
+def test_hook_makes_sense_on_first_listen():
+    """Mitch 2026-12-17: "A dinner moved..." needed the rest of the video to make sense. The hook need not name the
+    stock, but it must stand alone."""
     bad = sr.check(["A dinner moved a chip giant's stock 9.3%.", "AMD jumped after the deal."], "AMD", "Advanced Micro Devices")[0]
-    assert any("never names the story's company" in e for e in bad)
+    assert any("vague opening subject" in e for e in bad)
+    assert any("pronoun" in e for e in sr.check(["It just jumped 9.3% in one day."], "AMD", "Advanced Micro Devices")[0])
     ok = sr.check(["Advanced Micro Devices jumped 9.3% in one day after a dinner."], "AMD", "Advanced Micro Devices")[0]
-    assert not any("never names" in e for e in ok)
-    ok2 = sr.check(["Nvidia just lost 9% in a day."], "NVDA", "NVIDIA Corporation")[0]
-    assert not any("never names" in e for e in ok2)
+    assert not any("hook" in e and "scene 1" in e and ("vague" in e or "pronoun" in e) for e in ok)
+    # not naming the stock is fine when the hook is clear on its own
+    fine = sr.check(["Why did the Fed just spook every chip stock?"], "AMD", "Advanced Micro Devices")[0]
+    assert not any("vague" in e or "pronoun" in e for e in fine)
