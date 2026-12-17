@@ -11,6 +11,10 @@ Audience: viewers aged 15-30. Format: 9:16 vertical, 1080x1920, 25-45 seconds, o
 - No greetings, intros, logos, fade-ins, or black frames.
 - Rotate hook types: shocking number, contradiction, direct question, bold claim.
 
+## No cryptic hooks, no text-on-text (Mitch, 2026-12-17, permanent, every video)
+- The hook states the real story: it names the company (or subject) and what happened, with the number. Never a mystery teaser that hides who or what ("A dinner moved..." and then a stock story makes no sense). The hook must be understandable with no context and match the video. `script_rules.py` errors when the hook never names the topic's company.
+- Text of the same or similar colour never overlaps other text (white on white, a white caption over a white ghost word in a blurred backdrop). The editor dims backdrops until nothing behind text is as light as the text (`backdrop_dim_for_contrast`), element overlaps still fail the render, and the reviewer fails any frame where text sits on same-coloured text.
+
 ## Structure
 Hook, one sentence of context, 2-3 fast beats, payoff that answers the hook.
 A visual change at least every 3 seconds. The last line should flow into the first so the video loops. No text or important content should ever be generated outside the safe zones of a viewer's phone.

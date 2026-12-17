@@ -7,8 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import script_rules as sr  # noqa: E402
 
 
-def errs(*lines, ticker="ORCL"):
-    return sr.check(list(lines), ticker, "Oracle")[0]
+def errs(*lines, ticker="ORCL", company="Oracle"):
+    return sr.check(list(lines), ticker, company)[0]
 
 
 def test_spoken_source_rejected():
@@ -36,7 +36,7 @@ def test_filler_hook_rejected_and_good_hook_passes():
 
 
 def test_jargon_explainer_still_allowed():
-    assert errs("Take-Two just fell 9.4%.", "It expects $3.5 billion in net bookings, basically player spending.", ticker="TTWO") == []
+    assert errs("Take-Two just fell 9.4%.", "It expects $3.5 billion in net bookings, basically player spending.", ticker="TTWO", company="Take-Two") == []
 
 
 def test_hook_without_punch_is_error():
@@ -44,10 +44,10 @@ def test_hook_without_punch_is_error():
 
 
 def test_last_name_only_person_rejected():
-    e = errs("Strategy fell 6%.", "Saylor's bitcoin company holds 640,000 coins.", ticker="MSTR")
+    e = errs("Strategy fell 6%.", "Saylor's bitcoin company holds 640,000 coins.", ticker="MSTR", company="Strategy")
     assert any("Saylor" in x for x in e)
-    assert errs("Strategy fell 6%.", "Michael Saylor's company holds 640,000 coins.", ticker="MSTR") == []
-    assert errs("Tesla fell 6%.", "Musk's company missed deliveries.", ticker="TSLA") == []
+    assert errs("Strategy fell 6%.", "Michael Saylor's company holds 640,000 coins.", ticker="MSTR", company="Strategy") == []
+    assert errs("Tesla fell 6%.", "Musk's company missed deliveries.", ticker="TSLA", company="Tesla") == []
 
 
 def test_shorthand_and_advice_rejected():
@@ -128,3 +128,13 @@ def test_one_analyst_percent_next_to_a_price_move_is_fine_but_two_analyst_percen
     flat = lambda r: " ".join(str(x) for x in (r if not isinstance(r, tuple) else r[0]))
     assert "several analyst" not in flat(ok)
     assert "several analyst" in flat(bad)
+
+
+def test_hook_must_name_the_company_not_tease():
+    """Mitch 2026-12-17: "A dinner moved..." hid the story (AMD). The hook names the company and the real event."""
+    bad = sr.check(["A dinner moved a chip giant's stock 9.3%.", "AMD jumped after the deal."], "AMD", "Advanced Micro Devices")[0]
+    assert any("never names the story's company" in e for e in bad)
+    ok = sr.check(["Advanced Micro Devices jumped 9.3% in one day after a dinner."], "AMD", "Advanced Micro Devices")[0]
+    assert not any("never names" in e for e in ok)
+    ok2 = sr.check(["Nvidia just lost 9% in a day."], "NVDA", "NVIDIA Corporation")[0]
+    assert not any("never names" in e for e in ok2)

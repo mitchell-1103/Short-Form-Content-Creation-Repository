@@ -778,3 +778,15 @@ def test_tiny_price_gaps_are_rounded_to_the_whole_dollar():
     assert editor.round_tiny_price_gaps("$370.50", closes) == "$370.50"      # a real difference stays
     assert editor._round_strings({"big": {"text": "$1,366.24"}, "sub": "x"}, [1366.18])["big"]["text"] == "$1,366"
     assert editor.round_tiny_price_gaps("$15.04", [15.00, 14.5]) == "$15.04"          # small prices keep their cents
+
+
+def test_backdrop_with_light_ghost_text_is_dimmed_until_text_is_readable():
+    """Mitch 2026-12-17: white captions over a blurred white 'AMD' card backdrop must not clash."""
+    from PIL import Image
+    import editor
+    bright = Image.new("RGB", (200, 340), (20, 20, 40))
+    bright.paste((255, 255, 255), (0, 100, 200, 240))   # a card's big white letters, blurred in the real pipeline
+    dim = editor.backdrop_dim_for_contrast(bright, (15, 19, 40), 0.66)
+    assert 0.66 < dim <= editor.BACKDROP_MAX_DIM
+    dark = Image.new("RGB", (200, 340), (20, 20, 40))
+    assert editor.backdrop_dim_for_contrast(dark, (15, 19, 40), 0.66) == 0.66
