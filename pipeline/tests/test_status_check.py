@@ -554,3 +554,10 @@ def test_build_time_uses_the_runs_own_start_when_it_has_one():
     ts = {"script_queued": "2026-12-16T12:24:00Z", "edit_failed": "2026-12-16T12:40:00Z", "review_awaiting": "2026-12-16T13:10:00Z"}
     assert sc.typical_build_minutes([{"timestamps": ts}]) == 46
     assert sc.typical_build_minutes([{"timestamps": {**ts, "build_started": "2026-12-16T13:01:00Z"}}]) == 9
+
+
+def test_public_early_is_a_calm_note_not_red():
+    j = job(youtube_video_id="v", youtube_preview=True)
+    r = sc.judge_video(j, item("public"), True, "C1", NOW)
+    v = [x for x in r if x[0] == "visibility"][0]
+    assert v[1] == "info"

@@ -47,6 +47,7 @@ h1{font-size:20px;margin:0}.chip{font-size:12.5px;color:var(--mut);background:va
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-8px)}}
 @keyframes ck{0%{stroke-dashoffset:20}35%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:20}}@keyframes up{0%{transform:translateY(8px);opacity:0}40%{opacity:1}100%{transform:translateY(-8px);opacity:0}}
 @media (max-width:700px){.crew .agents{gap:4px 6px;flex-wrap:nowrap}.ag{font-size:9px;min-width:0}.ag svg{width:38px;height:38px}}
+.tile.info{opacity:.8}.info .word{color:#8b93a7}
 .tile.stale{opacity:.55;background:repeating-linear-gradient(45deg,var(--card),var(--card) 8px,#12151d 8px,#12151d 16px)}
 .name{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
 .word{font-size:26px;font-weight:800;margin:3px 0 4px;display:flex;align-items:center;gap:8px;line-height:1.1}
@@ -190,8 +191,8 @@ const local = s => String(s || "").replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\
   const d = new Date(m), same = d.toDateString() === new Date().toDateString();
   return (same ? "" : d.toLocaleDateString([], {month: "short", day: "numeric"}) + " ") + hhmm(d); });
 const WHO = {schedule: "Auto-run", issue_comment: "Your issue reply", workflow_dispatch: "Run by hand"};
-const RANK = {ok: 0, guess: 1, unknown: 2, warn: 3, fail: 4};
-const WORD = {ok: "OK", guess: "GUESS", unknown: "CAN'T CHECK", warn: "CHECK", fail: "FAIL", stale: "STALE"};
+const RANK = {info: 0, ok: 0, guess: 1, unknown: 2, warn: 3, fail: 4};
+const WORD = {info: "NOTE", ok: "OK", guess: "GUESS", unknown: "CAN'T CHECK", warn: "CHECK", fail: "FAIL", stale: "STALE"};
 const TIMER_FIX = {MISSED: "Tap 'Start research now' (top bar). GitHub dropped today's 7 AM timer; nothing else to repair", SKIPPED: "Nothing needed today. Tomorrow's 7 AM run is the next test.", RUNNING: "Wait for it to finish (a few minutes)", CANCELLED: "Nothing needed if you cancelled it. Otherwise tap 'Start research now' (top bar)", FAILED: "Tap 'Start research now' (top bar) to run it again"};
 const UPD_LIVE = "Updates within 1 min of the fix", UPD_SNAP = "Updates within 10 min of the fix";
 
