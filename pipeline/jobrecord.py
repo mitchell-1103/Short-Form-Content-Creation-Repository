@@ -108,3 +108,43 @@ def next_id(root: Path) -> str:
     nums = [int(p.stem.split("-")[1]) for p in (root / "jobs").glob("job-*.json") if valid_id(p.stem)]
     nums += [int(p.name.split("-")[1]) for p in (root / "data").glob("job-*") if valid_id(p.name)]
     return f"job-{(max(nums) if nums else 0) + 1:04d}"
+
+
+def mark_failed(root: Path, job_id: str, why: str) -> bool:
+    """Set the job's current stage to failed when a run died while it was queued or running.
+    Returns True when the record changed; a finished, awaiting or already failed stage is left as it is."""
+    job = load(root, job_id)
+    if job.get("status") not in ("queued", "running") or job.get("stage") not in STAGES:
+        return False
+    set_state(job, job["stage"], "failed", f"{job['stage'].capitalize()} stage failed: {why}", "error")
+    save(root, job)
+    return True
+
+
+def stamp(root: Path, job_id: str, key: str) -> None:
+    """Write timestamps[key] = now (for example build_started, which the dashboard uses for the build time)."""
+    job = load(root, job_id)
+    job.setdefault("timestamps", {})[key] = now()
+    save(root, job)
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description="Job record helpers for the workflows.")
+    sub = ap.add_subparsers(dest="command", required=True)
+    mf = sub.add_parser("mark-failed", help="mark a stage that was left queued/running as failed")
+    mf.add_argument("--job", required=True)
+    mf.add_argument("--why", required=True)
+    st = sub.add_parser("stamp", help="write timestamps.<key> = now")
+    st.add_argument("--job", required=True)
+    st.add_argument("--key", required=True, choices=["build_started"])
+    for sp in (mf, st):
+        sp.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
+    a = ap.parse_args()
+    if not valid_id(a.job):
+        ap.error(f"bad job id: {a.job}")
+    if a.command == "stamp":
+        stamp(Path(a.root), a.job, a.key)
+        print(f"{a.key} set")
+    else:
+        print("marked failed" if mark_failed(Path(a.root), a.job, a.why) else "left as it is")

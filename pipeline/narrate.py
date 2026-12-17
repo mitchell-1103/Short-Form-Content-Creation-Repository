@@ -23,6 +23,7 @@ import argparse
 import dataclasses
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -1022,11 +1023,21 @@ def synthesize(lines: list[str], settings: Settings, model_path: Path, voices_pa
     return out
 
 
+# Chatterbox time limits in seconds, model download included (see synthesize_chatterbox).
+CHATTERBOX_SOFT_S = int(os.environ.get("CHATTERBOX_SOFT_S", "900"))
+CHATTERBOX_BUDGET_S = int(os.environ.get("CHATTERBOX_BUDGET_S", "1800"))
+
+
 def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool = False):
     """Chatterbox engine: [(audio, words, word times relative to the line, info)] per line.
-    Each sentence is spoken and checked (narrate_chatterbox.check_piece), spoken again on a fail."""
+    Each sentence is spoken and checked (narrate_chatterbox.check_piece), spoken again on a fail.
+    Time limit (2026-12-17, the W6_Live build died during a slow narration): after CHATTERBOX_SOFT_S each
+    sentence gets one try (a fail is still marked unverified); past CHATTERBOX_BUDGET_S it raises TimeoutError,
+    and narrate() falls back to Kokoro, so a slow runner can never eat the whole build."""
+    import time
     import numpy as np
     import narrate_chatterbox as cb
+    start, soft, budget = time.monotonic(), CHATTERBOX_SOFT_S, CHATTERBOX_BUDGET_S
     kokoro_files = ensure_models(download)
     ref = cb.make_reference(settings.voice, MODEL_DIR.parent / "chatterbox", kokoro_files)
     engine = cb.Engine(settings.voice, ref)
@@ -1035,7 +1046,10 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
         text = spoken(line)
         parts, times, t0, tries, bad = [], [], 0.0, 0, []
         for piece, after in split_pieces(text):
-            r = engine.speak_checked(piece)
+            spent = time.monotonic() - start
+            if spent > budget:
+                raise TimeoutError(f"Chatterbox took over {budget // 60} min")
+            r = engine.speak_checked(piece, tries=cb.MAX_TRIES if spent < soft else 1)
             tries += r["tries"]
             if not r["ok"]:
                 bad.append(f"{piece!r}: {r['why']}")

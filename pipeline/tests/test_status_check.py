@@ -547,3 +547,10 @@ def test_typical_build_ignores_a_rebuild_days_later():
             J("2026-12-14T10:00:00Z", "2026-12-14T10:16:00Z"), J("2026-12-13T10:00:00Z", "2026-12-13T10:12:00Z")]
     assert typical_build_minutes(jobs) == 14
     assert typical_build_minutes([J("2026-12-16T10:00:00Z", "2026-12-16T11:52:00Z")]) is None
+
+
+def test_build_time_uses_the_runs_own_start_when_it_has_one():
+    """A retry: script queued 12:24, ready 13:10 (46 min incl. Mitch's wait). The run stamped build_started 13:01."""
+    ts = {"script_queued": "2026-12-16T12:24:00Z", "edit_failed": "2026-12-16T12:40:00Z", "review_awaiting": "2026-12-16T13:10:00Z"}
+    assert sc.typical_build_minutes([{"timestamps": ts}]) == 46
+    assert sc.typical_build_minutes([{"timestamps": {**ts, "build_started": "2026-12-16T13:01:00Z"}}]) == 9

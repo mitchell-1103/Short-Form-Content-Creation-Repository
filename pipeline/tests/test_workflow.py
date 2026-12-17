@@ -95,3 +95,16 @@ def test_new_workflow_dispatch_runs_its_own_research_into_its_own_list():
     assert "Save the 10 candidates to $NEW_FILE" in steps[research]["run"]
     assert "steps.reuse.outputs.job || 'auto'" in steps[names.index("Open the pick issue")]["run"]
     assert "failure()" in steps[names.index("Mark the new workflow's research failed")]["if"]
+
+
+def test_agents_never_leave_helpers_running_in_the_background():
+    """W6_Live (2026-12-17): the build's Claude backgrounded the asset-finder and ended; claude -p killed it after 10 min."""
+    import yaml
+    wf = yaml.safe_load(WF.read_text())
+    assert wf["env"]["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] == "1"
+    assert wf["env"]["CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS"] == "0"
+    steps = wf["jobs"]["build"]["steps"]
+    build = next(s for s in steps if s.get("name", "").startswith("Build the video"))
+    assert "in the foreground" in build["run"] and "jobrecord.py stamp" in build["run"]
+    told = next(s for s in steps if s.get("name") == "Tell Mitch it failed")
+    assert "jobrecord.py mark-failed" in told["run"]

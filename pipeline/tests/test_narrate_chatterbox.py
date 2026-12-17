@@ -94,3 +94,42 @@ def test_falls_back_to_kokoro_when_chatterbox_cannot_run(tmp_path, monkeypatch):
     res = nr.narrate(script, tmp_path / "out", nr.Settings(engine="chatterbox", voice="af_heart"))
     assert res["engine"] == "kokoro" and res["voice"] == nr.DEFAULT_VOICE
     assert any("fell back to Kokoro" in w for w in res["warnings"])
+
+
+def _fake_engine(monkeypatch, clock):
+    """A Chatterbox stand-in: each try costs 60 s on the fake clock and always fails the check."""
+    calls = []
+
+    class FakeEngine:
+        def __init__(self, voice, ref):
+            pass
+
+        def speak_checked(self, text, tries=cb.MAX_TRIES):
+            calls.append(tries)
+            clock[0] += 60 * tries
+            return {"audio": np.zeros(2400, dtype=np.float32), "heard_words": [], "ok": False, "why": "x", "tries": tries}
+
+    import time
+    monkeypatch.setattr(cb, "Engine", FakeEngine)
+    monkeypatch.setattr(cb, "make_reference", lambda *a: "ref.wav")
+    monkeypatch.setattr(nr, "ensure_models", lambda download=False: ("m", "v"))
+    monkeypatch.setattr(time, "monotonic", lambda: clock[0])
+    return calls
+
+
+def test_chatterbox_gets_one_try_per_sentence_after_the_soft_limit(monkeypatch):
+    clock = [0.0]
+    calls = _fake_engine(monkeypatch, clock)
+    monkeypatch.setattr(nr, "CHATTERBOX_SOFT_S", 500)
+    monkeypatch.setattr(nr, "CHATTERBOX_BUDGET_S", 10_000)
+    nr.synthesize_chatterbox(["One two.", "Three four.", "Five six."], nr.Settings(engine="chatterbox", voice="af_heart"))
+    assert calls == [cb.MAX_TRIES, cb.MAX_TRIES, 1]     # 360 s, 720 s: past 500 s only one try
+
+
+def test_chatterbox_over_budget_raises_so_narrate_falls_back_to_kokoro(monkeypatch):
+    clock = [0.0]
+    _fake_engine(monkeypatch, clock)
+    monkeypatch.setattr(nr, "CHATTERBOX_SOFT_S", 100)
+    monkeypatch.setattr(nr, "CHATTERBOX_BUDGET_S", 400)
+    with pytest.raises(TimeoutError):
+        nr.synthesize_chatterbox(["One.", "Two.", "Three."], nr.Settings(engine="chatterbox", voice="af_heart"))
