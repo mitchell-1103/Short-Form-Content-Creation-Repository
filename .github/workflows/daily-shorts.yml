@@ -39,6 +39,11 @@ env:
   CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
   # The model for every agent in the run (the sub-agents in .claude/agents inherit it). Change it here only.
   ANTHROPIC_MODEL: claude-sonnet-5-5
+  # Token savings (Mitch, 2026-12-17): no progress bars in tool output. Chatterbox draws a tqdm bar for every
+  # sentence; the agent reads all of it as text (thousands of tokens of junk per narration). Nothing else changes.
+  TQDM_DISABLE: "1"
+  HF_HUB_DISABLE_PROGRESS_BARS: "1"
+  TRANSFORMERS_VERBOSITY: error
 
 jobs:
   guard:
@@ -102,6 +107,8 @@ jobs:
           else
             WHAT="today's research, date $DATE (US Eastern): create the job record, gather, filter and score 10 candidates, save data/research/$DATE/candidates.json, and end the research stage at status awaiting."
           fi
+          # claude_usage.py runs the same command and logs its tokens (data/usage/, run summary).
+          python pipeline/claude_usage.py run --label research --job "$NEW_JOB" -- \
           claude -p "You are running unattended in GitHub Actions for the daily Shorts run; nobody can answer questions. Follow CLAUDE.md. Use the researcher agent (.claude/agents/researcher.md) for $WHAT Do not pick a candidate. Never print secrets or .env." \
             --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
       - name: Open the pick issue
@@ -182,6 +189,7 @@ jobs:
         run: python pipeline/helpful_data.py --job "$JOB" || echo "helpful_data skipped"
       - name: Build the video (script, assets, edit, cover, review)
         run: |
+          python pipeline/claude_usage.py run --label build --job "$JOB" -- \
           claude -p "You are running unattended in GitHub Actions for the daily Shorts run; nobody can answer questions. Mitch picked the story for $JOB (data/$JOB/topic.json). Follow CLAUDE.md and the agent files, in order: script-writer (.claude/agents/script-writer.md) writes scripts/$JOB.json; asset-finder (.claude/agents/asset-finder.md) gets the narration and assets, with creative, on-topic visuals, not generic stock; editor renders output/$JOB.mp4 with pipeline/editor.py (it adds the background music by itself: never pass --no-music); then run python pipeline/cover.py --job $JOB; then the reviewer (.claude/agents/reviewer.md) saves its checks and ends at review/awaiting. Update the job record at every stage; if a stage fails, set it to failed with the error and stop. Keep the narration settings exactly as pipeline/narrate.py's defaults (the voice engine and the day's A/B voice are set there). Never set approved or rejected, never upload, never print secrets or .env." \
             --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
           python -c "import sys,json; j=json.load(open('jobs/$JOB.json')); sys.exit(0 if (j['stage'], j['status']) == ('review', 'awaiting') else 1)" \

@@ -30,6 +30,12 @@ def test_every_claude_call_uses_the_model_from_the_workflow_env():
     assert len(calls) == 2
     for name, run in calls:
         assert '--model "$ANTHROPIC_MODEL"' in run, name
+        assert "pipeline/claude_usage.py run" in run, name     # every Claude step logs its tokens
+
+
+def test_progress_bars_are_off_for_the_agents():
+    wf = yaml.safe_load(WF.read_text())
+    assert wf["env"]["TQDM_DISABLE"] == "1"
 
 
 def test_cancel_workflow_is_outside_the_state_queue_for_its_stop_job():
