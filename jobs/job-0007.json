@@ -1,8 +1,8 @@
 {
   "id": "job-0007",
   "topic": "Micron Technology (MU) +7.87%",
-  "stage": "review",
-  "status": "awaiting",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
     "research_date": "2026-12-17",
     "candidates_file": "data/research/2026-12-17/candidates.json",
@@ -11,46 +11,12 @@
     "move_percent": 7.87
   },
   "outputs": {
-    "candidates": "data/research/2026-12-17/candidates.json",
     "github_issue": 142,
-    "topic": "data/job-0007/topic.json",
-    "script": "scripts/job-0007.json",
-    "assets": "assets/job-0007/",
-    "video": "output/job-0007.mp4",
-    "cover": "assets/job-0007/cover.jpg",
-    "claude_usage": [
-      {
-        "label": "build",
-        "job": "job-0007",
-        "at": "2026-12-17T12:49:45Z",
-        "run_id": "50054464107",
-        "input_tokens": 12,
-        "cache_creation_input_tokens": 20035,
-        "cache_read_input_tokens": 167944,
-        "output_tokens": 2212,
-        "total_tokens": 190203,
-        "num_turns": 7,
-        "duration_s": 567,
-        "cost_usd_equiv": 0.8027,
-        "models": [
-          "claude-sonnet-5-5"
-        ],
-        "is_error": false
-      }
-    ],
-    "build_run_id": "50054464107",
-    "youtube_video_id": "UATzvrQyGuI",
-    "youtube_url": "https://www.youtube.com/shorts/UATzvrQyGuI",
-    "youtube_studio_url": "https://studio.youtube.com/video/UATzvrQyGuI/edit",
-    "youtube_privacy": "private",
-    "youtube_preview": true,
-    "youtube_uploaded_at": "2026-12-17T12:49:48Z",
-    "youtube_cover_set": true,
-    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
-    "youtube_channel": "@stocksimple-n7h",
     "youtube_uploads": [
       "2026-12-17T12:49:48Z"
-    ]
+    ],
+    "restarted_at": "2026-12-17T13:54:13Z",
+    "previous_youtube_video_id": "UATzvrQyGuI"
   },
   "logs": [
     {
@@ -144,182 +110,24 @@
       "time": "2026-12-17T12:50:36Z",
       "level": "info",
       "message": "Cover set from assets/job-0007/cover.jpg"
+    },
+    {
+      "time": "2026-12-17T13:54:13Z",
+      "level": "info",
+      "message": "Cancelled: cleared the publish time on UATzvrQyGuI; it stays private"
+    },
+    {
+      "time": "2026-12-17T13:54:13Z",
+      "level": "info",
+      "message": "Restarted from the chosen topic by @mitchell-1103 on GitHub issue #142"
     }
   ],
-  "checks": [
-    {
-      "check": "script_length",
-      "seconds": 28.5,
-      "ok": true
-    },
-    {
-      "name": "layout: safe zone, caption band, no overlaps",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "6 scenes, 31 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
-    },
-    {
-      "name": "hook (first 3 s)",
-      "stage": "edit",
-      "result": "warn",
-      "detail": "hook card words not spoken in the hook: technology"
-    },
-    {
-      "name": "centering",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
-    },
-    {
-      "name": "empty space (max empty band)",
-      "stage": "edit",
-      "result": "warn",
-      "detail": "scene 4: 218 px empty band (25 percent of the 862 px content area, limit 172 px); log a themed card, logo or photo for these scenes in sources.json with role spotlight (see asset-finder.md)"
-    },
-    {
-      "name": "numbers traced to job data",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "every number on screen and in the voiceover matches the job data"
-    },
-    {
-      "name": "prices match the chart",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "every price with cents matches a chart close"
-    },
-    {
-      "name": "visual change at least every 3 s",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "longest gap 2.4 s, from 25.0 s"
-    },
-    {
-      "name": "edit style E01 (Punchy news)",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "captions word_pop, cuts cut_flash, longest still stretch 2.4 s (target 2.5 s), real visuals: scene 1 backdrop, scene 2 main, scene 4 backdrop, scene 5 backdrop"
-    },
-    {
-      "name": "article screenshots",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "0 (max 2, 3 s each)"
-    },
-    {
-      "name": "length",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "27.4 s"
-    },
-    {
-      "name": "format F01 (Shock number)",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "layout boxes, length and hook rules applied"
-    },
-    {
-      "name": "review: 1 hook visible 0-1.5 s",
-      "stage": "review",
-      "result": "pass",
-      "detail": "+7.87% card with kicker on screen at 0.0, 0.5 and 1.5 s; spoken 'Apple's deal lifted Micron 7.87%' from 0.0 s. Warn carried over: card kicker word 'technology' is not spoken (company name shown in full, spoken short)."
-    },
-    {
-      "name": "review: 2 safe zone",
-      "stage": "review",
-      "result": "pass",
-      "detail": "editor layout check passed; captions band y 1232-1382, content above bottom 28%; frames show nothing under overlays."
-    },
-    {
-      "name": "review: 3 captions legible",
-      "stage": "review",
-      "result": "warn",
-      "detail": "Captions are white/yellow pop words and readable, but they sit over large blurred background lettering (MEMORY CHIPS / EARNINGS DAY) on scenes 1-2; busy but legible."
-    },
-    {
-      "name": "review: 4 no black/empty frames",
-      "stage": "review",
-      "result": "pass",
-      "detail": "frames at 0, 0.5, 1.5, 5, 9, 14, 19, 24, 27 s all have content."
-    },
-    {
-      "name": "review: 5 visual change every 3 s",
-      "stage": "review",
-      "result": "pass",
-      "detail": "editor: longest gap 2.4 s. Last ~4 s is the same chart (loop tail), still within limit."
-    },
-    {
-      "name": "review: 6 length",
-      "stage": "review",
-      "result": "pass",
-      "detail": "27.4 s (25-45)."
-    },
-    {
-      "name": "review: 7 voice over music",
-      "stage": "review",
-      "result": "pass",
-      "detail": "voice -16 LUFS vs music -28.5 LUFS by design (about 12 dB); master -14.0 LUFS measured; music Rising Tide CC BY 4.0 logged, music.py --check ok."
-    },
-    {
-      "name": "review: 8 numbers match data",
-      "stage": "review",
-      "result": "pass",
-      "detail": "+7.87%, $801.79, +256%, Dec 17 earnings match topic.json. Note: chart header shows -25.4% for Oct 2-Dec 16 (real chart data, not in topic.json or narration) and the label '+7.9%' is a rounding of 7.87; could confuse next to '+256% in 1 year'."
-    },
-    {
-      "name": "review: 9 format F01 / layout / overlaps",
-      "stage": "review",
-      "result": "warn",
-      "detail": "F01 layout, length and beats pass (editor). Scene 2 (context): white 'MICRON TECHNOLOGY (MU)' text sits on top of the giant white 'micro' backdrop lettering, low contrast, reads as overlap. Not fixed."
-    },
-    {
-      "name": "review: 10 publish check",
-      "stage": "review",
-      "result": "warn",
-      "detail": "publish.py --check: no errors; warnings: description first sentence over 120 characters; packaging.voice missing (narration.json says af_heart_uk, set at publish). First comment: 'Will Micron's earnings keep the run going or end it?'"
-    },
-    {
-      "name": "review: 10b content rules",
-      "stage": "review",
-      "result": "pass",
-      "detail": "script_rules.py: 'content rules: ok'. Hook has actor (Apple's deal) and number, no filler. Analyst tip skipped on a +7.87% jump, correct. Title 'Micron stock +7.87% on an Apple deal' (36 chars) keeps number and actor. Title, hook and first comment make the same promise. Wording check: 'Apple's deal lifted Micron 7.87%' is slightly headline-ish ('lifted Micron by 7.87%' would be more natural). Earnings 'due Thursday' is today (Dec 17, 2026): restate or hold if published after the report."
-    },
-    {
-      "name": "review: 10c helpful and plain",
-      "stage": "review",
-      "result": "pass",
-      "detail": "No buy/sell wording. No analyst numbers used (no tip, allowed). Helpful point is the earnings watch; no advice risk."
-    },
-    {
-      "name": "review: 11 cover",
-      "stage": "review",
-      "result": "pass",
-      "detail": "assets/job-0007/cover.jpg exists (hook frame at 0.5 s, +7.87% clear)."
-    },
-    {
-      "name": "review: 12 centered",
-      "stage": "review",
-      "result": "pass",
-      "detail": "axis x=535 px, 0.5 percent left of center."
-    },
-    {
-      "name": "review: 13 empty space",
-      "stage": "review",
-      "result": "warn",
-      "detail": "Editor warning kept honestly: scene 4 (cause headline card) has a 218 px empty band (25 percent, limit 172 px / 20 percent). Not fixed; needs a spotlight visual or bigger text and a re-render."
-    },
-    {
-      "name": "review: 14 retention / loop",
-      "stage": "review",
-      "result": "pass",
-      "detail": "loop_check ok. Seam reads: '...And here's the thing, | Apple's deal lifted Micron 7.87%.' Hook strong; payoff question 'Will the run continue?' is natural."
-    }
-  ],
+  "checks": [],
   "created_at": "2026-12-17T12:11:29+00:00",
-  "updated_at": "2026-12-17T12:50:36Z",
+  "updated_at": "2026-12-17T13:54:13Z",
   "timestamps": {
     "research_done": "2026-12-17T12:37:19Z",
-    "script_queued": "2026-12-17T12:37:19Z",
+    "script_queued": "2026-12-17T13:54:13Z",
     "build_started": "2026-12-17T12:40:18Z",
     "script_done": "2026-12-17T12:41:10Z",
     "assets_done": "2026-12-17T12:47:35Z",
