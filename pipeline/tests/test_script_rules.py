@@ -141,3 +141,9 @@ def test_hook_makes_sense_on_first_listen():
     # not naming the stock is fine when the hook is clear on its own
     fine = sr.check(["Why did the Fed just spook every chip stock?"], "AMD", "Advanced Micro Devices")[0]
     assert not any("vague" in e or "pronoun" in e for e in fine)
+
+
+def test_market_jargon_rejected():
+    assert errs("Oracle just gained 9.86%.", "Chip stocks all rallied that day.")
+    assert errs("Oracle just gained 9.86%.", "Investors are bullish on it.")
+    assert not errs("Oracle just gained 9.86%.", "Chip stocks all jumped together that day.")
