@@ -790,3 +790,36 @@ def test_backdrop_with_light_ghost_text_is_dimmed_until_text_is_readable():
     assert 0.66 < dim <= editor.BACKDROP_MAX_DIM
     dark = Image.new("RGB", (200, 340), (20, 20, 40))
     assert editor.backdrop_dim_for_contrast(dark, (15, 19, 40), 0.66) == 0.66
+
+
+def _micron_like_backdrop():
+    """Fixture from Mitch's job-0007 screenshot (2026-12-17): dark navy chip backdrop with a small grey-white
+    'Micron' wordmark right where the white title 'MICRON TECHNOLOGY (MU)' is drawn."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGBA", (1080, 1920), (15, 19, 40, 255))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((60, 560, 1020, 1400), 40, outline=(120, 160, 210, 255), width=10)   # the chip outline
+    d.rectangle((230, 760, 850, 860), fill=(170, 175, 190, 255))                                # light wordmark
+    return im
+
+
+def test_small_logo_wordmark_behind_title_is_darkened_even_when_whole_image_dim_misses_it():
+    """The slip: the wordmark is well under 3 percent of the pixels, so the whole-image dim (97th percentile) left it."""
+    import numpy as np
+    import editor
+    im = _micron_like_backdrop()
+    assert editor.backdrop_dim_for_contrast(im.convert("RGB"), (15, 19, 40), 0.66) == 0.66   # old check sees nothing
+    title_box = (120.0, 700.0, 960.0, 880.0)
+    n = editor.darken_behind_text(im, [title_box])
+    assert n > 0
+    reg = np.asarray(im.convert("L").crop((120, 700, 960, 880)), dtype=float)
+    assert reg.max() <= editor.TEXT_BEHIND_MAX_LUMA + 1
+    far = np.asarray(im.convert("L").crop((300, 1000, 500, 1100)), dtype=float)               # outside text: untouched
+    assert far.max() <= 80
+
+
+def test_dark_backdrop_behind_text_is_left_alone():
+    from PIL import Image
+    import editor
+    im = Image.new("RGBA", (400, 400), (15, 19, 40, 255))
+    assert editor.darken_behind_text(im, [(50.0, 50.0, 350.0, 200.0)]) == 0
