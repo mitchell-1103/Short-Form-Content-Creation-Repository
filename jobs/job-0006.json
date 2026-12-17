@@ -1,8 +1,8 @@
 {
   "id": "job-0006",
   "topic": "Advanced Micro Devices (AMD) (AMD) +9.3%",
-  "stage": "assets",
-  "status": "running",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
     "research_date": "2026-12-16",
     "candidates_file": "data/research/2026-12-16/job-0006.json",
@@ -14,30 +14,8 @@
     "move_percent": 9.3
   },
   "outputs": {
-    "candidates": "data/research/2026-12-16/job-0006.json",
     "github_issue": 135,
-    "topic": "data/job-0006/topic.json",
-    "script": "scripts/job-0006.json",
-    "claude_usage": [
-      {
-        "label": "build",
-        "job": "job-0006",
-        "at": "2026-12-17T04:18:46Z",
-        "run_id": "49972849474",
-        "input_tokens": 6,
-        "cache_creation_input_tokens": 2006,
-        "cache_read_input_tokens": 70352,
-        "output_tokens": 413,
-        "total_tokens": 72777,
-        "num_turns": 2,
-        "duration_s": 4,
-        "cost_usd_equiv": 0.5301,
-        "models": [
-          "claude-sonnet-5-5"
-        ],
-        "is_error": false
-      }
-    ]
+    "restarted_at": "2026-12-17T04:34:16Z"
   },
   "logs": [
     {
@@ -89,19 +67,18 @@
       "time": "2026-12-17T04:08:55Z",
       "level": "info",
       "message": "Assets stage running"
-    }
-  ],
-  "checks": [
+    },
     {
-      "check": "script_length",
-      "seconds": 31,
-      "ok": true
+      "time": "2026-12-17T04:34:16Z",
+      "level": "info",
+      "message": "Restarted from the chosen topic by @mitchell-1103 on GitHub issue #135"
     }
   ],
+  "checks": [],
   "created_at": "2026-12-17T03:30:20Z",
-  "updated_at": "2026-12-17T04:08:55Z",
+  "updated_at": "2026-12-17T04:34:16Z",
   "timestamps": {
     "research_done": "2026-12-17T04:05:36Z",
-    "script_queued": "2026-12-17T04:05:36Z"
+    "script_queued": "2026-12-17T04:34:16Z"
   }
 }
