@@ -243,6 +243,46 @@ def test_next_slot_today_tomorrow_and_taken():
     assert publish.next_slot(SCHED, morning, taken) == dt.datetime(2026, 12, 16, 21, 0, tzinfo=UTC)
 
 
+STACK = dict(SCHED, slot_minutes=15, max_per_anchor=4)
+
+
+def test_slots_stack_15_minutes_apart_and_never_double_book():
+    morning = dt.datetime(2026, 12, 15, 14, 0, tzinfo=UTC)
+    four = dt.datetime(2026, 12, 15, 21, 0, tzinfo=UTC)
+    taken = set()
+    got = []
+    for _ in range(5):
+        t = publish.next_slot(STACK, morning, taken)
+        got.append(t)
+        taken.add(t)
+    assert got[:4] == [four + dt.timedelta(minutes=15 * i) for i in range(4)]
+    assert got[4] == dt.datetime(2026, 12, 16, 21, 0, tzinfo=UTC)      # the fifth rolls to tomorrow's 4:00
+
+
+def test_a_studio_time_within_15_minutes_blocks_the_slot():
+    morning = dt.datetime(2026, 12, 15, 14, 0, tzinfo=UTC)
+    taken = {dt.datetime(2026, 12, 15, 21, 7, tzinfo=UTC)}              # set by hand in YouTube Studio
+    assert publish.next_slot(STACK, morning, taken) == dt.datetime(2026, 12, 15, 21, 30, tzinfo=UTC)
+
+
+def test_snap_to_grid_rounds_up():
+    assert publish.snap_to_grid("15:30", 15) == "15:30"
+    assert publish.snap_to_grid("15:31", 15) == "15:45"
+    assert publish.snap_to_grid("23:59", 15) == "23:45"
+
+
+def test_taken_slots_ignore_rejected_cancelled_and_past(tmp_path):
+    now = dt.datetime(2026, 12, 15, 14, 0, tzinfo=UTC)
+    for jid, status, extra, at in [("job-0001", "approved", {}, "2026-12-15T21:00:00Z"),
+                                   ("job-0002", "rejected", {}, "2026-12-15T21:15:00Z"),
+                                   ("job-0003", "done", {"cancelled_at": "x"}, "2026-12-15T21:30:00Z"),
+                                   ("job-0004", "done", {}, "2026-12-14T21:00:00Z")]:
+        (tmp_path / "jobs").mkdir(exist_ok=True)
+        (tmp_path / "jobs" / f"{jid}.json").write_text(json.dumps(
+            {"id": jid, "status": status, "outputs": {"youtube_publish_at": at, **extra}}))
+    assert publish.taken_slots(tmp_path, "job-0099", now) == {dt.datetime(2026, 12, 15, 21, 0, tzinfo=UTC)}
+
+
 def test_next_slot_daylight_saving_and_weekdays_only():
     summer = dt.datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
     assert publish.next_slot(SCHED, summer, set()).hour == 20       # 16:00 EDT

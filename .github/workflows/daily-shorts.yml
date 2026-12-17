@@ -80,7 +80,9 @@ jobs:
     timeout-minutes: 60
     # One research run at a time (it creates the next job id). Other videos' runs go on in parallel: state.sh save
     # only writes back the files this run changed, so nothing is overwritten.
-    concurrency: { group: shorts-research, cancel-in-progress: false }
+    # The 7 AM run (and its backup) share one group. Every New video (new_workflow) gets its own group, so it never waits
+    # behind the daily research and two of them can't push each other out (GitHub keeps only 1 waiting run per group).
+    concurrency: { group: "shorts-research-${{ github.event.inputs.new_workflow && github.run_id || 'daily' }}", cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -286,6 +288,15 @@ jobs:
         run: python pipeline/publish.py --job "$JOB"
       - name: Tell Mitch the publish time
         run: python pipeline/issuebot.py published-comment --job "$JOB"
+      # GitHub keeps only ONE waiting run per group, so 3 approvals in a row can drop the middle one. This run is the
+      # last in line, so it also schedules any video that is still approved but has no publish time (slots stay
+      # serial inside this group, so nothing double-books).
+      - name: Catch up approved videos whose run was dropped
+        run: |
+          for J in $(python -c "import sys;sys.path.insert(0,'pipeline');import jobrecord,pathlib;print(' '.join(j['id'] for j in jobrecord.list_jobs(pathlib.Path('.')) if j.get('status')=='approved' and j['id']!='$JOB'))"); do
+            echo "catching up $J"
+            python pipeline/publish.py --job "$J" && python pipeline/issuebot.py published-comment --job "$J" || true
+          done
       - name: Tell Mitch it failed
         if: failure()
         run: python pipeline/issuebot.py failure-comment --job "$JOB" --stage publish
