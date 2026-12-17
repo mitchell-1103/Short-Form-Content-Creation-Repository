@@ -4,17 +4,17 @@
  "hooks": [
   {
    "rank": 1,
-   "text": "A dinner moved Advanced Micro Devices 9.3%.",
-   "reason": "Exact number plus a contradiction (a dinner moved a chip giant); stands alone with no payoff needed."
+   "text": "Trump's dinner lifted Advanced Micro Devices 9.3%.",
+   "reason": "Exact number, the company and the cause in one line; makes sense to a stranger with no later context."
   },
   {
    "rank": 2,
-   "text": "China says Trump will export more chips, and the stock jumped 9.3%.",
-   "reason": "Names who said it and the number, but longer and the company is implied."
+   "text": "China says Trump will export more chips, and Advanced Micro Devices jumped 9.3%.",
+   "reason": "Names who said it and the number, but longer."
   },
   {
    "rank": 3,
-   "text": "Advanced Micro Devices jumped 9.3% in one day.",
+   "text": "Advanced Micro Devices just gained 9.3% in one day.",
    "reason": "Plain F01 template, number first, no surprising cause."
   },
   {
@@ -31,7 +31,7 @@
  "scenes": [
   {
    "beat": "hook",
-   "voiceover": "A dinner moved Advanced Micro Devices 9.3%.",
+   "voiceover": "Trump's dinner lifted Advanced Micro Devices 9.3%.",
    "on_screen_text": "+9.3%",
    "visual": "stat card",
    "source": "Yahoo Finance daily closes, Dec 16, 2026",
@@ -58,7 +58,7 @@
   },
   {
    "beat": "cause",
-   "voiceover": "After a dinner with Xi, China says Trump is willing to export more chips to China.",
+   "voiceover": "At dinner with Xi, China says Trump is willing to export more chips to China.",
    "on_screen_text": "CHINA SAYS: MORE CHIPS",
    "visual": "headline card",
    "source": "Yahoo Finance",
@@ -85,14 +85,14 @@
   },
   {
    "beat": "payoff",
-   "voiceover": "That's only China's version, so watch for a U.S. confirmation. Will it come? Because",
+   "voiceover": "That's only China's version of the dinner, so watch for a U.S. confirmation. Will it come? Because",
    "on_screen_text": "CHINA'S VERSION ONLY",
    "visual": "price chart",
    "source": "Yahoo Finance"
   }
  ],
- "title": "AMD stock up 9.3% after a dinner",
- "description": "AMD rose 9.3% to $454.45 after China's Trump chip claim.\n\nThat is China's account of a Trump-Xi dinner, not a U.S. confirmation. The stock is still down 9.9% over the past month and about 30% under its 52-week high of $649.42.\n\nA new stock story every weekday.\n\n#AMD #stockmarket #stocks #shorts",
+ "title": "AMD stock +9.3% after a Trump dinner",
+ "description": "AMD rose 9.3% to $454.45 after a Trump dinner.\n\nThat is China's account of a Trump-Xi dinner, not a U.S. confirmation. The stock is still down 9.9% over the past month and about 30% under its 52-week high of $649.42.\n\nA new stock story every weekday.\n\n#AMD #stockmarket #stocks #shorts",
  "hashtags": [
   "#AMD",
   "#stockmarket",
@@ -116,7 +116,7 @@
     "reason": "Number first with the actor."
    },
    {
-    "title": "A dinner lifted AMD stock 9.3% in one day",
+    "title": "A Trump dinner lifted AMD stock 9.3% in one day",
     "reason": "Contradiction hook, same promise."
    }
   ]
@@ -137,7 +137,7 @@
  "checks": [
   {
    "check": "script_length",
-   "seconds": 31.5,
+   "seconds": 32.1,
    "ok": true
   }
  ]

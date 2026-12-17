@@ -9,9 +9,9 @@
     "sample_data": false,
     "license": "own work",
     "credit_required": false,
-    "created_at": "2026-12-17T04:49:47+00:00",
+    "created_at": "2026-12-17T13:54:23+00:00",
     "scene": 3,
-    "role": "main"
+    "role": null
   },
   {
     "asset": "narration",
@@ -22,59 +22,128 @@
     "commercial_use": true,
     "credit_required": false,
     "synthetic_voice": true,
-    "file": "narration.wav",
+    "file": "assets/job-0006/narration.wav",
     "voice": "af_heart_uk",
     "engine": "chatterbox"
   },
   {
+    "source": "generated",
+    "license": "own work; logo: public domain (Wikimedia Commons File:AMD Logo.svg), news commentary",
+    "license_url": "https://commons.wikimedia.org/wiki/File:AMD_Logo.svg",
+    "credit_required": true,
+    "credit_line": "Logo: AMD",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-17T14:20:00Z",
+    "type": "themed title card",
     "file": "assets/job-0006/card_amd.png",
     "asset": "card:amd",
-    "type": "themed title card",
     "scene": 1,
     "role": "backdrop",
-    "source": "generated",
     "data_source": "Yahoo Finance daily closes, Dec 16, 2026 (+9.3%)",
+    "modified": "AMD logo (public domain, Commons) recolored white, rendered with Playwright, on own green gradient with Montserrat ExtraBold text"
+  },
+  {
+    "source": "generated",
     "license": "own work; logo: public domain (Wikimedia Commons File:AMD Logo.svg), news commentary",
     "license_url": "https://commons.wikimedia.org/wiki/File:AMD_Logo.svg",
     "credit_required": true,
     "credit_line": "Logo: AMD",
-    "modified": "logo recolored white, rendered with Playwright, placed on own background",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-17T05:01:20Z"
-  },
-  {
+    "downloaded_at": "2026-12-17T14:20:00Z",
+    "type": "themed title card",
     "file": "assets/job-0006/card_amd.png",
     "asset": "card:amd",
-    "type": "themed title card",
+    "scene": 1,
+    "role": "spotlight",
+    "data_source": "Yahoo Finance daily closes, Dec 16, 2026 (+9.3%)",
+    "modified": "same AMD card shown sharp in the empty space"
+  },
+  {
+    "source": "Pixabay",
+    "file": "assets/job-0006/clip_chip.mp4",
+    "asset": "clip:pixabay-60574",
+    "type": "stock clip",
     "scene": 2,
     "role": "main",
+    "source_url": "https://pixabay.com/videos/id-60574/",
+    "author": "Danil_Shostak",
+    "license": "Pixabay Content License",
+    "license_url": "https://pixabay.com/service/license-summary/",
+    "credit_required": false,
+    "credit_line": "Video: Danil_Shostak / Pixabay",
+    "modified": "trimmed to 4 s, center-cropped to 9:16, audio removed",
+    "real_person": null,
+    "date_taken": "2020-12-29",
+    "downloaded_at": "2026-12-17T14:20:00Z"
+  },
+  {
     "source": "generated",
-    "data_source": "own work",
+    "license": "own work (text only, no logo)",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-17T14:20:00Z",
+    "type": "themed title card",
+    "file": "assets/job-0006/card_chips.png",
+    "asset": "card:chip-exports",
+    "scene": 4,
+    "role": "backdrop",
+    "data_source": "China's readout as reported by Yahoo Finance",
+    "modified": "own text card, labeled as China's version"
+  },
+  {
+    "source": "generated",
+    "license": "own work (text only, no logo)",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-17T14:20:00Z",
+    "type": "themed title card",
+    "file": "assets/job-0006/card_chips.png",
+    "asset": "card:chip-exports",
+    "scene": 4,
+    "role": "spotlight",
+    "data_source": "China's readout as reported by Yahoo Finance",
+    "modified": "same card shown sharp in the empty space"
+  },
+  {
+    "source": "generated",
     "license": "own work; logo: public domain (Wikimedia Commons File:AMD Logo.svg), news commentary",
     "license_url": "https://commons.wikimedia.org/wiki/File:AMD_Logo.svg",
     "credit_required": true,
     "credit_line": "Logo: AMD",
-    "modified": "same AMD card reused as the context-beat visual (no stock clip; no free on-topic clip found)",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-17T05:01:20Z"
+    "downloaded_at": "2026-12-17T14:20:00Z",
+    "type": "themed title card",
+    "file": "assets/job-0006/card_high.png",
+    "asset": "card:52wk-high",
+    "scene": 5,
+    "role": "backdrop",
+    "data_source": "Yahoo Finance (52-week high $649.42, ~30% below)"
   },
   {
-    "file": "assets/job-0006/card_chips.png",
-    "asset": "card:chip-exports",
-    "type": "themed title card",
-    "scene": 4,
-    "role": "backdrop",
     "source": "generated",
-    "data_source": "China's readout as reported by Yahoo Finance headline, Dec 2026; labeled China's version only",
-    "license": "own work, news commentary",
-    "credit_required": false,
-    "credit_line": null,
-    "modified": null,
+    "license": "own work; logo: public domain (Wikimedia Commons File:AMD Logo.svg), news commentary",
+    "license_url": "https://commons.wikimedia.org/wiki/File:AMD_Logo.svg",
+    "credit_required": true,
+    "credit_line": "Logo: AMD",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-17T05:01:20Z"
+    "downloaded_at": "2026-12-17T14:20:00Z",
+    "type": "themed title card",
+    "file": "assets/job-0006/card_high.png",
+    "asset": "card:52wk-high",
+    "scene": 5,
+    "role": "spotlight",
+    "data_source": "Yahoo Finance (52-week high $649.42, ~30% below)",
+    "modified": "same card shown sharp in the empty space"
   },
   {
     "asset": "music",
@@ -89,7 +158,7 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "credit_required": true,
-    "credit_line": "\"Ethernight Club\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 28.8 s from 0.0 s, faded out, level matched)",
+    "credit_line": "\"Ethernight Club\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 29.9 s from 0.0 s, faded out, level matched)",
     "commercial_use": true,
     "isrc": "USUAN2100002",
     "feels": [
@@ -102,23 +171,11 @@
     "instruments": "marimba, bells, percussion, synths",
     "mood": "neutral",
     "track_seconds": 306.0,
-    "seconds": 28.759,
+    "seconds": 29.914,
     "start_in_track": 0.0,
-    "modified": "cut to 28.8 s from 0.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-17T05:01:32Z",
+    "modified": "cut to 29.9 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-17T14:13:53Z",
     "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
-  },
-  {
-    "file": "assets/job-0006/card-52wk-high.png",
-    "asset": "card:52wk-high",
-    "type": "stat card (bar comparison)",
-    "scene": 5,
-    "role": "spotlight",
-    "source": "generated",
-    "data_source": "Yahoo Finance (topic.json: 52-week high 649.42, price 454.45)",
-    "license": "own work",
-    "credit_required": false,
-    "sample_data": false
   },
   {
     "asset": "editor-cards",
@@ -162,27 +219,27 @@
         "sound": "hit"
       },
       {
-        "time": 1.955,
+        "time": 2.829,
         "sound": "hit"
       },
       {
-        "time": 3.996,
+        "time": 3.898,
         "sound": "whoosh"
       },
       {
-        "time": 7.443,
+        "time": 7.455,
         "sound": "whoosh"
       },
       {
-        "time": 13.34,
+        "time": 13.652,
         "sound": "whoosh"
       },
       {
-        "time": 17.88,
+        "time": 18.271,
         "sound": "whoosh"
       },
       {
-        "time": 22.443,
+        "time": 22.773,
         "sound": "whoosh"
       }
     ]

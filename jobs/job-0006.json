@@ -1,8 +1,8 @@
 {
   "id": "job-0006",
   "topic": "Advanced Micro Devices (AMD) (AMD) +9.3%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-16",
     "candidates_file": "data/research/2026-12-16/job-0006.json",
@@ -16,10 +16,43 @@
   "outputs": {
     "github_issue": 135,
     "youtube_uploads": [
-      "2026-12-17T05:05:05Z"
+      "2026-12-17T05:05:05Z",
+      "2026-12-17T14:16:36Z"
     ],
     "restarted_at": "2026-12-17T13:49:03Z",
-    "previous_youtube_video_id": "b5BamUnLgls"
+    "previous_youtube_video_id": "b5BamUnLgls",
+    "video": "output/job-0006.mp4",
+    "cover": "assets/job-0006/cover.jpg",
+    "claude_usage": [
+      {
+        "label": "build",
+        "job": "job-0006",
+        "at": "2026-12-17T14:16:32Z",
+        "run_id": "50067983893",
+        "input_tokens": 26,
+        "cache_creation_input_tokens": 40230,
+        "cache_read_input_tokens": 546352,
+        "output_tokens": 6756,
+        "total_tokens": 593364,
+        "num_turns": 15,
+        "duration_s": 1472,
+        "cost_usd_equiv": 0.9098,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "build_run_id": "50067983893",
+    "youtube_video_id": "DutCnt8ToRA",
+    "youtube_url": "https://www.youtube.com/shorts/DutCnt8ToRA",
+    "youtube_studio_url": "https://studio.youtube.com/video/DutCnt8ToRA/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_uploaded_at": "2026-12-17T14:16:36Z",
+    "youtube_cover_set": true,
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h"
   },
   "logs": [
     {
@@ -172,18 +205,252 @@
       "time": "2026-12-17T13:49:03Z",
       "level": "info",
       "message": "Restarted from the chosen topic by @mitchell-1103 on GitHub issue #135"
+    },
+    {
+      "time": "2026-12-17T14:00:00Z",
+      "stage": "script",
+      "level": "info",
+      "message": "Script rewritten (first-listen hook, passes length/rules/loop/format/publish checks)"
+    },
+    {
+      "time": "2026-12-17T14:25:00Z",
+      "level": "info",
+      "message": "Assets regenerated: chart, AMD/chip-export/52-week-high title cards (AMD logo public domain), Pixabay chip clip, narration af_heart_uk 29.9 s, Kevin MacLeod music. Narration warnings: scene 6 'Will it come?' not verified after 4 tries (heard 'Here we come'); scenes 2 and 5 failed verification on spelling/number format only (chip maker, 649). Reviewer should listen."
+    },
+    {
+      "time": "2026-12-17T14:14:09Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-17T14:15:14Z",
+      "stage": "edit",
+      "message": "rendered output/job-0006.mp4 (30.0 s)"
+    },
+    {
+      "time": "2026-12-17T14:15:18Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 3.00 s (score 0.73, from the hook)"
+    },
+    {
+      "time": "2026-12-17T14:16:22Z",
+      "stage": "review",
+      "level": "warn",
+      "message": "Review done: 1 real fail (scene 6 'Will it come?' garbled, heard 'You know it come?'), scenes 2 and 5 false alarms, hook ends 3.68 s is a minor warn, packaging.voice missing, mismatched RAM clip. Awaiting Mitch."
+    },
+    {
+      "time": "2026-12-17T14:16:36Z",
+      "level": "info",
+      "message": "Preview uploaded private as DutCnt8ToRA to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-17T14:16:36Z",
+      "level": "warning",
+      "message": "Title/description rule: packaging.voice is missing"
+    },
+    {
+      "time": "2026-12-17T14:16:54Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0006/cover.jpg"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 31 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "the hook's first sentence ends at 3.68 s (aim for 3.0 s or less)"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no empty band over 172 px"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "prices match the chart",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every price with cents matches a chart close"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "longest gap 2.8 s, from 27.3 s"
+    },
+    {
+      "name": "edit style E01 (Punchy news)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest still stretch 2.8 s is over the style's 2.5 s; add a photo or clip behind a card, or split the scene"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "30.0 s"
+    },
+    {
+      "name": "format F01 (Shock number)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "name": "1 hook text in 1.5 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "'+9.3%' and kicker on screen at 0.0, 0.5, 1.5 s, caption 'Trump's dinner' alongside"
+    },
+    {
+      "name": "2 safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor layout check passes; frames show all text inside column and above bottom 28%"
+    },
+    {
+      "name": "3 captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": "white/yellow outlined captions over dark dimmed backdrops"
+    },
+    {
+      "name": "4 no black/empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": "13 sampled frames, all populated"
+    },
+    {
+      "name": "5 visual change every 3 s",
+      "stage": "review",
+      "result": "warn",
+      "detail": "longest gap 2.8 s (editor); scene 6 is 7.3 s on a chart whose window only shifts; edit style E01 warns over 2.5 s"
+    },
+    {
+      "name": "6 length",
+      "stage": "review",
+      "result": "pass",
+      "detail": "30.0 s"
+    },
+    {
+      "name": "7 voice above music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "by design voice -16 / music -28.5 LUFS; mix -14.2 LUFS; narration alone -18.2 LUFS"
+    },
+    {
+      "name": "8 numbers match data",
+      "stage": "review",
+      "result": "warn",
+      "detail": "all numbers trace to topic.json/chart data. Chart header shows -28.3% (Oct 2-Dec 16) while voice says 9.9% over the past month, and during the 7.5-9 s chart draw-in the header reads $424.54/-33.0% while the voice says $454: accurate but confusing"
+    },
+    {
+      "name": "9 format F01 layout/beats",
+      "stage": "review",
+      "result": "warn",
+      "detail": "layout, beats and length ok, no overlaps; hook sentence ends 3.68 s vs 3.0 s beat (real but small: 7 words at speed 1.2, scene 2 cut at 3.9 s so the visual is not late). Context beat 'It's a chipmaker' states the obvious, and the stock clip is a RAM module with an HP label, not AMD or a chip story"
+    },
+    {
+      "name": "10 publish --check",
+      "stage": "review",
+      "result": "warn",
+      "detail": "errors none; warning: packaging.voice is missing (should be af_heart_uk; set at narration time)"
+    },
+    {
+      "name": "10a cryptic hook / text-on-text",
+      "stage": "review",
+      "result": "pass",
+      "detail": "'Trump's dinner lifted Advanced Micro Devices 9.3%.' makes sense cold and names actor and number. Ghost backdrop words are much dimmer than caption text; no same-colour overlap seen"
+    },
+    {
+      "name": "10b content rules",
+      "stage": "review",
+      "result": "pass",
+      "detail": "script_rules: content rules ok. Spoken grammar natural, Xi/Trump famous names, no source or ticker aloud, no analyst tip (+9.3% move, skipped on purpose). Title first 40 chars carry number and actor"
+    },
+    {
+      "name": "10c helpful and plain",
+      "stage": "review",
+      "result": "warn",
+      "detail": "no advice wording. No scene gives a useful takeaway beyond 'watch for U.S. confirmation'; helpful_data analysts are flat month to month so omission is justified"
+    },
+    {
+      "name": "11 cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "assets/job-0006/cover.jpg exists, frame 3.0 s from the hook"
+    },
+    {
+      "name": "12 centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "axis x=535 px, 0.5% left"
+    },
+    {
+      "name": "13 empty space",
+      "stage": "review",
+      "result": "pass",
+      "detail": "no empty band over 172 px"
+    },
+    {
+      "name": "14 retention / loop",
+      "stage": "review",
+      "result": "fail",
+      "detail": "loop_check ok, seam 'Because | Trump's dinner lifted...' reads naturally; comment question present, but the spoken 'Will it come?' is garbled in the audio (see narration)"
+    },
+    {
+      "name": "narration 'Will it come?' (scene 6)",
+      "stage": "review",
+      "result": "fail",
+      "detail": "REAL defect. Independent transcription of 22.8-30 s gives 'Confirmation. You know it come? Yeah. Because.' The question is not intelligible and the captions show 'CONFIRMATION' then 'BECAUSE' with no question. Re-narrate scene 6, or reword (e.g. 'Will the U.S. confirm it?')"
+    },
+    {
+      "name": "narration scene 2 'chipmaker'",
+      "stage": "review",
+      "result": "pass",
+      "detail": "false alarm: transcriber heard 'chip maker', spelling only; audio is right"
+    },
+    {
+      "name": "narration scene 5 '$649'",
+      "stage": "review",
+      "result": "pass",
+      "detail": "false alarm: independent transcription gives 'high of $649.' correctly; verifier tripped on number format"
+    }
+  ],
   "created_at": "2026-12-17T03:30:20Z",
-  "updated_at": "2026-12-17T13:49:03Z",
+  "updated_at": "2026-12-17T14:16:54Z",
   "timestamps": {
     "research_done": "2026-12-17T04:05:36Z",
     "script_queued": "2026-12-17T13:49:03Z",
-    "build_started": "2026-12-17T04:36:29Z",
+    "build_started": "2026-12-17T13:52:00Z",
     "script_done": "2026-12-17T04:37:35Z",
-    "edit_running": "2026-12-17T05:03:27Z",
+    "edit_running": "2026-12-17T14:14:09Z",
     "edit_failed": "2026-12-17T05:01:33Z",
-    "edit_done": "2026-12-17T05:04:02Z"
+    "edit_done": "2026-12-17T14:15:14Z"
   }
 }
