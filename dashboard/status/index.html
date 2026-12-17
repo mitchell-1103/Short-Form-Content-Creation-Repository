@@ -157,7 +157,7 @@ h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);co
 .wf .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 6px;vertical-align:-1px}
 #cur.per>.cur,#needs.per>.act{border-left:5px solid var(--wf)}
 .mode{font-size:10.5px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:3px}.mode.daily{background:#14304f;color:#8ab4ff;border:1px solid #3d6db0}.mode.instant{background:#3a2410;color:#ffb25e;border:1px solid #c97a2c}
-.ping{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#2a2410;border:1px solid var(--warn);border-left:5px solid var(--wf,var(--warn));border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:14px}.ping b{color:var(--warn)}.ping .w{flex:1;min-width:180px}
+.ping{display:flex;gap:10px;align-items:center;flex-wrap:nowrap;background:#2a2410;border:1px solid var(--warn);border-left:5px solid var(--wf,var(--warn));border-radius:10px;padding:3px 6px 3px 12px;margin:0 0 6px;font-size:14px}.ping b{color:var(--warn)}.ping .w{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ping .b{padding:4px 14px;font-size:13px}
 </style></head><body>
 <div class="top"><h1 id="h1"><i></i>Shorts status</h1><span class="chips"><span id="keychip" class="chip btnchip" role="button" tabindex="0"></span><span id="clock" class="chip">…</span><span id="rate" class="chip" style="display:none"></span></span></div>
 <div id="upd"></div>
@@ -427,7 +427,7 @@ function barCore(cur, m, snap, liveOk, run) {
   const src = m.source === "issue" ? `live` : `${ago(snap.generated_at)}`;
   return `<div class="cur ${m.who}"><div class="curtop"><b>${esc(cur.title || cur.job)}${modeBadge(cur)}</b><small>${esc(cur.job)} · ${src}</small></div>
     <div class="steps">${pills}</div>${progBar(m.step, m.who)}${previewAge(cur, m)}
-    <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>sending…</span>" : m.who === "you" ? "<span class='you'>YOUR TURN</span>" : m.who === "failed" ? "<span class='bad'>FAILED</span>" : "<span class='wait'>working</span>"}${esc(extra)}</div>${err}
+    <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>sending…</span>" : m.who === "you" ? "<span class='you'>Your turn</span>" : m.who === "failed" ? "<span class='bad'>Failed</span>" : "<span class='wait'>working</span>"}${esc(extra)}</div>${err}
     <div class="next">${esc(m.next)}</div><div class="row2">${buttons}</div></div>`;
 }
 function candHtml(cur, m) {
@@ -443,7 +443,7 @@ function candHtml(cur, m) {
   const head = open ? `<h2>Pick a story</h2>${on ? "" : `<div class="row2"><button class="b" onclick="connectPanel()">Connect to use buttons</button> <a href="${esc(job.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a></div>`}` : "";
   const body = `<div class="cands">${rows}</div>`;
   return open ? `<div class="act">${head}${body}</div>`
-    : `<details class="act lockd"><summary>🔒 Stories · ${esc(lockMsg)}</summary>${body}</details>`;
+    : `<details class="act lockd"><summary>Stories (locked) · ${esc(lockMsg)}</summary>${body}</details>`;
 }
 async function fetchComments(issue) {
   if (!issue) return null;
@@ -455,8 +455,15 @@ async function fetchComments(issue) {
 // ---------- Several videos at once: the video menu ----------
 // DAILY = the main workflow (7 AM research, goes public at its 4 PM slot). INSTANT = made with Create new workflow
 // (own research right away, goes public the moment you approve). Shown on the bar and in the menu.
-const modeBadge = w => w && w.mode === "instant" ? `<span class="mode instant" title="Goes live when you approve">⚡ INSTANT</span>`
-  : w ? `<span class="mode daily" title="Goes live at 4 PM">DAILY · 4 PM</span>` : "";
+const modeBadge = w => w && w.mode === "instant" ? `<span class="mode instant" title="Goes live when you approve">${esc(wfName(w))} · Goes live on approve</span>`
+  : w ? `<span class="mode daily" title="Goes live at 4 PM">${esc(wfName(w))} · 4 PM</span>` : "";
+// Every video's name: W<number>_Daily or W<number>_Live. The number is its job number (job-0006 = W6), so no two videos
+// ever share one, whatever their type (Mitch, 2026-12-17). A new video whose job isn't known yet is "W?_Live".
+function wfName(w) {
+  if (typeof w === "string") w = ((window.__snap && window.__snap.workflows) || []).find(x => x.job === w) || {job: w};
+  const n = parseInt(String((w && w.job) || "").replace(/\D/g, ""), 10);
+  return `W${n > 0 ? n : "?"}_${w && w.mode === "instant" ? "Live" : "Daily"}`;
+}
 // Runs are named after their video (run-name in daily-shorts.yml: "job-0005 · ..."). A run named after ANOTHER video never
 // changes this video's bar or buttons; an unnamed run (research, or one from before the names) still counts, as before.
 const runJob = r => ((r && r.display_title) || "").match(/^(job-\d{4,})(\s|$)/)?.[1] || null;
@@ -486,7 +493,7 @@ function placeholderBar(cur) {
   else if (r && r.conclusion === "success") { now = "Stories found. Loading…"; next = "Wait a minute. Your pick list shows up here."; }
   else if (r) { now = "Didn't start."; who = "failed"; next = "Open the run to see why."; extra = `<div class="row2"><a class="b" href="${esc(r.html_url || "#")}" target="_blank" rel="noopener">Open the run</a><button class="b" onclick="dropNew()">OK</button></div>`; }
   return `<div class="cur ${who}"><div class="curtop"><b>New video${modeBadge(cur)}</b><small>live</small></div><div class="steps">${pills}</div>${progBar(1)}
-    <div class="now"><b>Step 1 of 8: ${esc(now)}</b> <span class='${who === "failed" ? "bad" : "wait"}'>${who === "failed" ? "FAILED" : "working"}</span></div><div class="next">${esc(next)}</div>${extra}</div>`;
+    <div class="now"><b>Step 1 of 8: ${esc(now)}</b> <span class='${who === "failed" ? "bad" : "wait"}'>${who === "failed" ? "Failed" : "working"}</span></div><div class="next">${esc(next)}</div>${extra}</div>`;
 }
 window.dropNew = () => { localStorage.removeItem(NEWKEY); localStorage.removeItem(WFKEY); $("cur").dataset.h = ""; updateLive(); };
 function wfHtml(snap, cur) {
@@ -494,8 +501,8 @@ function wfHtml(snap, cur) {
   if (!list.length && !tok()) return "";
   const full = lim.active >= lim.max_active;
   const pinged = new Set((window.__pings || []).map(x => x.job));
-  const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${pinged.has(w.job) ? "🔔 " : ""}${w.mode === "instant" ? "⚡ INSTANT" : "DAILY"} · ${esc(w.job)} · ${esc((w.title || "").slice(0, 26))} · ${w.step}/8${w.who === "you" ? " · YOUR TURN" : w.who === "failed" ? " · FAILED" : ""}</option>`).join("");
-  const none = cur && cur.placeholder ? `<option value="__new_p" selected>⚡ INSTANT · New video · finding stories · 1/8</option>`
+  const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${pinged.has(w.job) ? "🔔 " : ""}${esc(wfName(w))} · ${esc((w.title || "").slice(0, 26))} · ${w.step}/8${w.who === "you" ? " · Your turn" : w.who === "failed" ? " · Failed" : pinged.has(w.job) ? " · Needs you" : ""}</option>`).join("");
+  const none = cur && cur.placeholder ? `<option value="__new_p" selected>W?_Live · New video · Finding stories · 1/8</option>`
     : cur && !list.find(w => w.job === cur.job) ? `<option value="" selected>${esc(cur.job)} · step ${cur.step} of 8</option>` : !cur ? `<option value="" selected>No video yet</option>` : "";
   const add = `<option value="__new" ${full ? "disabled" : ""}>+ New video${full ? ` (full: ${lim.active}/${lim.max_active})` : ` (${lim.active}/${lim.max_active})`}</option>`;
   const c = cur ? wfColor(cur.job) : "#556";
@@ -515,7 +522,7 @@ window.newWorkflow = async () => {
   const lim = (window.__snap && window.__snap.limits) || {};
   const res = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment" && !runJob(r));
   if (res) return toast("Stories are loading for another video. Try again in a few minutes.", 8000);
-  const ok = await ask("Start a new video?", `⚡ INSTANT: new stories, then you pick, then you approve, then it goes live right away.<br>Your other videos stay as they are.<br><small>${lim.active ?? "?"}/${lim.max_active ?? 3} running · max ${lim.upload_budget ?? 6} uploads a day</small>`, "Start", "go");
+  const ok = await ask("Start a new video?", `Live video: new stories, then you pick, then you approve, then it goes live right away.<br>Your other videos stay as they are.<br><small>${lim.active ?? "?"}/${lim.max_active ?? 3} running · max ${lim.upload_budget ?? 6} uploads a day</small>`, "Start", "go");
   if (!ok) return;
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
@@ -556,7 +563,7 @@ async function updateLive() {
   const m = cur && !cur.placeholder ? liveModel(cur, comments) : null;
   window.__cur = cur; window.__model = m; window.__comments = comments;
   try { window.__pings = await pingsFor(snap, cur); } catch (e) {}
-  const pg = window.__pings.map(x => `<div class="ping" style="--wf:${wfColor(x.job)}"><span class="w"><b>🔔 ${esc(x.job)}: ${esc(x.what)}</b><br><small>${esc((x.title || "").slice(0, 40))}</small></span><button class="b go" onclick="pickWf('${esc(x.job)}')">Open</button></div>`).join("");
+  const pg = window.__pings.map(x => `<div class="ping" style="--wf:${wfColor(x.job)}"><span class="w"><b>🔔 ${esc(wfName(x.job))}: ${esc(x.what[0].toUpperCase() + x.what.slice(1))}</b></span><button class="b go" onclick="pickWf('${esc(x.job)}')">Open</button></div>`).join("");
   if ($("pings").dataset.h !== pg) { $("pings").innerHTML = pg; $("pings").dataset.h = pg; }
   const base = document.title.replace(/^\(\d+\) /, ""); document.title = (window.__pings.length ? `(${window.__pings.length}) ` : "") + base;
   const w = wfHtml(snap, cur);
@@ -635,7 +642,7 @@ window.act = async (jid, kind, n) => {
   if (kind === "pick") { const c = job.candidates.find(c => c.rank === n); label = `#${n} ${c.company}`;
     ok = await ask(`Pick #${n}: ${c.company} (${c.ticker})?`, "This starts building the video for that story. You get a private preview to watch before anything goes public.", "Yes, pick it", "go"); text = "pick " + n; }
   else if (kind === "approve") ok = await ask("Approve this video?", job.mode === "instant" || (window.__cur && window.__cur.job === jid && window.__cur.mode === "instant")
-      ? `<b>${esc(title)}</b><br>⚡ Goes <b>live now</b>.<br><label>Or set a time: <input type="time" id="aptime" step="900"></label>`
+      ? `<b>${esc(title)}</b><br>Goes <b>live now</b>.<br><label>Or set a time: <input type="time" id="aptime" step="900"></label>`
       : `<b>${esc(title)}</b><br>Goes live at <b>4 PM</b> (New York).<br><label>Or set a time: <input type="time" id="aptime" step="900"></label><br><small>A time already past today means tomorrow.</small>`, "Yes, approve", "go"), text = "approve" + (/^\d\d:\d\d$/.test(window.__askval || "") ? " " + window.__askval : "");
   else if (kind === "reject") ok = await ask("Reject this video?", "Nothing will be published. The private preview stays private.", "Yes, reject", "no"), text = "reject";
   else if (kind === "cancel") {
