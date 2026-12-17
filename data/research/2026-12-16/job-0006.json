@@ -1,0 +1,725 @@
+{
+  "generated_as_of_et": "2026-12-17T01:00:00-05:00",
+  "data_note": "Prices are 2026-12-16 closes (16:00 ET) from yfinance; percent vs Dec 15 close. News and analyst counts from Finnhub (company-news, recommendation). Finnhub price-target is not available on our plan, so targets are unverified except where a headline states one. Candidates avoid tickers in data/research/2026-12-16/candidates.json and jobs 0001-0005.",
+  "candidates": [
+    {
+      "company": "Advanced Micro Devices (AMD)",
+      "ticker": "AMD",
+      "move_percent": 9.3,
+      "price": 454.45,
+      "cause": "China's readout of a Trump-Xi dinner said Trump is 'willing to export more chips to China'; chipmakers rallied. The China statement is China's account, not a U.S. confirmation.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "AMD Rises 4% as China Says Trump Is \"Willing to Export More Chips to China\"",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Nvidia and AMD Stocks Rise as Trump-Xi Talks Raise China Chip Hopes",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "story_type": "big_move",
+      "hook_idea": "AMD just jumped 9.3% in a single day, and it came from a dinner.",
+      "visual_idea": "One-day jump chart, then the 1-month -9.9% and 52-week high 649.42 as a comparison, headline card.",
+      "scores": {
+        "hook": 22,
+        "recency": 19,
+        "curiosity": 11,
+        "audience": 8,
+        "visual": 8,
+        "freshness": 9,
+        "competition": 3,
+        "followup": 4
+      },
+      "score_reasons": {
+        "hook": "Exact 9.3% jump, a dinner as cause.",
+        "recency": "Dec 16 headlines, trade-hope rally is the day's top market story.",
+        "curiosity": "Still about 30% under its 52-week high (649.42).",
+        "audience": "AMD chips are in consoles and PCs; Trump-Xi news is widely discussed.",
+        "visual": "Clear jump chart and 52-week-high comparison.",
+        "freshness": "Chips covered via Nvidia (job-0002, 2 days ago, a different story type: CEO scandal); AMD itself new.",
+        "competition": "Many chip-rally videos; no different angle yet.",
+        "followup": "Export decision follow-up."
+      },
+      "risks": "China-side readout only; say 'China says'. Do not imply chips will keep rising. Nvidia story (job-0002) was rejected so little overlap.",
+      "returning_viewer_angle": "Series: 'Why it moved today'; follow-up if U.S. confirms the export change.",
+      "search_keyword": "AMD stock why up today",
+      "helpful_data": {
+        "analyst_ratings": "Finnhub: Dec 2026 17 strong buy, 34 buy, 8 hold, 0 sell vs Nov 2026 17, 33, 10, 0 (info only).",
+        "price_target": "unverified (Finnhub price-target not available on our plan)",
+        "past_similar_moves": "yfinance: 26 days up 7%+ in 2 years; average change after 1/5/20 trading days -0.3%, -0.1%, +4.0%; 13 of 26 higher after 20 days.",
+        "valuation": "unverified"
+      },
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 84,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "rank": 1
+    },
+    {
+      "company": "Walt Disney",
+      "ticker": "DIS",
+      "move_percent": -2.68,
+      "price": 126.24,
+      "cause": "UNCONFIRMED: no headline explains the drop. Same day Bank of America set a Street-high $195 target (50% upside per Yahoo) and Avengers is tracking toward a $1 billion weekend.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "BofA Sees 50% Upside in Disney Stock With a Street-High $195 Target",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Disney's Avengers could miss one record on a $1 billion weekend",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "story_type": "good_news_bad_stock",
+      "hook_idea": "A $1 billion movie weekend is coming, and Disney's stock fell 2.7%.",
+      "visual_idea": "Chart plus Avengers headline card.",
+      "scores": {
+        "hook": 20,
+        "recency": 16,
+        "curiosity": 13,
+        "audience": 9,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "score_reasons": {
+        "hook": "Contradiction.",
+        "recency": "Dec 16.",
+        "curiosity": "Why does good news not lift it?",
+        "audience": "Marvel/Disney well known.",
+        "visual": "Headline cards.",
+        "freshness": "New.",
+        "competition": "Medium.",
+        "followup": "Box office result."
+      },
+      "risks": "Drop cause unconfirmed; do not tie it to the movie. Analyst target is a view, not advice. Box office is a forecast.",
+      "returning_viewer_angle": "'Good news, bad stock' series; follow-up on opening weekend.",
+      "search_keyword": "Disney stock Avengers",
+      "helpful_data": {
+        "analyst_ratings": "Finnhub: Dec 11 strong buy, 23 buy, 4 hold, 1 sell vs Nov same.",
+        "price_target": "BofA $195 (Yahoo headline, Dec 16)",
+        "past_similar_moves": "yfinance: 20 drops of 2.5%+ in 2 years; average after 1/5/20 days +0.3%, +0.5%, +2.9%; 10 of 20 higher after 20 days.",
+        "valuation": "unverified"
+      },
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 82,
+      "format_id": "F03-good-news-bad-stock",
+      "format_reason": "Contradiction: sourced good news (BofA Street-high target, $1B-weekend forecast) vs a 2.68% drop. Tool picked F08; set by hand because the story fits F03 better (rotation also favors contradiction).",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "rank": 2
+    },
+    {
+      "company": "Broadcom",
+      "ticker": "AVGO",
+      "move_percent": 3.07,
+      "price": 360.68,
+      "cause": "Reuters (via Yahoo) reports SpaceX is building a custom AI chip with Broadcom (posted after the close, so not the cause of the day's move). Broadcom's CEO also said growth continues in Q1 2027; stock extended a 17% one-week rally.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "SpaceX partners with Broadcom to develop custom AI chip, Reuters reports",
+          "outlet": "Yahoo Finance (Reuters)"
+        },
+        {
+          "headline": "'The Robust Growth Continues in Q1 2027,' Says Broadcom CEO Hock Tan",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "story_type": "breaking",
+      "hook_idea": "SpaceX is reportedly building its own AI chip with Broadcom.",
+      "visual_idea": "SpaceX/Broadcom headline cards, 1-week rally chart.",
+      "scores": {
+        "hook": 18,
+        "recency": 19,
+        "curiosity": 11,
+        "audience": 8,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 5
+      },
+      "score_reasons": {
+        "hook": "SpaceX plus chips.",
+        "recency": "Posted hours ago.",
+        "curiosity": "Challenge to Nvidia.",
+        "audience": "SpaceX is known.",
+        "visual": "Headlines.",
+        "freshness": "New.",
+        "competition": "Rising.",
+        "followup": "Strong."
+      },
+      "risks": "Report only (Reuters says); move preceded it, so don't tie the day's 3.07% to it. After-hours price may differ.",
+      "returning_viewer_angle": "Follow-up when confirmed.",
+      "search_keyword": "SpaceX Broadcom AI chip",
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 81,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "rank": 3
+    },
+    {
+      "company": "Super Micro Computer",
+      "ticker": "SMCI",
+      "move_percent": 9.25,
+      "price": 23.04,
+      "cause": "Jabil said its AI revenue was up 92%, lifting AI server makers (Super Micro +7%, Dell +5% midday).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Super Micro Soars 7%, Dell Up 5% as Jabil Sees AI Revenue \"Up an Impressive 92%\"",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Forget Nvidia: Super Micro Has More to Lose From Bloomberg's Report on an Alibaba Executive's Firm",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "story_type": "unexplained_move",
+      "hook_idea": "Super Micro jumped 9.25% because a different company reported good news.",
+      "visual_idea": "Jump chart, Jabil '+92% AI revenue' headline card, Super Micro price vs 52-week high 60.71.",
+      "scores": {
+        "hook": 19,
+        "recency": 18,
+        "curiosity": 11,
+        "audience": 5,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 4
+      },
+      "score_reasons": {
+        "hook": "Contradiction: moved on someone else's earnings.",
+        "recency": "Dec 16 news.",
+        "curiosity": "Why a stock jumps on another company's report.",
+        "audience": "Server maker, less known by 15-30s.",
+        "visual": "Chart plus headline card.",
+        "freshness": "Not covered.",
+        "competition": "Few videos on this angle.",
+        "followup": "Real earnings later."
+      },
+      "risks": "Midday 7% headline vs close 9.25%; use the feed close only. A Bloomberg Alibaba-linked report is also in the news, unrelated to the move as far as we can verify.",
+      "returning_viewer_angle": "'Why it moved today' series.",
+      "search_keyword": "Super Micro stock jump",
+      "helpful_data": {
+        "analyst_ratings": "Finnhub: Dec 4 buy, 14 hold, 4 sell, 3 strong sell vs Nov 4, 14, 5, 2.",
+        "price_target": "unverified",
+        "past_similar_moves": "yfinance: 54 days up 7%+ in 2 years; average after 1/5/20 days +0.7%, -0.7%, -3.3%; 22 of 54 higher after 20 days.",
+        "valuation": "unverified"
+      },
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 79,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "rank": 4
+    },
+    {
+      "company": "Qualcomm",
+      "ticker": "QCOM",
+      "move_percent": 7.69,
+      "price": 157.21,
+      "cause": "UNCONFIRMED: no headline names a single cause. It moved with the chip rally; Qualcomm also closed its aiMotive purchase from Stellantis.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Qualcomm wraps up acquisition of aiMotive from Stellantis",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Qualcomm Could Be the Sleeper AI Winner Nobody Saw Coming",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "story_type": "unexplained_move",
+      "hook_idea": "Qualcomm jumped 7.7% and nobody can point to one reason.",
+      "visual_idea": "Jump chart with UNCONFIRMED label.",
+      "scores": {
+        "hook": 17,
+        "recency": 15,
+        "curiosity": 12,
+        "audience": 8,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "score_reasons": {
+        "hook": "Unexplained jump.",
+        "recency": "Dec 16.",
+        "curiosity": "No clear reason.",
+        "audience": "Phone chips.",
+        "visual": "Chart.",
+        "freshness": "New.",
+        "competition": "Low.",
+        "followup": "Weak."
+      },
+      "risks": "Cause unconfirmed; do not link the acquisition as fact.",
+      "returning_viewer_angle": "'Why it moved' series.",
+      "search_keyword": "Qualcomm stock jump today",
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 76,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "rank": 5
+    },
+    {
+      "company": "Roblox",
+      "ticker": "RBLX",
+      "move_percent": -3.06,
+      "price": 69.46,
+      "cause": "UNCONFIRMED: Yahoo piece 'Roblox Stock Sinks As Market Gains: Here's Why' is the only source; no specific cause verified.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Roblox (RBLX) Stock Sinks As Market Gains: Here's Why",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "story_type": "unexplained_move",
+      "hook_idea": "Roblox fell 3% while the market rallied.",
+      "visual_idea": "Chart vs Nasdaq's +342-point day.",
+      "scores": {
+        "hook": 16,
+        "recency": 13,
+        "curiosity": 11,
+        "audience": 10,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "score_reasons": {
+        "hook": "Contrast with market.",
+        "recency": "Today.",
+        "curiosity": "No cause.",
+        "audience": "Very high.",
+        "visual": "Chart.",
+        "freshness": "New.",
+        "competition": "Low.",
+        "followup": "Low."
+      },
+      "risks": "Single source and cause unclear.",
+      "returning_viewer_angle": "n/a",
+      "search_keyword": "Roblox stock down",
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 74,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "rank": 6
+    },
+    {
+      "company": "Meta Platforms",
+      "ticker": "META",
+      "move_percent": 3.07,
+      "price": 677.91,
+      "cause": "UNCONFIRMED: no headline explains the day's rise. After the close a report said Meta plans monthly AI usage limits to curb compute costs.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Meta Reportedly Plans To Set Monthly AI Limits To Curb Compute Costs",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Cathie Wood Just Sold $8 Million of Meta",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "story_type": "breaking",
+      "hook_idea": "Meta reportedly plans monthly limits on AI use.",
+      "visual_idea": "Headline card, chart.",
+      "scores": {
+        "hook": 15,
+        "recency": 14,
+        "curiosity": 10,
+        "audience": 9,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "score_reasons": {
+        "hook": "Moderate.",
+        "recency": "Late news.",
+        "curiosity": "Limits on whom?",
+        "audience": "Meta known.",
+        "visual": "Low.",
+        "freshness": "New.",
+        "competition": "Medium.",
+        "followup": "Low."
+      },
+      "risks": "Report only, single sourced here; cause of the move unconfirmed.",
+      "returning_viewer_angle": "n/a",
+      "search_keyword": "Meta AI limits",
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 70,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "rank": 7
+    },
+    {
+      "company": "Palantir",
+      "ticker": "PLTR",
+      "move_percent": 2.81,
+      "price": 182.96,
+      "cause": "UNCONFIRMED: no single cause. News: Michael Burry says Anthropic is 'eating Palantir's lunch'; Cathie Wood has sold Palantir 4 times in 3 weeks (headline).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Michael Burry Says Anthropic Is 'Eating Palantir's Lunch.'",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Cathie Wood Has Sold Palantir 4 Times in 3 Weeks",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "story_type": "hype",
+      "hook_idea": "Michael Burry says Anthropic is eating Palantir's lunch.",
+      "visual_idea": "Quote card, chart.",
+      "scores": {
+        "hook": 16,
+        "recency": 14,
+        "curiosity": 10,
+        "audience": 7,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "score_reasons": {
+        "hook": "Opinion-led.",
+        "recency": "Today.",
+        "curiosity": "Opinion vs price up.",
+        "audience": "Medium.",
+        "visual": "Cards.",
+        "freshness": "New.",
+        "competition": "Medium.",
+        "followup": "Medium."
+      },
+      "risks": "Opinions presented as opinion only; price rose despite. Risk of reading as advice.",
+      "returning_viewer_angle": "n/a",
+      "search_keyword": "Palantir Burry Anthropic",
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 69,
+      "format_id": "F04-hype-tie-in",
+      "format_reason": "Hype tie-in fits: 30-40 s window, story type hype, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "rank": 8
+    },
+    {
+      "company": "Caterpillar",
+      "ticker": "CAT",
+      "move_percent": 3.05,
+      "price": 544.63,
+      "cause": "Barclays upgrade (with a target cut to $625) lifted the stock, per Yahoo (intraday +4.4%).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Caterpillar Stocks Climb 4.4% After Barclays Upgrade Despite Target Cut to $625",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "story_type": "big_move",
+      "hook_idea": "Caterpillar rose after an upgrade that cut its target.",
+      "visual_idea": "Chart and headline.",
+      "scores": {
+        "hook": 13,
+        "recency": 13,
+        "curiosity": 10,
+        "audience": 3,
+        "visual": 5,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 2
+      },
+      "score_reasons": {
+        "hook": "Upgrade with a cut is odd.",
+        "recency": "Today.",
+        "curiosity": "Mild.",
+        "audience": "Low for 15-30.",
+        "visual": "Chart.",
+        "freshness": "New.",
+        "competition": "Low.",
+        "followup": "Low."
+      },
+      "risks": "Low audience fit.",
+      "returning_viewer_angle": "n/a",
+      "search_keyword": "Caterpillar upgrade",
+      "as_of_et": "2026-12-16T16:00:00-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 60,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "rank": 9
+    },
+    {
+      "company": "DraftKings",
+      "ticker": "DKNG",
+      "move_percent": -2.48,
+      "price": 15.7,
+      "cause": "UNCONFIRMED: no headline ties the drop to a cause. A JPMorgan report on sports betting and bankruptcy risk was published late.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Dave Ramsey Warns About Sports Betting as JPMorgan Report Links Legalization to 25% Higher Bankruptcy Risk",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "story_type": "explainer",
+      "hook_idea": "n/a",
+      "visual_idea": "n/a",
+      "rejected": true,
+      "rejected_reason": "Fails filters a and c: no sourced cause for the move, and the gambling and bankruptcy angle is sensitive for a 15-30 audience without a clear data tie.",
+      "risks": "Sensitive topic.",
+      "search_keyword": "DraftKings stock",
+      "as_of_et": "2026-12-16T16:00:00-05:00"
+    }
+  ]
+}
