@@ -423,7 +423,7 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
 # Jobs and the whole report
 # --------------------------------------------------------------------------
 
-def load_jobs(root: Path, limit: int = 4) -> list:
+def load_jobs(root: Path, limit: int = 8) -> list:   # up to 3 videos at once + the scheduled/public ones
     jobs = []
     for p in sorted((root / "jobs").glob("job-*.json")):
         try:
@@ -574,30 +574,60 @@ def first_comment_of(j: dict) -> str | None:
     return None
 
 
+def _bar_item(j: dict, r: dict, d: dict, jobs: list) -> dict:
+    """Everything the step bar needs for one video."""
+    item = {"job": j.get("id"), "title": (r.get("title") or r.get("topic") or j.get("id")), **d,
+            "issue": r.get("issue"), "issue_url": r.get("issue_url"), "youtube_url": r.get("youtube_url"), "uploaded_at": r.get("uploaded_at"),
+            "publish_at": (j.get("outputs") or {}).get("youtube_publish_at"),
+            "publish_at_source": (j.get("outputs") or {}).get("_publish_at_source") or "record",
+            "since": r.get("updated"), "typical_build_min": typical_build_minutes(jobs),
+            "stage": j.get("stage"), "status": j.get("status")}
+    if d["step"] == 8:
+        vid = (j.get("outputs") or {}).get("youtube_video_id")
+        item["first_comment"] = first_comment_of(j)
+        item["studio_comments_url"] = f"https://studio.youtube.com/video/{vid}/comments" if vid else None
+    return item
+
+
 def pick_current(jobs: list, rows: list, privacy_of: dict | None = None, now=None, research_running: bool = False):
     """(current, last_video). `current` is the newest job that is still moving (steps 1 to 7).
     Step 8 (public, only the manual pin-comment left) owns the bar only while that job is the NEWEST job of all:
     no newer job has started, been cancelled or rejected, and no research run is going. Anything else with
-    nothing active is Step 0. While a research run is going, the step-8 job is only `last_video` (a small note)."""
+    nothing active is Step 0. While a research run is going, the step-8 job is only `last_video` (a small note).
+    `current` is the dashboard's default; the video menu can show any of `workflows()`."""
     for i, (j, r) in enumerate(zip(jobs, rows)):
         d = flowstep.daily_step(j, now, (privacy_of or {}).get(j.get("id")))
         if d["who"] == "ended":
             continue
-        item = {"job": j.get("id"), "title": (r.get("title") or r.get("topic") or j.get("id")), **d,
-                "issue": r.get("issue"), "issue_url": r.get("issue_url"), "youtube_url": r.get("youtube_url"), "uploaded_at": r.get("uploaded_at"),
-                "publish_at": (j.get("outputs") or {}).get("youtube_publish_at"),
-                "publish_at_source": (j.get("outputs") or {}).get("_publish_at_source") or "record",
-                "since": r.get("updated"), "typical_build_min": typical_build_minutes(jobs),
-                "stage": j.get("stage"), "status": j.get("status")}
+        item = _bar_item(j, r, d, jobs)
         if d["step"] == 8:
-            vid = (j.get("outputs") or {}).get("youtube_video_id")
-            item["first_comment"] = first_comment_of(j)
-            item["studio_comments_url"] = f"https://studio.youtube.com/video/{vid}/comments" if vid else None
             if i != 0:
                 continue                      # a newer job exists (even a rejected one): the pin reminder is over
             return (None, item) if research_running else (item, None)
         return item, None
     return None, None
+
+
+def workflows(jobs: list, rows: list, privacy_of: dict | None = None, now=None) -> list:
+    """Every video still on its way (steps 1 to 7), newest first: the dashboard's video menu. Each has the same
+    fields as `current`. Ended and public videos are not listed (the public one's pin reminder stays on `current`)."""
+    out = []
+    for j, r in zip(jobs, rows):
+        d = flowstep.daily_step(j, now, (privacy_of or {}).get(j.get("id")))
+        if d["who"] != "ended" and 1 <= d["step"] <= 7:
+            out.append(_bar_item(j, r, d, jobs))
+    return out
+
+
+def _limits(root: Path, jobs: list, privacy_of: dict, now) -> dict:
+    """How many videos may be on their way at once (steps 1 to 5) and how many are (templates/automation.json)."""
+    try:
+        cfg = json.loads((root / "templates" / "automation.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cfg = {}
+    active = sum(1 for j in jobs if (d := flowstep.daily_step(j, now, privacy_of.get(j.get("id"))))["who"] != "ended" and 1 <= d["step"] <= 5)
+    return {"max_active": int(cfg.get("max_active_workflows") or 3), "active": active,
+            "upload_budget": int(cfg.get("daily_upload_budget") or 6)}
 
 
 def current_job(jobs: list, rows: list, privacy_of: dict | None = None, now=None, research_running: bool = False):
@@ -761,7 +791,8 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
     for c in checks:   # a fix must never be wrong for where today's video is now (see guard_fix)
         c["fix"] = guard_fix(c.get("fix"), cur, rtj)
     return {"generated_at": iso(now), "build": {"sha": os.environ.get("GITHUB_SHA", "")[:12]}, "repo": repo, "overall": overall(checks), "checks": checks,
-            "current": cur, "last_video": last, "chat": chat, "runs": runs[:8], "jobs": rows,
+            "current": cur, "last_video": last, "chat": chat,
+            "workflows": workflows(live_jobs, rows, privacy_map, now), "limits": _limits(root, live_jobs, privacy_map, now), "runs": runs[:8], "jobs": rows,
             "todo_done": todo_done(root, repo, token, now, runs, jobs, privacy_map, fetch),
             "research_today": ({"job": rt.get("id"), "created_at": rt.get("created_at")} if (rt := todays_job(jobs, now)) else None),
             "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."}

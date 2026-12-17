@@ -523,3 +523,17 @@ def test_todo_rules_stay_open_when_the_check_is_not_met_or_fails(tmp_path):
     jobs = [{"id": "job-0007", "created_at": "2026-12-17T12:30:00Z", "outputs": {"packaging": {"voice": "am_michael"}, "youtube_publish_at": "2026-12-17T21:00:00Z"}}]
     assert sc.todo_done(root, "o/r", None, T("2026-12-17T22:00:00Z"), runs, jobs, {"job-0007": "private"}, boom) == {}
     assert sc.todo_done(tmp_path / "missing", "o/r", None, T("2026-12-17T22:00:00Z"), runs, jobs, {}, boom) == {}
+
+
+def test_workflows_lists_every_video_on_its_way_for_the_menu(tmp_path):
+    import status_check as sc
+    jobs = [{"id": "job-0007", "stage": "research", "status": "awaiting", "outputs": {}},
+            {"id": "job-0006", "stage": "review", "status": "awaiting", "outputs": {}},
+            {"id": "job-0005", "stage": "publish", "status": "done", "outputs": {"youtube_publish_at": "2099-01-01T21:00:00Z"}},
+            {"id": "job-0004", "stage": "review", "status": "rejected", "outputs": {"cancelled_at": "x"}}]
+    rows = [{"title": j["id"]} for j in jobs]
+    ws = sc.workflows(jobs, rows)
+    assert [(w["job"], w["step"]) for w in ws] == [("job-0007", 2), ("job-0006", 4), ("job-0005", 6)]
+    assert sc.pick_current(jobs, rows)[0]["job"] == "job-0007"         # the default stays the newest
+    lim = sc._limits(tmp_path, jobs, {}, None)
+    assert lim == {"max_active": 3, "active": 2, "upload_budget": 6}   # the scheduled video takes no slot

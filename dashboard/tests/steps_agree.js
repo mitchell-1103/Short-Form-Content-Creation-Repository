@@ -28,6 +28,10 @@ const SCEN = [
   {name: "newest build finished and posted its new preview", snap: SNAP4, thread: [PICK, BUILD, READY, READY2], runs: [run(782, "completed", 4, "success")], jobs: doneBuild(), expect: 4, approve: "enabled"},
   {name: "cancelled rebuild is ignored", snap: SNAP4, thread: [PICK, BUILD, READY], runs: [run(783, "completed", 2, "cancelled")], jobs: doneBuild("cancelled"), expect: 4, approve: "enabled"},
   {name: "only approve/reject replies ran: normal", snap: SNAP4, thread: [PICK, BUILD, READY], runs: [run(784, "completed", 2, "success", "issue_comment")], expect: 4, approve: "enabled"},
+  {name: "ANOTHER video's rebuild running does not touch this preview", snap: SNAP4, thread: [PICK, BUILD, READY], runs: [{...run(790, "in_progress"), display_title: "job-0009 · Build again"}], jobs: jobsOf("in_progress", "Build the video (script, assets, edit, cover, review)"), expect: 4, approve: "enabled"},
+  {name: "THIS video's named rebuild running over its stale preview", snap: SNAP4, thread: [PICK, BUILD, READY], runs: [{...run(791, "in_progress"), display_title: "job-0002 · Build again"}], jobs: jobsOf("in_progress", "Build the video (script, assets, edit, cover, review)"), expect: 3},
+  {name: "video menu: the chosen second video shows its own step", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0003",
+    workflows: [{job: "job-0003", title: "Why did Tesla", step: 2, of: 8, label: "Waiting for your pick", who: "you", next: "Pick one story from the list.", allowed: ["pick", "cancel"], issue: 61, stage: "research", status: "awaiting"}, "CUR"], expect: 2},
   {name: "rebuild queued over a stale preview", snap: {step: 4, stage: "review", status: "awaiting", allowed: ["approve", "reject", "cancel"], who: "you", label: "Preview ready"}, thread: [PICK, BUILD, READY], runs: [run(778, "queued")], jobs: jobsOf("queued", ""), expect: 3},
 ];
 (async () => {
@@ -37,7 +41,9 @@ const SCEN = [
   for (const sc of SCEN) {
     const p = await b.newPage({viewport: {width: 1000, height: 900}});
     FIX.current = {...FIX.current, ...sc.snap}; FIX.generated_at = new Date().toISOString();
-    await p.addInitScript(() => localStorage.setItem("shorts_gh_token", "t"));
+    FIX.workflows = sc.workflows ? sc.workflows.map(w => w === "CUR" ? FIX.current : w) : [FIX.current];
+    FIX.limits = {max_active: 3, active: FIX.workflows.length, upload_budget: 6};
+    await p.addInitScript(sel => { localStorage.setItem("shorts_gh_token", "t"); if (sel) localStorage.setItem("shorts_wf", sel); else localStorage.removeItem("shorts_wf"); }, sc.sel || "");
     await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
       if (q.method() === "OPTIONS") return r.fulfill({status: 204, headers: cors});
       if (/\/runs\/\d+\/jobs/.test(u)) return sc.jobsStatus ? r.fulfill({status: sc.jobsStatus, json: {}, headers: cors}) : r.fulfill({json: sc.jobs || {jobs: []}, headers: cors});
@@ -47,6 +53,8 @@ const SCEN = [
     await p.route("https://www.youtube.com/**", r => r.abort());
     await p.goto(url); await p.waitForTimeout(1800);
     const seen = {};
+    if (sc.sel) { const v = await p.inputValue("#wfsel"), menu = await p.textContent("#wfsel");
+      if (v !== sc.sel || !/Create new workflow/.test(menu)) { console.log("FAIL", sc.name, "menu", v, menu); bad++; } }
     seen["Now line"] = (/Step (\d) of 8/.exec(await p.textContent("#cur div.now")) || [])[1];
     seen["pill"] = await p.evaluate(() => { const ps = [...document.querySelectorAll("#cur .pill")], i = ps.findIndex(x => x.classList.contains("now")); return i < 0 ? null : String(i + 1); });
     const needs = await p.textContent("#needs"); const m = /step (\d) of 8/.exec(needs); if (m) seen["locked-pick line"] = m[1];
@@ -171,7 +179,9 @@ const SCEN = [
     const sc = {snap: SNAP4, thread: [PICK, BUILD, READY], runs: []}, posts = [];
     const p = await b.newPage({viewport: {width: 1000, height: 900}});
     FIX.current = {...FIX.current, ...sc.snap}; FIX.generated_at = new Date().toISOString();
-    await p.addInitScript(() => localStorage.setItem("shorts_gh_token", "t"));
+    FIX.workflows = sc.workflows ? sc.workflows.map(w => w === "CUR" ? FIX.current : w) : [FIX.current];
+    FIX.limits = {max_active: 3, active: FIX.workflows.length, upload_budget: 6};
+    await p.addInitScript(sel => { localStorage.setItem("shorts_gh_token", "t"); if (sel) localStorage.setItem("shorts_wf", sel); else localStorage.removeItem("shorts_wf"); }, sc.sel || "");
     await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
       if (q.method() === "OPTIONS") return r.fulfill({status: 204, headers: cors});
       if (q.method() === "POST") { posts.push(u); return r.fulfill({status: 201, json: {}, headers: cors}); }

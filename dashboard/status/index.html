@@ -146,9 +146,13 @@ h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);co
 .todo{background:#1a1f2e;border:1px solid #34406a;border-radius:16px;padding:10px 14px;margin-bottom:14px}.todo h2{font-size:15px;margin:0 0 6px}
 .ti{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #2a3042;flex-wrap:wrap}.ti:first-of-type{border-top:0}.ti .w{flex:1;min-width:200px;font-size:14px}.ti .w small{display:block;color:var(--mut);font-size:12px}
 .ti .st{font-size:10.5px;font-weight:800;border-radius:5px;padding:2px 7px;white-space:nowrap}.st.you{background:#2a2410;color:var(--warn);border:1px solid var(--warn)}.st.watch{background:#142a44;color:#6cb6ff}.st.due{background:#4a1d1f;color:var(--fail)}
+.wf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--mut)}.wf select{background:#151a26;color:var(--tx);border:1px solid #34406a;border-left:5px solid var(--wf,#556);border-radius:10px;padding:8px 10px;font-size:14px;min-height:40px;max-width:100%}
+.wf .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 6px;vertical-align:-1px}
+#cur.per>.cur,#needs.per>.act{border-left:5px solid var(--wf)}
 </style></head><body>
 <div class="top"><h1 id="h1"><i></i>Shorts status</h1><span class="chips"><span id="keychip" class="chip btnchip" role="button" tabindex="0"></span><span id="clock" class="chip">…</span><span id="rate" class="chip" style="display:none"></span></span></div>
 <div id="upd"></div>
+<div id="wf" class="wf"></div>
 <div id="cur"></div>
 <div id="flow"></div>
 <div id="banner" class="banner"><b>Loading…</b></div>
@@ -319,7 +323,7 @@ function liveModel(cur, comments) {
   const lock = why => ({...m, lockWhy: why, next: why, allowed: (m.allowed || []).filter(a => !["approve", "reject", "retry"].includes(a))});
   if (!window.__runsOk) return lock("Couldn't check GitHub for a running build, so Approve and Reject are paused. Reload to try again.");
   const runs = window.__runs || [], ph = window.__phase;
-  const run = runs.find(r => r.status !== "completed" && r.event !== "issue_comment");
+  const run = runs.find(r => r.status !== "completed" && r.event !== "issue_comment" && runFor(r, cur && cur.job));
   if (run) {
     if (ph && ph.runId === run.id && ph.kind === "build")   // a rebuild is running or queued: the old preview is not what you should approve
       return {...m, step: 3, label: "Building the video (rebuild running)", who: "pipeline", pending: false, error: null,
@@ -331,7 +335,7 @@ function liveModel(cur, comments) {
   // no run active: a build that started after this preview but left no newer preview means the preview here is not the latest
   const pt = Math.max(m.source === "issue" && m.at ? +new Date(m.at) : 0, cur && cur.uploaded_at ? +new Date(cur.uploaded_at) : 0);
   if (pt && m.step >= 4) {
-    const newer = runs.find(r => r.event !== "issue_comment" && r.conclusion !== "cancelled" && +new Date(r.run_started_at || r.created_at) > pt + 30000
+    const newer = runs.find(r => r.event !== "issue_comment" && runFor(r, cur && cur.job) && r.conclusion !== "cancelled" && +new Date(r.run_started_at || r.created_at) > pt + 30000
       && ["success", "failure", "timed_out"].includes((window.__runJobs || {})[r.id] && window.__runJobs[r.id].build));
     if (newer) return lock("The newest build finished without a new preview, so this one may be old. Approve and Reject are paused. Use Restart workflow, or wait for the preview.");
   }
@@ -352,7 +356,7 @@ window.copyPin = btn => { const t = document.getElementById("pintext"); const ok
 window.pinDone = id => { localStorage.setItem(PINKEY, JSON.stringify([...pinned(), id])); updateLive(); };
 function barHtml(cur, m, snap, liveOk) {
   if (cur && cur.step === 8 && pinned().includes(cur.job)) cur = m = null;   // you said it is done: back to Step 0
-  const run = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment");
+  const run = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment" && !runJob(r));   // research (no video yet)
   const pinOnly = cur && cur.step === 8;
   const last = pinOnly && run ? cur : snap.last_video;
   const note = last && !pinned().includes(last.job) && !(pinOnly && !run) ? `<div class="lastnote">Last video: <b>${esc(last.title || last.job)}</b> is public. One thing left for you: pin its first comment in YouTube Studio (the page can't check that). <a href="#" onclick="pinDone('${esc(last.job)}');return false">Done</a>${last.youtube_url ? ` <a href="${esc(last.youtube_url)}" target="_blank" rel="noopener">open it</a>` : ""}</div>` : "";
@@ -432,11 +436,57 @@ async function fetchComments(issue) {
     return r.ok ? await r.json() : null;
   } catch (e) { return null; }
 }
+// ---------- Several videos at once: the video menu ----------
+// Runs are named after their video (run-name in daily-shorts.yml: "job-0005 · ..."). A run named after ANOTHER video never
+// changes this video's bar or buttons; an unnamed run (research, or one from before the names) still counts, as before.
+const runJob = r => ((r && r.display_title) || "").match(/^(job-\d{4,})(\s|$)/)?.[1] || null;
+const runFor = (r, job) => { const o = runJob(r); return !o || o === job; };
+const WFKEY = "shorts_wf";   // the video you chose in the menu (this browser only)
+const WFC = ["#6cb6ff", "#f0a35e", "#b78cff", "#5fd3a0", "#ff7aa8", "#e6d36a"];
+const wfColor = id => WFC[(parseInt(String(id || "").replace(/\D/g, "") || "0", 10)) % WFC.length];
+function chosen(snap) {
+  const list = snap.workflows || [], sel = localStorage.getItem(WFKEY);
+  return list.find(w => w.job === sel) || snap.current;
+}
+function wfHtml(snap, cur) {
+  const list = snap.workflows || [], lim = snap.limits || {max_active: 3, active: list.length};
+  if (!list.length && !tok()) return "";
+  const full = lim.active >= lim.max_active;
+  const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${esc(w.job)} · ${esc((w.title || "").slice(0, 34))} · step ${w.step} of 8${w.who === "you" ? " · YOUR TURN" : w.who === "failed" ? " · FAILED" : ""}</option>`).join("");
+  const none = cur && !list.find(w => w.job === cur.job) ? `<option value="" selected>${esc(cur.job)} · step ${cur.step} of 8</option>` : !cur ? `<option value="" selected>No video in progress</option>` : "";
+  const add = `<option value="__new" ${full ? "disabled" : ""}>+ Create new workflow${full ? ` (${lim.active} of ${lim.max_active} running: finish or cancel one)` : ` (${lim.active} of ${lim.max_active} running)`}</option>`;
+  const c = cur ? wfColor(cur.job) : "#556";
+  return `<label for="wfsel">Video:</label><select id="wfsel" style="--wf:${c}" onchange="pickWf(this.value)">${none}${opts}${add}</select>
+    <span><span class="sw" style="background:${c}"></span>this video only (step bar, buttons, stories)<span class="sw" style="background:#556"></span>all videos (status lights, to-do)</span>`;
+}
+window.pickWf = v => {
+  if (v === "__new") { const s = $("wfsel"); if (s) s.value = (window.__cur && window.__cur.job) || ""; return newWorkflow(); }
+  if (v) localStorage.setItem(WFKEY, v);
+  $("cur").dataset.h = ""; $("needs").dataset.h = ""; refresh();   // re-reads which run belongs to the chosen video
+};
+window.newWorkflow = async () => {
+  if (!tok()) return connectPanel();
+  if (window.__updating) return toast("Dashboard is updating, wait a few minutes.", 5000);
+  const lim = (window.__snap && window.__snap.limits) || {};
+  const ok = await ask("Create a new workflow?", `Starts one more video next to the ones in progress (${lim.active ?? "?"} of ${lim.max_active ?? 3} now). It uses today's story list when there is one (no new research), minus the stories your other videos took. Your other videos are not touched, and one already scheduled keeps its publish time. YouTube allows about ${lim.upload_budget ?? 6} uploads a day (previews and rebuilds count). Posting stays 1 a day: an extra approved video gets the next free 4 PM slot.`, "Create workflow", "go");
+  if (!ok) return;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
+      headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs: {new_workflow: "yes"}})});
+    if (r.status === 204) { toast("Started. The new video shows up in the Video menu in a minute or two, with its own pick list.", 8000); afterAction(); return; }
+    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
+    toast(`Not started: GitHub said ${r.status}. The token needs Actions: Read and write.`, 8000);
+  } catch (e) { toast("Not started: no connection to GitHub.", 6000); }
+};
 async function updateLive() {
   const snap = window.__snap; if (!snap) return;
-  const cur = snap.current, comments = cur ? await fetchComments(cur.issue) : null;
+  const cur = chosen(snap), comments = cur ? await fetchComments(cur.issue) : null;
   const m = cur ? liveModel(cur, comments) : null;
   window.__cur = cur; window.__model = m; window.__comments = comments;
+  const w = wfHtml(snap, cur);
+  if ($("wf").dataset.h !== w && !$("modal").classList.contains("on")) { $("wf").innerHTML = w; $("wf").dataset.h = w; }
+  const per = cur && (snap.workflows || []).length > 1;   // the coloured edge only matters when there is more than one video
+  for (const id of ["cur", "needs"]) { $(id).classList.toggle("per", !!per); $(id).style.setProperty("--wf", cur ? wfColor(cur.job) : "#556"); }
   const bar = barHtml(cur, m, snap, !!comments);
   if ($("cur").dataset.h !== bar && !$("modal").classList.contains("on")) { $("cur").innerHTML = bar; $("cur").dataset.h = bar; }
   const c = cur && m && cur.step !== 8 ? candHtml(cur, m) : "";
@@ -686,7 +736,8 @@ async function refresh() {
   let liveOk = 0, liveTotal = 0, runs = null;
   liveTotal++; try { runs = await liveRuns(); liveOk++; window.__runs = runs; window.__runsOk = Date.now(); } catch (e) { window.__runsOk = 0; }
   try { if (runs) await loadRunJobs(runs); } catch (e) {}
-  try { const ar = (runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment"); if (ar) await livePhase(ar); else window.__phase = null; } catch (e) {}
+  try { const sj = (chosen(snap) || {}).job;   // the run that matters for the video on screen
+    const ar = (runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment" && runFor(r, sj)); if (ar) await livePhase(ar); else window.__phase = null; } catch (e) {}
   window.__snap = snap; window.__jobs = snap.jobs; await updateLive();   // the one step model first: the tiles' fixes are checked against it
   const liveVid = {};
   for (const j of snap.jobs) {
