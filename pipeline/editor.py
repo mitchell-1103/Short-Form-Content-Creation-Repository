@@ -348,6 +348,37 @@ def backdrop_dim_for_contrast(im: Image.Image, bg, dim: float, max_luma: float =
     return dim
 
 
+TEXT_BEHIND_MAX_LUMA = 70  # 0-255: nothing directly behind a text box may be lighter than this (text is white or near it)
+
+
+def darken_behind_text(img: Image.Image, boxes, max_luma: float = TEXT_BEHIND_MAX_LUMA) -> int:
+    """Same-colour text on anything light (Mitch, 2026-12-17, universal): a small logo wordmark, ghost word or bright
+    patch in the backdrop is invisible to the whole-image dim (backdrop_dim_for_contrast looks at the lightest 3
+    percent, a small logo is less), so it sat under a white title (Micron video, job-0007). For each text box, every
+    pixel behind it lighter than max_luma is pulled down to max_luma, with a feathered edge. Edits img in place and
+    returns how many pixels it had to darken (0: nothing was behind the text)."""
+    from PIL import ImageFilter
+    changed = 0
+    for box in boxes:
+        pad = 14
+        x0, y0 = max(0, int(box[0]) - pad), max(0, int(box[1]) - pad)
+        x1, y1 = min(img.width, int(box[2]) + pad), min(img.height, int(box[3]) + pad)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        reg = np.asarray(img.crop((x0, y0, x1, y1)).convert("RGB"), dtype=np.float32)
+        luma = reg @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+        if float(luma.max()) <= max_luma:
+            continue
+        f = np.where(luma > max_luma, max_luma / np.maximum(luma, 1.0), 1.0).astype(np.float32)
+        fm = Image.fromarray((f * 255).astype(np.uint8), "L")
+        fm = fm.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(4))
+        f = np.minimum(f, np.asarray(fm, dtype=np.float32) / 255.0)  # feathered, never lighter than the clamp
+        out = np.clip(reg * f[..., None], 0, 255).astype(np.uint8)
+        changed += int((luma > max_luma).sum())
+        img.paste(Image.fromarray(out, "RGB").convert(img.mode if img.mode != "RGBA" else "RGB"), (x0, y0))
+    return changed
+
+
 def boxes_overlap(a, b, pad: float = 0.0) -> bool:
     return a[0] < b[2] + pad and b[0] < a[2] + pad and a[1] < b[3] + pad and b[1] < a[3] + pad
 
@@ -2225,9 +2256,19 @@ class Editor:
             img = self.background(sc.tone, t).convert("RGBA")
         L = self.layout
         if text:
+            if sc.media:
+                self.clear_behind_text(img, sc, rel)
             for el in sc.elements:
                 el.draw(img, rel, L["pop_s"])
         return img
+
+    def clear_behind_text(self, img: Image.Image, sc: Scene, rel: float) -> None:
+        """Nothing light behind any visible text (logo wordmark, ghost word, bright patch): see darken_behind_text."""
+        boxes = [el.max_box() for el in sc.elements
+                 if el.text and not el.name.startswith(("spotlight", "divider", "spacer"))
+                 and rel >= el.appear and (el.until is None or rel < el.until)]
+        boxes.append((self.frame.safe[0], self.frame.band[0], self.frame.safe[2], self.frame.band[1]))  # captions
+        darken_behind_text(img, boxes, float(self.style["media"].get("text_behind_max_luma", TEXT_BEHIND_MAX_LUMA)))
 
     def _intro_credit(self, credit: str):
         """Credit line for a chart-intro clip, in the source_line box (nothing else is there then)."""
