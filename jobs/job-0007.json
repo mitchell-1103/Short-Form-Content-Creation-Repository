@@ -1,8 +1,8 @@
 {
   "id": "job-0007",
   "topic": "Micron Technology (MU) +7.87%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-17",
     "candidates_file": "data/research/2026-12-17/candidates.json",
@@ -13,10 +13,43 @@
   "outputs": {
     "github_issue": 142,
     "youtube_uploads": [
-      "2026-12-17T12:49:48Z"
+      "2026-12-17T12:49:48Z",
+      "2026-12-17T14:08:36Z"
     ],
     "restarted_at": "2026-12-17T13:54:13Z",
-    "previous_youtube_video_id": "UATzvrQyGuI"
+    "previous_youtube_video_id": "UATzvrQyGuI",
+    "video": "output/job-0007.mp4",
+    "cover": "assets/job-0007/cover.jpg",
+    "claude_usage": [
+      {
+        "label": "build",
+        "job": "job-0007",
+        "at": "2026-12-17T14:08:32Z",
+        "run_id": "50068990524",
+        "input_tokens": 14,
+        "cache_creation_input_tokens": 21918,
+        "cache_read_input_tokens": 207861,
+        "output_tokens": 2175,
+        "total_tokens": 231968,
+        "num_turns": 8,
+        "duration_s": 698,
+        "cost_usd_equiv": 0.8538,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "build_run_id": "50068990524",
+    "youtube_video_id": "U2AZSXRt9Jc",
+    "youtube_url": "https://www.youtube.com/shorts/U2AZSXRt9Jc",
+    "youtube_studio_url": "https://studio.youtube.com/video/U2AZSXRt9Jc/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_uploaded_at": "2026-12-17T14:08:36Z",
+    "youtube_cover_set": true,
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h"
   },
   "logs": [
     {
@@ -120,19 +153,234 @@
       "time": "2026-12-17T13:54:13Z",
       "level": "info",
       "message": "Restarted from the chosen topic by @mitchell-1103 on GitHub issue #142"
+    },
+    {
+      "time": "2026-12-17T13:57:46Z",
+      "level": "info",
+      "message": "Script rewritten from scratch (F01, first-listen hook, packaging block); script_length, script_rules, formats and publish --check pass (~28 s)"
+    },
+    {
+      "time": "2026-12-17T14:07:01Z",
+      "level": "info",
+      "message": "assets redone for rewritten script: Chatterbox narration (af_heart_uk, 27.7 s), music 'Disco con Tutti' (CC BY), MU chart, 5 own themed cards (Micron/Apple logos public domain from Commons); no stock photos (no Pexels key, cards preferred); sources.json updated"
+    },
+    {
+      "time": "2026-12-17T14:07:10Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-17T14:07:42Z",
+      "stage": "edit",
+      "message": "rendered output/job-0007.mp4 (27.9 s)"
+    },
+    {
+      "time": "2026-12-17T14:07:48Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 3.00 s (score 0.72, from the hook)"
+    },
+    {
+      "time": "2026-12-17T14:08:21Z",
+      "stage": "review",
+      "level": "info",
+      "message": "review done: 1 fail (10a text-on-text: 'MICRON TECHNOLOGY (MU)' over pale 'micron' wordmark in context scene), 2 warn (chart -25.4% header vs '+256%' story; ghost lettering behind captions), rest pass. Awaiting decision."
+    },
+    {
+      "time": "2026-12-17T14:08:36Z",
+      "level": "info",
+      "message": "Preview uploaded private as U2AZSXRt9Jc to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-17T14:09:09Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0007/cover.jpg"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 28.1,
+      "ok": true
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 30 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "hook card words not spoken in the hook: technology; the hook's first sentence ends at 3.21 s (aim for 3.0 s or less)"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no empty band over 172 px"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "prices match the chart",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every price with cents matches a chart close"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "longest gap 2.7 s, from 25.2 s"
+    },
+    {
+      "name": "edit style E01 (Punchy news)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest still stretch 2.7 s is over the style's 2.5 s; add a photo or clip behind a card, or split the scene"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "27.9 s"
+    },
+    {
+      "name": "format F01 (Shock number)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "name": "1 hook visible 0-1.5s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "+7.87% card with kicker on screen at 0.0/0.5/1.5 s; hook spoken at 0 s (3.21 s sentence, 0.2 s over aim)"
+    },
+    {
+      "name": "2 safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor layout check passed; nothing in the top/bottom/left/right margins"
+    },
+    {
+      "name": "3 captions legible",
+      "stage": "review",
+      "result": "warn",
+      "detail": "captions white on dimmed backdrop; in the cause scene ghost lettering 'ANDED D' sits right behind the caption line (dim, but same family)"
+    },
+    {
+      "name": "4 no black/empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": "none"
+    },
+    {
+      "name": "5 visual change every 3 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "longest gap 2.7 s (editor); style E01 limit 2.5 s warns"
+    },
+    {
+      "name": "6 length",
+      "stage": "review",
+      "result": "pass",
+      "detail": "27.9 s"
+    },
+    {
+      "name": "7 voice over music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor mix voice -16 / music -28.5 LUFS, master about -14; music Disco con Tutti CC BY logged"
+    },
+    {
+      "name": "8 numbers vs data",
+      "stage": "review",
+      "result": "warn",
+      "detail": "all script numbers match topic.json (7.87, 801.79, 256%). But chart header shows -25.4% (Oct 2 to Dec 16, also -13.6%/-30.9% while animating), a red down figure that is not in the script and clashes with 'up 256% in a year'; confusing to a viewer"
+    },
+    {
+      "name": "9 format F01 and overlaps",
+      "stage": "review",
+      "result": "pass",
+      "detail": "F01 boxes, length and beats ok; no element overlaps in editor check. Note: topic.json format is null, script format F01-shock-number"
+    },
+    {
+      "name": "10 publish --check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "ok, no errors or warnings; title, hook and first comment make the same promise"
+    },
+    {
+      "name": "10a cryptic hook / text-on-text",
+      "stage": "review",
+      "result": "fail",
+      "detail": "Context scene (about 3-5 s): white 'MICRON TECHNOLOGY (MU)' printed directly over the large pale 'micron' wordmark on the chip card, text on text, hard to read. Also last scene chart header over ghost 'micron/MEMORY CHI' backdrop. Hook itself reads fine to a stranger."
+    },
+    {
+      "name": "10b content rules",
+      "stage": "review",
+      "result": "pass",
+      "detail": "script_rules: content rules ok; actor in hook; no source/ticker read aloud; analyst tip skipped with reason (+7.87% jump); title first 40 chars keep the number and Apple. Last-line payoff 'Which brings us to' loops"
+    },
+    {
+      "name": "10c helpful and plain",
+      "stage": "review",
+      "result": "pass",
+      "detail": "no advice wording; helpful tie is earnings due Dec 17 and 1-year gain; Trump/China claim worded as Chinese state media claimed"
+    },
+    {
+      "name": "11 cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "assets/job-0007/cover.jpg exists (frame at 3.00 s of the hook per log; confirm it shows the +7.87% card)"
+    },
+    {
+      "name": "12 centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "axis x=535 px, 0.5 percent left"
+    },
+    {
+      "name": "13 empty space",
+      "stage": "review",
+      "result": "pass",
+      "detail": "no band over 172 px"
+    },
+    {
+      "name": "14 retention / loop",
+      "stage": "review",
+      "result": "pass",
+      "detail": "loop_check ok; seam reads '...Which brings us to | Micron jumped 7.87% on Apple news.'; comment question 'Will the run last?' in payoff"
+    }
+  ],
   "created_at": "2026-12-17T12:11:29+00:00",
-  "updated_at": "2026-12-17T13:54:13Z",
+  "updated_at": "2026-12-17T14:09:09Z",
   "timestamps": {
     "research_done": "2026-12-17T12:37:19Z",
     "script_queued": "2026-12-17T13:54:13Z",
-    "build_started": "2026-12-17T12:40:18Z",
-    "script_done": "2026-12-17T12:41:10Z",
+    "build_started": "2026-12-17T13:56:54Z",
+    "script_done": "2026-12-17T13:57:46Z",
     "assets_done": "2026-12-17T12:47:35Z",
-    "edit_running": "2026-12-17T12:47:50Z",
+    "edit_running": "2026-12-17T14:07:10Z",
     "edit_failed": "2026-12-17T12:47:44Z",
-    "edit_done": "2026-12-17T12:48:41Z"
+    "edit_done": "2026-12-17T14:07:42Z"
   }
 }

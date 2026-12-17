@@ -4,34 +4,34 @@
  "hooks": [
   {
    "rank": 1,
-   "text": "Apple's deal lifted Micron 7.87%.",
-   "reason": "Number and actor, fits the 3 s hook beat, no payoff needed."
+   "text": "Micron jumped 7.87% on Apple news.",
+   "reason": "Number, who acted (Apple) and the stakes (earnings); clear to a stranger."
   },
   {
    "rank": 2,
-   "text": "Micron Technology just gained 7.87% in one day.",
-   "reason": "Plain F01 template, number first, no cause."
+   "text": "Micron is up about 256% in a year, and just jumped 7.87% more.",
+   "reason": "Big number plus contrast; no cause yet."
   },
   {
    "rank": 3,
-   "text": "Micron jumped 7.87% the day before it reports earnings.",
-   "reason": "Number plus a timing stake, but no cause."
+   "text": "Will Micron's earnings match a 7.87% jump?",
+   "reason": "Direct question, but vague on cause."
   },
   {
    "rank": 4,
-   "text": "Micron is up about 256% in a year, and it just jumped 7.87%.",
-   "reason": "Two big numbers, but the second needs context."
+   "text": "Micron jumped 7.87% in one day.",
+   "reason": "Plain F01 template, number first, no reason."
   },
   {
    "rank": 5,
-   "text": "Why did Micron just jump 7.87% before earnings?",
-   "reason": "Direct question, but the answer is hidden until later."
+   "text": "Apple expanded its Micron deal, and the stock jumped 7.87%.",
+   "reason": "Actor first, but the earnings stakes are missing."
   }
  ],
  "scenes": [
   {
    "beat": "hook",
-   "voiceover": "Apple's deal lifted Micron 7.87%.",
+   "voiceover": "Micron jumped 7.87% on Apple news.",
    "on_screen_text": "+7.87%",
    "visual": "stat card",
    "source": "Yahoo Finance daily closes, Dec 16, 2026",
@@ -44,27 +44,27 @@
   },
   {
    "beat": "context",
-   "voiceover": "Micron makes memory chips for phones and computers.",
+   "voiceover": "They make memory chips for phones and laptops.",
    "on_screen_text": "MICRON TECHNOLOGY (MU)",
    "visual": "stock clip",
    "source": "Yahoo Finance"
   },
   {
    "beat": "chart",
-   "voiceover": "It closed at $802, and chip stocks rallied with it that day.",
+   "voiceover": "It closed at $802, and chip stocks rallied right along with it, one day before earnings.",
    "on_screen_text": "$801.79",
    "visual": "price chart",
    "source": "Yahoo Finance daily closes, Dec 16, 2026"
   },
   {
    "beat": "cause",
-   "voiceover": "Micron expanded its deal with Apple, and chips rallied on reports of U.S.-China cooperation.",
-   "on_screen_text": "APPLE DEAL EXPANDED",
+   "voiceover": "Apple expanded its deal, and Chinese state media claimed Trump and China will cooperate on chips.",
+   "on_screen_text": "BIGGER APPLE DEAL",
    "visual": "headline card",
    "source": "Yahoo Finance",
    "card": {
     "kicker": "THE CAUSE",
-    "title": "APPLE DEAL EXPANDED",
+    "title": "BIGGER APPLE DEAL",
     "headline": {
      "text": "Micron stock surges on expanded deal with Apple ahead of highly anticipated earnings",
      "source": "Yahoo Finance"
@@ -73,26 +73,27 @@
   },
   {
    "beat": "scale",
-   "voiceover": "Over the past year, the stock is up 256%, so it came in running hot.",
-   "on_screen_text": "+256% IN 1 YEAR",
+   "voiceover": "And it's already up about 256% in one year.",
+   "on_screen_text": "+256%",
    "visual": "stat card",
    "source": "Yahoo Finance price history",
+   "delivery": "excited",
    "card": {
-    "kicker": "PAST YEAR",
+    "kicker": "1-YEAR GAIN",
     "big": "+256%",
-    "sub": "Micron share price, 1 year"
+    "sub": "about, per Yahoo Finance history"
    }
   },
   {
    "beat": "payoff",
-   "voiceover": "Earnings are due Thursday, the next test for the stock. Will the run continue? And here's the thing,",
-   "on_screen_text": "EARNINGS: DEC 17",
+   "voiceover": "Deal terms aren't confirmed, so earnings may show what it's worth. Will the run last? Which brings us to",
+   "on_screen_text": "EARNINGS DUE DEC 17",
    "visual": "price chart",
    "source": "Yahoo Finance"
   }
  ],
- "title": "Micron stock +7.87% on an Apple deal",
- "description": "Micron rose 7.87% to $801.79 after expanding its Apple deal.\n\nIts earnings report is due December 17.\n\nChip stocks also rallied on reports of U.S.-China chip cooperation, which came from Chinese state media. The stock is up about 256% over the past year.\n\nA new stock story every weekday.\n\n#Micron #MU #stockmarket #shorts",
+ "title": "Micron stock jumped 7.87% on an Apple deal",
+ "description": "Micron rose 7.87% to $801.79 on an expanded Apple deal, before earnings.\n\nIts earnings report is due Dec 17. Chip stocks also rallied on Chinese state media claims of Trump-China chip cooperation. Exact Apple deal terms are not confirmed. The stock is up about 256% over one year.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Micron #MU #stockmarket #shorts",
  "hashtags": [
   "#Micron",
   "#MU",
@@ -105,34 +106,34 @@
   "hook_type": "shocking number",
   "hashtag_set": "mover",
   "cta_type": "end_question",
-  "cta_text": "Will the run continue?",
-  "first_comment": "Will Micron's earnings keep the run going or end it?",
+  "cta_text": "Will the run last?",
+  "first_comment": "Will Micron's earnings live up to this run?",
   "comment_type": "prediction_not_advice",
+  "voice": "set at narration time",
   "series": null,
-  "returning_viewer_angle": "Follow-up on what Micron's earnings showed, plus a new mover every weekday.",
+  "returning_viewer_angle": "Follow-up: what Micron's earnings showed, plus a new mover every weekday.",
   "title_alternatives": [
    {
-    "title": "Apple's deal lifted Micron 7.87% in a day",
-    "reason": "Actor plus number, same promise as the hook."
+    "title": "Micron stock +7.87%: Apple deal before earnings",
+    "reason": "Number first with the actor and stakes."
    },
    {
-    "title": "Micron stock jumped 7.87% before earnings",
-    "reason": "Number plus the timing stake."
+    "title": "Micron up 256% in a year, then +7.87% more",
+    "reason": "Contrast hook, same data."
    }
   ]
  },
  "unverified": [
-  "Apple deal terms are not in the data; script only says the deal was expanded.",
-  "U.S.-China cooperation comes from Chinese state media reports; script says 'reports'.",
-  "Previous close and past similar moves not in topic.json, not used.",
-  "The 256% one-year gain is from topic.json score_reasons (Yahoo history), approximate.",
-  "'Thursday' earnings date from topic.json cause (Dec 17); if published after the report, restate or hold the video.",
+  "Exact Apple deal terms: not in data, script says only 'expanded' and 'not confirmed'.",
+  "Trump-China chip cooperation is Chinese state media's account, worded 'claimed'.",
+  "Previous close not in topic.json, not used.",
   "Analyst tip skipped: +7.87% move (no buy-side tip after +3%).",
-  "Valuation vs history: not fetched, not used.",
-  "Voice name (packaging.voice) is set at narration time."
+  "Valuation vs history and past similar moves: unverified, not used.",
+  "About +256% in 1 year comes from topic.json score_reasons (Yahoo history).",
+  "Earnings date Dec 17 from topic.json; restate if published after the report."
  ],
  "advice_risk": [
-  "None: no buy/sell wording; analyst data not used."
+  "None: no buy/sell wording."
  ],
  "checks": [
   {

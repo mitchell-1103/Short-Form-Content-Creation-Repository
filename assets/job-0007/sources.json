@@ -19,44 +19,31 @@
     "scene": null,
     "source": "incompetech.com (Kevin MacLeod)",
     "source_url": "https://incompetech.com/music/royalty-free/music.html",
-    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Rising%20Tide.mp3",
-    "title": "Rising Tide",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Disco%20con%20Tutti.mp3",
+    "title": "Disco con Tutti",
     "author": "Kevin MacLeod",
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "credit_required": true,
-    "credit_line": "\"Rising Tide\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 27.3 s from 0.0 s, faded out, level matched)",
+    "credit_line": "\"Disco con Tutti\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 27.7 s from 0.0 s, faded out, level matched)",
     "commercial_use": true,
-    "isrc": "USUAN1900010",
+    "isrc": "USUAN1200091",
     "feels": [
-      "mysterious",
+      "bouncy",
+      "bright",
       "grooving",
-      "driving"
+      "uplifting"
     ],
-    "collection": "Medium Electronic",
-    "bpm": 106.0,
-    "instruments": "synths, percussion",
-    "mood": "neutral",
-    "track_seconds": 277.0,
-    "seconds": 27.258,
+    "collection": "Disco and Lounge",
+    "bpm": 115.0,
+    "instruments": "synths, electric piano, drum kit, trumpets, trombones, guitar",
+    "mood": "upbeat",
+    "track_seconds": 236.0,
+    "seconds": 27.746,
     "start_in_track": 0.0,
-    "modified": "cut to 27.3 s from 0.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-17T12:46:39Z",
+    "modified": "cut to 27.7 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-17T14:06:47Z",
     "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
-  },
-  {
-    "file": "assets/job-0007/chart_MU_2026-10-02_2026-12-16.mp4",
-    "asset": "chart:chart_MU_2026-10-02_2026-12-16.mp4",
-    "type": "price chart",
-    "source": "generated",
-    "data_source": "Yahoo Finance via yfinance",
-    "data_file": "chart_MU_2026-10-02_2026-12-16.prices.csv",
-    "sample_data": false,
-    "license": "own work",
-    "credit_required": false,
-    "created_at": "2026-12-17T12:46:59+00:00",
-    "scene": 3,
-    "role": "main"
   },
   {
     "file": "assets/job-0007/card_micron.png",
@@ -70,14 +57,14 @@
     "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
     "credit_required": true,
     "credit_line": "Logo: Micron Technology",
-    "modified": "logo recolored white, rendered with Playwright, placed on own background",
+    "modified": "logo recolored white, rendered with Playwright, placed on own circuit-board background (Pillow, Montserrat ExtraBold)",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-17T12:47:35Z"
+    "downloaded_at": "2026-12-17T14:06:55Z"
   },
   {
-    "file": "assets/job-0007/card_micron.png",
-    "asset": "card:micron",
+    "file": "assets/job-0007/card_micron_chip.png",
+    "asset": "card:micron_chip",
     "type": "themed title card",
     "scene": 2,
     "role": "main",
@@ -87,10 +74,10 @@
     "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
     "credit_required": true,
     "credit_line": "Logo: Micron Technology",
-    "modified": "same card reused for the context beat (no free on-topic clip found; no Pexels key)",
+    "modified": "logo recolored white, rendered with Playwright, placed on own circuit-board background (Pillow, Montserrat ExtraBold); chip drawing is our own",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-17T12:47:35Z"
+    "downloaded_at": "2026-12-17T14:06:55Z"
   },
   {
     "file": "assets/job-0007/card_apple_micron.png",
@@ -99,15 +86,32 @@
     "scene": 4,
     "role": "backdrop",
     "source": "generated",
-    "data_source": "Yahoo Finance headline 'Micron stock surges on expanded deal with Apple', Dec 2026",
+    "data_source": "Yahoo Finance headline 'Micron stock surges on expanded deal with Apple ahead of highly anticipated earnings'",
     "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg; File:Apple logo black.svg), news commentary",
     "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
     "credit_required": true,
     "credit_line": "Logos: Apple, Micron Technology",
-    "modified": "logo recolored white, rendered with Playwright, placed on own background",
+    "modified": "logo recolored white, rendered with Playwright, placed on own circuit-board background (Pillow, Montserrat ExtraBold)",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-17T12:47:35Z"
+    "downloaded_at": "2026-12-17T14:06:55Z"
+  },
+  {
+    "file": "assets/job-0007/card_apple_micron.png",
+    "asset": "card:apple_micron",
+    "type": "themed title card",
+    "scene": 4,
+    "role": "spotlight",
+    "source": "generated",
+    "data_source": "same card, shown sharp in the empty space",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg; File:Apple logo black.svg), news commentary",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
+    "credit_required": true,
+    "credit_line": "Logos: Apple, Micron Technology",
+    "modified": "logo recolored white, rendered with Playwright, placed on own circuit-board background (Pillow, Montserrat ExtraBold)",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-17T14:06:55Z"
   },
   {
     "file": "assets/job-0007/card_year.png",
@@ -116,15 +120,63 @@
     "scene": 5,
     "role": "backdrop",
     "source": "generated",
-    "data_source": "Yahoo Finance price history (+256% in 1 year, topic.json)",
+    "data_source": "Yahoo Finance price history (about +256% in 1 year, topic.json)",
     "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg), news commentary",
     "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
     "credit_required": true,
     "credit_line": "Logo: Micron Technology",
-    "modified": "logo recolored white, rendered with Playwright, placed on own background",
+    "modified": "logo recolored white, rendered with Playwright, placed on own circuit-board background (Pillow, Montserrat ExtraBold); line is a decorative sketch, not real prices",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-17T12:47:35Z"
+    "downloaded_at": "2026-12-17T14:06:55Z"
+  },
+  {
+    "file": "assets/job-0007/card_year.png",
+    "asset": "card:year",
+    "type": "themed title card",
+    "scene": 5,
+    "role": "spotlight",
+    "source": "generated",
+    "data_source": "same card, shown sharp in the empty space",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg), news commentary",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
+    "credit_required": true,
+    "credit_line": "Logo: Micron Technology",
+    "modified": "logo recolored white, rendered with Playwright, placed on own circuit-board background (Pillow, Montserrat ExtraBold)",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-17T14:06:55Z"
+  },
+  {
+    "file": "assets/job-0007/card_earnings.png",
+    "asset": "card:earnings",
+    "type": "themed title card",
+    "scene": 6,
+    "role": "spotlight",
+    "source": "generated",
+    "data_source": "Earnings due Dec 17 (topic.json)",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": "own calendar graphic, no logo, Pillow",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-17T14:06:55Z"
+  },
+  {
+    "file": "assets/job-0007/chart_MU_2026-10-02_2026-12-16.mp4",
+    "asset": "chart:chart_MU_2026-10-02_2026-12-16.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_MU_2026-10-02_2026-12-16.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2026-12-17T13:58:24+00:00",
+    "scene": 3,
+    "role": "main"
   },
   {
     "asset": "editor-cards",
@@ -168,31 +220,31 @@
         "sound": "hit"
       },
       {
-        "time": 1.298,
+        "time": 1.051,
         "sound": "hit"
       },
       {
-        "time": 3.195,
+        "time": 3.426,
         "sound": "whoosh"
       },
       {
-        "time": 5.884,
+        "time": 5.892,
         "sound": "whoosh"
       },
       {
-        "time": 10.047,
+        "time": 11.693,
         "sound": "whoosh"
       },
       {
-        "time": 15.747,
+        "time": 17.595,
         "sound": "whoosh"
       },
       {
-        "time": 18.024,
+        "time": 19.041,
         "sound": "hit"
       },
       {
-        "time": 21.008,
+        "time": 21.689,
         "sound": "whoosh"
       }
     ]
