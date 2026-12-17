@@ -29,7 +29,8 @@
    "what": "Run Verify cancel path once (read-only) to prove Cancel works on real YouTube",
    "status": "you",
    "note": "Actions > Run workflow; it changes nothing",
-   "link": "https://github.com/mitchell-1103/Short-Form-Content-Creation-Repository/actions/workflows/verify-cancel.yml"
+   "link": "https://github.com/mitchell-1103/Short-Form-Content-Creation-Repository/actions/workflows/verify-cancel.yml",
+   "done": true
   }
  ]
 }
