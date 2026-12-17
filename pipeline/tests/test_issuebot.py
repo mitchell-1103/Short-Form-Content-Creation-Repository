@@ -438,26 +438,36 @@ def test_same_story_twice_is_refused(tmp_path):
     assert issuebot.handle_comment(tmp_path, event("pick 1"), FakeGH(), "mitchell-1103")["action"] == "build"
 
 
-def test_new_workflow_reuses_todays_list_without_the_taken_story(tmp_path):
+def test_new_workflow_reserves_a_job_with_its_own_list_and_research(tmp_path):
+    """Create new workflow = the whole process: own research into its OWN list file, so the day's list stays intact."""
     setup(tmp_path, stage="review", status="awaiting")
     job = jobrecord.load(tmp_path, "job-0005")
     job["inputs"]["ticker"] = "TTWO"
     jobrecord.save(tmp_path, job)
-    gh = FakeGH()
-    res = issuebot.new_workflow(tmp_path, gh, today=DATE)
-    assert res["result"] == "opened" and res["job"] == "job-0006"
-    title, body, _ = gh.issues[0]
-    assert title.startswith("job-0006 · ") and "<!-- shorts-job: job-0006 -->" in body
-    assert "### #2 Chipotle" in body and "### #1 Take-Two" not in body and "TTWO (job-0005)" in body
+    res = issuebot.new_workflow(tmp_path, today=DATE)
+    assert res == {"result": "reserved", "job": "job-0006", "file": f"data/research/{DATE}/job-0006.json", "avoid": "TTWO"}
     new = jobrecord.load(tmp_path, "job-0006")
-    assert (new["stage"], new["status"], new["outputs"]["github_issue"]) == ("research", "awaiting", 7)
+    assert (new["stage"], new["status"]) == ("research", "running")
+    assert jobrecord.candidates_file(new) == f"data/research/{DATE}/job-0006.json"
+    assert jobrecord.candidates_file(job) == f"data/research/{DATE}/candidates.json"
     old = jobrecord.load(tmp_path, "job-0005")                           # the other video is left exactly as it was
     assert (old["stage"], old["status"]) == ("review", "awaiting")
 
 
-def test_new_workflow_needs_research_when_there_is_no_list_today(tmp_path):
-    setup(tmp_path)
-    assert issuebot.new_workflow(tmp_path, FakeGH(), today="2026-12-20")["result"] == "research"
+def test_new_workflow_opens_its_issue_from_its_own_list_and_picks_from_it(tmp_path):
+    setup(tmp_path, stage="review", status="awaiting")
+    res = issuebot.new_workflow(tmp_path, today=DATE)
+    jobrecord.write_json(tmp_path / res["file"], {"candidates": [
+        {"rank": 1, "company": "Nvidia", "ticker": "NVDA", "move_percent": -3.5, "total_score": 90, "rejected": False}]})
+    j = jobrecord.load(tmp_path, res["job"]); jobrecord.set_state(j, "research", "awaiting"); jobrecord.save(tmp_path, j)
+    gh = FakeGH()
+    issuebot.open_research_issue(tmp_path, res["job"], gh)
+    title, body, _ = gh.issues[0]
+    assert title.startswith("job-0006 · ") and "Nvidia" in body and "Take-Two" not in body
+    ev = event("pick 1"); ev["issue"]["body"] = "<!-- shorts-job: job-0006 -->"
+    assert issuebot.handle_comment(tmp_path, ev, gh, "mitchell-1103")["action"] == "build"
+    assert json.loads((tmp_path / "data/job-0006/topic.json").read_text())["ticker"] == "NVDA"
+    assert jobrecord.load(tmp_path, "job-0006")["inputs"]["candidates_file"] == res["file"]
 
 
 def test_new_workflow_respects_the_max(tmp_path):
@@ -465,12 +475,23 @@ def test_new_workflow_respects_the_max(tmp_path):
     _job(tmp_path, "job-0003", "script", "running")
     _job(tmp_path, "job-0004", "review", "awaiting")
     _job(tmp_path, "job-0002", "publish", "done", outputs={"youtube_publish_at": "2099-01-01T21:00:00Z"})  # scheduled: free
-    gh = FakeGH()
-    res = issuebot.new_workflow(tmp_path, gh, today=DATE)
-    assert res["result"] == "refused" and "3 of 3 workflows" in res["why"] and not gh.issues
+    res = issuebot.new_workflow(tmp_path, today=DATE)
+    assert res["result"] == "refused" and "3 of 3 workflows" in res["why"]
+    assert not (tmp_path / "jobs/job-0006.json").exists()
 
 
 def test_rebuild_keeps_the_upload_history(tmp_path):
     _job(tmp_path, "job-0002", "review", "awaiting", outputs={"github_issue": 3, "youtube_uploads": _uploads(2)})
     issuebot.reset_for_rebuild(tmp_path, "job-0002", "by test")
     assert len(jobrecord.load(tmp_path, "job-0002")["outputs"]["youtube_uploads"]) == 2
+
+
+def test_upload_budget_counts_other_videos_still_building(tmp_path):
+    """Two or three videos at once share one YouTube budget: a build in progress will upload soon, so it counts."""
+    _job(tmp_path, "job-0005", "research", "awaiting")
+    _job(tmp_path, "job-0004", "script", "running")
+    _job(tmp_path, "job-0003", "review", "awaiting", outputs={"youtube_uploads": _uploads(5)})
+    msg = issuebot.guard(tmp_path, "job-0005", "pick")
+    assert "budget" in msg and "job-0004" in msg
+    _job(tmp_path, "job-0004", "review", "awaiting")                     # its preview upload failed: no longer building
+    assert issuebot.guard(tmp_path, "job-0005", "pick") is None

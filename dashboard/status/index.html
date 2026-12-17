@@ -149,9 +149,11 @@ h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);co
 .wf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--mut)}.wf select{background:#151a26;color:var(--tx);border:1px solid #34406a;border-left:5px solid var(--wf,#556);border-radius:10px;padding:8px 10px;font-size:14px;min-height:40px;max-width:100%}
 .wf .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 6px;vertical-align:-1px}
 #cur.per>.cur,#needs.per>.act{border-left:5px solid var(--wf)}
+.ping{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#2a2410;border:1px solid var(--warn);border-left:5px solid var(--wf,var(--warn));border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:14px}.ping b{color:var(--warn)}.ping .w{flex:1;min-width:180px}
 </style></head><body>
 <div class="top"><h1 id="h1"><i></i>Shorts status</h1><span class="chips"><span id="keychip" class="chip btnchip" role="button" tabindex="0"></span><span id="clock" class="chip">…</span><span id="rate" class="chip" style="display:none"></span></span></div>
 <div id="upd"></div>
+<div id="pings"></div>
 <div id="wf" class="wf"></div>
 <div id="cur"></div>
 <div id="flow"></div>
@@ -452,7 +454,8 @@ function wfHtml(snap, cur) {
   const list = snap.workflows || [], lim = snap.limits || {max_active: 3, active: list.length};
   if (!list.length && !tok()) return "";
   const full = lim.active >= lim.max_active;
-  const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${esc(w.job)} · ${esc((w.title || "").slice(0, 34))} · step ${w.step} of 8${w.who === "you" ? " · YOUR TURN" : w.who === "failed" ? " · FAILED" : ""}</option>`).join("");
+  const pinged = new Set((window.__pings || []).map(x => x.job));
+  const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${pinged.has(w.job) ? "🔔 " : ""}${esc(w.job)} · ${esc((w.title || "").slice(0, 34))} · step ${w.step} of 8${w.who === "you" ? " · YOUR TURN" : w.who === "failed" ? " · FAILED" : ""}</option>`).join("");
   const none = cur && !list.find(w => w.job === cur.job) ? `<option value="" selected>${esc(cur.job)} · step ${cur.step} of 8</option>` : !cur ? `<option value="" selected>No video in progress</option>` : "";
   const add = `<option value="__new" ${full ? "disabled" : ""}>+ Create new workflow${full ? ` (${lim.active} of ${lim.max_active} running: finish or cancel one)` : ` (${lim.active} of ${lim.max_active} running)`}</option>`;
   const c = cur ? wfColor(cur.job) : "#556";
@@ -468,21 +471,51 @@ window.newWorkflow = async () => {
   if (!tok()) return connectPanel();
   if (window.__updating) return toast("Dashboard is updating, wait a few minutes.", 5000);
   const lim = (window.__snap && window.__snap.limits) || {};
-  const ok = await ask("Create a new workflow?", `Starts one more video next to the ones in progress (${lim.active ?? "?"} of ${lim.max_active ?? 3} now). It uses today's story list when there is one (no new research), minus the stories your other videos took. Your other videos are not touched, and one already scheduled keeps its publish time. YouTube allows about ${lim.upload_budget ?? 6} uploads a day (previews and rebuilds count). Posting stays 1 a day: an extra approved video gets the next free 4 PM slot.`, "Create workflow", "go");
+  const res = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment" && !runJob(r));
+  if (res) return toast("A research run is going right now. One research at a time: try again when its pick list appears (a few minutes).", 8000);
+  const ok = await ask("Create a new workflow?", `Starts one more video next to the ones in progress (${lim.active ?? "?"} of ${lim.max_active ?? 3} now), the whole process: its own research and story list (skipping stories your other videos took), then its own pick, build, preview and approve. Your other videos are not touched, and one already scheduled keeps its publish time. YouTube allows about ${lim.upload_budget ?? 6} uploads a day for all videos together (previews and rebuilds count). Posting stays 1 a day: an extra approved video gets the next free 4 PM slot.`, "Create workflow", "go");
   if (!ok) return;
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs: {new_workflow: "yes"}})});
-    if (r.status === 204) { toast("Started. The new video shows up in the Video menu in a minute or two, with its own pick list.", 8000); afterAction(); return; }
+    if (r.status === 204) { toast("Started. The new video shows up in the Video menu in a minute or two; its own pick list follows when its research finishes.", 8000); afterAction(); return; }
     if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
     toast(`Not started: GitHub said ${r.status}. The token needs Actions: Read and write.`, 8000);
   } catch (e) { toast("Not started: no connection to GitHub.", 6000); }
 };
+// ---------- Notifications: another video (not the one on screen) needs you: a pick to choose or a preview to approve ----------
+// Source: status.json's workflows, each confirmed against that video's own issue replies (once a minute per video), so a
+// pick or approve you already sent from your phone never shows as a false alarm. No extra Claude tokens; GitHub API only.
+const OTHER = {};   // job -> {at, m}: that video's live step, read from its issue thread
+async function otherModel(w) {
+  const c = OTHER[w.job];
+  if (c && Date.now() - c.at < 60000) return c.m;
+  let m = snapModel(w);
+  try { const cm = await fetchComments(w.issue); if (cm) m = liveModelBase(w, cm) || m; } catch (e) {}
+  OTHER[w.job] = {at: Date.now(), m};
+  return m;
+}
+const NEEDS = {2: "choose a story", 4: "approve or reject the preview"};
+async function pingsFor(snap, cur) {
+  const out = [];
+  for (const w of snap.workflows || []) {
+    if (cur && w.job === cur.job) continue;
+    if (!(w.who === "you" && NEEDS[w.step])) continue;
+    const m = await otherModel(w);
+    if (m && m.who === "you" && !m.pending && NEEDS[m.step]) out.push({job: w.job, title: w.title, step: m.step, what: NEEDS[m.step]});
+  }
+  return out;
+}
+window.__pings = [];
 async function updateLive() {
   const snap = window.__snap; if (!snap) return;
   const cur = chosen(snap), comments = cur ? await fetchComments(cur.issue) : null;
   const m = cur ? liveModel(cur, comments) : null;
   window.__cur = cur; window.__model = m; window.__comments = comments;
+  try { window.__pings = await pingsFor(snap, cur); } catch (e) {}
+  const pg = window.__pings.map(x => `<div class="ping" style="--wf:${wfColor(x.job)}"><span class="w"><b>🔔 ${esc(x.job)} needs you:</b> ${esc(x.what)} (step ${x.step} of 8). ${esc((x.title || "").slice(0, 48))}</span><button class="b go" onclick="pickWf('${esc(x.job)}')">Show it</button></div>`).join("");
+  if ($("pings").dataset.h !== pg) { $("pings").innerHTML = pg; $("pings").dataset.h = pg; }
+  const base = document.title.replace(/^\(\d+\) /, ""); document.title = (window.__pings.length ? `(${window.__pings.length}) ` : "") + base;
   const w = wfHtml(snap, cur);
   if ($("wf").dataset.h !== w && !$("modal").classList.contains("on")) { $("wf").innerHTML = w; $("wf").dataset.h = w; }
   const per = cur && (snap.workflows || []).length > 1;   // the coloured edge only matters when there is more than one video
@@ -816,7 +849,7 @@ async function refresh() {
   else rc.style.display = "none";
   const FAV = {ok: "#2ecc71", warn: "#ff9f1a", fail: "#ff4d4f", stale: "#ff4d4f", unknown: "#f5d90a", guess: "#e08ad0"}[cls] || "#8b93a7";
   $("h1").className = cls; $("fav").href = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='${FAV}'/></svg>`);
-  document.title = (cls === "ok" ? "✓ " : "● ") + head.replace(/:.*/, "") + " · Shorts status";
+  document.title = ((window.__pings || []).length ? `(${window.__pings.length}) ` : "") + (cls === "ok" ? "✓ " : "● ") + head.replace(/:.*/, "") + " · Shorts status";
   $("clock").title = "Server checked = when the 10-minute status job last asked GitHub and YouTube. Browser live checks = questions this page asked itself just now (GitHub runs, YouTube's public page); 'working' means it got an answer.";
 
   window.__snap = snap; window.__jobs = snap.jobs; keyChip(); await updateLive(); loadTodo();

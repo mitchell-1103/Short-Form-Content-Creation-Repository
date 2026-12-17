@@ -92,8 +92,13 @@ def candidates_path(root: Path, date: str) -> Path:
     return root / "data" / "research" / date / "candidates.json"
 
 
-def load_candidates(root: Path, date: str) -> dict:
+def load_candidates(root: Path, date: str, file: str | None = None) -> dict:
+    """The day's list, or a job's own list (file: a path under data/research/, see jobrecord.candidates_file)."""
     path = candidates_path(root, date)
+    if file and file != f"data/research/{date}/candidates.json":
+        if not re.fullmatch(r"data/research/\d{4}-\d{2}-\d{2}/job-\d{4,}\.json", file):
+            raise ActionError("bad candidates file", HTTPStatus.BAD_REQUEST)
+        path = root / file
     if not path.exists():
         raise ActionError(f"no candidates for {date}", HTTPStatus.NOT_FOUND)
     data = jobrecord.read_json(path)
@@ -141,14 +146,15 @@ def topic_from_candidate(c: dict, date: str, job_id: str) -> dict:
     """data/<id>/topic.json from the picked candidate: research fields only, nothing added."""
     topic = {k: v for k, v in c.items() if k not in ("rank", "rejected", "rejected_reason")}
     topic.update({"job": job_id, "research_date": date,
-                  "picked_from": f"data/research/{date}/candidates.json"})
+                  "picked_from": f"data/research/{date}/candidates.json"})   # pick() overwrites it for a job's own list
     return topic
 
 
 def pick(root: Path, date: str, rank=None, ticker=None, job_id: str | None = None,
          via: str = "in the dashboard") -> dict:
     with LOCK:
-        data = load_candidates(root, date)
+        own = jobrecord.candidates_file(jobrecord.load(root, job_id)) if job_id else None
+        data = load_candidates(root, date, own)
         if data.get("sample"):
             raise ActionError("these are made-up sample candidates; they can't be picked")
         c = find_candidate(data, rank, ticker)
@@ -178,7 +184,7 @@ def pick(root: Path, date: str, rank=None, ticker=None, job_id: str | None = Non
             title += f" {c['move_percent']:+g}%"
         job["topic"] = title.strip()
         inputs = job.setdefault("inputs", {})
-        inputs.update({"research_date": date, "candidates_file": f"data/research/{date}/candidates.json",
+        inputs.update({"research_date": date, "candidates_file": own or f"data/research/{date}/candidates.json",
                        "picked_rank": c.get("rank"), "ticker": c.get("ticker"),
                        "move_percent": c.get("move_percent")})
 
