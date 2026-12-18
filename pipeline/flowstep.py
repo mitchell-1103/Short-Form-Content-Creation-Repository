@@ -20,6 +20,9 @@ BUILD_STAGES = ("script", "assets", "edit", "review")
 PUBLIC_GRACE_MIN = 15
 # stop / redo commands that make sense once something is running or uploaded
 STOP = ["cancel", "restart_topic", "restart_all"]
+# A failed or paused research has no pick issue yet, so the dashboard runs these as a workflow dispatch (retire_job):
+# restart_all = retire the dead job and start research again, cancel = just retire it. Never a state with no action.
+RESEARCH_FIX = ["restart_all", "cancel"]
 STOP_COMMANDS = ("cancel", "restart_topic", "restart_all")
 
 
@@ -46,13 +49,13 @@ def daily_step(job: dict, now: dt.datetime | None = None, privacy: str | None = 
     if status == "failed" and o.get("claude_limit") and stage != "publish":
         # Claude's usage limit, not a bug: grey "Paused" on the page (it keys on the word), one plain line, one fix.
         if stage == "research":
-            return out(1, "Paused: Claude limit", "failed", "Claude usage is used up. Start a new video after it resets.")
+            return out(1, "Paused: Claude limit", "failed", "Claude usage is used up. After it resets, tap Restart research. Nothing is lost.", RESEARCH_FIX)
         return out(3, "Paused: Claude limit", "failed", "Claude usage is used up. Tap Restart after it resets.", ["retry"] + STOP)
     if status == "failed":
         if stage == "publish":
             return out(5, "Upload failed", "failed", "Tap Approve to try again.", ["approve", "reject"] + STOP)
         if stage == "research":
-            return out(1, "Research failed", "failed", "Start it again.")
+            return out(1, "Research failed", "failed", "Tap Restart research to try again.", RESEARCH_FIX)
         return out(3, f"Build failed ({stage})", "failed", "Tap Restart.", ["retry"] + STOP)
     if stage == "research" and status in ("queued", "running"):
         return out(1, "Finding stories", "pipeline", "Research usually takes 5 to 10 minutes. Your story list will show up here.")

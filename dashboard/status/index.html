@@ -28,31 +28,53 @@ h1{font-size:20px;margin:0}.chip{font-size:12.5px;color:var(--mut);background:va
 .pvage{font-size:13px;color:#9fb0d0;margin:2px 0 4px}
 .crew{background:var(--card);border:1px solid #262c3d;border-radius:16px;padding:10px 12px 8px;min-width:0}
 .crew .agents{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-around;margin-top:6px}
-.ag{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:#7d879f;opacity:.55}.ag.on{opacity:1;color:#e8ecf6}
-.ag{--bc:#4b5676}.ag.on{--bc:var(--ac)}
-.ag svg .bf{fill:var(--bc)}.ag svg .bs{stroke:var(--bc)}.ag svg .ph{fill:#2a3350}.ag svg .ln{fill:#4b5676}.ag.on svg .ln{fill:#e8ecf6}
-.ag svg .eye{fill:var(--bc)}.ag:not(.on) svg .eye{opacity:.5}
-.ag svg *{transform-box:fill-box}
-.ag svg .wr{fill:#ffd166}.ag svg .st,.ag svg .tool{opacity:0}.ag.on svg .tool{opacity:1}
+.ag{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:#7d879f;opacity:.6}.ag.on{opacity:1;color:#e8ecf6}
+.ag{--bc:#4b5676;--tc:#6b7594}.ag.on{--bc:var(--ac);--tc:#f2f5ff}
+.ag svg .bf{fill:var(--bc)}.ag svg .bs{stroke:var(--bc)}.ag svg .tf{fill:var(--tc)}.ag svg .ts{stroke:var(--tc)}.ag svg .eye{fill:var(--bc)}
+.ag svg{overflow:visible}.ag svg *{transform-box:fill-box;transform-origin:center}.ag svg .vb{transform-box:view-box}
+.ag:not(.on) svg .eye{transform:scaleY(.2)}.ag svg .wr{fill:#ffd166}.ag svg .hid{opacity:0}.ag.on svg .hid{opacity:1}
+.ag svg .ck{stroke-dasharray:20;stroke-dashoffset:20}
+.ag:not(.on) svg .ck{stroke-dashoffset:0;stroke:#6b7594}.ag:not(.on) svg .wr{fill:#6b7594}.ag:not(.on) svg .flame{opacity:0}
 @media (prefers-reduced-motion:no-preference){
-.ag.on .bob{animation:bob 1.2s ease-in-out infinite}.ag.on .eye{transform-origin:center;animation:eye 3s infinite}
-.ag.on .ant{animation:ant 1s ease-in-out infinite}.ag.on .armL,.ag.on .armR{transform-origin:50% 0;animation:arm .6s ease-in-out infinite alternate}.ag.on .armR{animation-delay:.3s}
-.ag.on .mag{animation:mag 2.4s ease-in-out infinite}.ag.on .wr{transform-origin:left;animation:type 2.4s ease-in-out infinite}.ag.on .w2{animation-delay:.5s}.ag.on .w3{animation-delay:1s}
-.ag.on .ph{animation:ph 2.4s ease-in-out infinite}.ag.on .p2{animation-delay:.6s}.ag.on .p3{animation-delay:1.2s}.ag.on .p4{animation-delay:1.8s}
-.ag.on .gear{transform-origin:center;animation:spin 3s linear infinite}
-.ag svg .ck{stroke-dasharray:20;stroke-dashoffset:20}.ag.on .ck{animation:ck 3s ease-in-out infinite}.ag.on .c2{animation-delay:.8s}.ag.on .c3{animation-delay:1.6s}
-.ag.on .up{animation:up 1.6s ease-in-out infinite}}
+.ag.on .bob{animation:bob 1.2s ease-in-out infinite}.ag.on .eye{animation:eye 3s infinite}.ag.on .armL,.ag.on .armR{transform-origin:50% 0;animation:arm .6s ease-in-out infinite alternate}.ag.on .armR{animation-delay:.3s}
+/* researcher: magnifier sweeps the chart on its chest, bars grow, eyes scan */
+.ag.on .scan{animation:scan 2.6s ease-in-out infinite}.ag.on .bar{transform-origin:50% 100%;animation:bar 2.6s ease-in-out infinite}.ag.on .b2{animation-delay:.3s}.ag.on .b3{animation-delay:.6s}.ag.on .b4{animation-delay:.9s}
+.ag.on.a-researcher .eye{animation:look 2.6s ease-in-out infinite}
+/* script writer: pencil writes the lines on its notepad, eyes look down */
+.ag.on .wr{transform-origin:0 50%;animation:type 2.4s ease-in-out infinite}.ag.on .w2{animation-delay:.6s}.ag.on .w3{animation-delay:1.2s}.ag.on .pen{animation:pen 2.4s ease-in-out infinite}
+.ag.on.a-script .eye{transform:translateY(1.5px)}
+/* asset finder: lens snaps, flash pops, a photo slides out */
+.ag.on .iris{animation:snap 1.8s ease-in-out infinite}.ag.on .flash{animation:flash 1.8s ease-in-out infinite}.ag.on .pola{animation:pola 1.8s ease-in-out infinite}.ag.on .spoke{animation:spin 1.2s linear infinite}
+/* editor: playhead sweeps the timeline, scissors snip, headphone cups pulse */
+.ag.on .play{animation:play 2.4s linear infinite alternate}.ag.on .s1{transform-origin:52px 50px;transform-box:view-box;animation:snip1 .7s ease-in-out infinite alternate}.ag.on .s2{transform-origin:52px 50px;transform-box:view-box;animation:snip2 .7s ease-in-out infinite alternate}.ag.on .cup{animation:cup .6s ease-in-out infinite alternate}
+/* reviewer: checks draw one by one, the stamp presses, the monocle glints */
+.ag.on .ck{animation:ck 3s ease-in-out infinite}.ag.on .c2{animation-delay:.8s}.ag.on .c3{animation-delay:1.6s}.ag.on .stamp{animation:stamp 3s ease-in-out infinite}.ag.on .glint{animation:glint 3s ease-in-out infinite}
+/* publisher: thruster lit, arrow rises out of the chest, dish sends signals */
+.ag.on .up{animation:up 1.6s ease-in-out infinite}.ag.on .flame{transform-origin:50% 0;animation:flame .25s ease-in-out infinite alternate}.ag.on .sig{animation:sig 1.2s ease-in-out infinite}.ag.on .sig2{animation-delay:.4s}
+}
 @media (prefers-reduced-motion:reduce){.ag.on .ck{stroke-dashoffset:0}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @keyframes eye{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-@keyframes ant{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes look{0%,100%{transform:translateX(-1.5px)}50%{transform:translateX(1.5px)}}
 @keyframes arm{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
-@keyframes mag{0%,100%{transform:translate(0,0)}50%{transform:translate(-3px,3px)}}
+@keyframes scan{0%,100%{transform:translateX(0)}50%{transform:translateX(-11px)}}
+@keyframes bar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
 @keyframes type{0%{transform:scaleX(.1)}60%,100%{transform:scaleX(1)}}
-@keyframes ph{0%,100%{fill:#2a3350}30%{fill:#4ee08a}}
+@keyframes pen{0%{transform:translate(2px,-2px)}30%{transform:translate(-6px,0)}33%{transform:translate(2px,3px)}63%{transform:translate(-6px,4px)}66%{transform:translate(2px,6px)}100%{transform:translate(-6px,8px)}}
+@keyframes snap{0%,60%,100%{transform:scale(1)}70%{transform:scale(.4)}80%{transform:scale(1.15)}}
+@keyframes flash{0%,62%,100%{opacity:0}68%{opacity:1}80%{opacity:0}}
+@keyframes pola{0%,64%{transform:translateY(7px);opacity:0}80%{opacity:1}100%{transform:translateY(-7px);opacity:0}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes ck{0%{stroke-dashoffset:20}35%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:20}}
+@keyframes play{from{transform:translateX(0)}to{transform:translateX(11px)}}
+@keyframes snip1{from{transform:rotate(-2deg)}to{transform:rotate(-20deg)}}
+@keyframes snip2{from{transform:rotate(2deg)}to{transform:rotate(20deg)}}
+@keyframes cup{from{transform:scaleX(1)}to{transform:scaleX(1.25)}}
+@keyframes ck{0%{stroke-dashoffset:20}30%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:20}}
+@keyframes stamp{0%,50%,100%{transform:translateY(0)}60%,70%{transform:translateY(4px)}}
+@keyframes glint{0%,100%{opacity:.2}50%{opacity:1}}
 @keyframes up{0%{transform:translateY(8px);opacity:0}40%{opacity:1}100%{transform:translateY(-8px);opacity:0}}
+@keyframes flame{from{transform:scaleY(.7)}to{transform:scaleY(1.2)}}
+@keyframes sig{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
 @media (max-width:700px){.crew .agents{gap:4px 6px;flex-wrap:nowrap}.ag{font-size:9px;min-width:0}.ag svg{width:38px;height:38px}}
 .tile.info{opacity:.8}.info .word{color:#8b93a7}
 .tile.stale{opacity:.55;background:repeating-linear-gradient(45deg,var(--card),var(--card) 8px,#12151d 8px,#12151d 16px)}
@@ -436,7 +458,9 @@ function barCore(cur, m, snap, liveOk, run) {
   const pinBox = () => cur.first_comment
     ? `<div class="pinbox"><ol><li>Tap Copy.</li><li>Open the video and paste it as a comment (as your channel).</li><li>Tap the ⋮ on your comment, then Pin.</li><li>Tap Done.</li></ol><textarea id="pintext" readonly rows="4" onclick="this.select()">${esc(cur.first_comment)}</textarea><div class="row2"><button class="b go" onclick="copyPin(this)">Copy comment</button>${cur.studio_comments_url ? `<a class="b" href="${esc(cur.studio_comments_url)}" target="_blank" rel="noopener">Open Studio comments</a>` : ""}</div></div>`
     : `<p class="err">No comment text was saved for this video. Write your own, post it and pin it.</p>`;
-  const buttons = (m.step === 8 ? pinBox() + (cur.youtube_url ? `<a class="b" href="${esc(cur.youtube_url)}" target="_blank" rel="noopener">Open the video</a> ` : "") + `<button class="b go" onclick="pinDone('${esc(cur.job)}')">Done: I pinned it</button>` : tok() ? `<div class="grp"><small>Choose</small><div class="row2">${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}</div></div>
+  const fixRes = m.step === 1 && m.who === "failed";   // research failed or paused (Claude limit): no pick issue exists, so these two buttons dispatch the workflow
+  const fixBox = `<div class="grp"><small>What to do now</small><div class="row2"><button class="b go" onclick="act('${esc(cur.job)}','restart_all')">Restart research</button><button class="b red" onclick="act('${esc(cur.job)}','cancel')">Cancel video</button></div></div><p class="lock">${isHeld(m) ? "Wait until your Claude usage resets (a few hours, or the next day), then tap Restart research." : "Tap Restart research to try again."} Nothing was uploaded.</p>`;
+  const buttons = (fixRes && tok() ? fixBox : m.step === 8 ? pinBox() + (cur.youtube_url ? `<a class="b" href="${esc(cur.youtube_url)}" target="_blank" rel="noopener">Open the video</a> ` : "") + `<button class="b go" onclick="pinDone('${esc(cur.job)}')">Done: I pinned it</button>` : tok() ? `<div class="grp"><small>Choose</small><div class="row2">${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}</div></div>
     <div class="grp"><small>Stop or redo</small><div class="row2">${stopBtn("restart", "Restart…", canStop, "Restart works from step 2 on")}${stopBtn("cancel", "Cancel video", can("cancel"), "Cancel works until the video is live")}</div></div>${lockNote ? `<p class="lock">${esc(lockNote)}</p>` : ""}`
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live` : `${ago(snap.generated_at)}`;
@@ -663,6 +687,7 @@ window.act = async (jid, kind, n) => {
   if (!tok()) return connectPanel();
   if (window.__updating) { modal(`<h3>Not now: dashboard updating</h3><p>A new version is deploying. Wait for the yellow bar to go away (about 2 to 3 min), then try again.<br>Nothing was sent.</p><div class="row2"><button class="b" id="mno">OK</button></div>`); $("mno").onclick = () => $("modal").classList.remove("on"); return; }
   // re-check the real state right now: a stale page must not send a command for the wrong step
+  if (!job.issue && ["restart", "restart_all", "cancel"].includes(kind)) return retireResearch(job, kind === "cancel" ? "cancel" : "restart");   // failed/paused research: no issue to reply on
   const fresh = await fetchComments(job.issue);
   const m = liveModel(window.__cur && window.__cur.job === jid ? window.__cur : {job: jid, step: 0, allowed: []}, fresh);
   if (["approve", "reject", "retry"].includes(kind)) {   // last check, straight from GitHub: never approve or reject while a build is running or can't be ruled out
@@ -711,6 +736,24 @@ window.act = async (jid, kind, n) => {
   else ok = await ask("Retry the build?", "Runs the failed build step again.", "Yes, retry", "go"), text = "retry";
   if (ok) sendReply({...job, title}, text, label);
 };
+// Failed or Claude-limit-paused research has no pick issue, so Restart research / Cancel video start the workflow with retire_job
+// (the job ends as cancelled; Restart also starts a fresh research run). Same token as Start research (Actions: Read and write).
+async function retireResearch(job, what) {
+  const again = what === "restart", title = job.title || job.id;
+  const ok = await ask(again ? "Restart research?" : "Cancel this video?", again
+    ? `<b>${esc(title)}</b> stopped before a story was picked. This ends it and starts a fresh research run (new stories, you pick again). If your Claude usage is still used up, it will pause again.<br>Nothing was uploaded.`
+    : `<b>${esc(title)}</b> stopped before a story was picked. This ends it. Nothing was uploaded. You can start research again any time.`, again ? "Yes, restart research" : "Yes, cancel it", again ? "go" : "red");
+  if (!ok) return;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
+      headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"},
+      body: JSON.stringify({ref: "main", inputs: {retire_job: job.id, then_research: again ? "true" : ""}})});
+    if (r.status === 204) { toast(again ? "Restarted. The pick list shows up here in a few minutes." : "Cancelled.", 6000); afterAction(); await updateLive(); setTimeout(updateLive, 5000); return; }
+    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
+    modal(`<h3>Not sent: token can't run workflows</h3><p>GitHub said ${r.status}. Your token needs one more permission: <b>Actions: Read and write</b>.<br>Open <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">your tokens</a>, tap "Shorts status page", Permissions, set Actions to Read and write, Update. Then tap the button again.</p><div class="row2"><button class="b" id="mno">OK</button></div>`);
+    $("mno").onclick = closeModal;
+  } catch (e) { toast("Not sent: no connection to GitHub.", 6000); }
+}
 const wasSent = () => 0;
 
 // Every GitHub GET goes through here. It remembers each answer's ETag and sends it back: GitHub answers "304 not
@@ -962,14 +1005,35 @@ async function refresh() {
 // Shrink to fit the screen instead of making you scroll (desktop only; phones scroll)
 // ---------- Agent crew: small looping animations for whoever is busy (pure CSS/SVG; any failure hides only this panel) ----------
 // Each agent is a small robot (same body, own colour and tool). Colour is --ac; grey when idle.
-const BOT = tool => `<g class="bob"><line x1="32" y1="3" x2="32" y2="10" class="bs" stroke-width="2.5"/><circle class="ant bf" cx="32" cy="4" r="3"/><rect x="16" y="10" width="32" height="22" rx="7" fill="#2a3350" class="bs" stroke-width="2.5"/><ellipse class="eye" cx="25.5" cy="21" rx="3.2" ry="3.6"/><ellipse class="eye" cx="38.5" cy="21" rx="3.2" ry="3.6"/><rect class="armL bf" x="9" y="36" width="6" height="14" rx="3"/><rect class="armR bf" x="49" y="36" width="6" height="14" rx="3"/><rect x="18" y="35" width="28" height="19" rx="6" class="bf"/><rect x="22" y="54" width="7" height="6" rx="2" class="bf"/><rect x="35" y="54" width="7" height="6" rx="2" class="bf"/>${tool}</g>`;
+const BOT = o => `<g class="bob">${o.top || `<line x1="32" y1="10" x2="32" y2="4" class="bs" stroke-width="2.5"/><circle class="bf" cx="32" cy="4" r="3"/>`}${o.ears || `<rect class="bf" x="11" y="17" width="4" height="9" rx="2"/><rect class="bf" x="49" y="17" width="4" height="9" rx="2"/>`}<rect x="15" y="10" width="34" height="22" rx="9" fill="#2a3350" class="bs" stroke-width="2.5"/><rect x="19" y="14.5" width="26" height="13" rx="6" fill="#0d1224"/>${o.eyes || `<ellipse class="eye" cx="26" cy="21" rx="3" ry="3.4"/><ellipse class="eye" cx="38" cy="21" rx="3" ry="3.4"/>`}<rect class="armL bf" x="9" y="36" width="6" height="14" rx="3"/><rect x="18" y="34" width="28" height="19" rx="7" class="bf"/><rect x="22" y="37" width="20" height="13" rx="3.5" fill="#141a30"/>${o.chest}${o.feet || `<rect class="bf" x="22" y="53" width="7" height="7" rx="2.5"/><rect class="bf" x="35" y="53" width="7" height="7" rx="2.5"/>`}<rect class="armR bf" x="49" y="36" width="6" height="14" rx="3"/>${o.hand || ""}</g>`;
+const WHEELS = `<circle cx="25" cy="57" r="4" fill="#2a3350" class="bs" stroke-width="2"/><circle cx="39" cy="57" r="4" fill="#2a3350" class="bs" stroke-width="2"/><line class="spoke ts" x1="25" y1="54.5" x2="25" y2="59.5" stroke-width="1.5"/><line class="spoke ts" x1="39" y1="54.5" x2="39" y2="59.5" stroke-width="1.5"/>`;
 const AGENTS = [
-  {id: "researcher", name: "Researcher", ac: "#7cc4ff", stage: ["research"], svg: BOT(`<g class="tool mag"><circle cx="49" cy="46" r="6" fill="none" stroke="#e8ecf6" stroke-width="2.5"/><path d="M53 50l5 5" stroke="#e8ecf6" stroke-width="3" stroke-linecap="round"/></g><rect x="24" y="40" width="16" height="2.5" rx="1" class="ln"/><rect x="24" y="46" width="11" height="2.5" rx="1" class="ln"/>`)},
-  {id: "script", name: "Script writer", ac: "#c9a0ff", stage: ["script"], svg: BOT(`<rect x="22" y="38" width="20" height="13" rx="2" fill="#2a3350"/><rect x="25" y="41" width="14" height="2.2" rx="1" class="wr w1"/><rect x="25" y="45" width="14" height="2.2" rx="1" class="wr w2"/><rect x="25" y="49" width="9" height="2" rx="1" class="wr w3"/>`)},
-  {id: "assets", name: "Asset finder", ac: "#4ee08a", stage: ["assets"], svg: BOT(`<rect x="22" y="38" width="9" height="6" rx="1.5" class="ph p1"/><rect x="33" y="38" width="9" height="6" rx="1.5" class="ph p2"/><rect x="22" y="46" width="9" height="6" rx="1.5" class="ph p3"/><rect x="33" y="46" width="9" height="6" rx="1.5" class="ph p4"/>`)},
-  {id: "editor", name: "Editor", ac: "#ffd166", stage: ["edit"], svg: BOT(`<g class="gear"><circle cx="32" cy="44.5" r="7" fill="#2a3350" stroke="#e8ecf6" stroke-width="3" stroke-dasharray="4.2 2.6"/><circle cx="32" cy="44.5" r="2" fill="#ffd166"/></g>`)},
-  {id: "reviewer", name: "Reviewer", ac: "#ff9f6b", stage: ["review"], svg: BOT(`<rect x="22" y="37" width="20" height="15" rx="2" fill="#2a3350"/><path class="ck c1" d="M25 42l2 2 3-4" fill="none" stroke="#4ee08a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="ck c2" d="M25 48l2 2 3-4" fill="none" stroke="#4ee08a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="41" width="6" height="2" rx="1" class="ln"/><rect x="33" y="47" width="6" height="2" rx="1" class="ln"/>`)},
-  {id: "publisher", name: "Publisher", ac: "#ff7b7b", stage: ["publish"], svg: BOT(`<g class="up tool"><path d="M32 35l-6 7h4v8h4v-8h4z" fill="#e8ecf6"/></g>`)},
+  // Researcher: a magnifier held over a chart on its chest sweeps across the bars
+  {id: "researcher", name: "Researcher", ac: "#7cc4ff", stage: ["research"], svg: BOT({chest: `<rect class="tf bar b1" x="25" y="44" width="3" height="5" rx=".8"/><rect class="tf bar b2" x="29.5" y="40" width="3" height="9" rx=".8"/><rect class="tf bar b3" x="34" y="43" width="3" height="6" rx=".8"/><rect class="tf bar b4" x="38.5" y="39" width="3" height="10" rx=".8"/>`,
+    hand: `<g class="scan"><circle cx="38" cy="43" r="6.5" fill="#7cc4ff" fill-opacity=".18" class="ts" stroke-width="2.4"/><line x1="42.8" y1="47.8" x2="49" y2="54" class="ts" stroke-width="3.2" stroke-linecap="round"/></g>`})},
+  // Script writer: a pencil writes line after line on the notepad on its chest
+  {id: "script", name: "Script writer", ac: "#c9a0ff", stage: ["script"], svg: BOT({top: `<line x1="32" y1="10" x2="32" y2="6" class="bs" stroke-width="2.5"/><path class="bf" d="M32 1l3.5 6h-7z"/>`,
+    chest: `<rect class="wr w1" x="25" y="40" width="14" height="2.2" rx="1"/><rect class="wr w2" x="25" y="44" width="14" height="2.2" rx="1"/><rect class="wr w3" x="25" y="48" width="9" height="2" rx="1"/>`,
+    hand: `<g class="pen"><path d="M45 38l-7 10" class="ts" stroke-width="3" stroke-linecap="round"/><path d="M38 48l-1.2 3.4 3.2-1.6z" fill="#ffd166"/></g>`})},
+  // Asset finder: one big camera eye, a lens on its chest, a photo slides out, wheels instead of legs
+  {id: "assets", name: "Asset finder", ac: "#4ee08a", stage: ["assets"], svg: BOT({top: `<line x1="32" y1="10" x2="32" y2="6" class="bs" stroke-width="2.5"/><rect class="bf" x="28.5" y="2" width="7" height="5" rx="1.5"/><circle class="flash tf" cx="32" cy="4.5" r="5" opacity="0"/>`,
+    eyes: `<circle class="eye" cx="32" cy="21" r="5.2"/><circle cx="32" cy="21" r="2" fill="#0d1224"/>`, feet: WHEELS,
+    chest: `<circle cx="32" cy="43.5" r="6.5" fill="none" class="ts" stroke-width="2"/><circle class="iris bf" cx="32" cy="43.5" r="3.4"/><circle cx="30.8" cy="42.2" r="1" class="tf"/>`,
+    hand: `<g class="pola hid"><rect x="47" y="42" width="10" height="12" rx="1.2" fill="#f2f5ff"/><rect x="48.6" y="43.6" width="6.8" height="6.2" rx=".8" class="bf"/></g>`})},
+  // Editor (yellow): headphones, a timeline on its chest with a sweeping playhead, scissors in its hand
+  {id: "editor", name: "Editor", ac: "#ffd166", stage: ["edit"], svg: BOT({top: `<path d="M14 20Q14 5 32 5Q50 5 50 20" fill="none" class="bs" stroke-width="3" stroke-linecap="round"/>`,
+    ears: `<rect class="bf cup" x="9" y="15" width="7" height="13" rx="3.2"/><rect class="bf cup" x="48" y="15" width="7" height="13" rx="3.2"/>`,
+    chest: `<rect class="bf" x="24" y="40" width="8" height="3.4" rx="1"/><rect class="tf" x="33.5" y="40" width="6" height="3.4" rx="1"/><rect class="tf" x="24" y="45.5" width="5" height="3.4" rx="1"/><rect class="bf" x="30.5" y="45.5" width="9" height="3.4" rx="1"/><rect class="play" x="24" y="38" width="1.6" height="12" rx=".8" fill="#ff5c5c"/>`,
+    hand: `<g class="vb"><path class="sc s1 ts" d="M52 50L59 39" stroke-width="2.4" stroke-linecap="round"/><path class="sc s2 ts" d="M52 50L61 45" stroke-width="2.4" stroke-linecap="round"/><circle cx="50.4" cy="53.6" r="2.1" fill="none" class="ts" stroke-width="1.4"/><circle cx="54" cy="54" r="2.1" fill="none" class="ts" stroke-width="1.4"/></g>`})},
+  // Reviewer: monocle, a checklist ticking on its chest, a stamp in its hand
+  {id: "reviewer", name: "Reviewer", ac: "#ff9f6b", stage: ["review"], svg: BOT({
+    eyes: `<ellipse class="eye" cx="26" cy="21" rx="3" ry="3.4"/><ellipse class="eye" cx="38" cy="21" rx="3" ry="3.4"/><circle cx="38" cy="21" r="5.9" fill="none" class="ts" stroke-width="1.7"/><path class="glint ts" d="M34.6 18.4q1.2-1.6 3-1.8" fill="none" stroke-width="1.4" stroke-linecap="round" opacity=".3"/><path d="M43.5 25q4 5 4 10" fill="none" class="ts" stroke-width="1.1"/>`,
+    chest: `<path class="ck c1" d="M24.5 41l1.8 1.8 3.4-3.8" fill="none" stroke="#4ee08a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="ck c2" d="M24.5 45.5l1.8 1.8 3.4-3.8" fill="none" stroke="#4ee08a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="ck c3" d="M24.5 50l1.8 1.8 3.4-3.8" fill="none" stroke="#4ee08a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-1)"/><rect class="tf" x="32" y="40" width="7" height="1.8" rx=".9"/><rect class="tf" x="32" y="44.5" width="7" height="1.8" rx=".9"/><rect class="tf" x="32" y="48.5" width="5" height="1.8" rx=".9"/>`,
+    hand: `<g class="stamp"><rect class="ts" x="55" y="44" width="3" height="6" rx="1.5" fill="var(--tc)"/><rect class="tf" x="52.5" y="50" width="8" height="3.4" rx="1.2"/></g>`})},
+  // Publisher: satellite dish sends signals, an arrow rises out of its chest, a thruster flame lifts it
+  {id: "publisher", name: "Publisher", ac: "#ff7b7b", stage: ["publish"], svg: BOT({top: `<line x1="32" y1="10" x2="32" y2="7" class="bs" stroke-width="2.5"/><path class="bf" d="M26.5 6.5Q32 12.5 37.5 6.5Z"/><path class="sig sig1 ts" d="M28.5 4Q32 1.2 35.5 4" fill="none" stroke-width="1.4" stroke-linecap="round"/><path class="sig sig2 ts" d="M26.5 2.4Q32 -1.6 37.5 2.4" fill="none" stroke-width="1.2" stroke-linecap="round"/>`,
+    chest: `<g clip-path="url(#pubclip)"><clipPath id="pubclip"><rect x="22" y="37" width="20" height="13" rx="3.5"/></clipPath><path class="up tf" d="M32 38l-5.5 6.5h3.6v5h3.8v-5h3.6z"/></g>`,
+    feet: `<path class="flame" d="M26 53h12l-6 10z" fill="#ffb347"/><path class="flame" d="M29 53h6l-3 5.5z" fill="#fff3b0"/><rect class="bf" x="23" y="52" width="18" height="3" rx="1.5"/>`})},
 ];
 // Who is busy: only from what the server snapshot says (stage + status). Unknown = nobody animates; never guessed.
 function busyAgents(cur) {
@@ -1008,7 +1072,7 @@ function crew() {
     const head = busy.length ? (ph && ph.waiting ? "· starting up" : "· working") : runNow ? "· run starting" : "· all idle";
     el.innerHTML = `<div class="name">AGENTS ${head}</div><div class="agents">` + AGENTS.map(a => {
       const on = busy.includes(a.id);
-      return `<div class="ag ${on ? "on" : ""}" style="--ac:${a.ac}" title="${esc(a.name)}${on ? " is working" : " is idle"}"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">${a.svg}</svg><span>${esc(a.name)}</span></div>`;
+      return `<div class="ag a-${a.id}${on ? " on" : ""}" style="--ac:${a.ac}" title="${esc(a.name)}${on ? " is working" : " is idle"}"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true">${a.svg}</svg><span>${esc(a.name)}</span></div>`;
     }).join("") + `</div>`;
     grid.appendChild(el);
     el.style.gridColumn = "1 / -1";   // its own full-width row under the tiles (tiles now have mixed sizes)
