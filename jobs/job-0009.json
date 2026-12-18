@@ -1,14 +1,19 @@
 {
   "id": "job-0009",
-  "topic": "Research 2026-12-18",
-  "stage": "research",
-  "status": "awaiting",
+  "topic": "Micron Technology (MU) -6.63%",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
-    "research_date": "2026-12-18"
+    "research_date": "2026-12-18",
+    "candidates_file": "data/research/2026-12-18/candidates.json",
+    "picked_rank": 1,
+    "ticker": "MU",
+    "move_percent": -6.63
   },
   "outputs": {
     "candidates": "data/research/2026-12-18/candidates.json",
-    "github_issue": 157
+    "github_issue": 157,
+    "topic": "data/job-0009/topic.json"
   },
   "logs": [
     {
@@ -31,9 +36,23 @@
       "time": "2026-12-18T14:10:52Z",
       "level": "info",
       "message": "Pick requested on GitHub issue #157"
+    },
+    {
+      "time": "2026-12-18T15:05:07Z",
+      "level": "info",
+      "message": "Picked #1 MU by @mitchell-1103 on GitHub issue #157"
+    },
+    {
+      "time": "2026-12-18T15:05:07Z",
+      "level": "info",
+      "message": "Script stage queued"
     }
   ],
   "checks": [],
   "created_at": "2026-12-18T14:08:18Z",
-  "updated_at": "2026-12-18T14:10:52Z"
+  "updated_at": "2026-12-18T15:05:07Z",
+  "timestamps": {
+    "research_done": "2026-12-18T15:05:07Z",
+    "script_queued": "2026-12-18T15:05:07Z"
+  }
 }

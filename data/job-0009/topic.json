@@ -1,0 +1,80 @@
+{
+  "company": "Micron Technology",
+  "ticker": "MU",
+  "move_percent": -6.63,
+  "price": 802.79,
+  "as_of_et": "2026-12-18T09:08:00-05:00",
+  "cause": "Record earnings (revenue more than quadrupled, per CNBC headline) but second-quarter outlook fell short of some analyst expectations.",
+  "cause_confirmed": true,
+  "sources": [
+    {
+      "headline": "Micron beats on earnings as revenue more than quadruples",
+      "outlet": "CNBC"
+    },
+    {
+      "headline": "Micron Technology Shares Fall 6% as Second-Quarter Revenue Outlook Falls Short of Some Analyst Expectations",
+      "outlet": "Yahoo Finance"
+    },
+    {
+      "headline": "Micron offers year-end reassurance on AI buildout. But skepticism remains",
+      "outlet": "CNBC"
+    }
+  ],
+  "hook_idea": "Micron's revenue just quadrupled, and the stock is falling anyway.",
+  "visual_idea": "Revenue stat card vs red premarket -6.6% chart; 12-17 close $859.81.",
+  "story_type": "good_news_bad_stock",
+  "facts": [
+    "12-17 close $859.81 (+7.24%), premarket $802.79 (-6.6%) (yfinance)",
+    "Analysts: 42 of 48 buy or strong buy (Yahoo, 2026-12-01) vs 44 of 49 a month earlier",
+    "Comparison pair: 12-17 close vs 12-18 premarket, both from yfinance"
+  ],
+  "est_spoken_s": 34,
+  "scores": {
+    "hook": 24,
+    "recency": 19,
+    "curiosity": 14,
+    "audience": 8,
+    "visual": 9,
+    "freshness": 1,
+    "competition": 2,
+    "followup": 5
+  },
+  "risks": "Micron was covered in job-0007 on 12-17 (freshness 1). Premarket move may change at the open. Analyst data is information only.",
+  "hype": "AI memory boom; sourced headlines.",
+  "returning_angle": "Sequel to job-0007 (the jump, now the fall).",
+  "search_keyword": "Micron stock falling",
+  "total_score": 82,
+  "format_id": "F03-good-news-bad-stock",
+  "format_reason": "Good news, stock fell (or bad news, stock rose) fits: 30-40 s window, story type good_news_bad_stock, 6 beats covered by the candidate's data",
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "3 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 35
+  },
+  "alternatives": [
+    {
+      "format_id": "F08-myth-buster",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F01-shock-number",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F04-hype-tie-in",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "inventory": {
+    "comparison": true
+  },
+  "job": "job-0009",
+  "research_date": "2026-12-18",
+  "picked_from": "data/research/2026-12-18/candidates.json"
+}
