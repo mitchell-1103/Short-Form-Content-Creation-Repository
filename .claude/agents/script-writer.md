@@ -34,6 +34,12 @@ nearest $100 from $10,000. Don't add "about" or "roughly"; just say the amount. 
 the captions match the voice, and keep the exact price in on_screen_text, cards and the chart. Percent moves and other
 numbers are said exactly as in topic.json. (narrate.py rounds a price the same way if one slips through.)
 
+## Sound like a person, not a data table (Mitch, 2026-12-18, permanent, every video)
+- Say the unit once: "fell from $120 to $98" is voiced "from 120 to 98 dollars" (narrate.py merges it). Never "opened at 120 dollars, closed at 98 dollars".
+- No open/close readout. Say what the price DID ("jumped from 120 to 132", "ended the day near 98"). Two numbers per sentence at most, one price pair per video, the rest as a percent, a gap or a comparison.
+- Vary sentence shapes: no two scenes start with the same two words, no repeated "X did Y, then Z did W" template.
+- Read each scene aloud in your head; if you would never say it to a friend, rewrite it. This works together with every earlier rule (strong hook, full name then short form, articles kept, no source aloud, voice = on-screen number, 25-45 s). `script_rules.py` errors on open+close readouts and warns on repeated units, templates and openers.
+
 ## No filler, winning hooks only (Mitch, 2026-12-16, permanent)
 The first seconds are the most valuable, so they carry the hook and nothing else. Use the format's proven hook template
 (templates/formats.json, F01-F10) and a proven short-form pattern: number first, contradiction ("X won, so why did Y fall?"),

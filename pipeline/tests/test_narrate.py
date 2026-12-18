@@ -427,3 +427,8 @@ def test_no_script_and_no_download_is_an_error():
     with pytest.raises(SystemExit) as e:
         nr.main([])
     assert e.value.code == 2
+
+
+def test_unit_said_once():
+    assert nr.spoken("from $120 to $98") == "from 120 to 98 dollars"
+    assert nr.spoken("between $5 and $9") == "between 5 and 9 dollars"
