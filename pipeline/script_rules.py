@@ -200,6 +200,9 @@ def hook_names_the_stock(hook: str, company: str | None = None) -> list[str]:
     if company:
         named = named or any(len(w) > 2 and re.search(rf"\b{re.escape(w)}", hook, re.I)
                              for w in re.findall(r"[A-Za-z0-9&'-]+", company))
+    if not company and not named:
+        # company unknown (no topic.json): accept a named entity after the first word, e.g. "Take-Two"
+        named = any(re.match(r"[A-Z][\w&'-]*", w.strip("\"'(")) for w in hook.split()[1:])
     if named:
         return []
     why = "a vague verb (\"" + VAGUE_VERB_RE.search(hook).group(1) + "\")" if VAGUE_VERB_RE.search(hook) else "no stock"
