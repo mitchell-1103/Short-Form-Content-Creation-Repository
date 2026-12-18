@@ -115,3 +115,18 @@ def test_publish_run_catches_up_approved_videos_a_dropped_run_left_behind():
     daily = yaml.safe_load(WF.read_text())
     names = [st.get("name", "") for st in daily["jobs"]["publish"]["steps"]]
     assert any(n.startswith("Catch up approved") for n in names)
+
+
+def test_daily_start_has_many_off_peak_cron_chances_and_a_guard():
+    """GitHub drops most timer runs: eight chances 12:03-13:48 UTC, none on a :00/:15/:30 mark, guarded to one start a day."""
+    daily = yaml.safe_load(WF.read_text())
+    crons = [c["cron"] for c in daily[True]["schedule"]]
+    assert len(crons) >= 6
+    for c in crons:
+        minute, hour = c.split()[:2]
+        assert hour in ("12", "13") and int(minute) % 15 != 0, c
+    guard = daily["jobs"]["guard"]
+    assert guard["if"] == "github.event_name == 'schedule'"
+    run = guard["steps"][0]["run"]
+    assert "shorts-job" in run and "T11:00:00Z" in run and "$GITHUB_RUN_ID" in run
+    assert "needs.guard.outputs.skip != 'true'" in daily["jobs"]["research"]["if"]
