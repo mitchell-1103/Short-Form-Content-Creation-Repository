@@ -36,6 +36,7 @@ import copy
 import datetime as dt
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -50,6 +51,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import price_chart as pc  # noqa: E402
 import composition  # noqa: E402
+import sync_check  # noqa: E402
+import analyst_anim  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 BRAND_PATH = REPO / "templates" / "brand.json"
@@ -510,6 +513,21 @@ class Element:
         frame.alpha_composite(im, (int(round(x)), int(round(self.y + (h - sh) / 2))))
 
 
+@dataclass
+class AnimElement(Element):
+    """An animated spotlight (the analyst scene): RGBA frames played from `appear`, then held on the last
+    frame. The animation does its own pop-in, so the element itself does not scale."""
+    frames: list = field(default_factory=list)
+    fps: int = 30
+    shown_numbers: list = field(default_factory=list)   # (text, seconds after `appear` it is final on screen)
+
+    def draw(self, frame: Image.Image, rel: float, pop_s: float):
+        if rel < self.appear or (self.until is not None and rel >= self.until):
+            return
+        i = min(len(self.frames) - 1, int((rel - self.appear) * self.fps))
+        frame.alpha_composite(self.frames[i], (int(round(self.x)), int(round(self.y))))
+
+
 # ---------------------------------------------------------------- card specs
 
 NUMERIC_ONLY = re.compile(r"^(?:up to |down |about )?[-+−▼▲]?\s?\$?\d[\d,]*(?:\.\d+)?\s?[%BMKT]?$", re.I)
@@ -841,6 +859,8 @@ class Scene:
     chart_r: object = None           # this scene's own chart renderer (the hook chart is shorter, hook text sits above it)
     tone: str = "highlight"
     text_scale: float = 1.0          # how much the card text was scaled up to fill empty space
+    tokens: list = field(default_factory=list)  # the written numbers/words of the voiceover with their times
+    header_final: bool = False       # chart scene: the readout shows the final exact price from frame 1 (the voice says it)
 
     @property
     def length(self) -> float:
@@ -1547,6 +1567,7 @@ class Editor:
         self.sources = load_sources(paths.sources)
         self.colors = brand["colors"]
         self.checks: list[dict] = []
+        self.no_anim = os.environ.get("SHORTS_NO_ANALYST_ANIM") == "1"  # tests and quick previews: still scale card
         self.warnings: list[str] = list(self.warnings_early)
         self.chart = None
         self.chart_series = None
@@ -1592,6 +1613,7 @@ class Editor:
             scene = Scene(idx, kind, a, b, sc)
             ns = self.narration["scenes"][i]
             tokens = written_tokens(sc.get("voiceover") or ns["text"], ns["words"])
+            scene.tokens = tokens
             entries = [e for e in self.sources if e.get("scene") == idx]
             top = f.content[1]
             # article headline overlay over the running scene
@@ -1642,6 +1664,7 @@ class Editor:
                 else:
                     scene.chart_range = (L["chart_replay_from"], 1.0)
                 chart_seen += 1
+                scene.header_final = self.says_final_readout(scene, scene.chart_r or self.chart)
                 scenes.append(scene)
                 continue
             spec = card_spec(sc)
@@ -1854,6 +1877,12 @@ class Editor:
         # Safety check: never cut text or parts off a card; shrink the box to the picture's own shape instead.
         cut = crop_fraction(im.width, im.height, w, h)
         w, h = fit_without_clipping(im.width, im.height, w, h)
+        spec = self.analyst_spec(media or scene.media)
+        if spec is not None and int(w) >= 300:
+            try:
+                return self.analyst_element(scene, spec, int(w), int(h), g0, g1, float(m.get("spotlight_appear_s", 0.12)))
+            except Exception as e:  # the animation is a bonus: fall back to the still scale card
+                self.warnings.append(f"scene {scene.index}: analyst animation failed ({type(e).__name__}: {e}); used the still card")
         if cut > MAX_CARD_CROP:
             self.warnings.append(f"{Path(path).name}: a cover-crop would have cut {cut * 100:.0f}% off the picture; "
                                  f"shown whole instead ({int(w)}x{int(h)} px)")
@@ -1878,6 +1907,38 @@ class Editor:
         x = f.cx - im.width / 2
         y = g0 + ((g1 - g0) - im.height * s) / 2 + im.height * (s - 1) / 2
         return Element("spotlight photo", "", im, x, y, appear=float(m.get("spotlight_appear_s", 0.12)))
+
+    def analyst_spec(self, media: dict | None) -> dict | None:
+        """The analyst counts when this spotlight is the analyst scale card and topic.json has Yahoo's numbers."""
+        if not media or Path(media.get("file", "")).name != "card-analyst-scale.png" or self.no_anim:
+            return None
+        an = ((self.topic or {}).get("helpful_data") or {}).get("analysts") or {}
+        if not an.get("now") or "Yahoo" not in an.get("source", ""):
+            return None
+        pct = analyst_anim.final_percent(an["now"])
+        if pct is None:
+            return None
+        return {"now": an["now"], "pct": pct, "company": (self.topic or {}).get("company") or (self.topic or {}).get("ticker", ""),
+                "source": an["source"]}
+
+    def analyst_element(self, scene: Scene, spec: dict, w: int, h: int, g0: float, g1: float, appear: float) -> AnimElement:
+        """The animated analyst, sized to the free stretch. Its counter lands on the percent at the moment the
+        voice says it (the sync rule), so it starts about 1.5 s earlier."""
+        f = self.frame
+        say = next((t.start - scene.start for t in scene.tokens for n in sync_check.parse(t.text)
+                    if n.kind == "pct" and abs(n.value - spec["pct"]) <= 0.5), None)
+        reach = 1.4 if say is None else min(3.0, max(0.7, say - appear))
+        if say is not None and say - 1.5 > appear:
+            appear = say - 1.5
+            reach = 1.5
+        total = min(reach + 1.2, max(1.0, scene.length - appear))
+        frames = analyst_anim.render_frames(spec["now"], spec["company"], reach, total, self.fonts.paths,
+                                            spec["source"], fps=analyst_anim.FPS)
+        frames = [fr.resize((w, h), Image.LANCZOS) for fr in frames]
+        x = f.cx - w / 2
+        y = g0 + ((g1 - g0) - h) / 2
+        return AnimElement("analyst animation", "", frames[0], x, y, appear=appear, pop=False,
+                           frames=frames, fps=analyst_anim.FPS, shown_numbers=[(f"{spec['pct']}%", reach)])
 
     def pick_media(self, entries: list[dict], roles: tuple) -> dict | None:
         """The scene's first licensed photo or clip in sources.json with one of
@@ -1997,6 +2058,7 @@ class Editor:
                     f"y {f.band[0]:.0f}-{f.band[1]:.0f}, clear of charts, cards and overlays")
         self.check_hook()
         self.check_composition()
+        self.check_sync()
         # every number on screen comes from the job's data
         known: list[float] = []
         data_numbers(self.topic, known)
@@ -2145,6 +2207,91 @@ class Editor:
             return sc.overlay_box
         return (float(cols.min()), float(rows.min()), float(cols.max() + 1), float(rows.max() + 1))
 
+    # ------------------------------------------------------- voice / screen sync
+    @staticmethod
+    def chart_final(chart) -> tuple[float, float]:
+        """The chart readout when it shows its final exact numbers: (price, change since the first day, %)."""
+        closes = chart.s.closes
+        e = chart.event.index if chart.event else None
+        k = len(closes) - 1 if e is None else min(e, len(closes) - 1)
+        return closes[k], (closes[k] - closes[0]) / closes[0] * 100
+
+    def says_final_readout(self, scene: Scene, chart) -> bool:
+        """True when the voice says the chart's final price or change in this scene, so the readout must show
+        that number from frame 1 instead of counting up through other prices (job-0007: it said $802 while the
+        readout still showed $337, $931, $743)."""
+        if chart is None or not scene.tokens:
+            return False
+        price, chg = self.chart_final(chart)
+        for t in scene.tokens:
+            for n in sync_check.parse(t.text):
+                if (n.kind == "usd" and sync_check.same(n, sync_check.Num(price, "usd", 2, ""))) or \
+                        (n.kind == "pct" and sync_check.same(n, sync_check.Num(abs(chg), "pct", 1, ""))):
+                    return True
+        return False
+
+    def chart_readout_at(self, sc: Scene, chart, rel: float) -> tuple[float, float]:
+        closes = chart.s.closes
+        if sc.header_final or sc.start < 3.0:
+            return self.chart_final(chart)
+        a, b = sc.chart_range
+        fill = self.layout["chart_first_fill"] if a == 0 else 1.0
+        p = min(1.0, max(0.0, rel - sc.intro_s) / max((sc.length - sc.intro_s) * fill, 0.1))
+        k = int(math.floor(chart.timeline.head(min(1.0, max(0.0, a + (b - a) * p))) + 1e-9))
+        e = chart.event.index if chart.event else None
+        if e is not None:
+            k = min(k, e)
+        k = max(0, min(k, len(closes) - 1))
+        return closes[k], (closes[k] - closes[0]) / closes[0] * 100
+
+    def shown_numbers(self) -> list:
+        """Every price, percent and unit number on screen with the time span it is visible (captions left out)."""
+        out = []
+        for sc in self.scenes:
+            for el in sc.elements:
+                if el.name in ("source", "credit"):
+                    continue
+                if isinstance(el, AnimElement):
+                    for text, after in el.shown_numbers:
+                        for n in sync_check.parse(text):
+                            out.append(sync_check.Shown(n, sc.start + el.appear + after, sc.end, "analyst", sc.index))
+                    continue
+                a = sc.start + el.appear
+                b = sc.start + (el.until if el.until is not None else sc.length)
+                for n in sync_check.parse(el.text):
+                    out.append(sync_check.Shown(n, a, b, "card", sc.index))
+            chart = (sc.chart_r or self.chart) if sc.kind == "chart" else None
+            if chart is not None:
+                step, last = 0.1, None
+                rows = []
+                t = 0.0
+                while t < sc.length + 1e-9:
+                    rows.append((t, self.chart_readout_at(sc, chart, t)))
+                    t += step
+                for idx, kind in ((0, "usd"), (1, "pct")):
+                    start, cur = 0.0, None
+                    for t, vals in rows + [(sc.length + step, (None, None))]:
+                        v = vals[idx]
+                        if cur is not None and v != cur:
+                            txt = f"${cur:,.2f}" if kind == "usd" else f"{abs(cur):.1f}%"
+                            out.append(sync_check.Shown(sync_check.Num(abs(cur), kind, 2 if kind == "usd" else 1, txt),
+                                                        sc.start + start, sc.start + t, "chart", sc.index))
+                            start = t
+                        cur = v if v is not None else cur
+                if chart.event is not None:
+                    mv = abs(chart.event.move_pct)
+                    out.append(sync_check.Shown(sync_check.Num(mv, "pct", 1, f"{mv:.1f}%"), sc.start, sc.end, "chart", sc.index))
+        return out
+
+    def check_sync(self) -> None:
+        """Mitch (2026-12-18, permanent): the number the voice says is the number on screen at that moment."""
+        spoken = [(n, t.start, t.end, sc.index) for sc in self.scenes for t in sc.tokens for n in sync_check.parse(t.text)]
+        issues = sync_check.compare(spoken, self.shown_numbers())
+        bad = [i for i in issues if i.level == "fail"]
+        self._check("voice and screen show the same number", "fail" if bad else ("warn" if issues else "pass"),
+                    "; ".join(i.text for i in issues) if issues else
+                    f"{len(spoken)} spoken price/percent/amount numbers checked against the screen (±{sync_check.TOL_S} s)")
+
     def _check(self, name, result, detail):
         self.checks.append({"name": name, "stage": "edit", "result": result, "detail": detail})
 
@@ -2209,7 +2356,7 @@ class Editor:
         p = min(1.0, rel / max((sc.length - sc.intro_s) * fill, 0.1))
         # A chart in the first 3 s is the hook: its price and change read out their final, exact values from
         # frame 1 while the line draws (Mitch: every hook number is exact on frame 1, no running numbers).
-        hook_chart = sc.start < 3.0
+        hook_chart = sc.start < 3.0 or sc.header_final
         key = (sc.index, round(a + (b - a) * p, 4), hook_chart)
         chart = sc.chart_r or self.chart
         chart.header_final = hook_chart

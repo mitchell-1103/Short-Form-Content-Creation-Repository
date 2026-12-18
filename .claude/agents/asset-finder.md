@@ -45,6 +45,7 @@ column axis (composition.center_shift_left_percent), so design images with their
 
 ## What to make yourself
 - Price charts: generate from price data, vertical 1080x1920, green up and red down, large readable numbers.
+- Analyst animation (Mitch, 2026-12-18): the card below stays the logged "spotlight"; the editor turns it into the animated analyst scene (pipeline/analyst_anim.py, counter lands when the voice says the percent) by itself. No extra file to make.
 - Analyst scale card (Mitch, 2026-12-16): when the script has the analyst tip, run `python pipeline/analyst_card.py --job <id>`; it draws Yahoo Finance's five-step scale with the biggest step highlighted and logs it as a "spotlight" (about 2 s, on the scene that says it). Only from topic.json helpful_data.analysts with source Yahoo.
 - Stat cards and headline cards: generate in brand style. Headlines show the source name.
 - If no suitable free photo or clip exists, make a stat card instead. Never fall back to an asset with an unclear license.
