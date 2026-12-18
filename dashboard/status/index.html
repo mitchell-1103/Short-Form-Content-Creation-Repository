@@ -28,15 +28,17 @@ h1{font-size:20px;margin:0}.chip{font-size:12.5px;color:var(--mut);background:va
 .pvage{font-size:13px;color:#9fb0d0;margin:2px 0 4px}
 .crew{background:var(--card);border:1px solid #262c3d;border-radius:16px;padding:10px 12px 8px;min-width:0}
 .crew .agents{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-around;margin-top:6px}
-.ag{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:#7d879f;opacity:.6}.ag.on{opacity:1;color:#e8ecf6}
-.ag{--bc:#4b5676;--tc:#6b7594}.ag.on{--bc:var(--ac);--tc:#f2f5ff}
-.ag svg .bf{fill:var(--bc)}.ag svg .bs{stroke:var(--bc)}.ag svg .tf{fill:var(--tc)}.ag svg .ts{stroke:var(--tc)}.ag svg .eye{fill:var(--bc)}
+.ag{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:#7d879f;opacity:.62}.ag.on{opacity:1;color:#e8ecf6}
+.ag{--bc:var(--ac);--tc:#cfd6ea;--hd:color-mix(in srgb,var(--ac) 30%,#1b2238);--pn:color-mix(in srgb,var(--ac) 16%,#0f1428)}.ag.on{--tc:#fff}
+.ag svg .bf{fill:var(--bc)}.ag svg .bs{stroke:var(--bc)}.ag svg .tf{fill:var(--tc)}.ag svg .ts{stroke:var(--tc)}.ag svg .eye{fill:var(--bc)}.ag svg .hd{fill:var(--hd)}.ag svg .pnl{fill:var(--pn)}
+.ag svg .armR{transform-box:view-box;transform-origin:52px 36px}.ag.on svg .armR{animation:armtool 1.4s ease-in-out infinite alternate}
+.ag.on.a-researcher svg .armR{animation:armsweep 2.6s ease-in-out infinite}.ag.on.a-script svg .armR{animation:armwrite .5s ease-in-out infinite alternate}.ag.on.a-assets svg .armR{animation:armsnap 1.8s ease-in-out infinite}.ag.on.a-reviewer svg .armR{animation:armstamp 3s ease-in-out infinite}.ag.on.a-publisher svg .armR{animation:armwave .6s ease-in-out infinite alternate}
 .ag svg{overflow:visible}.ag svg *{transform-box:fill-box;transform-origin:center}.ag svg .vb{transform-box:view-box}
 .ag:not(.on) svg .eye{transform:scaleY(.2)}.ag svg .wr{fill:#ffd166}.ag svg .hid{opacity:0}.ag.on svg .hid{opacity:1}
 .ag svg .ck{stroke-dasharray:20;stroke-dashoffset:20}
 .ag:not(.on) svg .ck{stroke-dashoffset:0;stroke:#6b7594}.ag:not(.on) svg .wr{fill:#6b7594}.ag:not(.on) svg .flame{opacity:0}
 @media (prefers-reduced-motion:no-preference){
-.ag.on .bob{animation:bob 1.2s ease-in-out infinite}.ag.on .eye{animation:eye 3s infinite}.ag.on .armL,.ag.on .armR{transform-origin:50% 0;animation:arm .6s ease-in-out infinite alternate}.ag.on .armR{animation-delay:.3s}
+.ag.on .bob{animation:bob 1.2s ease-in-out infinite}.ag.on .eye{animation:eye 3s infinite}.ag.on .armL{transform-origin:50% 0;animation:arm .6s ease-in-out infinite alternate}
 /* researcher: magnifier sweeps the chart on its chest, bars grow, eyes scan */
 .ag.on .scan{animation:scan 2.6s ease-in-out infinite}.ag.on .bar{transform-origin:50% 100%;animation:bar 2.6s ease-in-out infinite}.ag.on .b2{animation-delay:.3s}.ag.on .b3{animation-delay:.6s}.ag.on .b4{animation-delay:.9s}
 .ag.on.a-researcher .eye{animation:look 2.6s ease-in-out infinite}
@@ -57,6 +59,7 @@ h1{font-size:20px;margin:0}.chip{font-size:12.5px;color:var(--mut);background:va
 @keyframes eye{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 @keyframes look{0%,100%{transform:translateX(-1.5px)}50%{transform:translateX(1.5px)}}
 @keyframes arm{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes armtool{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}@keyframes armsweep{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(34deg)}}@keyframes armwrite{from{transform:rotate(4deg)}to{transform:rotate(20deg)}}@keyframes armsnap{0%,55%,100%{transform:rotate(0)}65%{transform:rotate(-14deg)}80%{transform:rotate(-14deg)}}@keyframes armstamp{0%,45%,100%{transform:rotate(-12deg)}58%,70%{transform:rotate(14deg)}}@keyframes armwave{from{transform:rotate(-16deg)}to{transform:rotate(8deg)}}
 @keyframes scan{0%,100%{transform:translateX(0)}50%{transform:translateX(-11px)}}
 @keyframes bar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
 @keyframes type{0%{transform:scaleX(.1)}60%,100%{transform:scaleX(1)}}
@@ -404,9 +407,15 @@ function barHtml(cur, m, snap, liveOk) {
   if (cur && cur.step === 8 && pinned().includes(cur.job)) cur = m = null;   // you said it is done: back to Step 0
   const run = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment" && !runJob(r));   // research (no video yet)
   const pinOnly = cur && cur.step === 8;
+  // A restart or start of research was just sent (this browser) or a research run is already going: the bar must say so now and
+  // never keep showing the old Paused/Failed state or a clickable Restart/Start button (Mitch 2026-12-18).
+  const kick = resKick(), oldRes = cur && m && m.step === 1 && m.who === "failed";
+  const newer = run && oldRes && new Date(run.created_at) > new Date(m.at || cur.since || 0);
+  const kicked = !!kick && !run && (!cur || (oldRes && kick.job === cur.job));
+  if (newer || kicked || (run && oldRes && kick && kick.job === cur.job)) { cur = m = null; }
   const last = pinOnly && run ? cur : snap.last_video;
   const note = last && !pinned().includes(last.job) && !(pinOnly && !run) ? `<div class="lastnote">Last video: <b>${esc(last.title || last.job)}</b> is public. One thing left for you: pin its first comment in YouTube Studio (the page can't check that). <a href="#" onclick="pinDone('${esc(last.job)}');return false">Done</a>${last.youtube_url ? ` <a href="${esc(last.youtube_url)}" target="_blank" rel="noopener">open it</a>` : ""}</div>` : "";
-  return barCore(pinOnly && run ? null : cur, pinOnly && run ? null : m, snap, liveOk, run) + note;
+  return barCore(pinOnly && run ? null : cur, pinOnly && run ? null : m, snap, liveOk, run, kicked) + note;
 }
 // Step 4 only: how long ago the preview finished and went up to YouTube (private). Live issue reply time if we have it
 // (posted right after the upload), else the upload time the server saved. Shown only for the shared step value.
@@ -424,11 +433,18 @@ function progBar(step, who, mode, held) {   // Daily = blue, Live = green, faile
   const s = Math.max(0, Math.min(8, +step || 0)), ticks = [1, 2, 3, 4, 5, 6, 7].map(i => `<b style="left:${i * 12.5}%"></b>`).join("");
   return `<div class="prog pg-${who === "failed" ? (held ? "held" : "bad") : mode === "instant" ? "live" : "daily"}" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="${s}" title="Step ${s} of 8"><span style="width:${s * 12.5}%"></span>${ticks}<em>${s}/8</em></div>`;
 }
-function barCore(cur, m, snap, liveOk, run) {
+const RESKICK = "shorts_res_kick";   // {at, job}: research start/restart sent from this browser, until GitHub shows the run
+const resKick = () => { try { const k = JSON.parse(localStorage.getItem(RESKICK)); return k && Date.now() - k.at < 8 * 60000 ? k : null; } catch (e) { return null; } };
+const setResKick = job => localStorage.setItem(RESKICK, JSON.stringify({at: Date.now(), job: job || ""}));
+function barCore(cur, m, snap, liveOk, run, kicked) {
   if (!cur || !m || m.step === 0) {
     if (run) {   // a research run is going (the 7 AM cron, a run by hand, or a restart from the beginning)
       const z1 = STEPS.map((n, i) => `<span class="pill ${i === 0 ? "now" : ""}"><i>${i + 1}</i><em>${n}</em></span>`).join("");
-      return `<div class="cur"><div class="curtop"><b>Finding stories</b><small>live</small></div><div class="steps">${z1}</div>${progBar(1)}<div class="now"><b>Step 1 of 8: Finding stories.</b> <span class='wait'>working</span> Started ${hhmm(run.run_started_at || run.created_at)}.</div><div class="next">Research usually takes 5 to 10 minutes. Your story list will show up here.</div></div>`;
+      return `<div class="cur"><div class="curtop"><b>Finding stories</b><small>live</small></div><div class="steps">${z1}</div>${progBar(1)}<div class="now"><b>Step 1 of 8: Research is running.</b> <span class='wait'>working</span> Started ${hhmm(run.run_started_at || run.created_at)}.</div><div class="next">Research usually takes 5 to 10 minutes. Your story list will show up here. Nothing to press.</div></div>`;
+    }
+    if (kicked) {   // sent, GitHub has not shown the run yet
+      const z2 = STEPS.map((n, i) => `<span class="pill ${i === 0 ? "now" : ""}"><i>${i + 1}</i><em>${n}</em></span>`).join("");
+      return `<div class="cur"><div class="curtop"><b>Finding stories</b><small>live</small></div><div class="steps">${z2}</div>${progBar(1)}<div class="now"><b>Step 1 of 8: Research is starting.</b> <span class='wait'>sending…</span></div><div class="next">Sent. GitHub is starting the run, this takes up to a minute. Nothing to press.</div></div>`;
     }
     const z = STEPS.map((n, i) => `<span class="pill"><i>${i + 1}</i><em>${n}</em></span>`).join("");
     return `<div class="cur idle"><div class="curtop"><b>No video yet</b><small>${ago(snap.generated_at)}</small></div><div class="steps">${z}</div>${progBar(0)}<div class="now"><b>Step 0 of 8: idle.</b></div><div class="next">Next video starts 7 AM. Or start one now.</div><div class="row2"><button class="b go" onclick="startRun()">Start research now</button></div></div>`;
@@ -670,13 +686,14 @@ async function sendReply(job, text, label) {
 }
 window.startRun = async () => {
   if (!tok()) return connectPanel();
+  if (resKick() || (window.__runs || []).some(r => r.status !== "completed" && r.event !== "issue_comment" && !runJob(r))) return toast("Research is already starting or running.", 5000);
   if (window.__updating) return toast("Dashboard is updating, wait a few minutes.", 5000);
   const ok = await ask("Start research now?", "Starts a new Daily Shorts research run (finds today's stories). A pick list appears here in a few minutes.", "Start research", "go");
   if (!ok) return;
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main"})});
-    if (r.status === 204) { toast("Started. The pick list shows up here in a few minutes.", 6000); afterAction(); await updateLive(); setTimeout(updateLive, 5000); return; }
+    if (r.status === 204) { setResKick(""); toast("Started. The pick list shows up here in a few minutes.", 6000); afterAction(); await updateLive(); setTimeout(updateLive, 5000); return; }
     if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
     modal(`<h3>Not started: token can't run workflows</h3><p>GitHub said ${r.status}. Your token needs one more permission: <b>Actions: Read and write</b>.<br>Open <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">your tokens</a>, tap "Shorts status page", Permissions, set Actions to Read and write, Update. Then tap Start again. No new token needed.</p><div class="row2"><button class="b" id="mno">OK</button></div>`);
     $("mno").onclick = closeModal;
@@ -740,6 +757,7 @@ window.act = async (jid, kind, n) => {
 // (the job ends as cancelled; Restart also starts a fresh research run). Same token as Start research (Actions: Read and write).
 async function retireResearch(job, what) {
   const again = what === "restart", title = job.title || job.id;
+  if (resKick()) return toast("Already sent. Research is starting.", 5000);
   const ok = await ask(again ? "Restart research?" : "Cancel this video?", again
     ? `<b>${esc(title)}</b> stopped before a story was picked. This ends it and starts a fresh research run (new stories, you pick again). If your Claude usage is still used up, it will pause again.<br>Nothing was uploaded.`
     : `<b>${esc(title)}</b> stopped before a story was picked. This ends it. Nothing was uploaded. You can start research again any time.`, again ? "Yes, restart research" : "Yes, cancel it", again ? "go" : "red");
@@ -748,7 +766,7 @@ async function retireResearch(job, what) {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"},
       body: JSON.stringify({ref: "main", inputs: {retire_job: job.id, then_research: again ? "true" : ""}})});
-    if (r.status === 204) { toast(again ? "Restarted. The pick list shows up here in a few minutes." : "Cancelled.", 6000); afterAction(); await updateLive(); setTimeout(updateLive, 5000); return; }
+    if (r.status === 204) { if (again) setResKick(job.id); toast(again ? "Restarted. The pick list shows up here in a few minutes." : "Cancelled.", 6000); afterAction(); await updateLive(); setTimeout(updateLive, 5000); return; }
     if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
     modal(`<h3>Not sent: token can't run workflows</h3><p>GitHub said ${r.status}. Your token needs one more permission: <b>Actions: Read and write</b>.<br>Open <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">your tokens</a>, tap "Shorts status page", Permissions, set Actions to Read and write, Update. Then tap the button again.</p><div class="row2"><button class="b" id="mno">OK</button></div>`);
     $("mno").onclick = closeModal;
@@ -1005,34 +1023,35 @@ async function refresh() {
 // Shrink to fit the screen instead of making you scroll (desktop only; phones scroll)
 // ---------- Agent crew: small looping animations for whoever is busy (pure CSS/SVG; any failure hides only this panel) ----------
 // Each agent is a small robot (same body, own colour and tool). Colour is --ac; grey when idle.
-const BOT = o => `<g class="bob">${o.top || `<line x1="32" y1="10" x2="32" y2="4" class="bs" stroke-width="2.5"/><circle class="bf" cx="32" cy="4" r="3"/>`}${o.ears || `<rect class="bf" x="11" y="17" width="4" height="9" rx="2"/><rect class="bf" x="49" y="17" width="4" height="9" rx="2"/>`}<rect x="15" y="10" width="34" height="22" rx="9" fill="#2a3350" class="bs" stroke-width="2.5"/><rect x="19" y="14.5" width="26" height="13" rx="6" fill="#0d1224"/>${o.eyes || `<ellipse class="eye" cx="26" cy="21" rx="3" ry="3.4"/><ellipse class="eye" cx="38" cy="21" rx="3" ry="3.4"/>`}<rect class="armL bf" x="9" y="36" width="6" height="14" rx="3"/><rect x="18" y="34" width="28" height="19" rx="7" class="bf"/><rect x="22" y="37" width="20" height="13" rx="3.5" fill="#141a30"/>${o.chest}${o.feet || `<rect class="bf" x="22" y="53" width="7" height="7" rx="2.5"/><rect class="bf" x="35" y="53" width="7" height="7" rx="2.5"/>`}<rect class="armR bf" x="49" y="36" width="6" height="14" rx="3"/>${o.hand || ""}</g>`;
+const BOT = o => `<g class="bob">${o.top || `<line x1="32" y1="10" x2="32" y2="4" class="bs" stroke-width="2.5"/><circle class="bf" cx="32" cy="4" r="3"/>`}${o.ears || `<rect class="bf" x="11" y="17" width="4" height="9" rx="2"/><rect class="bf" x="49" y="17" width="4" height="9" rx="2"/>`}<rect x="15" y="10" width="34" height="22" rx="9" class="bs hd" stroke-width="2.5"/><rect x="19" y="14.5" width="26" height="13" rx="6" fill="#0d1224"/>${o.eyes || `<ellipse class="eye" cx="26" cy="21" rx="3" ry="3.4"/><ellipse class="eye" cx="38" cy="21" rx="3" ry="3.4"/>`}<rect class="armL bf" x="9" y="36" width="6" height="14" rx="3"/><rect x="18" y="34" width="28" height="19" rx="7" class="bf"/><rect x="22" y="37" width="20" height="13" rx="3.5" class="pnl"/>${o.chest}${o.feet || `<rect class="bf" x="22" y="53" width="7" height="7" rx="2.5"/><rect class="bf" x="35" y="53" width="7" height="7" rx="2.5"/>`}<g class="armR"><rect class="bf" x="49" y="36" width="6" height="14" rx="3"/>${o.hand || ""}<circle class="bf" cx="52" cy="50.5" r="3.3"/></g></g>`;
 const WHEELS = `<circle cx="25" cy="57" r="4" fill="#2a3350" class="bs" stroke-width="2"/><circle cx="39" cy="57" r="4" fill="#2a3350" class="bs" stroke-width="2"/><line class="spoke ts" x1="25" y1="54.5" x2="25" y2="59.5" stroke-width="1.5"/><line class="spoke ts" x1="39" y1="54.5" x2="39" y2="59.5" stroke-width="1.5"/>`;
 const AGENTS = [
   // Researcher: a magnifier held over a chart on its chest sweeps across the bars
   {id: "researcher", name: "Researcher", ac: "#7cc4ff", stage: ["research"], svg: BOT({chest: `<rect class="tf bar b1" x="25" y="44" width="3" height="5" rx=".8"/><rect class="tf bar b2" x="29.5" y="40" width="3" height="9" rx=".8"/><rect class="tf bar b3" x="34" y="43" width="3" height="6" rx=".8"/><rect class="tf bar b4" x="38.5" y="39" width="3" height="10" rx=".8"/>`,
-    hand: `<g class="scan"><circle cx="38" cy="43" r="6.5" fill="#7cc4ff" fill-opacity=".18" class="ts" stroke-width="2.4"/><line x1="42.8" y1="47.8" x2="49" y2="54" class="ts" stroke-width="3.2" stroke-linecap="round"/></g>`})},
+    hand: `<line x1="52" y1="50.5" x2="46.5" y2="44.5" class="ts" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="40" r="6.8" fill="#7cc4ff" fill-opacity=".25" class="ts" stroke-width="2.4"/><path d="M38.5 37.5q1.6-2 4-2.2" fill="none" class="ts" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>`})},
   // Script writer: a pencil writes line after line on the notepad on its chest
   {id: "script", name: "Script writer", ac: "#c9a0ff", stage: ["script"], svg: BOT({top: `<line x1="32" y1="10" x2="32" y2="6" class="bs" stroke-width="2.5"/><path class="bf" d="M32 1l3.5 6h-7z"/>`,
     chest: `<rect class="wr w1" x="25" y="40" width="14" height="2.2" rx="1"/><rect class="wr w2" x="25" y="44" width="14" height="2.2" rx="1"/><rect class="wr w3" x="25" y="48" width="9" height="2" rx="1"/>`,
-    hand: `<g class="pen"><path d="M45 38l-7 10" class="ts" stroke-width="3" stroke-linecap="round"/><path d="M38 48l-1.2 3.4 3.2-1.6z" fill="#ffd166"/></g>`})},
+    hand: `<path d="M52 50.5L44.5 41" class="ts" stroke-width="3.4" stroke-linecap="round"/><path d="M44.5 41l-.4-3.6 3 1.6z" fill="#ffd166"/>`})},
   // Asset finder: one big camera eye, a lens on its chest, a photo slides out, wheels instead of legs
   {id: "assets", name: "Asset finder", ac: "#4ee08a", stage: ["assets"], svg: BOT({top: `<line x1="32" y1="10" x2="32" y2="6" class="bs" stroke-width="2.5"/><rect class="bf" x="28.5" y="2" width="7" height="5" rx="1.5"/><circle class="flash tf" cx="32" cy="4.5" r="5" opacity="0"/>`,
     eyes: `<circle class="eye" cx="32" cy="21" r="5.2"/><circle cx="32" cy="21" r="2" fill="#0d1224"/>`, feet: WHEELS,
     chest: `<circle cx="32" cy="43.5" r="6.5" fill="none" class="ts" stroke-width="2"/><circle class="iris bf" cx="32" cy="43.5" r="3.4"/><circle cx="30.8" cy="42.2" r="1" class="tf"/>`,
-    hand: `<g class="pola hid"><rect x="47" y="42" width="10" height="12" rx="1.2" fill="#f2f5ff"/><rect x="48.6" y="43.6" width="6.8" height="6.2" rx=".8" class="bf"/></g>`})},
+    hand: `<rect x="49" y="42.5" width="12" height="9" rx="2" class="tf"/><rect x="51" y="40.8" width="4" height="2.2" rx=".8" class="tf"/><circle cx="55" cy="47" r="3" fill="#0d1224"/><circle cx="55" cy="47" r="1.5" class="bf"/>`})},
   // Editor (yellow): headphones, a timeline on its chest with a sweeping playhead, scissors in its hand
   {id: "editor", name: "Editor", ac: "#ffd166", stage: ["edit"], svg: BOT({top: `<path d="M14 20Q14 5 32 5Q50 5 50 20" fill="none" class="bs" stroke-width="3" stroke-linecap="round"/>`,
     ears: `<rect class="bf cup" x="9" y="15" width="7" height="13" rx="3.2"/><rect class="bf cup" x="48" y="15" width="7" height="13" rx="3.2"/>`,
     chest: `<rect class="bf" x="24" y="40" width="8" height="3.4" rx="1"/><rect class="tf" x="33.5" y="40" width="6" height="3.4" rx="1"/><rect class="tf" x="24" y="45.5" width="5" height="3.4" rx="1"/><rect class="bf" x="30.5" y="45.5" width="9" height="3.4" rx="1"/><rect class="play" x="24" y="38" width="1.6" height="12" rx=".8" fill="#ff5c5c"/>`,
-    hand: `<g class="vb"><path class="sc s1 ts" d="M52 50L59 39" stroke-width="2.4" stroke-linecap="round"/><path class="sc s2 ts" d="M52 50L61 45" stroke-width="2.4" stroke-linecap="round"/><circle cx="50.4" cy="53.6" r="2.1" fill="none" class="ts" stroke-width="1.4"/><circle cx="54" cy="54" r="2.1" fill="none" class="ts" stroke-width="1.4"/></g>`})},
+    hand: `<path class="sc s1 ts" d="M52 50.5L58.5 40" stroke-width="2.4" stroke-linecap="round"/><path class="sc s2 ts" d="M52 50.5L60.5 46" stroke-width="2.4" stroke-linecap="round"/>`})},
   // Reviewer: monocle, a checklist ticking on its chest, a stamp in its hand
   {id: "reviewer", name: "Reviewer", ac: "#ff9f6b", stage: ["review"], svg: BOT({
     eyes: `<ellipse class="eye" cx="26" cy="21" rx="3" ry="3.4"/><ellipse class="eye" cx="38" cy="21" rx="3" ry="3.4"/><circle cx="38" cy="21" r="5.9" fill="none" class="ts" stroke-width="1.7"/><path class="glint ts" d="M34.6 18.4q1.2-1.6 3-1.8" fill="none" stroke-width="1.4" stroke-linecap="round" opacity=".3"/><path d="M43.5 25q4 5 4 10" fill="none" class="ts" stroke-width="1.1"/>`,
     chest: `<path class="ck c1" d="M24.5 41l1.8 1.8 3.4-3.8" fill="none" stroke="#4ee08a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="ck c2" d="M24.5 45.5l1.8 1.8 3.4-3.8" fill="none" stroke="#4ee08a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="ck c3" d="M24.5 50l1.8 1.8 3.4-3.8" fill="none" stroke="#4ee08a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-1)"/><rect class="tf" x="32" y="40" width="7" height="1.8" rx=".9"/><rect class="tf" x="32" y="44.5" width="7" height="1.8" rx=".9"/><rect class="tf" x="32" y="48.5" width="5" height="1.8" rx=".9"/>`,
-    hand: `<g class="stamp"><rect class="ts" x="55" y="44" width="3" height="6" rx="1.5" fill="var(--tc)"/><rect class="tf" x="52.5" y="50" width="8" height="3.4" rx="1.2"/></g>`})},
+    hand: `<rect class="ts" x="50.5" y="42" width="3" height="7" rx="1.5" fill="var(--tc)"/><rect class="tf" x="47.5" y="48.6" width="9" height="3.6" rx="1.2"/>`})},
   // Publisher: satellite dish sends signals, an arrow rises out of its chest, a thruster flame lifts it
   {id: "publisher", name: "Publisher", ac: "#ff7b7b", stage: ["publish"], svg: BOT({top: `<line x1="32" y1="10" x2="32" y2="7" class="bs" stroke-width="2.5"/><path class="bf" d="M26.5 6.5Q32 12.5 37.5 6.5Z"/><path class="sig sig1 ts" d="M28.5 4Q32 1.2 35.5 4" fill="none" stroke-width="1.4" stroke-linecap="round"/><path class="sig sig2 ts" d="M26.5 2.4Q32 -1.6 37.5 2.4" fill="none" stroke-width="1.2" stroke-linecap="round"/>`,
     chest: `<g clip-path="url(#pubclip)"><clipPath id="pubclip"><rect x="22" y="37" width="20" height="13" rx="3.5"/></clipPath><path class="up tf" d="M32 38l-5.5 6.5h3.6v5h3.8v-5h3.6z"/></g>`,
+    hand: `<path d="M48 50l12-6.5-3.4 10-2.6-3z" class="tf"/><path d="M54 51l.3-3.4" class="ts" stroke-width="1" stroke-linecap="round"/>`,
     feet: `<path class="flame" d="M26 53h12l-6 10z" fill="#ffb347"/><path class="flame" d="M29 53h6l-3 5.5z" fill="#fff3b0"/><rect class="bf" x="23" y="52" width="18" height="3" rx="1.5"/>`})},
 ];
 // Who is busy: only from what the server snapshot says (stage + status). Unknown = nobody animates; never guessed.
@@ -1072,7 +1091,7 @@ function crew() {
     const head = busy.length ? (ph && ph.waiting ? "· starting up" : "· working") : runNow ? "· run starting" : "· all idle";
     el.innerHTML = `<div class="name">AGENTS ${head}</div><div class="agents">` + AGENTS.map(a => {
       const on = busy.includes(a.id);
-      return `<div class="ag a-${a.id}${on ? " on" : ""}" style="--ac:${a.ac}" title="${esc(a.name)}${on ? " is working" : " is idle"}"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true">${a.svg}</svg><span>${esc(a.name)}</span></div>`;
+      return `<div class="ag a-${a.id}${on ? " on" : ""}" style="--ac:${a.ac}" title="${esc(a.name)}${on ? " is working" : " is idle"}"><svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true">${a.svg}</svg><span>${esc(a.name)}</span></div>`;
     }).join("") + `</div>`;
     grid.appendChild(el);
     el.style.gridColumn = "1 / -1";   // its own full-width row under the tiles (tiles now have mixed sizes)
