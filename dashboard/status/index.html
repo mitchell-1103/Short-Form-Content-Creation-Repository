@@ -484,11 +484,11 @@ function badgeWhat(w, m) {
 }
 const modeBadge = (w, m) => w ? `<span class="mode ${w.mode === "instant" ? "instant" : "daily"}" title="${w.mode === "instant" ? "Live video: goes public when you approve" : "Daily video: goes public at the 4 PM slot"}">${esc(wfName(w))} · ${esc(badgeWhat(w, m))}</span>` : "";
 // Every video's name: W<number>_Daily or W<number>_Live. The number is its job number (job-0006 = W6), so no two videos
-// ever share one, whatever their type (Mitch, 2026-12-17). A new video whose job isn't known yet is "W?_Live".
+// ever share one, whatever their type (Mitch, 2026-12-17). A new video whose job isn't known yet is "New_Live" (never "?").
 function wfName(w) {
   if (typeof w === "string") w = ((window.__snap && window.__snap.workflows) || []).find(x => x.job === w) || {job: w};
   const n = parseInt(String((w && w.job) || "").replace(/\D/g, ""), 10);
-  return `W${n > 0 ? n : "?"}_${w && w.mode === "instant" ? "Live" : "Daily"}`;
+  return `${n > 0 ? "W" + n : "New"}_${w && w.mode === "instant" ? "Live" : "Daily"}`;
 }
 // Runs are named after their video (run-name in daily-shorts.yml: "job-0005 · ..."). A run named after ANOTHER video never
 // changes this video's bar or buttons; an unnamed run (research, or one from before the names) still counts, as before.
@@ -526,20 +526,24 @@ function placeholderBar(cur) {
 window.dropNew = () => { localStorage.removeItem(NEWKEY); localStorage.removeItem(WFKEY); $("cur").dataset.h = ""; updateLive(); };
 function wfHtml(snap, cur) {
   const list = snap.workflows || [], lim = snap.limits || {max_active: 3, active: list.length};
-  if (!list.length && !tok()) return "";
+  if (!list.length && !tok() && !snap.scheduled_daily) return "";
   const full = lim.active >= lim.max_active;
   const pinged = new Set((window.__pings || []).map(x => x.job)); const yours = w => w.who === "you" && !turnDone(w);
   const opts = list.map(w => `<option value="${esc(w.job)}" ${cur && cur.job === w.job ? "selected" : ""}>${pinged.has(w.job) ? "🔔 " : ""}${esc(wfName(w))} · ${esc((w.title || "").slice(0, 26))} · ${w.step}/8${yours(w) ? " · Your turn" : w.who === "failed" ? (/^Paused/.test(w.label || "") ? " · Paused" : " · Failed") : pinged.has(w.job) ? " · Needs you" : ""}</option>`).join("");
-  const none = cur && cur.placeholder ? `<option value="__new_p" selected>W?_Live · New video · Finding stories · 1/8</option>`
+  const none = cur && cur.placeholder ? `<option value="__new_p" selected>New_Live · New video · Finding stories · 1/8</option>`
     : cur && !list.find(w => w.job === cur.job) ? `<option value="" selected>${esc(cur.job)} · step ${cur.step} of 8</option>` : !cur ? `<option value="" selected>No video yet</option>` : "";
+  const sd = snap.scheduled_daily, sched = sd ? `<option value="" disabled>Daily · Next run ${esc(sd.et)} · Public 4 PM after approval</option>` : "";
+  const hasDaily = list.some(w => w.mode !== "instant"), dfull = full || hasDaily;
+  const addD = `<option value="__newd" ${dfull ? "disabled" : ""}>+ New Daily${hasDaily ? " (one is running)" : full ? " (full)" : " (public 4 PM)"}</option>`;
   const add = `<option value="__new" ${full ? "disabled" : ""}>+ New video${full ? ` (full: ${lim.active}/${lim.max_active})` : ` (${lim.active}/${lim.max_active})`}</option>`;
   const c = cur ? wfColor(cur.job) : "#556";
-  return `<label for="wfsel">Video</label><select id="wfsel" style="--wf:${c}" onchange="pickWf(this.value)">${none}${opts}${add}</select>
+  return `<label for="wfsel">Video</label><select id="wfsel" style="--wf:${c}" onchange="pickWf(this.value)">${none}${opts}${sched}${addD}${add}</select>
     <span><span class="sw" style="background:${c}"></span>this video<span class="sw" style="background:#556"></span>all videos</span>`;
 }
 window.pickWf = v => {
   if (v === "__new_p") return;
   if (v !== "__new" && v) localStorage.removeItem(NEWKEY);   // you chose another video: stop waiting for the new one
+  if (v === "__newd") { const s = $("wfsel"); if (s) s.value = (window.__cur && window.__cur.job) || ""; return newDaily(); }
   if (v === "__new") { const s = $("wfsel"); if (s) s.value = (window.__cur && window.__cur.job) || ""; return newWorkflow(); }
   if (v) localStorage.setItem(WFKEY, v);
   $("cur").dataset.h = ""; $("needs").dataset.h = ""; refresh();   // re-reads which run belongs to the chosen video
@@ -557,6 +561,22 @@ window.newWorkflow = async () => {
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs: {new_workflow: "yes"}})});
     if (r.status === 204) { localStorage.setItem(NEWKEY, JSON.stringify({at: Date.now()})); localStorage.setItem(WFKEY, "__new");
       $("cur").dataset.h = ""; $("needs").dataset.h = ""; toast("Started! Here's your new video.", 5000); afterAction(); refresh(); scrollTo({top: 0, behavior: "smooth"}); return; }
+    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
+    toast(`Not started: GitHub said ${r.status}. The token needs Actions: Read and write.`, 8000);
+  } catch (e) { toast("Not started: no connection to GitHub.", 6000); }
+};
+// "+ New Daily": the normal research run (story list, pick, build, private preview, public at the next free 15-minute slot, 4 PM first).
+// Its own concurrency group is the daily one, so it never collides with a Live video's research or build.
+window.newDaily = async () => {
+  if (!tok()) return connectPanel();
+  if (window.__updating) return toast("Dashboard is updating, wait a few minutes.", 5000);
+  if (((window.__snap && window.__snap.workflows) || []).some(w => w.mode !== "instant")) return toast("A Daily video is already running.", 6000);
+  const ok = await ask("Start a Daily video?", "New stories, then you pick, then you approve. It goes public at the next free slot (4 PM first).<br>Your other videos stay as they are.", "Start", "go");
+  if (!ok) return;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
+      headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main"})});
+    if (r.status === 204) { toast("Started! Stories show up in a few minutes.", 5000); afterAction(); refresh(); return; }
     if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
     toast(`Not started: GitHub said ${r.status}. The token needs Actions: Read and write.`, 8000);
   } catch (e) { toast("Not started: no connection to GitHub.", 6000); }
