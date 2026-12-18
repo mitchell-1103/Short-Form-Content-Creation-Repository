@@ -1,0 +1,704 @@
+{
+  "sample": false,
+  "generated_as_of_et": "2026-12-18T09:08:00-05:00",
+  "data_note": "Daily moves are 2026-12-17 regular-session closes (yfinance); premarket quotes are as of 2026-12-18 09:08 ET. News via Finnhub.",
+  "candidates": [
+    {
+      "company": "Micron Technology",
+      "ticker": "MU",
+      "move_percent": -6.63,
+      "price": 802.79,
+      "as_of_et": "2026-12-18T09:08:00-05:00",
+      "cause": "Record earnings (revenue more than quadrupled, per CNBC headline) but second-quarter outlook fell short of some analyst expectations.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Micron beats on earnings as revenue more than quadruples",
+          "outlet": "CNBC"
+        },
+        {
+          "headline": "Micron Technology Shares Fall 6% as Second-Quarter Revenue Outlook Falls Short of Some Analyst Expectations",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Micron offers year-end reassurance on AI buildout. But skepticism remains",
+          "outlet": "CNBC"
+        }
+      ],
+      "hook_idea": "Micron's revenue just quadrupled, and the stock is falling anyway.",
+      "visual_idea": "Revenue stat card vs red premarket -6.6% chart; 12-17 close $859.81.",
+      "story_type": "good_news_bad_stock",
+      "facts": [
+        "12-17 close $859.81 (+7.24%), premarket $802.79 (-6.6%) (yfinance)",
+        "Analysts: 42 of 48 buy or strong buy (Yahoo, 2026-12-01) vs 44 of 49 a month earlier",
+        "Comparison pair: 12-17 close vs 12-18 premarket, both from yfinance"
+      ],
+      "est_spoken_s": 34,
+      "scores": {
+        "hook": 24,
+        "recency": 19,
+        "curiosity": 14,
+        "audience": 8,
+        "visual": 9,
+        "freshness": 1,
+        "competition": 2,
+        "followup": 5
+      },
+      "risks": "Micron was covered in job-0007 on 12-17 (freshness 1). Premarket move may change at the open. Analyst data is information only.",
+      "hype": "AI memory boom; sourced headlines.",
+      "returning_angle": "Sequel to job-0007 (the jump, now the fall).",
+      "search_keyword": "Micron stock falling",
+      "total_score": 82,
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 1,
+      "format_id": "F03-good-news-bad-stock",
+      "format_reason": "Good news, stock fell (or bad news, stock rose) fits: 30-40 s window, story type good_news_bad_stock, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "3 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "inventory": {
+        "comparison": true
+      }
+    },
+    {
+      "company": "Wolfspeed",
+      "ticker": "WOLF",
+      "move_percent": 36.69,
+      "price": 29.58,
+      "cause": "Micron and Wolfspeed announced a $600 million AI chip packaging deal that includes a $200 million equity investment and debt relief for Wolfspeed.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Micron and Wolfspeed Announce $600 Million Strategic Collaboration",
+          "outlet": "Yahoo Finance (company announcement)"
+        },
+        {
+          "headline": "Wolfspeed shares jump 37% as Micron signs $600 million chip deal",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Wolfspeed, Inc. Enters Into Securities Purchase Agreement and Joint Development Agreement With Micron Technology, Inc.",
+          "outlet": "Fintel"
+        }
+      ],
+      "hook_idea": "Wolfspeed just jumped 37% in one day because Micron put $600 million into it.",
+      "visual_idea": "Giant +36.7% number, then one-day chart spike with the Micron deal headline card; premarket -2.7% as the twist.",
+      "story_type": "big_move",
+      "facts": [
+        "Deal worth $600 million incl. $200 million equity (Yahoo Finance, 12-17)",
+        "Premarket 12-18: $28.75, -2.7% (yfinance)"
+      ],
+      "est_spoken_s": 30,
+      "scores": {
+        "hook": 22,
+        "recency": 17,
+        "curiosity": 11,
+        "audience": 5,
+        "visual": 9,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "risks": "Small, lesser-known company; Micron name gives the hook. Premarket already giving back some of the jump; restate the as-of time. Two analysts only, no analyst-data hook.",
+      "hype": "Linked to AI chip boom (sourced: Micron AI memory project headlines).",
+      "returning_angle": "Series: 'chip stocks this week' with Micron follow-up.",
+      "search_keyword": "Wolfspeed stock Micron deal",
+      "total_score": 81,
+      "rejected": false,
+      "rejected_reason": null,
+      "as_of_et": "2026-12-17T16:00:00-05:00",
+      "rank": 2,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "CarMax",
+      "ticker": "KMX",
+      "move_percent": 13.9,
+      "price": 56.29,
+      "cause": "Third-quarter earnings beat: adjusted EPS $0.76 vs $0.44 expected, sales $6.68B vs $6.62B expected; CEO said sales significantly outpaced the industry.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "CarMax Q3 Adj. EPS $0.76 Beats $0.44 Estimate, Sales $6.680B Beat $6.619B Estimate",
+          "outlet": "Benzinga"
+        },
+        {
+          "headline": "CarMax Soars 15% on Blowout Earnings: CEO Says Sales 'Significantly Outpaced the Industry'",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "CarMax beats earnings estimates as used-car sales climb",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "CarMax just jumped 14% in one day because it sold used cars cheaper.",
+      "visual_idea": "Giant +13.9% number, price chart, then EPS $0.76 vs $0.44 stat card.",
+      "story_type": "big_move",
+      "facts": [
+        "Analysts: 3 of 21 buy, 17 hold (Yahoo, 2026-12-01)",
+        "Similar +13% day on 2026-06-18 was followed by -2.4% next day (Yahoo price history)"
+      ],
+      "est_spoken_s": 30,
+      "scores": {
+        "hook": 21,
+        "recency": 16,
+        "curiosity": 10,
+        "audience": 6,
+        "visual": 9,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 4
+      },
+      "risks": "Premarket +4.0% (58.48), so price keeps moving; analyst data shows mostly 'hold', careful not to read as advice.",
+      "returning_angle": "Follow-up: Carvana comparison (versus format).",
+      "search_keyword": "CarMax stock earnings",
+      "total_score": 80,
+      "rejected": false,
+      "rejected_reason": null,
+      "as_of_et": "2026-12-17T16:00:00-05:00",
+      "rank": 3,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Nike",
+      "ticker": "NKE",
+      "move_percent": -2.92,
+      "price": 33.07,
+      "as_of_et": "2026-12-18T09:08:00-05:00",
+      "cause": "Fiscal second-quarter results missed Wall Street estimates (revenue down 11%, per call headline) with a weak outlook; reported after the close on 12-17.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Nike Shares Fall 2.7% as Second-Quarter Revenue and Earnings Miss Wall Street Estimates",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "NIKE, Inc. Reports Fiscal 2027 Second Quarter Results",
+          "outlet": "Yahoo Finance (company release)"
+        },
+        {
+          "headline": "Nike is set to report earnings after the bell. Here's what to expect",
+          "outlet": "CNBC"
+        }
+      ],
+      "hook_idea": "Nike's stock is on track for its worst year ever, and its newest earnings did not change that.",
+      "visual_idea": "Premarket -2.9% number vs the 12-17 close of $34.01, year chart, miss headline cards.",
+      "story_type": "good_news_bad_stock",
+      "facts": [
+        "12-17 close $34.01, +1.25% (yfinance); premarket $33.07, -2.9%",
+        "Comparison pair: 12-17 close vs 12-18 premarket, both from yfinance"
+      ],
+      "est_spoken_s": 33,
+      "scores": {
+        "hook": 18,
+        "recency": 18,
+        "curiosity": 9,
+        "audience": 10,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "risks": "Move is premarket and small; 'worst year ever' is a headline claim (Yahoo/NKE headline) and must be checked against yfinance year data before use. Revenue-down-11% wording unverified beyond a headline.",
+      "returning_angle": "Series: stocks viewers use, weekly check-in; follow-up on the turnaround.",
+      "search_keyword": "Nike stock earnings",
+      "total_score": 80,
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 4,
+      "format_id": "F03-good-news-bad-stock",
+      "format_reason": "Good news, stock fell (or bad news, stock rose) fits: 30-40 s window, story type good_news_bad_stock, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "3 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F10-three-numbers-today",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "inventory": {
+        "comparison": true
+      }
+    },
+    {
+      "company": "Nvidia",
+      "ticker": "NVDA",
+      "move_percent": 11.75,
+      "price": 137.77,
+      "cause": "Reported: Commerce Secretary Howard Lutnick said CEO Jensen Huang should not face charges, and chip export relief revived the AI trade; Anthropic reportedly in talks over $17 billion for Nvidia chips (talks, not confirmed).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Nvidia shares jump nearly 12% as Lutnick says CEO Jensen Huang should not face charges",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "'Not That I Know Of': Trump's Commerce Chief Clears Jensen Huang, and Nvidia Adds $300 Billion",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Nvidia is making AI cloud providers police their customers' customer, documents show",
+          "outlet": "CNBC"
+        }
+      ],
+      "hook_idea": "Nvidia just added about $300 billion in one day after a US official said its CEO should not face charges.",
+      "visual_idea": "+11.75% chart, Lutnick quote as headline card, premarket -1.2% twist.",
+      "story_type": "big_move",
+      "facts": [
+        "Premarket 12-18: $136.05, -1.2% (yfinance)"
+      ],
+      "est_spoken_s": 32,
+      "scores": {
+        "hook": 21,
+        "recency": 18,
+        "curiosity": 11,
+        "audience": 9,
+        "visual": 8,
+        "freshness": 5,
+        "competition": 2,
+        "followup": 5
+      },
+      "risks": "A senator has called for a DOJ probe of Huang: cover only as reported statements, never imply guilt. Cause mixes several reports so labeled unconfirmed. Saturated coverage. Nvidia was a 12-17 candidate (no video made).",
+      "hype": "Nvidia/AI hype wave; sourced.",
+      "returning_angle": "Series on the AI trade; follow-up on the Anthropic chip talks.",
+      "search_keyword": "Nvidia stock Jensen Huang",
+      "total_score": 79,
+      "rejected": false,
+      "rejected_reason": null,
+      "as_of_et": "2026-12-17T16:00:00-05:00",
+      "rank": 5,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Robinhood",
+      "ticker": "HOOD",
+      "move_percent": 12.12,
+      "price": 72.43,
+      "cause": "Unconfirmed link: Robinhood applied for a US federal bank (crypto trust) charter the same day and Bitcoin rose; no source ties the full move to one cause.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Robinhood Applies for US Federal Bank Charter to Expand Crypto Custody Services",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Robinhood Seeks Crypto Trust Charter as Crypto Trading Volume Falls 48%",
+          "outlet": "Benzinga"
+        }
+      ],
+      "hook_idea": "Robinhood jumped 12% in a day, and it just applied to become a bank.",
+      "visual_idea": "+12.1% chart with the charter headline card, labeled UNCONFIRMED cause.",
+      "story_type": "unexplained_move",
+      "facts": [
+        "Premarket $70.42, -2.8% (yfinance)"
+      ],
+      "est_spoken_s": 32,
+      "scores": {
+        "hook": 19,
+        "recency": 15,
+        "curiosity": 12,
+        "audience": 10,
+        "visual": 8,
+        "freshness": 8,
+        "competition": 3,
+        "followup": 4
+      },
+      "risks": "Cause unconfirmed; do not state the charter caused the jump. Crypto volatile.",
+      "returning_angle": "Crypto stocks series.",
+      "search_keyword": "Robinhood stock bank charter",
+      "total_score": 79,
+      "rejected": false,
+      "rejected_reason": null,
+      "as_of_et": "2026-12-17T16:00:00-05:00",
+      "rank": 6,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Accenture",
+      "ticker": "ACN",
+      "move_percent": -3.13,
+      "price": 213.98,
+      "cause": "Beat first-quarter estimates but trimmed its fiscal 2027 earnings outlook and guided second-quarter revenue below estimates.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Accenture Trims Fiscal 2027 Earnings Outlook, Guides Second-Quarter Revenue Below Estimates",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Accenture Stocks Slide 3.56% Despite Earnings Beat as Currency Trims EPS Outlook",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Accenture beat earnings and still lost 3% in a day.",
+      "visual_idea": "Beat vs. guidance split card, red close.",
+      "story_type": "good_news_bad_stock",
+      "est_spoken_s": 31,
+      "scores": {
+        "hook": 15,
+        "recency": 13,
+        "curiosity": 11,
+        "audience": 3,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "risks": "Consulting firm young viewers rarely know. Premarket +1.9% reversal (218.30).",
+      "returning_angle": "Earnings week series.",
+      "search_keyword": "Accenture stock earnings",
+      "total_score": 64,
+      "rejected": false,
+      "rejected_reason": null,
+      "as_of_et": "2026-12-17T16:00:00-05:00",
+      "rank": 7,
+      "format_id": "F03-good-news-bad-stock",
+      "format_reason": "Good news, stock fell (or bad news, stock rose) fits: 30-40 s window, story type good_news_bad_stock, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "3 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F10-three-numbers-today",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "inventory": {
+        "comparison": true
+      },
+      "facts": [
+        "Comparison pair: 12-17 close vs 12-18 premarket, both from yfinance"
+      ]
+    },
+    {
+      "company": "Oracle",
+      "ticker": "ORCL",
+      "move_percent": 6.75,
+      "price": 120.01,
+      "cause": "Reported: chip export relief revived the AI trade and a Stargate data center project won approval.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Oracle Soars 7% as Chip Export Relief Revives AI Trade and Stargate Pipeline Wins Approval",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Oracle jumped 7% in one day, and it did not even report earnings.",
+      "visual_idea": "+6.75% chart with a single headline card.",
+      "story_type": "unexplained_move",
+      "est_spoken_s": 30,
+      "inventory": {
+        "headlines": 1
+      },
+      "scores": {
+        "hook": 14,
+        "recency": 14,
+        "curiosity": 7,
+        "audience": 6,
+        "visual": 7,
+        "freshness": 7,
+        "competition": 3,
+        "followup": 3
+      },
+      "risks": "Only one outlet found, so the cause stays unconfirmed. 'Did not report earnings' is not verified, so it must not be used.",
+      "returning_angle": "AI trade series.",
+      "search_keyword": "Oracle stock Stargate",
+      "total_score": 61,
+      "rejected": false,
+      "rejected_reason": null,
+      "as_of_et": "2026-12-17T16:00:00-05:00",
+      "rank": 8,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Coinbase",
+      "ticker": "COIN",
+      "move_percent": 7.28,
+      "price": 92.87,
+      "cause": "Unconfirmed: moved with Bitcoin, which finished near $44,773 on 12-17 and is about $43,969 on 12-18 (yfinance BTC-USD); no company-specific news found.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "S&P 500 Premarket Losers Led by Micron, Sandisk and Coinbase",
+          "outlet": "ChartMill"
+        }
+      ],
+      "hook_idea": "Coinbase gained 7% in a day, then gave a chunk back before the market opened.",
+      "visual_idea": "Round-trip chart: 12-17 close then premarket -4.2% ($89.01), Bitcoin line as a second series.",
+      "story_type": "round_trip",
+      "facts": [
+        "Bitcoin 12-17 $44,772.54, 12-18 $43,968.99 (yfinance BTC-USD)"
+      ],
+      "est_spoken_s": 33,
+      "inventory": {
+        "comparison": true
+      },
+      "scores": {
+        "hook": 13,
+        "recency": 12,
+        "curiosity": 8,
+        "audience": 8,
+        "visual": 7,
+        "freshness": 6,
+        "competition": 3,
+        "followup": 3
+      },
+      "risks": "Cause unconfirmed; crypto stocks move on Bitcoin only by inference. Coinbase was rejected in the 12-17 research.",
+      "returning_angle": "Crypto stocks series.",
+      "search_keyword": "Coinbase stock Bitcoin",
+      "total_score": 60,
+      "rejected": false,
+      "rejected_reason": null,
+      "as_of_et": "2026-12-17T16:00:00-05:00",
+      "rank": 9,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F03-good-news-bad-stock",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Super Micro Computer",
+      "ticker": "SMCI",
+      "move_percent": 10.42,
+      "price": 25.44,
+      "cause": "Reported talks: Anthropic eyes $17 billion of financing to buy Nvidia chips; talks only, not an announced deal.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Super Micro Soars 7%, Dell Up 7% as Anthropic Eyes $17 Billion for Nvidia Chips",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Super Micro jumped 10% on talks that have not become a deal.",
+      "visual_idea": "n/a",
+      "story_type": "unexplained_move",
+      "rejected": true,
+      "rejected_reason": "Fails filter a/b/c: the cause is reported talks from a single outlet that is not a primary source, so it would present an unannounced deal as the story; no second reliable source found.",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "risks": "Rumor-level cause.",
+      "total_score": 0,
+      "as_of_et": "2026-12-17T16:00:00-05:00",
+      "rank": 10
+    }
+  ]
+}
