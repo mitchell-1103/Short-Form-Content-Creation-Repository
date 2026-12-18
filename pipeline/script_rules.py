@@ -183,11 +183,19 @@ VAGUE_VERB_RE = re.compile(r"\b(lifted|moved|hit|shook|changed|sent|boosted|rock
 # UNIVERSAL HOOK RULE (Mitch, 2026-12-18, permanent): hooks must be strong AND understandable universally.
 # Understandable = hook_standalone + hook_names_the_stock (code); strong = weak_hook + HOOK_HAS_PUNCH; the
 # cold-read judgement stays with the script-writer and reviewer.
+EVENT_WORD_RE = re.compile(r"\b(dinner|lunch|meeting|call|talks?|visit|summit|deal|announcement|handshake)\b", re.I)
+EVENT_PARTY_RE = re.compile(r"\b(with|between|and|from|by|at)\s+(?:the\s+|a\s+)?[A-Z]")
+
+
 def hook_names_the_stock(hook: str, company: str | None = None) -> list[str]:
     """Hook must say WHAT happened to WHICH company or stock in plain words (Mitch, 2026-12-18, job preview "Trump's
     dinner lifted..."). A person or event plus a vague verb ("lifted", "moved") with no company, stock or market word
     makes no sense to a stranger, even though it opens with a name. The company name or a market word must be in
     the hook itself."""
+    if EVENT_WORD_RE.search(hook) and not EVENT_PARTY_RE.search(hook):
+        return ["scene 1 (hook): an event (\"" + EVENT_WORD_RE.search(hook).group(1) + "\") with no named other side; "
+                "a stranger would ask who or what. Name who was involved, e.g. \"a dinner with Xi Jinping\" "
+                "(stranger test, Mitch, 2026-12-18)"]
     named = bool(MARKET_WORD_RE.search(hook))
     if company:
         named = named or any(len(w) > 2 and re.search(rf"\b{re.escape(w)}", hook, re.I)

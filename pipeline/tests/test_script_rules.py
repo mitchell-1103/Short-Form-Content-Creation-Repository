@@ -157,3 +157,10 @@ def test_hook_must_name_the_company_or_stock():
     ok = sr.check(["Advanced Micro Devices stock jumped 9.3% after a dinner with Trump.", "More."], "AMD",
                   "Advanced Micro Devices")[0]
     assert not any("names no company" in e for e in ok)
+
+
+def test_event_in_hook_needs_a_named_party():
+    bad = sr.check(["Advanced Micro Devices stock jumped 9.3% after a dinner.", "More."], "AMD", "Advanced Micro Devices")[0]
+    assert any("no named other side" in e for e in bad)
+    ok = sr.check(["Advanced Micro Devices stock jumped 9.3% after a dinner with Trump.", "More."], "AMD", "Advanced Micro Devices")[0]
+    assert not any("no named other side" in e for e in ok)
