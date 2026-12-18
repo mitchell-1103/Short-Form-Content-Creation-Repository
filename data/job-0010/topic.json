@@ -1,0 +1,75 @@
+{
+  "company": "Nvidia",
+  "ticker": "NVDA",
+  "move_percent": 11.75,
+  "price": 137.77,
+  "cause": "Reported: Commerce Secretary Howard Lutnick said CEO Jensen Huang should not face charges, and chip export relief revived the AI trade; Anthropic reportedly in talks over $17 billion for Nvidia chips (talks, not confirmed).",
+  "cause_confirmed": false,
+  "sources": [
+    {
+      "headline": "Nvidia shares jump nearly 12% as Lutnick says CEO Jensen Huang should not face charges",
+      "outlet": "Yahoo Finance"
+    },
+    {
+      "headline": "'Not That I Know Of': Trump's Commerce Chief Clears Jensen Huang, and Nvidia Adds $300 Billion",
+      "outlet": "Yahoo Finance"
+    },
+    {
+      "headline": "Nvidia is making AI cloud providers police their customers' customer, documents show",
+      "outlet": "CNBC"
+    }
+  ],
+  "hook_idea": "Nvidia just added about $300 billion in one day after a US official said its CEO should not face charges.",
+  "visual_idea": "+11.75% chart, Lutnick quote as headline card, premarket -1.2% twist.",
+  "story_type": "big_move",
+  "facts": [
+    "Premarket 12-18: $136.05, -1.2% (yfinance)"
+  ],
+  "est_spoken_s": 32,
+  "scores": {
+    "hook": 21,
+    "recency": 18,
+    "curiosity": 11,
+    "audience": 9,
+    "visual": 8,
+    "freshness": 5,
+    "competition": 2,
+    "followup": 5
+  },
+  "risks": "A senator has called for a DOJ probe of Huang: cover only as reported statements, never imply guilt. Cause mixes several reports so labeled unconfirmed. Saturated coverage. Nvidia was a 12-17 candidate (no video made).",
+  "hype": "Nvidia/AI hype wave; sourced.",
+  "returning_angle": "Series on the AI trade; follow-up on the Anthropic chip talks.",
+  "search_keyword": "Nvidia stock Jensen Huang",
+  "total_score": 79,
+  "as_of_et": "2026-12-17T16:00:00-05:00",
+  "format_id": "F01-shock-number",
+  "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 30
+  },
+  "alternatives": [
+    {
+      "format_id": "F02-why-did-it-move",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F08-myth-buster",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F04-hype-tie-in",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "job": "job-0010",
+  "research_date": "2026-12-18",
+  "picked_from": "data/research/2026-12-18/candidates.json"
+}
