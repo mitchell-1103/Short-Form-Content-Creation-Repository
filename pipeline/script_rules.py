@@ -180,6 +180,9 @@ MARKET_WORD_RE = re.compile(r"\b(stock|stocks|shares?|market|markets|price|price
 VAGUE_VERB_RE = re.compile(r"\b(lifted|moved|hit|shook|changed|sent|boosted|rocked|helped|drove|did)\b", re.I)
 
 
+# UNIVERSAL HOOK RULE (Mitch, 2026-12-18, permanent): hooks must be strong AND understandable universally.
+# Understandable = hook_standalone + hook_names_the_stock (code); strong = weak_hook + HOOK_HAS_PUNCH; the
+# cold-read judgement stays with the script-writer and reviewer.
 def hook_names_the_stock(hook: str, company: str | None = None) -> list[str]:
     """Hook must say WHAT happened to WHICH company or stock in plain words (Mitch, 2026-12-18, job preview "Trump's
     dinner lifted..."). A person or event plus a vague verb ("lifted", "moved") with no company, stock or market word

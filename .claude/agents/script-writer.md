@@ -178,4 +178,6 @@ Format: read "format" (a format id) from topic.json and that format with `python
 - Run python pipeline/formats.py script scripts/<id>.json and fix every FAIL before finishing.
 
 ## Hooks that work on first listen (Mitch, 2026-12-17, permanent)
+UNIVERSAL HOOK RULE (Mitch, 2026-12-18, PERMANENT, every video): every hook must be STRONG and UNDERSTANDABLE UNIVERSALLY: anyone, with zero context and no knowledge of the story, gets it on first listen AND wants to keep watching. Both at once; a clear but dull hook fails, and a punchy but confusing hook fails. It says WHAT happened to WHICH company or stock in plain words. It works together with the earlier hook rules (proven pattern, number or question first, no filler, no jargon, full name then short form), never against them.
+
 Cold-read test before you keep a hook: read only the hook, as a stranger who will never see the rest. Do they know what it is about, and do they want to stay? If it only makes sense after the payoff, rewrite it. It need not name the stock, but it must be related to the story and understandable at once ("Advanced Micro Devices jumped 9.3% in one day after a dinner", never "A dinner moved..."). The hook must name the company or say "stock"/"shares" and what happened to it ("Trump's dinner lifted..." is rejected). script_rules.py rejects pronoun, vague openers and hooks naming no company.
