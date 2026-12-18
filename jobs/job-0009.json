@@ -1,8 +1,8 @@
 {
   "id": "job-0009",
   "topic": "Micron Technology (MU) -6.63%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-18",
     "candidates_file": "data/research/2026-12-18/candidates.json",
@@ -13,7 +13,42 @@
   "outputs": {
     "candidates": "data/research/2026-12-18/candidates.json",
     "github_issue": 157,
-    "topic": "data/job-0009/topic.json"
+    "topic": "data/job-0009/topic.json",
+    "video": "output/job-0009.mp4",
+    "cover": "assets/job-0009/cover.jpg",
+    "claude_usage": [
+      {
+        "label": "build",
+        "job": "job-0009",
+        "at": "2026-12-18T15:22:04Z",
+        "run_id": "50322313612",
+        "input_tokens": 50,
+        "cache_creation_input_tokens": 50496,
+        "cache_read_input_tokens": 1295543,
+        "output_tokens": 12248,
+        "total_tokens": 1358337,
+        "num_turns": 30,
+        "duration_s": 798,
+        "cost_usd_equiv": 1.0941,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "build_run_id": "50322313612",
+    "youtube_video_id": "hxl_TGdaVO8",
+    "youtube_url": "https://www.youtube.com/shorts/hxl_TGdaVO8",
+    "youtube_studio_url": "https://studio.youtube.com/video/hxl_TGdaVO8/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_uploaded_at": "2026-12-18T15:22:08Z",
+    "youtube_cover_set": true,
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h",
+    "youtube_uploads": [
+      "2026-12-18T15:22:08Z"
+    ]
   },
   "logs": [
     {
@@ -46,13 +81,306 @@
       "time": "2026-12-18T15:05:07Z",
       "level": "info",
       "message": "Script stage queued"
+    },
+    {
+      "time": "2026-12-18T15:30:00Z",
+      "message": "Script written; length, rules, loop and publish checks ok"
+    },
+    {
+      "time": "2026-12-18T15:17:11Z",
+      "message": "Assets done: narration (af_heart, 31.8 s), MU chart to Dec 17 close (live Dec 18 data had moved to -10.2%, no CSV override without --demo), 3 Micron themed cards (logo public domain), analyst scale spotlight, music Rising Tide (CC BY). No stock clips."
+    },
+    {
+      "time": "2026-12-18T15:17:19Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-18T15:17:19Z",
+      "stage": "edit",
+      "message": "editor failed: the chart needs start and end dates, or an event"
+    },
+    {
+      "time": "2026-12-18T15:17:21Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-18T15:17:21Z",
+      "stage": "edit",
+      "message": "editor failed: the chart needs start and end dates, or an event"
+    },
+    {
+      "time": "2026-12-18T15:17:26Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-18T15:17:28Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 4: big number 'FORECAST MISSED' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-18T15:17:30Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-18T15:18:27Z",
+      "stage": "edit",
+      "message": "rendered output/job-0009.mp4 (31.9 s)"
+    },
+    {
+      "time": "2026-12-18T15:18:31Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.75 s (score 0.84, from the hook)"
+    },
+    {
+      "time": "2026-12-18T15:45:00Z",
+      "message": "Rendered output/job-0009.mp4 (31.9 s) with music; cover made"
+    },
+    {
+      "time": "2026-12-18T15:19:13Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-18T15:20:09Z",
+      "stage": "edit",
+      "message": "rendered output/job-0009.mp4 (31.9 s)"
+    },
+    {
+      "time": "2026-12-18T15:20:12Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-18T15:21:08Z",
+      "stage": "edit",
+      "message": "rendered output/job-0009.mp4 (31.9 s); warnings: card_micron_drop.png: a cover-crop would have cut 14% off the picture; shown whole instead (730x486 px)"
+    },
+    {
+      "time": "2026-12-18T15:21:11Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.75 s (score 0.84, from the hook)"
+    },
+    {
+      "time": "2026-12-18T15:22:08Z",
+      "level": "info",
+      "message": "Preview uploaded private as hxl_TGdaVO8 to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-18T15:22:08Z",
+      "level": "warning",
+      "message": "Title/description rule: the description's first sentence is over 120 characters"
+    },
+    {
+      "time": "2026-12-18T15:22:41Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0009/cover.jpg"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 31.5,
+      "ok": true
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 34 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "hook card words not spoken in the hook: technology, more, than; the hook's first sentence ends at 4.39 s (aim for 3.0 s or less)"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no empty band over 172 px"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "prices match the chart",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every price with cents matches a chart close"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest gap 3.3 s, from 28.6 s"
+    },
+    {
+      "name": "edit style E01 (Punchy news)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest still stretch 3.3 s is over the style's 2.5 s; add a photo or clip behind a card, or split the scene"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "31.9 s"
+    },
+    {
+      "name": "format F03 (Good news, stock fell (or bad news, stock rose))",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "name": "1 hook text within 1.5 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "'-6.63%' card + kicker on screen at 0.0/0.5/1.5 s; hook spoken from 0 s"
+    },
+    {
+      "name": "2 safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor layout check passed; captions band inside zone"
+    },
+    {
+      "name": "3 captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": "white/yellow captions on dark clamped band in all sampled frames"
+    },
+    {
+      "name": "4 no black/empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": "18 frames sampled, all have content"
+    },
+    {
+      "name": "5 visual change every 3 s",
+      "stage": "review",
+      "result": "warn",
+      "detail": "editor: longest still stretch 3.3 s (E01 limit 2.5 s); frames change at least every ~3 s"
+    },
+    {
+      "name": "6 length",
+      "stage": "review",
+      "result": "pass",
+      "detail": "31.9 s"
+    },
+    {
+      "name": "7 voice over music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "voice -16 LUFS, music -28.5, master -14; Rising Tide CC BY (music.py --check ok)"
+    },
+    {
+      "name": "8 numbers vs data",
+      "stage": "review",
+      "result": "warn",
+      "detail": "-6.63%, 88%, $859.81, $802.79 match topic.json; spoken premarket $803 not on chart (ends Dec 17 close); chart header -19.2% (Oct5-Dec17) beside a -6.63% story may confuse"
+    },
+    {
+      "name": "9 format F03 / overlaps",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor format check pass; no element overlaps"
+    },
+    {
+      "name": "10 publish.py --check",
+      "stage": "review",
+      "result": "warn",
+      "detail": "ok; warning: description first sentence over 120 characters"
+    },
+    {
+      "name": "10a/10a2 hook universal + stranger test",
+      "stage": "review",
+      "result": "pass",
+      "detail": "'Why is Micron down 6.63% after revenue quadrupled?' says who, what, why-it-matters; strong contradiction question"
+    },
+    {
+      "name": "10b text-on-text / ghost words",
+      "stage": "review",
+      "result": "fail",
+      "detail": "PERSISTS on new render. Scene 1 (frames 0-3 s): blurred backdrop still shows ghost 'THE TWIST' (wrong beat label) directly above the kicker and a giant 'micron' wordmark behind the card; scene 3: ghost 'RECORD EARNIN' touching the title and wordmark behind the headline box. Behind-text clamp shows as a lighter grey slab, so no same-colour overlap with the text itself, but ghost words are still visible and abut the text"
+    },
+    {
+      "name": "10b content rules, title, grammar",
+      "stage": "review",
+      "result": "pass",
+      "detail": "script_rules.py: content rules ok; title 'Micron stock fell 6.63% after revenue quadrupled' keeps hook in first 40 chars"
+    },
+    {
+      "name": "analyst tip",
+      "stage": "review",
+      "result": "fail",
+      "detail": "PERSISTS. Script says 88% of analysts rate Micron buy/strong buy (matches helpful_data: 42 of 48 = 88%, was 90% a month earlier) but scene 6 shows only the price chart at 25-31.9 s; no analyst scale card appears in any frame despite spotlight analyst_card (assets/job-0009/card-analyst-scale.png is not rendered). Tip fits the story (no buy tip after a jump)"
+    },
+    {
+      "name": "10c helpful/plain",
+      "stage": "review",
+      "result": "pass",
+      "detail": "no advice wording; numbers from topic.json analysts"
+    },
+    {
+      "name": "11 cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "assets/job-0009/cover.jpg exists, regenerated, shows -6.63% hook"
+    },
+    {
+      "name": "12 centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "stacked elements on the axis"
+    },
+    {
+      "name": "13 empty space",
+      "stage": "review",
+      "result": "warn",
+      "detail": "chart scenes leave empty space under captions; scene 5 spotlight card fixed its gap; no band flagged by editor"
+    },
+    {
+      "name": "14 retention/loop",
+      "stage": "review",
+      "result": "pass",
+      "detail": "loop_check ok; seam reads '...So the real question is | Why is Micron down 6.63% after revenue quadrupled?'; comment question present"
+    },
+    {
+      "name": "packaging coherence",
+      "stage": "review",
+      "result": "pass",
+      "detail": "title, hook and first comment ('Does a weak forecast matter more than record results?') share one promise; no buy/sell wording"
+    }
+  ],
   "created_at": "2026-12-18T14:08:18Z",
-  "updated_at": "2026-12-18T15:05:07Z",
+  "updated_at": "2026-12-18T15:22:41Z",
   "timestamps": {
     "research_done": "2026-12-18T15:05:07Z",
-    "script_queued": "2026-12-18T15:05:07Z"
+    "script_queued": "2026-12-18T15:05:07Z",
+    "build_started": "2026-12-18T15:08:45Z",
+    "edit_running": "2026-12-18T15:20:12Z",
+    "edit_failed": "2026-12-18T15:17:28Z",
+    "edit_done": "2026-12-18T15:21:08Z"
   }
 }

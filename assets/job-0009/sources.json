@@ -1,0 +1,232 @@
+[
+  {
+    "file": "assets/job-0009/chart_MU_2026-10-05_2026-12-17.mp4",
+    "asset": "chart:chart_MU_2026-10-05_2026-12-17.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_MU_2026-10-05_2026-12-17.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2026-12-18T15:10:52+00:00",
+    "scene": 2,
+    "role": "main"
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
+    "source": "https://github.com/resemble-ai/chatterbox",
+    "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "af_heart",
+    "engine": "chatterbox"
+  },
+  {
+    "file": "assets/job-0009/card-analyst-scale.png",
+    "role": "spotlight",
+    "source": "generated",
+    "license": "own work",
+    "data_source": "Yahoo Finance analyst ratings",
+    "scene": 6
+  },
+  {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0009/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Rising%20Tide.mp3",
+    "title": "Rising Tide",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Rising Tide\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 31.8 s from 0.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1900010",
+    "feels": [
+      "mysterious",
+      "grooving",
+      "driving"
+    ],
+    "collection": "Medium Electronic",
+    "bpm": 106.0,
+    "instruments": "synths, percussion",
+    "mood": "neutral",
+    "track_seconds": 277.0,
+    "seconds": 31.821,
+    "start_in_track": 0.0,
+    "modified": "cut to 31.8 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-18T15:17:02Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "file": "assets/job-0009/card_micron_revenue.png",
+    "scene": 3,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
+    "author": "Micron Technology, Inc. (logo)",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Micron Technology",
+    "modified": "own card, logo rendered from SVG",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-18T15:17:11Z"
+  },
+  {
+    "file": "assets/job-0009/card_micron_revenue.png",
+    "scene": 3,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
+    "author": "Micron Technology, Inc. (logo)",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Micron Technology",
+    "modified": "own card, logo rendered from SVG",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-18T15:17:11Z"
+  },
+  {
+    "file": "assets/job-0009/card_micron_drop.png",
+    "scene": 1,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
+    "author": "Micron Technology, Inc. (logo)",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Micron Technology",
+    "modified": "own card, logo rendered from SVG",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-18T15:17:11Z"
+  },
+  {
+    "file": "assets/job-0009/card_micron_forecast.png",
+    "scene": 4,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
+    "author": "Micron Technology, Inc. (logo)",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Micron Technology",
+    "modified": "own card, logo rendered from SVG",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-18T15:17:11Z"
+  },
+  {
+    "file": "assets/job-0009/card_micron_forecast.png",
+    "scene": 4,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
+    "author": "Micron Technology, Inc. (logo)",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Micron Technology",
+    "modified": "own card, logo rendered from SVG",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-18T15:17:11Z"
+  },
+  {
+    "file": "assets/job-0009/card_micron_drop.png",
+    "scene": 5,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Micron_Technology_logo_2024.svg",
+    "author": "Micron Technology, Inc. (logo)",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Micron Technology logo 2024.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Micron Technology",
+    "modified": "own card, logo rendered from SVG",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-18T15:17:11Z"
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0009.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 1,
+        "visual": "stat",
+        "data_source": "CNBC; Yahoo Finance"
+      },
+      {
+        "scene": 3,
+        "visual": "headline",
+        "data_source": "CNBC"
+      },
+      {
+        "scene": 4,
+        "visual": "stat",
+        "data_source": "Yahoo Finance"
+      },
+      {
+        "scene": 5,
+        "visual": "comparison",
+        "data_source": "CNBC; Yahoo Finance"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 1.302,
+        "sound": "hit"
+      },
+      {
+        "time": 4.613,
+        "sound": "whoosh"
+      },
+      {
+        "time": 8.484,
+        "sound": "whoosh"
+      },
+      {
+        "time": 13.975,
+        "sound": "whoosh"
+      },
+      {
+        "time": 19.442,
+        "sound": "whoosh"
+      },
+      {
+        "time": 23.629,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]

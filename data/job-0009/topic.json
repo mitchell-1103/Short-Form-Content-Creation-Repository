@@ -76,5 +76,50 @@
   },
   "job": "job-0009",
   "research_date": "2026-12-18",
-  "picked_from": "data/research/2026-12-18/candidates.json"
+  "picked_from": "data/research/2026-12-18/candidates.json",
+  "helpful_data": {
+    "ticker": "MU",
+    "fetched": "2026-12-18T15:08Z",
+    "note": "information only, never buy or sell advice; say sources on screen, never aloud",
+    "unverified": [
+      "past similar moves: the move size was not given",
+      "valuation vs history: not fetched; leave it out of the script"
+    ],
+    "analysts": {
+      "now": {
+        "period": "2026-12-01",
+        "strong_buy": 8,
+        "buy": 34,
+        "hold": 6,
+        "sell": 0,
+        "strong_sell": 0,
+        "buy_or_strong_buy": 42,
+        "sell_or_strong_sell": 0,
+        "total": 48,
+        "pct_buy_or_strong_buy": 88,
+        "pct_strong_buy": 17,
+        "pct_hold": 12,
+        "pct_sell_or_strong_sell": 0
+      },
+      "source": "Yahoo Finance analyst ratings",
+      "as_of": "2026-12-01",
+      "before": {
+        "period": "2026-11-01",
+        "strong_buy": 8,
+        "buy": 36,
+        "hold": 5,
+        "sell": 0,
+        "strong_sell": 0,
+        "buy_or_strong_buy": 44,
+        "sell_or_strong_sell": 0,
+        "total": 49,
+        "pct_buy_or_strong_buy": 90,
+        "pct_strong_buy": 16,
+        "pct_hold": 10,
+        "pct_sell_or_strong_sell": 0
+      },
+      "strong_buy_change": 0,
+      "buy_or_strong_buy_change": -2
+    }
+  }
 }

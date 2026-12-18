@@ -1,0 +1,145 @@
+{
+ "id": "job-0009",
+ "format": "F03-good-news-bad-stock",
+ "hooks": [
+  {
+   "rank": 1,
+   "text": "Why is Micron down 6.63% after revenue quadrupled?",
+   "reason": "Direct question with the contradiction and a big number; says who, what and the move."
+  },
+  {
+   "rank": 2,
+   "text": "Micron just reported record earnings, but the stock is down 6.63%.",
+   "reason": "Plain contradiction, less surprising number."
+  },
+  {
+   "rank": 3,
+   "text": "Micron's stock is down 6.63% after quadrupling its revenue.",
+   "reason": "Move first, cause clear."
+  },
+  {
+   "rank": 4,
+   "text": "88% of analysts rate Micron a buy, yet the stock fell 6.63%.",
+   "reason": "Analyst-led, but the story gets lost."
+  },
+  {
+   "rank": 5,
+   "text": "Micron quadrupled its revenue. The stock still fell 6.63%.",
+   "reason": "Short and punchy, same contradiction."
+  }
+ ],
+ "scenes": [
+  {
+   "beat": "hook",
+   "voiceover": "Why is Micron down 6.63% after revenue quadrupled?",
+   "on_screen_text": "REVENUE x4 / -6.63%",
+   "visual": "stat card",
+   "source": "CNBC; Yahoo Finance",
+   "delivery": "excited",
+   "card": {
+    "kicker": "MICRON TECHNOLOGY (MU)",
+    "big": "-6.63%",
+    "sub": "after revenue more than quadrupled"
+   }
+  },
+  {
+   "beat": "context",
+   "voiceover": "It closed at $860, now $803.",
+   "on_screen_text": "$802.79",
+   "visual": "price chart",
+   "source": "Yahoo Finance (yfinance), Dec 17 close and Dec 18 premarket",
+   "chart": {
+    "ticker": "MU",
+    "start": "2026-10-05",
+    "end": "2026-12-17"
+   }
+  },
+  {
+   "beat": "the_good",
+   "voiceover": "Micron's earnings were a record, and its revenue more than quadrupled, which is huge.",
+   "on_screen_text": "REVENUE MORE THAN 4X",
+   "visual": "headline card",
+   "source": "CNBC",
+   "card": {
+    "kicker": "THE GOOD NEWS",
+    "title": "REVENUE MORE THAN 4X",
+    "headline": {
+     "text": "Micron beats on earnings as revenue more than quadruples",
+     "source": "CNBC"
+    }
+   }
+  },
+  {
+   "beat": "the_twist",
+   "voiceover": "Here's the twist: its forecast for next quarter fell short of what some Wall Street analysts expected.",
+   "on_screen_text": "FORECAST FELL SHORT",
+   "visual": "stat card",
+   "source": "Yahoo Finance",
+   "card": {
+    "kicker": "THE TWIST",
+    "big": "MISSED",
+    "sub": "forecast, next quarter"
+   }
+  },
+  {
+   "beat": "evidence",
+   "voiceover": "Record results for now, but a forecast for later that missed some analysts' hopes.",
+   "on_screen_text": "RECORD NOW vs FORECAST",
+   "visual": "comparison split",
+   "source": "CNBC; Yahoo Finance"
+  },
+  {
+   "beat": "payoff",
+   "voiceover": "Still, 88% of Wall Street analysts rate Micron a buy or strong buy. Will the drop last? So the real question is",
+   "on_screen_text": "88% RATE IT BUY",
+   "visual": "price chart",
+   "source": "Yahoo Finance analyst ratings",
+   "spotlight": "analyst_card",
+   "chart": {
+    "ticker": "MU",
+    "start": "2026-10-05",
+    "end": "2026-12-17"
+   }
+  }
+ ],
+ "title": "Micron stock fell 6.63% after revenue quadrupled",
+ "description": "Micron's revenue quadrupled, yet its stock fell 6.63% on Dec 18.\n\nIts forecast for next quarter fell short of some analysts' expectations.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Micron #MU #stockmarket #shorts",
+ "hashtags": [
+  "#Micron",
+  "#MU",
+  "#stockmarket",
+  "#shorts"
+ ],
+ "packaging": {
+  "keyword": "Micron stock",
+  "title_pattern": "hype_contradiction",
+  "hook_type": "contradiction",
+  "hashtag_set": "mover",
+  "cta_type": "end_question",
+  "cta_text": "Will the drop last?",
+  "first_comment": "Does a weak forecast matter more than record results?",
+  "comment_type": "opinion_question",
+  "voice": "set at narration time",
+  "series": null,
+  "returning_viewer_angle": "Sequel to the Micron jump video; plus a new mover every weekday.",
+  "title_alternatives": [
+   {
+    "title": "Micron stock -6.63% after revenue quadrupled",
+    "reason": "Number first with the contradiction."
+   },
+   {
+    "title": "Record earnings, yet Micron stock fell 6.63%",
+    "reason": "Plain contradiction."
+   }
+  ]
+ },
+ "unverified": [
+  "Premarket move may change at the open.",
+  "Why investors reacted: only the sourced headline (outlook below some analysts' expectations) is stated.",
+  "Past similar moves and valuation vs history: unverified, not used.",
+  "Format beat timing: hook ~0.4 s over its 3.3 s beat; accepted, the hook stays intact."
+ ],
+ "advice_risk": [
+  "Analyst share is stated as what analysts rate; the buy rating is not advice. Share dipped from 90% a month earlier (not spun)."
+ ]
+}
