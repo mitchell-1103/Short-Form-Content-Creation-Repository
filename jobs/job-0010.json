@@ -1,0 +1,39 @@
+{
+  "id": "job-0010",
+  "topic": "Research 2026-12-18",
+  "stage": "research",
+  "status": "awaiting",
+  "inputs": {
+    "research_date": "2026-12-18"
+  },
+  "outputs": {
+    "candidates": "data/research/2026-12-18/job-0010.json",
+    "github_issue": 160
+  },
+  "logs": [
+    {
+      "time": "2026-12-18T10:29:06-05:00",
+      "message": "research started; data/research/2026-12-18/candidates.json already belongs to job-0009 (picked MU), so this run writes job-0010.json instead"
+    },
+    {
+      "time": "2026-12-18T10:30:24-05:00",
+      "message": "step 1: 10 candidates gathered (yfinance intraday vs 12-17 close, Finnhub news and recommendation trends), as of 10:30 ET"
+    },
+    {
+      "time": "2026-12-18T10:30:24-05:00",
+      "message": "steps 2-4: filtered, scored, formats fitted, saved to data/research/2026-12-18/job-0010.json (1 rejected: MRNA)"
+    },
+    {
+      "time": "2026-12-18T10:30:24-05:00",
+      "message": "research done, awaiting user pick (recommend CCL, runner-up NKE)"
+    },
+    {
+      "time": "2026-12-18T15:30:41Z",
+      "level": "info",
+      "message": "Pick requested on GitHub issue #160"
+    }
+  ],
+  "checks": [],
+  "created_at": "2026-12-18T10:29:06-05:00",
+  "updated_at": "2026-12-18T15:30:41Z"
+}

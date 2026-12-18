@@ -1,0 +1,701 @@
+{
+  "generated_as_of_et": "2026-12-18T10:30:00-05:00",
+  "data_note": "Prices are intraday as of 2026-12-18 10:30 ET vs the 2026-12-17 close (yfinance). News via Finnhub. Analyst counts are Finnhub recommendation trends (2026-12-01 vs 2026-11-01). Separate from data/research/2026-12-18/candidates.json (job-0009).",
+  "candidates": [
+    {
+      "company": "Carnival",
+      "ticker": "CCL",
+      "move_percent": 6.41,
+      "price": 31.22,
+      "as_of_et": "2026-12-18T10:30:00-05:00",
+      "cause": "Q4 profit and sales beat estimates, but the company's own forecast for next quarter and for 2027 came in below analyst estimates; stock rose anyway.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Carnival Sees FY2027 Adj EPS $2.50 vs $2.58 Est",
+          "outlet": "Benzinga"
+        },
+        {
+          "headline": "Carnival Q4 Adj. EPS $0.24 Beats $0.22 Estimate, Sales $6.463B Beat $6.395B Estimate",
+          "outlet": "Benzinga"
+        }
+      ],
+      "hook_idea": "Carnival just warned its profit next year will come in lower than expected, and the stock jumped 6%.",
+      "visual_idea": "Green +6.4% chart vs forecast card ($2.50 vs $2.58 expected) and a Q4 beat card.",
+      "story_type": "good_news_bad_stock",
+      "facts": [
+        "12-17 close $29.34, now $31.22 (+6.41%) intraday (yfinance)",
+        "FY2027 EPS guide $2.50 vs $2.58 estimate; Q1 $0.07 vs $0.10 (Benzinga)",
+        "Analysts: 27 of 34 buy or strong buy 2026-12-01, same as 2026-11-01 (Finnhub)",
+        "1 month +7.8%"
+      ],
+      "est_spoken_s": 34,
+      "scores": {
+        "hook": 21,
+        "recency": 17,
+        "curiosity": 13,
+        "audience": 7,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "risks": "Intraday move may change by the close. Reason the stock rose despite the weaker forecast is not explained by a source: label as unconfirmed if used.",
+      "hype": "none sourced",
+      "returning_angle": "Cruise stocks follow-up; next company earnings.",
+      "search_keyword": "Carnival stock jumps",
+      "rejected": false,
+      "rejected_reason": null,
+      "inventory": {
+        "comparison": true
+      },
+      "total_score": 83,
+      "rank": 1,
+      "format_id": "F03-good-news-bad-stock",
+      "format_reason": "Good news, stock fell (or bad news, stock rose) fits: 30-40 s window, story type good_news_bad_stock, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "3 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Nike",
+      "ticker": "NKE",
+      "move_percent": -4.76,
+      "price": 32.39,
+      "as_of_et": "2026-12-18T10:30:00-05:00",
+      "cause": "Fell after a sales miss: Greater China sales dropped and Converse took a hit; stock near its yearly low.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Nike Stock Sinks Near Yearly Low After Shocking Sales Miss",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Micron, Nike, Sandisk and More Stocks That Explain Today's Markets",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Nike just dropped 4.8% to a price near its lowest in a year, and China is why.",
+      "visual_idea": "Red intraday chart, $34.01 to $32.39, with the sales-miss headline.",
+      "story_type": "big_move",
+      "facts": [
+        "12-17 close $34.01, now $32.39 (-4.76%) intraday (yfinance)",
+        "5 days -5.2%, 1 month -10.8% (yfinance)",
+        "Analysts 2026-12-01: 16 buy or strong buy, 26 hold, 10 sell or strong sell vs 14, 26, 9 a month earlier (Finnhub)"
+      ],
+      "est_spoken_s": 33,
+      "scores": {
+        "hook": 20,
+        "recency": 18,
+        "curiosity": 9,
+        "audience": 10,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "risks": "China-sales detail comes from a headline summary only; confirm the exact figures before use. Heavy coverage.",
+      "hype": "none sourced",
+      "returning_angle": "Nike turnaround follow-up.",
+      "search_keyword": "Nike stock falling",
+      "rejected": false,
+      "rejected_reason": null,
+      "inventory": {
+        "headlines": 2
+      },
+      "total_score": 82,
+      "rank": 2,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Micron Technology",
+      "ticker": "MU",
+      "move_percent": -9.82,
+      "price": 775.38,
+      "as_of_et": "2026-12-18T10:30:00-05:00",
+      "cause": "Record earnings but weaker-than-hoped outlook; it also dragged other chip stocks.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Micron stock slides as weak sales outlook overshadows Q1 earnings beat",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Micron's disappointing guidance drags down Nvidia, Sandisk, and other chip stocks",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Micron's earnings just beat expectations, and the stock fell almost 10%.",
+      "visual_idea": "Red chart $859.81 to $775.38 with the beat headline.",
+      "story_type": "good_news_bad_stock",
+      "facts": [
+        "12-17 close $859.81, now $775.38 (-9.82%) intraday (yfinance)"
+      ],
+      "est_spoken_s": 35,
+      "scores": {
+        "hook": 22,
+        "recency": 19,
+        "curiosity": 14,
+        "audience": 8,
+        "visual": 9,
+        "freshness": 0,
+        "competition": 2,
+        "followup": 5
+      },
+      "risks": "Already covered in job-0007 and job-0009 (today's pick), freshness 0. Would duplicate job-0009.",
+      "hype": "none sourced",
+      "returning_angle": "Sequel to job-0009.",
+      "search_keyword": "Micron stock falling",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 79,
+      "rank": 3,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "CarMax",
+      "ticker": "KMX",
+      "move_percent": 8.85,
+      "price": 61.27,
+      "as_of_et": "2026-12-18T10:30:00-05:00",
+      "cause": "Q3 earnings and sales beat estimates, margin outlook raised, buybacks resumed; analysts raised price targets.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "CarMax Analysts Boost Their Forecasts Following Better-Than-Expected Q3 Results",
+          "outlet": "Benzinga"
+        },
+        {
+          "headline": "Morgan Stanley Maintains Equal-Weight on CarMax, Raises Price Target to $56",
+          "outlet": "Benzinga"
+        }
+      ],
+      "hook_idea": "CarMax jumped 9% in a day, up 18% in five days.",
+      "visual_idea": "Green chart plus price-target card ($53 to $56).",
+      "story_type": "big_move",
+      "facts": [
+        "12-17 close $56.29, now $61.27 (+8.85%) intraday (yfinance)",
+        "5 days +18.2%, 1 month +20.1% (yfinance)",
+        "Price targets: Morgan Stanley $53 to $56, Mizuho $50 to $54 (Benzinga)",
+        "Analysts 2026-12-01: 7 buy or strong buy, 17 hold vs 7, 17 (Finnhub)"
+      ],
+      "est_spoken_s": 30,
+      "scores": {
+        "hook": 19,
+        "recency": 16,
+        "curiosity": 9,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "risks": "Lower recognition with ages 15-30.",
+      "hype": "none sourced",
+      "returning_angle": "Used-car stocks follow-up.",
+      "search_keyword": "CarMax stock jumps",
+      "rejected": false,
+      "rejected_reason": null,
+      "inventory": {
+        "headlines": 2
+      },
+      "total_score": 75,
+      "rank": 4,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Wolfspeed",
+      "ticker": "WOLF",
+      "move_percent": 0.55,
+      "price": 29.74,
+      "as_of_et": "2026-12-18T10:30:00-05:00",
+      "cause": "Jumped about 37% on 12-17 after a $600 million deal tied to Micron's $25 billion memory project; flat today.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Wolfspeed Stock Explodes 30% After $600 Million Micron Deal",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Micron Unveils $25 Billion AI Memory Project With Wolfspeed",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Wolfspeed is up 67% in five days, all from one deal.",
+      "visual_idea": "5-day chart with the deal card.",
+      "story_type": "big_move",
+      "facts": [
+        "12-17 close $29.58, now $29.74 (+0.55%) intraday; 5 days +66.8% (yfinance)",
+        "Headline sources disagree on the day's gain (30% vs 36.7%); use feed numbers only"
+      ],
+      "est_spoken_s": 32,
+      "scores": {
+        "hook": 18,
+        "recency": 14,
+        "curiosity": 10,
+        "audience": 5,
+        "visual": 9,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "risks": "Today's move is flat; story is yesterday's. Small company, low audience recognition.",
+      "hype": "none sourced",
+      "returning_angle": "Chip-supplier follow-up.",
+      "search_keyword": "Wolfspeed stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 73,
+      "rank": 5,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Tesla",
+      "ticker": "TSLA",
+      "move_percent": 3.3,
+      "price": 388.45,
+      "as_of_et": "2026-12-18T10:30:00-05:00",
+      "cause": "Unconfirmed: stock rose 3.3% on a day Tesla halted Cybercab service after a crash; no source ties the rise to a cause.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Tesla Halts Cybercab Service After Driverless Taxi Crashes Into Roadside Barrier",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Tesla Cybercab Crash Is a Trillion-Dollar Issue",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Tesla stopped its driverless taxis after a crash, and the stock went up anyway.",
+      "visual_idea": "Green chart next to a crash-headline card.",
+      "story_type": "unexplained_move",
+      "facts": [
+        "12-17 close $376.03, now $388.45 (+3.30%) intraday (yfinance)",
+        "5 days +11.2% (yfinance)",
+        "Analysts 2026-12-01: 30 buy or strong buy, 23 hold, 1 sell vs 29, 23, 2 (Finnhub)"
+      ],
+      "est_spoken_s": 34,
+      "scores": {
+        "hook": 19,
+        "recency": 17,
+        "curiosity": 12,
+        "audience": 9,
+        "visual": 7,
+        "freshness": 1,
+        "competition": 3,
+        "followup": 4
+      },
+      "risks": "Cause of the rise unconfirmed; Tesla covered in job-0005 on 12-16 (freshness 1). Do not imply the crash caused the rise.",
+      "hype": "none sourced",
+      "returning_angle": "Tesla Cybercab follow-up.",
+      "search_keyword": "Tesla Cybercab halted",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 72,
+      "rank": 6,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Sandisk",
+      "ticker": "SNDK",
+      "move_percent": -9.62,
+      "price": 87.26,
+      "as_of_et": "2026-12-18T10:30:00-05:00",
+      "cause": "Fell with Micron after its weaker outlook (sector move).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Micron's disappointing guidance drags down Nvidia, Sandisk, and other chip stocks",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "S&P 500 Premarket Losers Led by Micron, Sandisk and Coinbase",
+          "outlet": "ChartMill"
+        }
+      ],
+      "hook_idea": "Sandisk lost almost 10% because of what a different company said.",
+      "visual_idea": "Red chart next to Micron chart.",
+      "story_type": "versus",
+      "facts": [
+        "12-17 close $96.55, now $87.26 (-9.62%) intraday (yfinance)",
+        "Analysts 2026-12-01: 29 buy or strong buy, 6 hold vs 30, 5 (Finnhub)"
+      ],
+      "est_spoken_s": 32,
+      "scores": {
+        "hook": 19,
+        "recency": 18,
+        "curiosity": 9,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 5,
+        "competition": 3,
+        "followup": 4
+      },
+      "risks": "Same story as Micron (job-0009); low brand recognition.",
+      "hype": "none sourced",
+      "returning_angle": "Chip-sector sequel.",
+      "search_keyword": "Sandisk stock falling",
+      "rejected": false,
+      "rejected_reason": null,
+      "inventory": {
+        "comparison": true
+      },
+      "total_score": 72,
+      "rank": 7,
+      "format_id": "F05-versus-split",
+      "format_reason": "Same day, opposite moves fits: 28-36 s window, story type versus, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "3 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F10-three-numbers-today",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Intel",
+      "ticker": "INTC",
+      "move_percent": -4.08,
+      "price": 56.2,
+      "as_of_et": "2026-12-18T10:30:00-05:00",
+      "cause": "Fell with chips after Micron's results; Wells Fargo also cut its price target from $80 to $50.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Wells Fargo Just Cut Its Intel Target From $80 to $50",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Why Is Intel Stock Falling Today?",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "A bank just cut its Intel price target from $80 to $50.",
+      "visual_idea": "Chart with a target-cut card.",
+      "story_type": "big_move",
+      "facts": [
+        "12-17 close $58.59, now $56.20 (-4.08%) intraday (yfinance)"
+      ],
+      "est_spoken_s": 30,
+      "scores": {
+        "hook": 15,
+        "recency": 15,
+        "curiosity": 8,
+        "audience": 8,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "risks": "Two overlapping causes (sector, target cut); weighting between them unconfirmed.",
+      "hype": "none sourced",
+      "returning_angle": "Chip stocks day.",
+      "search_keyword": "Intel stock falling",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 69,
+      "rank": 8,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Palantir",
+      "ticker": "PLTR",
+      "move_percent": 5.43,
+      "price": 205.38,
+      "as_of_et": "2026-12-18T10:30:00-05:00",
+      "cause": "Unconfirmed: no source explains today's rise; headlines that day mention an investor's bubble warning.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Should You Sell Palantir Stock After Michael Burry's Latest Bubble Warning?",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Palantir is up 14% in five days, and nobody agrees why.",
+      "visual_idea": "Chart with unconfirmed label.",
+      "story_type": "unexplained_move",
+      "facts": [
+        "12-17 close $194.80, now $205.38 (+5.43%) intraday (yfinance)",
+        "5 days +14.2%, 1 month +31.1% (yfinance)"
+      ],
+      "est_spoken_s": 30,
+      "scores": {
+        "hook": 15,
+        "recency": 14,
+        "curiosity": 8,
+        "audience": 8,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 2,
+        "followup": 3
+      },
+      "risks": "Cause unconfirmed; only a single headline.",
+      "hype": "none sourced",
+      "returning_angle": "Palantir valuation debate.",
+      "search_keyword": "Palantir stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 67,
+      "rank": 9,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Moderna",
+      "ticker": "MRNA",
+      "move_percent": -3.25,
+      "price": 234.18,
+      "as_of_et": "2026-12-18T10:30:00-05:00",
+      "cause": "Rejected before cause: headlines say the stock climbed 28% on a cancer-vaccine result, but the feed shows -3.25% today at $234.18; cause and move do not line up.",
+      "cause_confirmed": false,
+      "sources": [],
+      "hook_idea": "",
+      "visual_idea": "",
+      "story_type": "explainer",
+      "facts": [],
+      "est_spoken_s": 0,
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "risks": "Headline numbers conflict with the feed.",
+      "hype": "none sourced",
+      "returning_angle": "",
+      "search_keyword": "",
+      "rejected": true,
+      "rejected_reason": "Fails filters a and b: headline claim (+28%) conflicts with the data feed (-3.25% today), no reliable confirmed cause; also medical-claim risk.",
+      "total_score": 0,
+      "rank": 10
+    }
+  ]
+}
