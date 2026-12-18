@@ -53,6 +53,7 @@ import price_chart as pc  # noqa: E402
 import composition  # noqa: E402
 import sync_check  # noqa: E402
 import analyst_anim  # noqa: E402
+import pulse_anim  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 BRAND_PATH = REPO / "templates" / "brand.json"
@@ -1696,6 +1697,8 @@ class Editor:
                     spot_media = scene.media
                 if spot_media is not None and Path(spot_media["file"]).suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
                     spot_media = None  # videos stay behind the card
+            if self.style["media"].get("spotlight") and spot_media is None and scene.media_role != "main":
+                spot_media = self.auto_spotlight(sc, scene)
             if spot_media is not None and spot_media is not scene.media and spot_media.get("credit_required"):
                 if not spot_media.get("credit_line"):
                     raise EditError(f"scene {idx}: {spot_media['file']} needs a credit but has no credit_line")
@@ -1706,7 +1709,7 @@ class Editor:
             def make(scale: float, *, spec=spec, top=top, tokens=tokens, i=i, scene=scene, credit=credit,
                      sc=sc, spot_media=spot_media) -> list[Element]:
                 b = builder if scale == 1.0 else CardBuilder(f, self.fonts, self.brand, scaled_layout(L, scale))
-                els = b.build(scene, spec, top, tokens, hook=(i == 0),
+                els = b.build(scene, spec, top + (6 if spot_media is not None else 0), tokens, hook=(i == 0),
                               bottom_anchor=(scene.media_role == "main"),
                               source=sc.get("source"), credit=credit,
                               body_anchor=0.0 if spot_media is not None else None)
@@ -1850,6 +1853,8 @@ class Editor:
         framed, in the tallest empty stretch between the card's elements and the
         caption band. None if there is no stretch tall enough or it is a video."""
         m, f = self.style["media"], self.frame
+        if media is not None and media.get("auto") == "pulse":
+            return self.pulse_element(scene, top, media, bottom, alone)
         path = resolve_path(self.p.root, (media or scene.media)["file"])
         if path.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
             return None
@@ -1907,6 +1912,72 @@ class Editor:
         x = f.cx - im.width / 2
         y = g0 + ((g1 - g0) - im.height * s) / 2 + im.height * (s - 1) / 2
         return Element("spotlight photo", "", im, x, y, appear=float(m.get("spotlight_appear_s", 0.12)))
+
+    def auto_spotlight(self, sc: dict, scene: Scene) -> dict | None:
+        """No spotlight was logged for this card scene (Mitch, 2026-12-18: big empty gaps, and no analyst scene
+        in recent videos because the asset step never made the card). The editor fills it itself: the analyst
+        scene when the voice talks about analysts and topic.json has Yahoo's numbers, else the animated price
+        line made from the real closes. Both are our own work, nothing to credit."""
+        if self.no_anim:
+            return None
+        vo = sc.get("voiceover", "")
+        if re.search(r"\banalysts?\b", vo, re.I) and re.search(r"\d\s?(?:%|percent)", vo):
+            an = ((self.topic or {}).get("helpful_data") or {}).get("analysts") or {}
+            if an.get("now") and "Yahoo" in an.get("source", ""):
+                out = self.p.root / "assets" / self.p.job_id / "card-analyst-scale.png"
+                try:
+                    if not out.exists():
+                        import analyst_card
+                        analyst_card.render(an["now"], (self.topic or {}).get("company") or self.topic.get("ticker", ""),
+                                            out, an["source"], {"head": self.fonts.get("head", 56),
+                                                               "body": self.fonts.get("body", 36), "big": self.fonts.get("head", 72)})
+                    self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {scene.index}: analyst scene made by the editor"]
+                    return {"file": str(out.relative_to(self.p.root)), "role": "spotlight", "source": "generated", "license": "own work"}
+                except Exception as e:
+                    self.warnings.append(f"scene {scene.index}: automatic analyst card failed ({type(e).__name__}: {e})")
+        if self.price_closes() is None:
+            return None
+        return {"file": "", "auto": "pulse", "role": "spotlight", "source": "generated", "license": "own work"}
+
+    def price_closes(self) -> list[float] | None:
+        if not hasattr(self, "_pulse_closes"):
+            try:
+                series = self.chart_series or chart_series(self.topic, None, self.demo, self.today)[0]
+                self._pulse_closes = [float(c) for c in series.closes]
+            except Exception:
+                self._pulse_closes = None
+        return self._pulse_closes
+
+    def pulse_element(self, scene: Scene, top: float, media: dict, bottom: float | None, alone: bool) -> Element | None:
+        m, f = self.style["media"], self.frame
+        closes = self.price_closes()
+        if not closes:
+            return None
+        pad = float(m.get("spotlight_pad_px", 28))
+        lo, hi = top + pad, (f.band[0] if bottom is None else bottom) - pad
+        taken = [] if alone else sorted((b[1] - pad, b[3] + pad) for b in (el.max_box() for el in scene.elements))
+        gaps, y = [], lo
+        for a, b in taken:
+            if a > y:
+                gaps.append((y, min(a, hi)))
+            y = max(y, b)
+        if y < hi:
+            gaps.append((y, hi))
+        gaps = [g for g in gaps if g[1] > g[0]]
+        if not gaps:
+            return None
+        g0, g1 = max(gaps, key=lambda g: g[1] - g[0])
+        h = min(g1 - g0, float(m.get("spotlight_max_px", 620)))
+        if h < float(m.get("spotlight_min_px", 300)) * 0.7:
+            return None
+        w = min(f.col[1] - f.col[0] - 12, h * 1.6)
+        move = closes[-1] - closes[0]
+        tone = getattr(scene, "tone", "highlight")
+        up = True if tone == "up" else False if tone == "down" else (move > 0)
+        secs = max(1.5, min(3.0, scene.length - 0.3))
+        frames = pulse_anim.render_frames(closes, int(w), int(h), secs, up=up, big=abs(move) / (closes[0] or 1) > 0.08)
+        return AnimElement("price line animation", "", frames[0], f.cx - int(w) / 2, g0 + ((g1 - g0) - int(h)) / 2,
+                           appear=float(m.get("spotlight_appear_s", 0.12)), pop=False, frames=frames, fps=pulse_anim.FPS)
 
     def analyst_spec(self, media: dict | None) -> dict | None:
         """The analyst counts when this spotlight is the analyst scale card and topic.json has Yahoo's numbers."""

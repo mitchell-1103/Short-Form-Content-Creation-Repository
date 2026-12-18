@@ -823,3 +823,20 @@ def test_dark_backdrop_behind_text_is_left_alone():
     import editor
     im = Image.new("RGBA", (400, 400), (15, 19, 40, 255))
     assert editor.darken_behind_text(im, [(50.0, 50.0, 350.0, 200.0)]) == 0
+
+
+def test_editor_fills_card_scenes_itself_with_analyst_and_price_line_animations(tmp_path):
+    """Mitch 2026-12-18: gaps and no analyst scene. With no spotlight logged, the editor makes one."""
+    extra = {"company": "Micron", "helpful_data": {"analysts": {"source": "Yahoo Finance analyst ratings",
+             "now": {"strong_sell": 1, "sell": 1, "hold": 6, "buy": 14, "strong_buy": 38}}}}
+    scenes = [("Micron fell 12% in one day, even after revenue quadrupled and then some more.", "stat card",
+               {"title": "MICRON", "big": "-12%", "sub": "in one day"}),
+              ("Still, 63% of analysts rate Micron a strong buy, which is a lot of them.", "stat card",
+               {"title": "ANALYSTS", "big": "63%", "sub": "say strong buy"})]
+    jid = make_job(tmp_path, scenes, topic_extra=extra, seconds_per_word=0.6)
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    e.check()
+    names = [[el.name for el in sc.elements] for sc in e.scenes]
+    assert "price line animation" in names[0]
+    assert "analyst animation" in names[1]
