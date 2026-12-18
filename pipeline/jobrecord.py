@@ -140,6 +140,19 @@ def mark_claude_limit(root: Path, job_id: str, why: str = "") -> bool:
     return True
 
 
+def retire_failed_research(root: Path, job_id: str) -> bool:
+    """Dashboard Cancel / Restart for a research that failed or paused (Claude limit): it has no pick issue, so the
+    dashboard dispatches the workflow with retire_job. Only a failed research job is ever retired; anything else is
+    left as it is. The job ends as cancelled (step 0) and the dashboard falls back to "Start research"."""
+    job = load(root, job_id)
+    if job.get("stage") != "research" or job.get("status") != "failed":
+        return False
+    job.setdefault("outputs", {})["cancelled_at"] = now()
+    set_state(job, "research", "rejected", "Cancelled from the dashboard after research failed or paused")
+    save(root, job)
+    return True
+
+
 def stamp(root: Path, job_id: str, key: str) -> None:
     """Write timestamps[key] = now (for example build_started, which the dashboard uses for the build time)."""
     job = load(root, job_id)
@@ -156,10 +169,12 @@ if __name__ == "__main__":
     mf.add_argument("--why", required=True)
     cl = sub.add_parser("claude-limit", help="pause a job because Claude's usage limit is used up (not an error)")
     cl.add_argument("--job", required=True)
+    rt = sub.add_parser("retire", help="end a failed/paused research job (dashboard Cancel / Restart research)")
+    rt.add_argument("--job", required=True)
     st = sub.add_parser("stamp", help="write timestamps.<key> = now")
     st.add_argument("--job", required=True)
     st.add_argument("--key", required=True, choices=["build_started"])
-    for sp in (mf, cl, st):
+    for sp in (mf, cl, rt, st):
         sp.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
     a = ap.parse_args()
     if a.command == "claude-limit":
@@ -167,7 +182,9 @@ if __name__ == "__main__":
         raise SystemExit(0)
     if not valid_id(a.job):
         ap.error(f"bad job id: {a.job}")
-    if a.command == "stamp":
+    if a.command == "retire":
+        print("retired" if retire_failed_research(Path(a.root), a.job) else "left as it is")
+    elif a.command == "stamp":
         stamp(Path(a.root), a.job, a.key)
         print(f"{a.key} set")
     else:

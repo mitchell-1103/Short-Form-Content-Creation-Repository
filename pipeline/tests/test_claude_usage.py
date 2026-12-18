@@ -86,3 +86,24 @@ def test_mark_claude_limit_pauses_job_and_retry_clears_it(tmp_path):
     assert j["status"] == "failed" and j["outputs"]["claude_limit"] and j["logs"][-1]["level"] == "warn"
     st = flowstep.daily_step(j)
     assert st["label"].startswith("Paused") and "retry" in st["allowed"]
+
+
+def test_failed_or_paused_research_always_has_an_action(tmp_path):
+    """Mitch 2026-12-18: after the Claude limit the dashboard showed Paused with Restart and Cancel greyed out.
+    A failed or paused state must never leave the viewer with nothing to press."""
+    import flowstep, jobrecord
+    (tmp_path / "jobs").mkdir()
+    base = {"id": "job-0010", "topic": "t", "outputs": {}, "logs": [], "checks": [], "timestamps": {}}
+    for stage, status, out in [("research", "failed", {"claude_limit": {"at": "x"}}), ("research", "failed", {}),
+                               ("script", "failed", {"claude_limit": {"at": "x"}}), ("edit", "failed", {}), ("publish", "failed", {})]:
+        st = flowstep.daily_step({**base, "stage": stage, "status": status, "outputs": out})
+        assert st["who"] == "failed" and st["allowed"], (stage, out, st)
+    st = flowstep.daily_step({**base, "stage": "research", "status": "failed", "outputs": {"claude_limit": {"at": "x"}}})
+    assert st["label"].startswith("Paused") and "restart_all" in st["allowed"] and "cancel" in st["allowed"]
+    # the dashboard's Cancel / Restart research (no issue exists): only a failed research is retired
+    jobrecord.save(tmp_path, {**base, "stage": "research", "status": "failed", "outputs": {"claude_limit": {"at": "x"}}})
+    assert jobrecord.retire_failed_research(tmp_path, "job-0010")
+    j = jobrecord.load(tmp_path, "job-0010")
+    assert j["status"] == "rejected" and j["outputs"]["cancelled_at"] and flowstep.daily_step(j)["label"] == "Cancelled"
+    jobrecord.save(tmp_path, {**base, "id": "job-0011", "stage": "review", "status": "awaiting"})
+    assert not jobrecord.retire_failed_research(tmp_path, "job-0011")
