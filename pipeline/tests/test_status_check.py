@@ -539,6 +539,27 @@ def test_workflows_lists_every_video_on_its_way_for_the_menu(tmp_path):
     assert lim == {"max_active": 3, "active": 2, "upload_budget": 6}   # the scheduled video takes no slot
 
 
+def test_scheduled_daily_always_listed_when_no_daily_video_is_on_its_way():
+    """Mitch 2026-12-17: the menu showed only the Live videos, no Daily. Today's Daily was rejected, tomorrow's hadn't started."""
+    import datetime as dt
+    import status_check as sc
+    now = dt.datetime(2026, 12, 18, 2, 55, tzinfo=dt.timezone.utc)
+    live = [{"job": "job-0006", "mode": "instant"}]
+    sd = sc.scheduled_daily(live, now)
+    assert sd["mode"] == "daily" and sd["at"].startswith("2026-12-18T12:00")
+    assert sc.scheduled_daily([], now)["at"].startswith("2026-12-18T12:00")
+    assert sc.scheduled_daily(live + [{"job": "job-0008", "mode": "daily"}], now) is None   # a real Daily replaces it
+    late = dt.datetime(2026, 12, 18, 13, 0, tzinfo=dt.timezone.utc)
+    assert sc.scheduled_daily(live, late)["at"].startswith("2026-12-19T12:00")
+
+
+def test_dashboard_never_shows_question_mark_workflow_number():
+    from pathlib import Path
+    html = (Path(__file__).resolve().parents[2] / "dashboard/status/index.html").read_text(encoding="utf-8")
+    assert "W?" not in html and 'W${n > 0 ? n : "?"}' not in html
+    assert "scheduled_daily" in html
+
+
 def test_typical_build_ignores_a_rebuild_days_later():
     """Mitch saw 'the last build took about 112 min': one odd job (rebuilt later) must not set the estimate."""
     from pipeline.status_check import typical_build_minutes

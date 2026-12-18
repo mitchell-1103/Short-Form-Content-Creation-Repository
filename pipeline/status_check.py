@@ -636,6 +636,18 @@ def workflows(jobs: list, rows: list, privacy_of: dict | None = None, now=None) 
     return out
 
 
+def scheduled_daily(wfs: list, now) -> dict | None:
+    """The Daily video that has no job yet (today's ended, or tomorrow's research hasn't run). The menu always lists
+    a Daily entry: the live one in `workflows`, otherwise this scheduled one (Mitch, 2026-12-17: never "no Daily")."""
+    if any(w.get("mode") != "instant" for w in wfs):
+        return None
+    now = now or dt.datetime.now(dt.timezone.utc)
+    t = now.replace(hour=CRON_UTC_HOUR, minute=0, second=0, microsecond=0)
+    if t <= now:
+        t += dt.timedelta(days=1)
+    return {"mode": "daily", "at": iso(t), "et": _et(t), "in": _left(t, now)}
+
+
 def _limits(root: Path, jobs: list, privacy_of: dict, now) -> dict:
     """How many videos may be on their way at once (steps 1 to 5) and how many are (templates/automation.json)."""
     try:
@@ -809,7 +821,7 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
         c["fix"] = guard_fix(c.get("fix"), cur, rtj)
     return {"generated_at": iso(now), "build": {"sha": os.environ.get("GITHUB_SHA", "")[:12]}, "repo": repo, "overall": overall(checks), "checks": checks,
             "current": cur, "last_video": last, "chat": chat,
-            "workflows": workflows(live_jobs, rows, privacy_map, now), "limits": _limits(root, live_jobs, privacy_map, now), "runs": runs[:8], "jobs": rows,
+            "workflows": (wfs := workflows(live_jobs, rows, privacy_map, now)), "scheduled_daily": scheduled_daily(wfs, now), "limits": _limits(root, live_jobs, privacy_map, now), "runs": runs[:8], "jobs": rows,
             "todo_done": todo_done(root, repo, token, now, runs, jobs, privacy_map, fetch),
             "research_today": ({"job": rt.get("id"), "created_at": rt.get("created_at")} if (rt := todays_job(jobs, now)) else None),
             "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."}
