@@ -1,0 +1,216 @@
+[
+  {
+    "file": "assets/job-0010/chart_NVDA_2026-10-05_2026-12-17.mp4",
+    "asset": "chart:chart_NVDA_2026-10-05_2026-12-17.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_NVDA_2026-10-05_2026-12-17.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2026-12-18T20:33:52+00:00"
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
+    "source": "https://github.com/resemble-ai/chatterbox",
+    "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "af_heart",
+    "engine": "chatterbox"
+  },
+  {
+    "file": "assets/job-0010/card_nvidia_hook.png",
+    "scene": 1,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": null,
+    "author": null,
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": "own card, text wordmark in Montserrat ExtraBold (no logo used: Commons NVIDIA logo is Apache-2.0, not public domain)",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-18T20:50:00Z"
+  },
+  {
+    "file": "assets/job-0010/nvidia_hq.jpg",
+    "scene": 2,
+    "role": "main",
+    "source": "Wikimedia Commons",
+    "source_url": "https://commons.wikimedia.org/wiki/File:NVIDIA_Headquarters.jpg",
+    "author": "Coolcaesar",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "credit_required": true,
+    "credit_line": "Photo: Coolcaesar / Wikimedia Commons, CC BY-SA 4.0 (cropped; our version is also CC BY-SA 4.0)",
+    "modified": "cropped to 3:2, slow zoom",
+    "real_person": null,
+    "date_taken": "2018-08-04",
+    "downloaded_at": "2026-12-18T20:50:00Z"
+  },
+  {
+    "file": "assets/job-0010/card_jensen_huang.png",
+    "scene": 4,
+    "role": "spotlight",
+    "source": "Wikimedia Commons",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Jensen_Huang_Stanford_2026-04-30_010_(cropped).jpg",
+    "author": "Anderseidesvik",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "credit_required": true,
+    "credit_line": "Photo: Anderseidesvik / Wikimedia Commons, CC BY-SA 4.0",
+    "modified": "cropped to portrait inside our own card with name caption",
+    "real_person": "Jensen Huang",
+    "date_taken": "2026-04-30",
+    "downloaded_at": "2026-12-18T20:50:00Z"
+  },
+  {
+    "file": "assets/job-0010/nvidia_sign.jpg",
+    "scene": 5,
+    "role": "backdrop",
+    "source": "Wikimedia Commons",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Nvidia_sign.jpg",
+    "author": "Will Buckner",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "credit_required": true,
+    "credit_line": "Photo: Will Buckner / Wikimedia Commons, CC BY 2.0 (cropped)",
+    "modified": "cropped to 3:2",
+    "real_person": null,
+    "date_taken": "2020-10-31",
+    "downloaded_at": "2026-12-18T20:50:00Z"
+  },
+  {
+    "file": "assets/job-0010/card_which_one.png",
+    "scene": 6,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": null,
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": "own card",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-18T20:50:00Z",
+    "data_source": "script scene 6 (CEO comment and Anthropic chip talks, both reported, unconfirmed)"
+  },
+  {
+    "asset": "note",
+    "scene": 4,
+    "note": "article_shot failed for Yahoo Finance (cookie/sign-up box covers headline) on scenes 4 and 5; editor uses text headline cards. Newest person photo date 2026-04-30 (under 3 years)."
+  },
+  {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0010/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Beauty%20Flow.mp3",
+    "title": "Beauty Flow",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Beauty Flow\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 34.1 s from 0.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1900008",
+    "feels": [
+      "calming",
+      "grooving",
+      "driving"
+    ],
+    "collection": "Medium Electronic",
+    "bpm": 108.0,
+    "instruments": "synths, bass, percussion",
+    "mood": "neutral",
+    "track_seconds": 433.0,
+    "seconds": 34.128,
+    "start_in_track": 0.0,
+    "modified": "cut to 34.1 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-18T20:51:59Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0010.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 1,
+        "visual": "stat",
+        "data_source": "Yahoo Finance"
+      },
+      {
+        "scene": 2,
+        "visual": "media",
+        "data_source": ""
+      },
+      {
+        "scene": 4,
+        "visual": "headline",
+        "data_source": "Yahoo Finance"
+      },
+      {
+        "scene": 5,
+        "visual": "stat",
+        "data_source": "Yahoo Finance"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 0.946,
+        "sound": "hit"
+      },
+      {
+        "time": 4.93,
+        "sound": "whoosh"
+      },
+      {
+        "time": 8.993,
+        "sound": "whoosh"
+      },
+      {
+        "time": 14.328,
+        "sound": "whoosh"
+      },
+      {
+        "time": 21.441,
+        "sound": "whoosh"
+      },
+      {
+        "time": 22.554,
+        "sound": "hit"
+      },
+      {
+        "time": 27.529,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]

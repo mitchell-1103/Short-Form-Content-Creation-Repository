@@ -71,5 +71,50 @@
   ],
   "job": "job-0010",
   "research_date": "2026-12-18",
-  "picked_from": "data/research/2026-12-18/candidates.json"
+  "picked_from": "data/research/2026-12-18/candidates.json",
+  "helpful_data": {
+    "ticker": "NVDA",
+    "fetched": "2026-12-18T20:21Z",
+    "note": "information only, never buy or sell advice; say sources on screen, never aloud",
+    "unverified": [
+      "past similar moves: the move size was not given",
+      "valuation vs history: not fetched; leave it out of the script"
+    ],
+    "analysts": {
+      "now": {
+        "period": "2026-12-01",
+        "strong_buy": 11,
+        "buy": 40,
+        "hold": 12,
+        "sell": 2,
+        "strong_sell": 0,
+        "buy_or_strong_buy": 51,
+        "sell_or_strong_sell": 2,
+        "total": 65,
+        "pct_buy_or_strong_buy": 78,
+        "pct_strong_buy": 17,
+        "pct_hold": 18,
+        "pct_sell_or_strong_sell": 3
+      },
+      "source": "Yahoo Finance analyst ratings",
+      "as_of": "2026-12-01",
+      "before": {
+        "period": "2026-11-01",
+        "strong_buy": 11,
+        "buy": 39,
+        "hold": 12,
+        "sell": 2,
+        "strong_sell": 0,
+        "buy_or_strong_buy": 50,
+        "sell_or_strong_sell": 2,
+        "total": 64,
+        "pct_buy_or_strong_buy": 78,
+        "pct_strong_buy": 17,
+        "pct_hold": 19,
+        "pct_sell_or_strong_sell": 3
+      },
+      "strong_buy_change": 0,
+      "buy_or_strong_buy_change": 1
+    }
+  }
 }

@@ -1,8 +1,8 @@
 {
   "id": "job-0010",
   "topic": "Nvidia (NVDA) +11.75%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-18",
     "candidates_file": "data/research/2026-12-18/candidates.json",
@@ -13,7 +13,43 @@
   "outputs": {
     "candidates": "data/research/2026-12-18/job-0010.json",
     "github_issue": 160,
-    "topic": "data/job-0010/topic.json"
+    "topic": "data/job-0010/topic.json",
+    "video": "output/job-0010.mp4",
+    "cover": "assets/job-0010/cover.jpg",
+    "claude_usage": [
+      {
+        "label": "build",
+        "job": "job-0010",
+        "at": "2026-12-18T20:54:06Z",
+        "run_id": "50380102566",
+        "input_tokens": 14,
+        "cache_creation_input_tokens": 28175,
+        "cache_read_input_tokens": 224004,
+        "output_tokens": 2615,
+        "total_tokens": 254808,
+        "num_turns": 7,
+        "duration_s": 1945,
+        "cost_usd_equiv": 1.522,
+        "models": [
+          "claude-haiku-5-5",
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "build_run_id": "50380102566",
+    "youtube_video_id": "1LVx0rgSxrI",
+    "youtube_url": "https://www.youtube.com/shorts/1LVx0rgSxrI",
+    "youtube_studio_url": "https://studio.youtube.com/video/1LVx0rgSxrI/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_uploaded_at": "2026-12-18T20:54:10Z",
+    "youtube_cover_set": true,
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h",
+    "youtube_uploads": [
+      "2026-12-18T20:54:10Z"
+    ]
   },
   "logs": [
     {
@@ -46,13 +82,270 @@
       "time": "2026-12-18T20:18:19Z",
       "level": "info",
       "message": "Script stage queued"
+    },
+    {
+      "time": "2026-12-18T20:21:44.883702Z",
+      "level": "info",
+      "message": "script stage started (script-writer)"
+    },
+    {
+      "time": "2026-12-18T20:40:00Z",
+      "level": "info",
+      "message": "script written (scripts/job-0010.json); script_length, script_rules, publish --check pass; analyst tip skipped (+11.75%); hook 0.1 s over beat accepted"
+    },
+    {
+      "time": "2026-12-18T20:50:00Z",
+      "level": "info",
+      "message": "assets stage done: narration (af_heart, 34.1 s; 3 whisper verify warnings: Lutnick spelling, question rise, \"Because\"), NVDA chart, 5 visuals (HQ photo, Huang card, sign photo, 2 themed cards); article screenshots failed (Yahoo banner), text headline cards used; no NVIDIA logo (Apache-2.0 on Commons, not PD); music left to editor"
+    },
+    {
+      "time": "2026-12-18T20:51:56Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-18T20:52:00Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 4: credit 'Photo: Anderseidesvik / Wikimedia Commons, CC BY-SA 4.0 (cropped; our card is also CC BY-SA 4.0)' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-18T20:52:07Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-18T20:53:15Z",
+      "stage": "edit",
+      "message": "rendered output/job-0010.mp4 (34.2 s)"
+    },
+    {
+      "time": "2026-12-18T20:53:19Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.75 s (score 0.81, from the hook)"
+    },
+    {
+      "time": "2026-12-18T20:54:10Z",
+      "level": "info",
+      "message": "Preview uploaded private as 1LVx0rgSxrI to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-18T20:54:10Z",
+      "level": "warning",
+      "message": "Title/description rule: the description's first sentence is over 120 characters"
+    },
+    {
+      "time": "2026-12-18T20:54:43Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0010/cover.jpg"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 34.0,
+      "ok": true
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 31 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "hook card words not spoken in the hook: nvda; the hook's first sentence ends at 4.71 s (aim for 3.0 s or less)"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "scene 4: 244 px empty band (28 percent of the 862 px content area, limit 172 px); log a themed card, logo or photo for these scenes in sources.json with role spotlight (see asset-finder.md)"
+    },
+    {
+      "name": "voice and screen show the same number",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "scene 3: the voice says 1.2% at 12.1 s while the screen shows 42.3%; scene 5: the voice says $300 at 22.6 s while the screen shows $300B; scene 6: the voice says $17 at 28.2 s while the screen shows $125.57, $127.53, $129.86, $130.87, $132.82, $138.81, $150.57"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "prices match the chart",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every price with cents matches a chart close"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest gap 4.2 s, from 17.2 s"
+    },
+    {
+      "name": "edit style E01 (Punchy news)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest still stretch 4.2 s is over the style's 2.5 s; add a photo or clip behind a card, or split the scene"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "34.2 s"
+    },
+    {
+      "name": "format F01 (Shock number)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "34.2 s is outside format F01's 27-34 s; the script should be cut to fit"
+    },
+    {
+      "name": "1 hook visible 0/0.5/1.5 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "+11.75% giant number and NVIDIA (NVDA) kicker on frame 0; caption 'NVIDIA ROSE 11.75%'; the sub line 'as Trump's team backed its CEO' appears by 0.5 s"
+    },
+    {
+      "name": "2 safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor layout check pass"
+    },
+    {
+      "name": "3 captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": "white/yellow on dimmed backdrop, no same-colour text overlap seen in sampled frames"
+    },
+    {
+      "name": "4 no black frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": "none seen"
+    },
+    {
+      "name": "5 visual change every 3 s",
+      "stage": "review",
+      "result": "warn",
+      "detail": "longest gap 4.2 s from 17.2 s (scene 4 headline card); style E01 limit 2.5 s"
+    },
+    {
+      "name": "6 length 25-45 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "34.2 s"
+    },
+    {
+      "name": "7 voice above music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "integrated -14.2 LUFS, mix at voice -16 / music -28.5 per brand rules"
+    },
+    {
+      "name": "8 numbers match data",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor: numbers traced to job data, prices match chart. Note: chart readout -42.3% (Oct 5 to Dec 17) sits under a 'rose 11.75%' story; true to data but can confuse"
+    },
+    {
+      "name": "9 format F01 / overlaps",
+      "stage": "review",
+      "result": "warn",
+      "detail": "34.2 s vs F01 27-34 s (0.2 s over); no overlaps; beat order ok"
+    },
+    {
+      "name": "10 publish --check",
+      "stage": "review",
+      "result": "warn",
+      "detail": "no errors; warnings: description first sentence over 120 chars; no scene ties the story to something useful (topic.json helpful_data has analyst data, left unused; 'valuation' unverified)"
+    },
+    {
+      "name": "10a universal hook",
+      "stage": "review",
+      "result": "warn",
+      "detail": "'Nvidia rose 11.75% as Trump's team backed its CEO.' names who/what, strong number, but 'backed' how and 'Trump's team' (it was Lutnick) is vague; hook sentence ends 4.71 s (aim 3.0 s)"
+    },
+    {
+      "name": "10a2 stranger test",
+      "stage": "review",
+      "result": "fail",
+      "detail": "a stranger would ask 'backed him with what, and why does that matter?'; hook needs the concrete claim, e.g. a US official said CEO Jensen Huang should not face charges (verified in topic.json as reported)"
+    },
+    {
+      "name": "10b cryptic / text-on-text",
+      "stage": "review",
+      "result": "pass",
+      "detail": "no text over same-coloured text in sampled frames"
+    },
+    {
+      "name": "10b content rules",
+      "stage": "review",
+      "result": "pass",
+      "detail": "script_rules.py: content rules ok; title first 40 chars 'Nvidia stock jumped 11.75% in one day.' carries hook"
+    },
+    {
+      "name": "10c helpful and plain",
+      "stage": "review",
+      "result": "warn",
+      "detail": "no advice wording; no useful-data scene (see 10)"
+    },
+    {
+      "name": "10d voice and screen",
+      "stage": "review",
+      "result": "warn",
+      "detail": "editor warn: scene 3 voice '1.2%' vs screen 42.3% chart readout; scene 5 '$300' vs '$300B' (same figure, fine); scene 6 '$17' (billion, Anthropic talks) vs chart prices. Scene 3 and 6 are real mismatches; scene 5 benign"
+    },
+    {
+      "name": "11 cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "assets/job-0010/cover.jpg exists"
+    },
+    {
+      "name": "12 centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "axis x=535, 0.5% left"
+    },
+    {
+      "name": "13 empty space",
+      "stage": "review",
+      "result": "warn",
+      "detail": "scene 4: 244 px band (28%, limit 172 px); needs a spotlight visual or bigger text"
+    },
+    {
+      "name": "14 retention / loop",
+      "stage": "review",
+      "result": "pass",
+      "detail": "loop_check ok; seam reads '...Because | Nvidia rose 11.75% as Trump's team backed its CEO.'; payoff asks 'which one moved it?'; but visual gap 4.2 s (see 5)"
+    }
+  ],
   "created_at": "2026-12-18T10:29:06-05:00",
-  "updated_at": "2026-12-18T20:18:19Z",
+  "updated_at": "2026-12-18T20:54:43Z",
   "timestamps": {
     "research_done": "2026-12-18T20:18:19Z",
-    "script_queued": "2026-12-18T20:18:19Z"
+    "script_queued": "2026-12-18T20:18:19Z",
+    "build_started": "2026-12-18T20:21:40Z",
+    "edit_running": "2026-12-18T20:52:07Z",
+    "edit_failed": "2026-12-18T20:52:00Z",
+    "edit_done": "2026-12-18T20:53:15Z"
   }
 }
