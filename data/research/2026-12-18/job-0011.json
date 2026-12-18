@@ -1,0 +1,610 @@
+{
+ "generated_as_of_et": "2026-12-18T16:00:00-05:00",
+ "job": "job-0011",
+ "excluded_tickers": [
+  "MU",
+  "NVDA"
+ ],
+ "data_note": "Prices from yfinance daily closes for 2026-12-18; news from Finnhub company-news and recommendation trends; Finnhub price targets not available on our plan (unverified). Price-target and past-similar-move helpful_data not gathered for lack of time: unverified.",
+ "candidates": [
+  {
+   "company": "Nike",
+   "ticker": "NKE",
+   "move_percent": -6.65,
+   "price": 31.75,
+   "cause": "Quarterly report: second-quarter revenue fell 11% and the CFO told staff Nike is losing market share; stock fell the day after.",
+   "cause_confirmed": true,
+   "sources": [
+    {
+     "headline": "\"We're Losing Market Share,\" Admits Nike's CFO. His Plan Still Targets $3 to $3.50 of EPS by Fiscal 2031",
+     "outlet": "Yahoo Finance"
+    },
+    {
+     "headline": "Why Nike Stock Is Sinking Today",
+     "outlet": "Yahoo Finance"
+    },
+    {
+     "headline": "Weekly earnings results: Jabil surges on guidance while Micron, Nike and Accenture disappoint",
+     "outlet": "Investing.com via Yahoo"
+    }
+   ],
+   "hook_idea": "Nike's own finance chief just admitted the brand is losing customers, and the stock fell 6.65%.",
+   "visual_idea": "Red one-day chart from $34.01 to $31.75, headline cutout of the CFO quote, comparison of Nike's -11% revenue.",
+   "story_type": "big_move",
+   "est_spoken_s": 33,
+   "inventory": {
+    "headlines": 3,
+    "numbers": 3,
+    "price_chart": true
+   },
+   "facts": [
+    "12-17 close $34.01, 12-18 close $31.75 (-6.65%) (yfinance)",
+    "Q2 revenue -11%, rivals gained $5 billion of business (Yahoo, CFO quote)",
+    "Analysts 14 of 50 strong buy or buy, 26 hold, 10 sell or strong sell on 2026-12-01 vs 14 of 49 on 2026-11-01 (Finnhub)"
+   ],
+   "scores": {
+    "hook": 22,
+    "recency": 19,
+    "curiosity": 13,
+    "audience": 10,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 4
+   },
+   "score_notes": {
+    "hook": "A famous brand admits a weakness in plain words.",
+    "recency": "Reported this week, still on the front page 12-18.",
+    "curiosity": "Why does a brand teens wear every day lose to rivals?",
+    "audience": "Sneakers and Caitlin Clark launch, brand viewers know.",
+    "visual": "Clear -6.65% drop plus quote card.",
+    "freshness": "Not covered in jobs/ or data/.",
+    "competition": "Earnings recaps are common; angle is the CFO admission.",
+    "followup": "Could follow with what Nike does next quarter."
+   },
+   "risks": "CFO quote must be attributed exactly as the Yahoo headline; do not infer why customers left. Information only.",
+   "returning_angle": "Series: brands you know, after the earnings call.",
+   "search_keyword": "why is Nike stock down",
+   "as_of_et": "2026-12-18T16:00:00-05:00",
+   "rejected": false,
+   "rejected_reason": null,
+   "total_score": 89,
+   "rank": 1,
+   "format_id": "F01-shock-number",
+   "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 30
+   },
+   "alternatives": [
+    {
+     "format_id": "F02-why-did-it-move",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F08-myth-buster",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "company": "Carnival",
+   "ticker": "CCL",
+   "move_percent": 6.51,
+   "price": 31.25,
+   "cause": "Record annual profit (more than $3.1 billion) and 2027 guidance of about $2.50 a share, dividend raised 33%; first-quarter yields expected to slip.",
+   "cause_confirmed": true,
+   "sources": [
+    {
+     "headline": "Carnival Stocks Climb 4.55% as 2027 Guidance Points to About $2.50 a Share",
+     "outlet": "Yahoo Finance"
+    },
+    {
+     "headline": "Carnival Q4 Earnings Call Highlights",
+     "outlet": "Yahoo Finance"
+    }
+   ],
+   "hook_idea": "Carnival just made a record $3.1 billion and the stock jumped 6.5%.",
+   "visual_idea": "Green chart from $29.34 to $31.25 with a profit stat card.",
+   "story_type": "big_move",
+   "est_spoken_s": 32,
+   "inventory": {
+    "headlines": 2,
+    "numbers": 3,
+    "price_chart": true
+   },
+   "facts": [
+    "12-17 close $29.34, 12-18 close $31.25 (+6.51%) (yfinance)",
+    "Net income above $3.1 billion, dividend +33% (Yahoo)",
+    "Analysts 27 of 34 strong buy or buy on 2026-12-01, same as 2026-11-01 (Finnhub)"
+   ],
+   "scores": {
+    "hook": 18,
+    "recency": 17,
+    "curiosity": 9,
+    "audience": 8,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 3
+   },
+   "score_notes": {
+    "hook": "Clear but not surprising.",
+    "recency": "Earnings week.",
+    "curiosity": "Low, good news and stock up.",
+    "audience": "Cruises known, less used by 15-30.",
+    "visual": "Clean rise.",
+    "freshness": "Not covered by a job, but another research file lists it.",
+    "competition": "Crowded earnings recaps.",
+    "followup": "Q1 yields."
+   },
+   "risks": "Reported move in Yahoo headline (4.55%) differs from feed close; use feed number.",
+   "returning_angle": "Weekly earnings-winners recap.",
+   "search_keyword": "Carnival stock jump",
+   "as_of_et": "2026-12-18T16:00:00-05:00",
+   "rejected": false,
+   "rejected_reason": null,
+   "total_score": 76,
+   "rank": 2,
+   "format_id": "F01-shock-number",
+   "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 30
+   },
+   "alternatives": [
+    {
+     "format_id": "F02-why-did-it-move",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F08-myth-buster",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "company": "Accenture",
+   "ticker": "ACN",
+   "move_percent": 3.82,
+   "price": 222.15,
+   "cause": "Jefferies and William Blair upgraded the stock a day after second-quarter guidance came in below analyst expectations.",
+   "cause_confirmed": true,
+   "sources": [
+    {
+     "headline": "Accenture Soars 6% on Twin Upgrades as Jefferies Says AI Is Getting \"Harder for Clients to Ignore\"",
+     "outlet": "Yahoo Finance"
+    },
+    {
+     "headline": "ACN Stock Falls After Earnings. Is AI Eating Accenture's Business?",
+     "outlet": "Yahoo Finance"
+    }
+   ],
+   "hook_idea": "Accenture beat earnings, fell, then two analyst firms said AI is its next big thing.",
+   "visual_idea": "Two-day chart: $220.90, $213.98, $222.15, with upgrade headline card.",
+   "story_type": "round_trip",
+   "est_spoken_s": 36,
+   "inventory": {
+    "headlines": 2,
+    "numbers": 3,
+    "price_chart": true
+   },
+   "facts": [
+    "12-16 close $220.90, 12-17 $213.98, 12-18 $222.15 (+3.82%) (yfinance)",
+    "Analysts 16 of 32 strong buy or buy on 2026-12-01 vs 18 of 32 on 2026-11-01 (Finnhub)"
+   ],
+   "scores": {
+    "hook": 14,
+    "recency": 16,
+    "curiosity": 11,
+    "audience": 5,
+    "visual": 7,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 3
+   },
+   "score_notes": {
+    "hook": "Needs explaining.",
+    "recency": "Two-day story.",
+    "curiosity": "Up, down, up.",
+    "audience": "Consulting is unfamiliar to teens.",
+    "visual": "V-shaped chart.",
+    "freshness": "Not covered.",
+    "competition": "Moderate.",
+    "followup": "AI vs consulting."
+   },
+   "risks": "Audience relevance low; intraday 6% headline differs from the close.",
+   "returning_angle": "AI-eats-jobs series.",
+   "search_keyword": "Accenture stock AI",
+   "as_of_et": "2026-12-18T16:00:00-05:00",
+   "rejected": false,
+   "rejected_reason": null,
+   "total_score": 69,
+   "rank": 3,
+   "format_id": "F08-myth-buster",
+   "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+   },
+   "alternatives": [
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F02-why-did-it-move",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F06-back-where-it-started",
+     "ok": false,
+     "issues": [
+      "comparison split beats need a second company or period with its own sourced numbers"
+     ]
+    }
+   ]
+  },
+  {
+   "company": "CrowdStrike",
+   "ticker": "CRWD",
+   "move_percent": 5.82,
+   "price": 255.14,
+   "cause": "Wells Fargo named cybersecurity a 2027 winner and made CrowdStrike its top software pick with a $280 target.",
+   "cause_confirmed": true,
+   "sources": [
+    {
+     "headline": "CrowdStrike Stocks Jump 8.67% as Wells Fargo Names Cybersecurity a 2027 Winner",
+     "outlet": "Yahoo Finance"
+    },
+    {
+     "headline": "Wells Fargo Names CrowdStrike Its Top Software Pick With a $280 Price Target",
+     "outlet": "Yahoo Finance"
+    }
+   ],
+   "hook_idea": "One bank's note sent CrowdStrike up 5.8% in a day.",
+   "visual_idea": "Chart from $241.10 to $255.14 with target card.",
+   "story_type": "big_move",
+   "est_spoken_s": 30,
+   "inventory": {
+    "headlines": 2,
+    "numbers": 3,
+    "price_chart": true
+   },
+   "facts": [
+    "12-17 close $241.10, 12-18 close $255.14 (+5.82%) (yfinance)",
+    "Wells Fargo target $280 (Yahoo)"
+   ],
+   "scores": {
+    "hook": 12,
+    "recency": 15,
+    "curiosity": 8,
+    "audience": 5,
+    "visual": 7,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 3
+   },
+   "score_notes": {
+    "hook": "Analyst note is weak hook.",
+    "recency": "Today.",
+    "curiosity": "Low.",
+    "audience": "Known for the July 2024 outage, but not a youth brand.",
+    "visual": "Clean rise.",
+    "freshness": "Not covered.",
+    "competition": "Moderate.",
+    "followup": "Cybersecurity sequel."
+   },
+   "risks": "Price target stories drift toward advice; keep to information.",
+   "returning_angle": "Analyst-note series.",
+   "search_keyword": "CrowdStrike stock",
+   "as_of_et": "2026-12-18T16:00:00-05:00",
+   "rejected": false,
+   "rejected_reason": null,
+   "total_score": 63,
+   "rank": 4,
+   "format_id": "F01-shock-number",
+   "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 30
+   },
+   "alternatives": [
+    {
+     "format_id": "F02-why-did-it-move",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F08-myth-buster",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "company": "CarMax",
+   "ticker": "KMX",
+   "move_percent": 7.03,
+   "price": 60.25,
+   "cause": "Third-quarter results beat earnings and sales estimates; the company resumed buybacks and analysts raised price targets.",
+   "cause_confirmed": true,
+   "sources": [
+    {
+     "headline": "CarMax Analysts Boost Their Forecasts Following Better-Than-Expected Q3 Results",
+     "outlet": "Benzinga"
+    },
+    {
+     "headline": "CarMax Stock Post Q3 Analysis: Is the Stock a Buy, Hold or Sell?",
+     "outlet": "Yahoo Finance"
+    }
+   ],
+   "hook_idea": "CarMax stock is up 7% to $60.25 after a quarter that beat estimates.",
+   "visual_idea": "Chart $49.42 to $60.25 over three days with beat headline.",
+   "story_type": "big_move",
+   "est_spoken_s": 31,
+   "inventory": {
+    "headlines": 2,
+    "numbers": 3,
+    "price_chart": true
+   },
+   "facts": [
+    "12-16 close $49.42, 12-17 $56.29, 12-18 $60.25 (+7.03%) (yfinance)",
+    "Analysts 7 of 24 strong buy or buy on 2026-12-01, same as 2026-11-01 (Finnhub)"
+   ],
+   "scores": {
+    "hook": 12,
+    "recency": 16,
+    "curiosity": 7,
+    "audience": 4,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 3
+   },
+   "score_notes": {
+    "hook": "Used-car retailer, weak for teens.",
+    "recency": "Earnings week.",
+    "curiosity": "Low.",
+    "audience": "Low for 15-30.",
+    "visual": "Strong 3-day climb.",
+    "freshness": "Not covered.",
+    "competition": "Low.",
+    "followup": "Used-car prices."
+   },
+   "risks": "Analyst headline sources are Benzinga (secondary); the exact earnings numbers are not yet retrieved.",
+   "returning_angle": "Earnings winners.",
+   "search_keyword": "CarMax stock",
+   "as_of_et": "2026-12-18T16:00:00-05:00",
+   "rejected": false,
+   "rejected_reason": null,
+   "total_score": 63,
+   "rank": 5,
+   "format_id": "F01-shock-number",
+   "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 30
+   },
+   "alternatives": [
+    {
+     "format_id": "F02-why-did-it-move",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F08-myth-buster",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "company": "Tesla",
+   "ticker": "TSLA",
+   "move_percent": 4.6,
+   "price": 393.33,
+   "cause": "UNCONFIRMED as the full reason: Seaport Global raised its price target to $483, but outlets say the stock rose about 3%, less than the feed's 4.6%.",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "Tesla Rises 3% as Seaport Lifts Target to $483, Sees \"Legitimate Multitrillion-Dollar Opportunity\"",
+     "outlet": "Yahoo Finance"
+    },
+    {
+     "headline": "Musk Calls China \"the Biggest and Toughest Market in the World.\" Is Tesla's Model Y Really No. 1?",
+     "outlet": "Yahoo Finance"
+    }
+   ],
+   "hook_idea": "Tesla jumped 4.6% in a day, and one analyst note may be why.",
+   "visual_idea": "Chart $376.03 to $393.33 with target card.",
+   "story_type": "unexplained_move",
+   "est_spoken_s": 33,
+   "inventory": {
+    "headlines": 2,
+    "numbers": 3,
+    "price_chart": true
+   },
+   "facts": [
+    "12-17 close $376.03, 12-18 close $393.33 (+4.60%) (yfinance)"
+   ],
+   "scores": {
+    "hook": 15,
+    "recency": 15,
+    "curiosity": 9,
+    "audience": 9,
+    "visual": 7,
+    "freshness": 2,
+    "competition": 2,
+    "followup": 4
+   },
+   "score_notes": {
+    "hook": "Famous name, move not explained.",
+    "recency": "Today.",
+    "curiosity": "Why up?",
+    "audience": "High.",
+    "visual": "Rise.",
+    "freshness": "Covered in job-0005 on 12-16 (within 14 days).",
+    "competition": "Saturated.",
+    "followup": "Robotaxi."
+   },
+   "risks": "Cause unconfirmed; Tesla was a recent video.",
+   "returning_angle": "Tesla series.",
+   "search_keyword": "Tesla stock today",
+   "as_of_et": "2026-12-18T16:00:00-05:00",
+   "rejected": false,
+   "rejected_reason": null,
+   "total_score": 63,
+   "rank": 6,
+   "format_id": "F02-why-did-it-move",
+   "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+     "same hook type as the previous video (direct question)"
+    ],
+    "est_length_s": 32
+   },
+   "alternatives": [
+    {
+     "format_id": "F08-myth-buster",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F01-shock-number",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "company": "Palantir",
+   "ticker": "PLTR",
+   "move_percent": 4.86,
+   "price": 204.26,
+   "cause": "No sourced reason for the day's move; only opinion pieces (Mizuho 18% upside).",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "18% Upside for Palantir? Mizuho Thinks So, and Here's How",
+     "outlet": "Yahoo Finance"
+    }
+   ],
+   "rejected": true,
+   "rejected_reason": "Filter a/b: no reliable source for the day's cause; opinion articles only.",
+   "story_type": "unexplained_move",
+   "as_of_et": "2026-12-18T16:00:00-05:00",
+   "rank": 7,
+   "facts": null
+  },
+  {
+   "company": "Rivian",
+   "ticker": "RIVN",
+   "move_percent": 6.35,
+   "price": 12.57,
+   "cause": "No company news found in Finnhub for the period; unconfirmed.",
+   "cause_confirmed": false,
+   "sources": [],
+   "rejected": true,
+   "rejected_reason": "Filter a: no source for the cause at all.",
+   "story_type": "unexplained_move",
+   "as_of_et": "2026-12-18T16:00:00-05:00",
+   "rank": 8,
+   "facts": null
+  },
+  {
+   "company": "Microsoft",
+   "ticker": "MSFT",
+   "move_percent": 2.95,
+   "price": 452.15,
+   "cause": "No company-specific news; broad Big Tech rise (Yahoo: 'Santa rally in Big Tech').",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "US Equity Indexes Rise This Week as Santa Rally in Big Tech Defies Higher Treasury Yields",
+     "outlet": "Yahoo Finance"
+    }
+   ],
+   "rejected": true,
+   "rejected_reason": "Filter a/d: only a market-wide cause; no single story for 25-45 s.",
+   "story_type": "explainer",
+   "as_of_et": "2026-12-18T16:00:00-05:00",
+   "rank": 9,
+   "facts": null
+  },
+  {
+   "company": "Apple",
+   "ticker": "AAPL",
+   "move_percent": 2.75,
+   "price": 337.76,
+   "cause": "Apple scaled back Vision Pro development the same day, but no source links it to the stock rise; unconfirmed.",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "Apple (AAPL) Is Scaling Back Vision Pro Development",
+     "outlet": "Yahoo Finance"
+    }
+   ],
+   "rejected": true,
+   "rejected_reason": "Filter a/c: the link between the news and the move is unsourced and would be a rumor-like claim.",
+   "story_type": "unexplained_move",
+   "as_of_et": "2026-12-18T16:00:00-05:00",
+   "rank": 10,
+   "facts": null
+  }
+ ]
+}
