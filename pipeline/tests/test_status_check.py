@@ -558,6 +558,7 @@ def test_dashboard_never_shows_question_mark_workflow_number():
     html = (Path(__file__).resolve().parents[2] / "dashboard/status/index.html").read_text(encoding="utf-8")
     assert "W?" not in html and 'W${n > 0 ? n : "?"}' not in html
     assert "scheduled_daily" in html
+    assert "__newd" in html and "window.newDaily" in html   # a Daily can always be started from the menu
 
 
 def test_typical_build_ignores_a_rebuild_days_later():
