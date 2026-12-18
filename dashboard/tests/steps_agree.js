@@ -40,6 +40,7 @@ const SCEN = [
     thread: [PICK, BUILD, READY, c("mitchell-1103", "approve", 3), c("github-actions[bot]", "Done. https://www.youtube.com/shorts/JV3v7HXrocQ is uploaded (public).", 1)], expect: 8, approve: "none"},
   {name: "+ New video: lands on the new video at once (Step 1, finding stories), other video untouched", snap: SNAP4, thread: [PICK, BUILD, READY], newPending: true, barColor: "live",
     runs: [{...run(795, "in_progress"), display_title: "Daily Shorts · New workflow"}], jobs: researchRun, expect: 1, approve: "none"},
+  {name: "+ New video, GitHub has no run yet (lag): placeholder shows and the researcher is already working, no reload", snap: SNAP4, thread: [PICK, BUILD, READY], newPending: true, runs: [], agentOn: "researcher", expect: 1, approve: "none"},
   {name: "+ New video: once the server knows job-0006, it replaces the placeholder and stays selected", snap: SNAP4, thread: [PICK, BUILD, READY], newPending: true,
     workflows: ["CUR", {job: "job-0006", title: "Research", step: 2, of: 8, label: "Pick a story", who: "you", next: "Tap Pick", allowed: ["pick"], issue: 61, stage: "research", status: "awaiting", mode: "instant", created_at: new Date(now).toISOString()}], expect: 2, sel6: true},
   {name: "rebuild queued over a stale preview", snap: {step: 4, stage: "review", status: "awaiting", allowed: ["approve", "reject", "cancel"], who: "you", label: "Preview ready"}, thread: [PICK, BUILD, READY], runs: [run(778, "queued")], jobs: jobsOf("queued", ""), expect: 3},
@@ -77,6 +78,7 @@ const SCEN = [
     if (sc.newPending) { const v = await p.inputValue("#wfsel"), t = await p.textContent("#cur");
       const okn = sc.sel6 ? v === "job-0006" && /Step 2 of 8/.test(t) : v === "__new_p" && /Step 1 of 8: Finding stories/.test(t) && /New video/.test(t);
       if (!okn) { console.log("FAIL", sc.name, "new", v, t.slice(0, 120)); bad++; } }
+    if (sc.agentOn) { const on = await p.$$eval("#crew .ag.on", e => e.map(x => x.className)); if (!on.some(c => c.includes("a-" + sc.agentOn))) { console.log("FAIL", sc.name, "agent not working", on); bad++; } }
     if ("ping" in sc) { const t = await p.textContent("#pings"), menu = await p.textContent("#wfsel"), title = await p.title();
       const okp = sc.ping ? sc.ping.test(t) && /🔔 W3_Daily · [^\n]*(Your turn|Needs you)/.test(menu) && /^\(1\) /.test(title) : !t.trim() && !/🔔|Needs you/.test(menu) && !/^\(\d+\)/.test(title);
       if (!okp) { console.log("FAIL", sc.name, "pings", JSON.stringify({t, menu, title})); bad++; } }
