@@ -1,6 +1,6 @@
 # The daily Shorts run. Setup: docs/automation.md.
 #
-#   7:00 AM New York (12:00 UTC; 8:00 AM in summer)  research -> an issue "Pick today's story" (backup cron 12:30 UTC, skipped if the first ran)
+#   7:00 AM New York (12:00 UTC; 8:00 AM in summer)  research -> an issue "Pick today's story" (eight cron chances 12:03-13:48 UTC; the first that arrives starts the day, the rest skip)
 #   Mitch replies "pick N"                            build the video -> private YouTube preview -> comment
 #   Mitch replies "approve" (or "reject")             give the preview its publish time (templates/schedule.json)
 #
@@ -13,8 +13,18 @@ run-name: "${{ github.event_name == 'issue_comment' && github.event.issue.title 
 
 on:
   schedule:
-    - cron: "0 12 * * *"
-    - cron: "30 12 * * *"   # backup: GitHub sometimes delays or skips a scheduled run; the guard job below skips this one if the 12:00 run already started
+    # GitHub drops most timer runs (the status page's own timer shows about 2 of every 9 arriving) and delays the rest
+    # by hours, so one 12:00 cron missed four days. Eight chances between 7:03 and 8:48 AM New York (12:03 to 13:48 UTC),
+    # all off the busy :00 / :15 / :30 marks. The first one that arrives starts the day; the guard job makes every later
+    # one skip itself. A second layer, the "7 AM Daily Shorts starter" scheduled task, dispatches this workflow if none ran.
+    - cron: "3 12 * * *"
+    - cron: "18 12 * * *"
+    - cron: "33 12 * * *"
+    - cron: "48 12 * * *"
+    - cron: "3 13 * * *"
+    - cron: "18 13 * * *"
+    - cron: "33 13 * * *"
+    - cron: "48 13 * * *"
   workflow_dispatch:
     inputs:
       build_job:
@@ -53,7 +63,8 @@ env:
 
 jobs:
   guard:
-    # Only for the cron: skip the backup run when the 12:00 UTC run already started today (so one issue per day).
+    # Only for the cron. One start per day: skip when a pick issue was already opened since 11:00 UTC today, or another
+    # Daily Shorts run is already working on it (a cron run that did not fail, or a dispatch still running).
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -64,11 +75,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          SINCE="$(date -u +%F)T11:30:00Z"
-          N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daily-shorts.yml/runs?event=schedule&per_page=20" \
-            --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID and .created_at >= \"$SINCE\" and .conclusion != \"failure\" and .conclusion != \"cancelled\")] | length")
-          echo "other scheduled runs since $SINCE: $N"
-          if [ "$N" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+          SINCE="$(date -u +%F)T11:00:00Z"
+          ISSUES=$(gh api "repos/$GITHUB_REPOSITORY/issues?labels=shorts-job&state=all&since=$SINCE&per_page=50" \
+            --jq "[.[] | select(.created_at >= \"$SINCE\")] | length")
+          RUNS=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daily-shorts.yml/runs?per_page=50&created=>=$SINCE" \
+            --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID and ((.event == \"schedule\" and .conclusion != \"failure\" and .conclusion != \"cancelled\") or (.event == \"workflow_dispatch\" and (.status == \"in_progress\" or .status == \"queued\"))))] | length")
+          echo "pick issues since $SINCE: $ISSUES; other runs working on today: $RUNS"
+          if [ "$ISSUES" -gt 0 ] || [ "$RUNS" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
 
   research:
     needs: guard
