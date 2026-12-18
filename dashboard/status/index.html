@@ -556,7 +556,7 @@ function chosen(snap) {
 }
 function placeholderBar(cur) {
   const r = newRun(cur), pills = STEPS.map((n, i) => `<span class="pill ${i === 0 ? "now" : ""}"><i>${i + 1}</i><em>${n}</em></span>`).join("");
-  let now = "Starting…", next = "Research usually takes 5 to 10 minutes. Your story list will show up here.", who = "pipeline", extra = "";
+  let now = "Finding stories. Starting now…", next = "Research usually takes 5 to 10 minutes. Your story list will show up here.", who = "pipeline", extra = "";
   if (r && r.status !== "completed") now = `Finding stories. Started ${hhmm(r.run_started_at || r.created_at)}.`;
   else if (r && r.conclusion === "success") { now = "Stories found. Loading…"; next = "Wait about a minute. Your story list will show up here."; }
   else if (r) { now = "Didn't start."; who = "failed"; next = "Open the run to see why."; extra = `<div class="row2"><a class="b" href="${esc(r.html_url || "#")}" target="_blank" rel="noopener">Open the run</a><button class="b" onclick="dropNew()">OK</button></div>`; }
@@ -600,7 +600,7 @@ window.newWorkflow = async () => {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs: {new_workflow: "yes"}})});
     if (r.status === 204) { localStorage.setItem(NEWKEY, JSON.stringify({at: Date.now()})); localStorage.setItem(WFKEY, "__new");
-      $("cur").dataset.h = ""; $("needs").dataset.h = ""; toast("Started! Here's your new video.", 5000); afterAction(); refresh(); scrollTo({top: 0, behavior: "smooth"}); return; }
+      $("cur").dataset.h = ""; $("needs").dataset.h = ""; toast("Started! Here's your new video.", 5000); afterAction(); refresh(); updateLive(); [3000, 8000, 15000].forEach(t => setTimeout(refresh, t)); scrollTo({top: 0, behavior: "smooth"}); return; }
     if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
     toast(`Not started: GitHub said ${r.status}. The token needs Actions: Read and write.`, 8000);
   } catch (e) { toast("Not started: no connection to GitHub.", 6000); }
@@ -1056,6 +1056,7 @@ const AGENTS = [
 ];
 // Who is busy: only from what the server snapshot says (stage + status). Unknown = nobody animates; never guessed.
 function busyAgents(cur) {
+  if (cur && cur.placeholder) return ["researcher"];   // "+ New video" was just tapped: the researcher starts at once, no reload (GitHub's run list and status.json lag behind by minutes)
   const ph = window.__phase, live = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment");
   if (live && ph && ph.runId === live.id) {   // live: straight from the running job's current step
     if (ph.kind === "starting") return [];   // the run was just created: which job it will run isn't known yet
@@ -1139,7 +1140,7 @@ $("vals").addEventListener("toggle", async function () {
 renderFlow(); refresh(); setInterval(refresh, tok() ? 60000 : 120000); setInterval(() => {
   if (!tok()) return;
   if (lowRate() && Date.now() % 30000 > 5000) return;   // under 300 calls left: every ~30 s instead of every 5 s
-  if ((window.__model && window.__model.pending) || (window.__runs || []).some(r => r.status !== "completed" && r.event !== "issue_comment")) {   // just sent something, or a run is starting: ask GitHub every 5 s
+  if (pendingNew() || (window.__model && window.__model.pending) || (window.__runs || []).some(r => r.status !== "completed" && r.event !== "issue_comment")) {   // just sent something, or a run is starting: ask GitHub every 5 s
     if (!window.__busy) { window.__busy = true; refresh().finally(() => { window.__busy = false; }); }
   } else if (window.__model && window.__model.who === "pipeline") updateLive();
 }, 5000);
