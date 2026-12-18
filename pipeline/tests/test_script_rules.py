@@ -164,3 +164,14 @@ def test_event_in_hook_needs_a_named_party():
     assert any("no named other side" in e for e in bad)
     ok = sr.check(["Advanced Micro Devices stock jumped 9.3% after a dinner with Trump.", "More."], "AMD", "Advanced Micro Devices")[0]
     assert not any("no named other side" in e for e in ok)
+
+
+def test_natural_flow_open_close_and_pairs():
+    e, w = sr.natural_flow(["The stock opened at $120 and closed at $98.", "It fell."])
+    assert e
+    e, w = sr.natural_flow(["Shares fell from $120 to $98.", "That gap is $22."])
+    assert not e
+    e, w = sr.natural_flow(["Hook here.", "It closed at $98.", "From $5 to $6.", "From $7 to $9."])
+    assert any("closed" in x for x in w) and any("same template" in x for x in w)
+    e, w = sr.natural_flow(["Hook.", "Then it fell.", "Then it rose.", "Then it dipped."])
+    assert any("all start" in x for x in w)

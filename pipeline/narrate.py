@@ -187,6 +187,8 @@ def spoken(text: str) -> str:
     # $3.5B, $3.5 billion, $210.15, -$4
     t = re.sub(r"(-)?\$(\d[\d,]*)(?:\.(\d+))?(?:\s*(billion|million|trillion|thousand|[kmbtKMBT])\b)?",
                _money, t)
+    # Say the unit once (Mitch, 2026-12-18): "from 120 dollars to 98 dollars" -> "from 120 to 98 dollars"
+    t = re.sub(r"\b(\d[\d.]*) dollars? (to|and|or|through) (\d[\d.]*) dollars?\b", r"\1 \2 \3 dollars", t)
     # -9.4% / +3.2% / 9.4%
     t = re.sub(r"(?<![\w.])-(\d[\d.]*)\s*%", r"minus \1 percent", t)
     t = re.sub(r"(?<![\w.])\+(\d[\d.]*)\s*%", r"plus \1 percent", t)

@@ -231,6 +231,49 @@ def _source_names() -> list[str]:
     return sorted({n for n in names if n}, key=len, reverse=True)
 
 
+# Natural flow (Mitch, 2026-12-18, permanent, every video): scripts must not sound like a data readout.
+OPEN_CLOSE_RE = re.compile(r"\b(opened|closed|open|close|opening|closing)\s+(?:the day\s+)?(?:at|near|around|just)\b", re.I)
+DOLLAR_AMT_RE = re.compile(r"\$\s?\d|\b\d[\d,.]*\s+dollars?\b", re.I)
+PRICE_PAIR_RE = re.compile(r"(?:\$\s?\d[\d,.]*|\b\d[\d,.]*\s+dollars?\b)[^.?!$]{0,25}?(?:\$\s?\d|\b\d[\d,.]*\s+dollars?\b)", re.I)
+
+
+def natural_flow(lines: list[str]) -> tuple[list[str], list[str]]:
+    """Catch the robotic readout ("opened at 120 dollars, closed at 98 dollars") and repeated sentence templates.
+    The unit is said once ("from 120 to 98 dollars"; narrate.spoken merges "X dollars to Y dollars"),
+    open/close wording is replaced by what the price DID, and no two scenes share one template."""
+    errs: list[str] = []
+    warns: list[str] = []
+    pair_scenes = []
+    for i, line in enumerate(lines, 1):
+        n_open_close = len(OPEN_CLOSE_RE.findall(line))
+        if n_open_close >= 2:
+            errs.append(f"scene {i}: reads like a data table (\"opened at ..., closed at ...\"); say what the price "
+                        f"did in one human phrase (\"fell from 120 to 98 dollars\", \"ended the day at 98\")")
+        elif n_open_close == 1:
+            warns.append(f"scene {i}: \"opened/closed at\" is readout wording; prefer what the price did "
+                         f"(\"jumped from 120 to 132\", \"ended the day near 98\")")
+        if PRICE_PAIR_RE.search(line):
+            pair_scenes.append(i)
+            if re.search(r"\b(?:from|between)\b[^.?!]*\$\s?\d[\d,.]*[^.?!$]*\b(?:to|and)\b[^.?!]*\$\s?\d", line, re.I) is None \
+                    and len(DOLLAR_AMT_RE.findall(line)) >= 3:
+                warns.append(f"scene {i}: three or more dollar amounts in one scene sounds like a readout; "
+                             f"keep the one or two that carry the story")
+    if len(pair_scenes) >= 2:
+        warns.append(f"scenes {', '.join(map(str, pair_scenes))} each pair two prices in the same template; "
+                     f"give only one scene a price pair and say the others a different way (a percent, a gap, a comparison)")
+    # same opening words in several scenes = repeated template
+    starts: dict[str, list[int]] = {}
+    for i, line in enumerate(lines[1:], 2):
+        toks = re.sub(r"[\d$,.%]+", "N", line.lower()).split()[:2]
+        if len(toks) == 2:
+            starts.setdefault(" ".join(toks), []).append(i)
+    for key, idx in starts.items():
+        if len(idx) >= 3 or (len(idx) == 2 and "N" in key):
+            warns.append(f"scenes {', '.join(map(str, idx))} all start \"{key}\"; vary how each sentence begins "
+                         f"so it sounds like a person talking, not a template")
+    return errs, warns
+
+
 def check(lines: list[str], ticker: str | None = None, company: str | None = None,
           move_pct: float | None = None) -> tuple[list[str], list[str]]:
     """Return (errors, warnings) for the voiceover lines (scene 1 is the hook)."""
@@ -328,6 +371,9 @@ def check(lines: list[str], ticker: str | None = None, company: str | None = Non
         if spoken_so_far < FIRST_SECONDS_WORDS and len(lines) > 1 and FILLER_RE.search(lines[1]):
             warnings.append(f"scene 2 starts inside the first ~3 s with a filler opener "
                             f"(\"{' '.join(lines[1].split()[:3])}...\"); start on the fact")
+    errors_w = natural_flow(lines)
+    warnings += errors_w[1]
+    errors += errors_w[0]
     if len(lines) > 1 and not any(HELPFUL_RE.search(l) for l in lines[1:]):
         warnings.append("no scene ties the story to something useful (analyst ratings now vs before, valuation "
                         "vs history, what similar moves did next); add one with data from topic.json "
