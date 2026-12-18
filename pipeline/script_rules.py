@@ -171,7 +171,30 @@ def hook_standalone(hook: str, company: str | None = None) -> list[str]:
         out.append("scene 1 (hook): vague opening subject (\"" + " ".join(words[:3]) + "...\") with nothing concrete "
                    "to hold on to; viewers would have to watch on to understand it. Say the real thing in plain words "
                    "so it makes sense on first listen (Mitch, 2026-12-17)")
+    out += hook_names_the_stock(hook, company)
     return out
+
+
+MARKET_WORD_RE = re.compile(r"\b(stock|stocks|shares?|market|markets|price|prices|Nasdaq|Dow|S&P|chipmaker|"
+                            r"carmaker|company|companies|investors?|billion|trillion|\$\d)", re.I)
+VAGUE_VERB_RE = re.compile(r"\b(lifted|moved|hit|shook|changed|sent|boosted|rocked|helped|drove|did)\b", re.I)
+
+
+def hook_names_the_stock(hook: str, company: str | None = None) -> list[str]:
+    """Hook must say WHAT happened to WHICH company or stock in plain words (Mitch, 2026-12-18, job preview "Trump's
+    dinner lifted..."). A person or event plus a vague verb ("lifted", "moved") with no company, stock or market word
+    makes no sense to a stranger, even though it opens with a name. The company name or a market word must be in
+    the hook itself."""
+    named = bool(MARKET_WORD_RE.search(hook))
+    if company:
+        named = named or any(len(w) > 2 and re.search(rf"\b{re.escape(w)}", hook, re.I)
+                             for w in re.findall(r"[A-Za-z0-9&'-]+", company))
+    if named:
+        return []
+    why = "a vague verb (\"" + VAGUE_VERB_RE.search(hook).group(1) + "\")" if VAGUE_VERB_RE.search(hook) else "no stock"
+    return ["scene 1 (hook): names no company, stock or market word (" + why + "); say WHAT happened to WHICH company "
+            "in plain words so it makes sense on first listen, e.g. \"Advanced Micro Devices stock jumped 9.3% after "
+            "a dinner with Trump\" (Mitch, 2026-12-18)"]
 
 
 # Organisations that get "the" and a full-then-short rule in speech (Mitch, 2026-12-16, universal). Add more here.

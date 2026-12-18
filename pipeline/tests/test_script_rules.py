@@ -147,3 +147,13 @@ def test_market_jargon_rejected():
     assert errs("Oracle just gained 9.86%.", "Chip stocks all rallied that day.")
     assert errs("Oracle just gained 9.86%.", "Investors are bullish on it.")
     assert not errs("Oracle just gained 9.86%.", "Chip stocks all jumped together that day.")
+
+
+def test_hook_must_name_the_company_or_stock():
+    """Mitch 2026-12-18: "Trump's dinner lifted..." passed because it had a name and no pronoun."""
+    bad = sr.check(["Trump's dinner lifted a chip giant 9.3% in a day.", "AMD jumped after the deal."], "AMD",
+                   "Advanced Micro Devices")[0]
+    assert any("names no company" in e for e in bad)
+    ok = sr.check(["Advanced Micro Devices stock jumped 9.3% after a dinner with Trump.", "More."], "AMD",
+                  "Advanced Micro Devices")[0]
+    assert not any("names no company" in e for e in ok)
