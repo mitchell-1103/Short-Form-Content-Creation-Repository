@@ -1,8 +1,8 @@
 {
   "id": "job-0009",
   "topic": "Micron Technology (MU) -6.63%",
-  "stage": "review",
-  "status": "approved",
+  "stage": "publish",
+  "status": "done",
   "inputs": {
     "research_date": "2026-12-18",
     "candidates_file": "data/research/2026-12-18/candidates.json",
@@ -41,14 +41,36 @@
     "youtube_url": "https://www.youtube.com/shorts/hxl_TGdaVO8",
     "youtube_studio_url": "https://studio.youtube.com/video/hxl_TGdaVO8/edit",
     "youtube_privacy": "private",
-    "youtube_preview": true,
+    "youtube_preview": false,
     "youtube_uploaded_at": "2026-12-18T15:22:08Z",
     "youtube_cover_set": true,
     "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
     "youtube_channel": "@stocksimple-n7h",
     "youtube_uploads": [
       "2026-12-18T15:22:08Z"
-    ]
+    ],
+    "youtube_publish_at": "2026-12-18T21:00:00Z",
+    "packaging": {
+      "title": "Micron stock fell 6.63% after revenue quadrupled",
+      "title_chars": 48,
+      "title_pattern": "hype_contradiction",
+      "hook_type": "contradiction",
+      "format": "F03-good-news-bad-stock",
+      "hashtag_set": "mover",
+      "hashtags": [
+        "Micron",
+        "MU",
+        "stockmarket",
+        "shorts"
+      ],
+      "cta_type": "end_question",
+      "comment_type": "opinion_question",
+      "series": null,
+      "first_comment": "Does a weak forecast matter more than record results?",
+      "publish_at": "2026-12-18T21:00:00Z",
+      "voice": null,
+      "workflow_mode": "daily"
+    }
   },
   "logs": [
     {
@@ -183,6 +205,26 @@
       "time": "2026-12-18T15:37:20Z",
       "level": "info",
       "message": "Approved by @mitchell-1103 on GitHub issue #157"
+    },
+    {
+      "time": "2026-12-18T15:37:45Z",
+      "level": "info",
+      "message": "Publisher: scheduling preview video hxl_TGdaVO8 (private, goes public at 2026-12-18T21:00:00Z)"
+    },
+    {
+      "time": "2026-12-18T15:37:45Z",
+      "level": "warning",
+      "message": "Title/description rule: the description's first sentence is over 120 characters"
+    },
+    {
+      "time": "2026-12-18T15:37:46Z",
+      "level": "info",
+      "message": "First comment to pin in YouTube Studio: Does a weak forecast matter more than record results?"
+    },
+    {
+      "time": "2026-12-18T15:37:46Z",
+      "level": "info",
+      "message": "Scheduled the approved preview video hxl_TGdaVO8 (private, scheduled to go public at 2026-12-18T21:00:00Z)"
     }
   ],
   "checks": [
@@ -379,7 +421,7 @@
     }
   ],
   "created_at": "2026-12-18T14:08:18Z",
-  "updated_at": "2026-12-18T15:37:20Z",
+  "updated_at": "2026-12-18T15:37:46Z",
   "timestamps": {
     "research_done": "2026-12-18T15:05:07Z",
     "script_queued": "2026-12-18T15:05:07Z",
@@ -387,6 +429,7 @@
     "edit_running": "2026-12-18T15:20:12Z",
     "edit_failed": "2026-12-18T15:17:28Z",
     "edit_done": "2026-12-18T15:21:08Z",
-    "review_approved": "2026-12-18T15:37:20Z"
+    "review_approved": "2026-12-18T15:37:20Z",
+    "publish_done": "2026-12-18T15:37:46Z"
   }
 }
