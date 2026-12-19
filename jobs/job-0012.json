@@ -2,7 +2,7 @@
   "id": "job-0012",
   "topic": "Nike (NKE) -6.65%",
   "stage": "script",
-  "status": "queued",
+  "status": "done",
   "inputs": {
     "research_date": "2026-12-18",
     "candidates_file": "data/research/2026-12-18/job-0012.json",
@@ -23,7 +23,27 @@
       "2026-12-19T06:12:11Z"
     ],
     "restarted_at": "2026-12-19T20:09:09Z",
-    "previous_youtube_video_id": "XlXL1zLkhhU"
+    "previous_youtube_video_id": "XlXL1zLkhhU",
+    "claude_usage": [
+      {
+        "label": "build",
+        "job": "job-0012",
+        "at": "2026-12-19T20:23:19Z",
+        "run_id": "50533980502",
+        "input_tokens": 8,
+        "cache_creation_input_tokens": 23398,
+        "cache_read_input_tokens": 123071,
+        "output_tokens": 903,
+        "total_tokens": 147380,
+        "num_turns": 5,
+        "duration_s": 685,
+        "cost_usd_equiv": 0.5178,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": true
+      }
+    ]
   },
   "logs": [
     {
@@ -165,15 +185,26 @@
       "time": "2026-12-19T20:09:09Z",
       "level": "info",
       "message": "Restarted from the chosen topic by @mitchell-1103 on GitHub issue #171"
+    },
+    {
+      "time": "2026-12-19T20:13:04Z",
+      "level": "info",
+      "message": "script rewritten (restart): F01, 28.4 s, 64 words; retention notes: none yet, nothing to avoid; analyst hold 57% in payoff scene; script_length, script_rules, formats, publish --check pass"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 28.4,
+      "ok": true
+    }
+  ],
   "created_at": "2026-12-19T02:35:25Z",
-  "updated_at": "2026-12-19T20:09:09Z",
+  "updated_at": "2026-12-19T20:13:04Z",
   "timestamps": {
     "research_done": "2026-12-19T03:18:05Z",
     "script_queued": "2026-12-19T20:09:09Z",
-    "build_started": "2026-12-19T05:58:03Z",
+    "build_started": "2026-12-19T20:11:53Z",
     "assets_done": "2026-12-19T03:40:24Z",
     "edit_running": "2026-12-19T06:09:17Z",
     "edit_failed": "2026-12-19T03:40:37Z",

@@ -4,34 +4,34 @@
  "hooks": [
   {
    "rank": 1,
-   "text": "Nike fell 6.65% after its finance chief admitted losing market share.",
-   "reason": "Names who admitted what and the exact drop; understandable cold."
+   "text": "Nike admits defeat. Shares fell 6.65%.",
+   "reason": "Names who admitted what plus the exact drop; clear on a cold read."
   },
   {
    "rank": 2,
-   "text": "Nike stock fell 6.65% after its own finance chief said it's losing customers to rivals.",
-   "reason": "Result first with the actor, but longer."
+   "text": "Nike stock fell 6.65% after its own finance chief admitted it's losing ground.",
+   "reason": "Result first with the actor; slightly longer first sentence."
   },
   {
    "rank": 3,
-   "text": "Only 23% of analysts rate Nike a buy, and the stock just fell 6.65%.",
-   "reason": "Analyst-led, useful to savers, but the cause is hidden."
+   "text": "Nike's revenue fell 11%, and the stock dropped 6.65% the next day.",
+   "reason": "Number first, clear, but no admission or twist."
   },
   {
    "rank": 4,
-   "text": "Why did Nike stock fall 6.65% in one day?",
-   "reason": "Direct question, but the payoff is hidden."
+   "text": "Only 23% of analysts rate Nike a buy, after its stock fell 6.65%.",
+   "reason": "Analyst-led, useful, but less surprising than the admission."
   },
   {
    "rank": 5,
-   "text": "Nike just lost 6.65% in one day.",
-   "reason": "Format template; clear but no stakes."
+   "text": "Why did Nike stock just fall 6.65%?",
+   "reason": "Direct question, but the payoff is hidden."
   }
  ],
  "scenes": [
   {
    "beat": "hook",
-   "voiceover": "Nike fell 6.65% after its finance chief admitted losing market share.",
+   "voiceover": "Nike admits defeat. Shares fell 6.65%.",
    "on_screen_text": "-6.65%",
    "visual": "stat card",
    "source": "Yahoo Finance",
@@ -39,19 +39,19 @@
    "card": {
     "kicker": "NIKE (NKE)",
     "big": "-6.65%",
-    "sub": "after its finance chief admitted losing market share"
+    "sub": "after its finance chief said Nike is losing ground"
    }
   },
   {
    "beat": "context",
-   "voiceover": "Nike makes the sneakers and sportswear most people know.",
+   "voiceover": "The quarter was rough: revenue fell 11%.",
    "on_screen_text": "NIKE (NKE)",
    "visual": "stock clip",
-   "source": ""
+   "source": "Yahoo Finance"
   },
   {
    "beat": "chart",
-   "voiceover": "The shares ended the day near 32, down from 34 dollars the day before.",
+   "voiceover": "The shares dropped from 34.01 to 31.75 dollars in a single day.",
    "on_screen_text": "$31.75",
    "visual": "price chart",
    "source": "Yahoo Finance (yfinance), Dec 17 and Dec 18 closes",
@@ -63,34 +63,34 @@
   },
   {
    "beat": "cause",
-   "voiceover": "The finance chief told staff the company is losing market share, after sales fell 11%.",
-   "on_screen_text": "LOSING MARKET SHARE",
+   "voiceover": "The finance chief told staff that Nike is losing ground to its rivals, plain and simple.",
+   "on_screen_text": "LOSING GROUND",
    "visual": "headline card",
    "source": "Yahoo Finance",
    "card": {
     "kicker": "AS REPORTED",
-    "title": "LOSING MARKET SHARE",
+    "title": "LOSING GROUND",
     "headline": {
-     "text": "\"We're Losing Market Share,\" Admits Nike's CFO.",
+     "text": "\"We're Losing Market Share,\" Admits Nike's CFO",
      "source": "Yahoo Finance"
     }
    }
   },
   {
    "beat": "scale",
-   "voiceover": "Rivals picked up $5 billion of business in that time.",
-   "on_screen_text": "$5B",
+   "voiceover": "Meanwhile, competitors gained 5 billion dollars of business.",
+   "on_screen_text": "$5 BILLION",
    "visual": "stat card",
    "source": "Yahoo Finance",
    "card": {
-    "kicker": "RIVALS GAINED",
-    "big": "$5B",
-    "sub": "of business"
+    "kicker": "WHAT COMPETITORS GAINED",
+    "big": "$5 BILLION",
+    "sub": "of business, per Nike's finance chief"
    }
   },
   {
    "beat": "payoff",
-   "voiceover": "57% of analysts rate Nike a hold. Will it win customers back? And here's the thing,",
+   "voiceover": "57% of analysts rate Nike a hold. Will customers come back? And here's the thing,",
    "on_screen_text": "-6.65% / DEC 18",
    "visual": "price chart",
    "source": "Yahoo Finance analyst ratings",
@@ -105,8 +105,8 @@
    }
   }
  ],
- "title": "Nike stock fell 6.65%. Its own CFO explains",
- "description": "Nike stock fell 6.65% on Dec 18. Its finance chief admitted losing market share.\n\nSecond-quarter sales fell 11%, and rivals picked up $5 billion of business. Nike (NKE) closed at $31.75, down from $34.01.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #NKE #stockmarket #shorts",
+ "title": "Nike stock fell 6.65% as its CFO admitted this",
+ "description": "Nike stock fell 6.65% after its finance chief admitted it's losing.\n\nSecond-quarter revenue fell 11%, and competitors gained 5 billion dollars of business. Most analysts rate Nike a hold.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #NKE #stockmarket #shorts",
  "hashtags": [
   "#Nike",
   "#NKE",
@@ -119,40 +119,30 @@
   "hook_type": "shocking number",
   "hashtag_set": "mover",
   "cta_type": "end_question",
-  "cta_text": "Will Nike win customers back?",
-  "first_comment": "Will Nike win its customers back, or are rivals too far ahead?",
+  "cta_text": "Will customers come back?",
+  "first_comment": "Will customers come back to Nike, or are rivals too far ahead?",
   "comment_type": "opinion_question",
   "voice": "set at narration time",
   "series": null,
-  "returning_viewer_angle": "A new stock story every weekday; Nike's next quarter is the natural follow-up.",
+  "returning_viewer_angle": "A new stock story every weekday; Nike's next quarterly report is the natural follow-up.",
   "title_alternatives": [
    {
-    "title": "Why Nike stock fell 6.65% in one day",
-    "reason": "Direct question style, same promise."
+    "title": "Nike's finance chief admitted it: stock -6.65%",
+    "reason": "Number first, same promise, actor named."
    },
    {
-    "title": "Nike's finance chief admits losing customers",
-    "reason": "Leads with the admission, but no exact number."
+    "title": "Why did Nike stock fall 6.65% today?",
+    "reason": "Direct question matching the search keyword."
    }
   ]
  },
  "unverified": [
-  "Nike makes sneakers and sportswear: general knowledge, no source.",
-  "Sales fell 11%: topic.json says second-quarter revenue; stated as sales.",
-  "Rivals gained $5 billion: from the Yahoo CFO quote story, stated as reported.",
-  "Valuation vs history and similar past moves: not in helpful_data, left out.",
-  "Analyst ratings unchanged vs last month, so no change claimed.",
-  "Format beat timing: hook ~1.3 s over its 3.7 s beat; accepted, the hook keeps who and what (same as job-0010)."
+  "Past similar moves: move size not given, left out.",
+  "Valuation vs history: not fetched, left out.",
+  "Why customers left: not in the data, never inferred.",
+  "Analyst ratings are as of 2026-12-01 (Yahoo Finance); unchanged from 2026-11-01."
  ],
  "advice_risk": [
-  "Analyst hold share is stated as a rating, not a recommendation."
- ],
- "retention_notes_avoided": "No retention notes exist yet (no posted video has a curve); nothing to avoid.",
- "checks": [
-  {
-   "check": "script_length",
-   "seconds": 30.0,
-   "ok": true
-  }
+  "The hold share and 'win customers back' question are information and opinion only, not buy or sell advice."
  ]
 }
