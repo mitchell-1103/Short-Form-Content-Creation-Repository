@@ -575,14 +575,16 @@ function wfHtml(snap, cur) {
   const sd = snap.scheduled_daily, sched = sd ? `<option value="" disabled>Daily · Next run ${esc(sd.et)} · Public 4 PM after approval</option>` : "";
   const hasDaily = list.some(w => w.mode !== "instant"), dfull = full || hasDaily;
   const addD = `<option value="__newd" ${dfull ? "disabled" : ""}>+ New Daily${hasDaily ? " (one is running)" : full ? " (full)" : " (public 4 PM)"}</option>`;
+  const prev = `<option value="__prev" ${cur && !cur.placeholder && cur.job && cur.step >= 3 ? "" : "disabled"}>Make preview of this video (no upload)</option>`;
   const add = `<option value="__new" ${full ? "disabled" : ""}>+ New video${full ? ` (full: ${lim.active}/${lim.max_active})` : ` (${lim.active}/${lim.max_active})`}</option>`;
   const c = cur ? wfColor(cur.job) : "#556";
-  return `<label for="wfsel">Video</label><select id="wfsel" style="--wf:${c}" onchange="pickWf(this.value)">${none}${opts}${sched}${addD}${add}</select>
+  return `<label for="wfsel">Video</label><select id="wfsel" style="--wf:${c}" onchange="pickWf(this.value)">${none}${opts}${sched}${prev}${addD}${add}</select>
     <span><span class="sw" style="background:${c}"></span>this video<span class="sw" style="background:#556"></span>all videos</span>`;
 }
 window.pickWf = v => {
   if (v === "__new_p") return;
   if (v !== "__new" && v) localStorage.removeItem(NEWKEY);   // you chose another video: stop waiting for the new one
+  if (v === "__prev") { const s = $("wfsel"); if (s) s.value = (window.__cur && window.__cur.job) || ""; return makePreview(); }
   if (v === "__newd") { const s = $("wfsel"); if (s) s.value = (window.__cur && window.__cur.job) || ""; return newDaily(); }
   if (v === "__new") { const s = $("wfsel"); if (s) s.value = (window.__cur && window.__cur.job) || ""; return newWorkflow(); }
   if (v) localStorage.setItem(WFKEY, v);
@@ -601,6 +603,22 @@ window.newWorkflow = async () => {
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs: {new_workflow: "yes"}})});
     if (r.status === 204) { localStorage.setItem(NEWKEY, JSON.stringify({at: Date.now()})); localStorage.setItem(WFKEY, "__new");
       $("cur").dataset.h = ""; $("needs").dataset.h = ""; toast("Started! Here's your new video.", 5000); afterAction(); refresh(); updateLive(); [3000, 8000, 15000].forEach(t => setTimeout(refresh, t)); scrollTo({top: 0, behavior: "smooth"}); return; }
+    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
+    toast(`Not started: GitHub said ${r.status}. The token needs Actions: Read and write.`, 8000);
+  } catch (e) { toast("Not started: no connection to GitHub.", 6000); }
+};
+// "Make preview": the newest full pipeline on this video's picked story, kept as a GitHub artifact. No YouTube upload, no slot,
+// not the Daily Shorts workflow (so no step on the dashboard changes). Never the Kokoro fallback voice.
+window.makePreview = async () => {
+  if (!tok()) return connectPanel();
+  const job = window.__cur && window.__cur.job;
+  if (!job || String(job).startsWith("__")) return toast("Pick a story first, then make a preview.", 6000);
+  const ok = await ask("Make a preview?", `Builds ${esc(job)} with the newest full pipeline (real voice, animations, music). Nothing is uploaded or scheduled.<br>It takes about 20 to 35 minutes. The video shows up as an artifact on the run.`, "Make preview", "go");
+  if (!ok) return;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/preview-render.yml/dispatches`, {method: "POST",
+      headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs: {job}})});
+    if (r.status === 204) return toast(`Started. Watch it at github.com/${REPO}/actions/workflows/preview-render.yml`, 10000);
     if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
     toast(`Not started: GitHub said ${r.status}. The token needs Actions: Read and write.`, 8000);
   } catch (e) { toast("Not started: no connection to GitHub.", 6000); }

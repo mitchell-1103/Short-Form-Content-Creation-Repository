@@ -465,6 +465,7 @@ def test_card_photo_also_shows_sharp_in_the_empty_space(tmp_path):
         {"source": "Pexels", "license": "Pexels License", "credit_required": False,
          "file": f"assets/{jid}/photo.jpg", "scene": 1, "role": "backdrop", "type": "photo"}]))
     e = editor_for(tmp_path, jid, edit_style="E01")
+    e.no_anim = True  # since 2026-12-19 an animation takes the space first; this test is about the photo
     scenes = e.plan()
     e.check()  # the spotlight never overlaps the card, the caption band or the safe-zone edge
     spots = [el for el in scenes[0].elements if el.name == "spotlight photo"]
