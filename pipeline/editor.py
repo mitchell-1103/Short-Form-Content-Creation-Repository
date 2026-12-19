@@ -2016,7 +2016,7 @@ class Editor:
             appear, reach = say - 1.5, 1.5
         try:
             data, shown = anim_library.scene_data(kind, reach, self.topic, vo, price)
-            source = {"target_gauge": "Finnhub price target"}.get(kind, "Yahoo Finance analyst ratings")
+            source = {"target_gauge": "Finnhub price target", "past_moves": "Yahoo Finance price history"}.get(kind, "Yahoo Finance analyst ratings")
             total = min(reach + 1.2, max(1.0, scene.length - appear))
             frames = anim_library.render_frames(kind, data, source, total, self.fonts.paths)
         except Exception as e:  # a bonus: the editor falls back to the price line
@@ -2039,6 +2039,9 @@ class Editor:
         elif kind == "rating_shift":
             sb = anim_library.shift_block(self.topic, vo)
             want = ("plain", sb["now"]) if sb else None
+        elif kind == "past_moves":
+            pb = anim_library.past_block(self.topic, vo)
+            want = ("plain", pb["up"]) if pb else None
         elif kind == "target_gauge":
             tb = anim_library.target_block(self.topic, price)
             want = ("usd", tb["mean"]) if tb else None

@@ -37,6 +37,18 @@ def test_never_the_same_scene_twice_in_a_row():
     assert lib.choose(PCT, T, None, False, "consensus_gauge", "x") == "analyst_say"
 
 
+PAST = "After a drop like this it went up 5 times out of 8 within 5 days"
+
+
+def test_past_moves_needs_the_data_and_the_count_in_the_voice():
+    assert "past_moves" in lib.eligible(PAST, T, None, False)
+    assert "past_moves" not in lib.eligible("After a drop like this it went up 6 times out of 8", T, None, False)
+    assert "past_moves" not in lib.eligible(PAST, {"helpful_data": {}}, None, False)
+    d, _ = lib.scene_data("past_moves", 1.5, T, PAST, None)
+    assert (d["up"], d["of"], len(d["vals"])) == (5, 8, 8) and d["horizon"] == "after 5 days"
+    assert lib.choose(PAST, T, 720.0, True, None, "a") == "past_moves"
+
+
 def test_voice_decides_for_targets_and_shifts():
     assert lib.choose(TARGET, T, 720.0, True, None, "a") == "target_gauge"
     assert lib.choose(SHIFT, T, 720.0, True, None, "a") == "rating_shift"
@@ -63,7 +75,8 @@ def test_numbers_registered_for_the_sync_check():
 
 @pytest.mark.skipif(not article_shot.chromium_path() and not Path("/opt/pw-browsers").exists(), reason="no Chromium")
 @pytest.mark.parametrize("kind,voice,price", [("consensus_gauge", PCT, None), ("rating_shift", SHIFT, None),
-                                              ("target_gauge", TARGET, 720.0)])
+                                              ("target_gauge", TARGET, 720.0),
+                                              ("past_moves", PAST, None)])
 def test_frames_render(kind, voice, price):
     import editor
     data, _ = lib.scene_data(kind, 0.6, T, voice, price)
