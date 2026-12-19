@@ -1,8 +1,8 @@
 {
   "id": "job-0013",
   "topic": "Novo Nordisk (NVO) -4.28%",
-  "stage": "review",
-  "status": "awaiting",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
     "research_date": "2026-12-19",
     "candidates_file": "data/research/2026-12-19/candidates.json",
@@ -11,49 +11,12 @@
     "move_percent": -4.28
   },
   "outputs": {
-    "candidates": "data/research/2026-12-19/candidates.json",
     "github_issue": 176,
-    "topic": "data/job-0013/topic.json",
-    "script": "scripts/job-0013.json",
-    "assets": "assets/job-0013/sources.json",
-    "video": "output/job-0013.mp4",
-    "animations": [
-      "consensus_gauge"
-    ],
-    "cover": "assets/job-0013/cover.jpg",
-    "claude_usage": [
-      {
-        "label": "build",
-        "job": "job-0013",
-        "at": "2026-12-19T15:19:29Z",
-        "run_id": "50500468795",
-        "input_tokens": 12,
-        "cache_creation_input_tokens": 25948,
-        "cache_read_input_tokens": 186647,
-        "output_tokens": 1996,
-        "total_tokens": 214603,
-        "num_turns": 7,
-        "duration_s": 1970,
-        "cost_usd_equiv": 1.1666,
-        "models": [
-          "claude-sonnet-5-5"
-        ],
-        "is_error": false
-      }
-    ],
-    "build_run_id": "50500468795",
-    "youtube_video_id": "KvKT37zGsk4",
-    "youtube_url": "https://www.youtube.com/shorts/KvKT37zGsk4",
-    "youtube_studio_url": "https://studio.youtube.com/video/KvKT37zGsk4/edit",
-    "youtube_privacy": "private",
-    "youtube_preview": true,
-    "youtube_uploaded_at": "2026-12-19T15:19:32Z",
-    "youtube_cover_set": true,
-    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
-    "youtube_channel": "@stocksimple-n7h",
     "youtube_uploads": [
       "2026-12-19T15:19:32Z"
-    ]
+    ],
+    "restarted_at": "2026-12-19T16:10:10Z",
+    "previous_youtube_video_id": "KvKT37zGsk4"
   },
   "logs": [
     {
@@ -127,230 +90,24 @@
       "time": "2026-12-19T15:20:04Z",
       "level": "info",
       "message": "Cover set from assets/job-0013/cover.jpg"
+    },
+    {
+      "time": "2026-12-19T16:10:10Z",
+      "level": "info",
+      "message": "Cancelled: cleared the publish time on KvKT37zGsk4; it stays private"
+    },
+    {
+      "time": "2026-12-19T16:10:10Z",
+      "level": "info",
+      "message": "Restarted from the chosen topic by @mitchell-1103 on GitHub issue #176"
     }
   ],
-  "checks": [
-    {
-      "check": "script_length",
-      "seconds": 32.3,
-      "ok": true
-    },
-    {
-      "name": "layout: safe zone, caption band, no overlaps",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "6 scenes, 32 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
-    },
-    {
-      "name": "hook (first 3 s)",
-      "stage": "edit",
-      "result": "warn",
-      "detail": "11 words on the hook card (max 10); hook card words not spoken in the hook: after; the hook's first sentence ends at 6.45 s (aim for 3.0 s or less)"
-    },
-    {
-      "name": "centering",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
-    },
-    {
-      "name": "empty space (max empty band)",
-      "stage": "edit",
-      "result": "warn",
-      "detail": "scene 1: 200 px empty band (23 percent of the 862 px content area, limit 172 px); scene 2: 275 px empty band (32 percent of the 862 px content area, limit 172 px); scene 4: 200 px empty band (23 percent of the 862 px content area, limit 172 px); scene 5: 200 px empty band (23 percent of the 862 px content area, limit 172 px); log a themed card, logo or photo for these scenes in sources.json with role spotlight (see asset-finder.md)"
-    },
-    {
-      "name": "voice and screen show the same number",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "4 spoken price/percent/amount numbers checked against the screen (±0.3 s)"
-    },
-    {
-      "name": "numbers traced to job data",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "every number on screen and in the voiceover matches the job data"
-    },
-    {
-      "name": "prices match the chart",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "every price with cents matches a chart close"
-    },
-    {
-      "name": "visual change at least every 3 s",
-      "stage": "edit",
-      "result": "warn",
-      "detail": "longest gap 3.6 s, from 1.9 s"
-    },
-    {
-      "name": "edit style E02 (Hype, fast)",
-      "stage": "edit",
-      "result": "warn",
-      "detail": "longest still stretch 3.6 s is over the style's 2.0 s; add a photo or clip behind a card, or split the scene; 0 scenes with a real photo or clip (style wants 4); log more in sources.json with role backdrop or chart_intro"
-    },
-    {
-      "name": "article screenshots",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "0 (max 2, 3 s each)"
-    },
-    {
-      "name": "length",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "30.7 s"
-    },
-    {
-      "name": "format F08 (Myth buster)",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "layout boxes, length and hook rules applied"
-    },
-    {
-      "name": "1 hook text on screen",
-      "stage": "review",
-      "result": "pass",
-      "detail": "'-4.28%' + kicker on screen at 0.0/0.5/1.5 s; sub line 'after the FDA approved its weight-loss shot' joins at ~4 s"
-    },
-    {
-      "name": "2 safe zone",
-      "stage": "review",
-      "result": "pass",
-      "detail": "captions band y1232-1382 (limit 1382); text inside left 65/right 929 px"
-    },
-    {
-      "name": "3 captions legible",
-      "stage": "review",
-      "result": "pass",
-      "detail": "white/yellow with outline on dark navy"
-    },
-    {
-      "name": "4 no black/empty frames",
-      "stage": "review",
-      "result": "pass",
-      "detail": "all sampled frames have content"
-    },
-    {
-      "name": "5 visual change every 3 s",
-      "stage": "review",
-      "result": "warn",
-      "detail": "editor: longest gap 3.6 s from 1.9 s; style E02 wants 2.0 s and 4 real photos/clips (0)"
-    },
-    {
-      "name": "6 length",
-      "stage": "review",
-      "result": "pass",
-      "detail": "29.2 s finished (30.65 s pre-speed-up, 1.05x)"
-    },
-    {
-      "name": "7 voice above music",
-      "stage": "review",
-      "result": "pass",
-      "detail": "config voice -16 / music -28.5 LUFS (~12 dB); master -14.7 LUFS; not separately re-measured in the mix"
-    },
-    {
-      "name": "8 numbers match data",
-      "stage": "review",
-      "result": "fail",
-      "detail": "Numbers match topic.json (4.28%, 38.49, 40.21, 22.7%, 64% hold), BUT the analyst gauge (64% hold) is on screen in the HOOK scene (0-6.7 s, counter reaches 64% by ~4 s) while the voice says 64% at ~26 s; in the payoff scene the gauge is absent. Also the scene-3 chart readout counts through $39.35, $37.82, $39.89 before landing on $38.49 while the voice says 38.49 (should be header_final from frame 1); the payoff chart readout counts $41.58/$39.89/$40.21 while the voice says no price."
-    },
-    {
-      "name": "9 format F08 + no overlaps",
-      "stage": "review",
-      "result": "pass",
-      "detail": "editor: layout boxes, length and hook rules applied; no overlaps seen. Hook is 11 words (max 10) and first sentence ends 6.45 s (aim 3 s): warn"
-    },
-    {
-      "name": "10 publish.py --check",
-      "stage": "review",
-      "result": "pass",
-      "detail": "ok, no errors or warnings; first comment: 'Can Novo Nordisk ever catch Eli Lilly in weight-loss drugs?'"
-    },
-    {
-      "name": "10a universal hook",
-      "stage": "review",
-      "result": "pass",
-      "detail": "Names who (FDA), what (approved Novo Nordisk's weight-loss shot), and the contradiction (stock fell 4.28%); clear and pulling cold. Weakness: long (number lands at ~5.2 s)"
-    },
-    {
-      "name": "10a2 stranger test",
-      "stage": "review",
-      "result": "pass",
-      "detail": "No who/what/why left open"
-    },
-    {
-      "name": "10b text-on-text",
-      "stage": "review",
-      "result": "pass",
-      "detail": "no same-colour text overlap in any sampled frame"
-    },
-    {
-      "name": "10b content rules",
-      "stage": "review",
-      "result": "pass",
-      "detail": "script_rules.py: ok. Title first 40 chars 'Novo Nordisk stock fell 4.28% on good ne' keeps number + contradiction; title has no actor (FDA) but hook does. Analyst tip: 64% hold, 14 analysts, matches helpful_data.analysts (Yahoo, 2026-12-01), fits a fall story, info only; BUT the scale/gauge is not on screen while the tip is said (see 8/10d)"
-    },
-    {
-      "name": "10d voice and screen",
-      "stage": "review",
-      "result": "fail",
-      "detail": "Editor check says pass (4 numbers), but it missed the analyst gauge timing: gauge in scene 1 instead of the payoff, so its 64% counter does not land when the voice says it. Likely cause: consensus_gauge placed in the first card scene; payoff scene has chart only. Needs an editor fix/re-render."
-    },
-    {
-      "name": "10c helpful and plain",
-      "stage": "review",
-      "result": "pass",
-      "detail": "no advice wording; helpful numbers match topic.json; no helpful-data gap beyond unverified items already left out"
-    },
-    {
-      "name": "10e yt_checks",
-      "stage": "review",
-      "result": "warn",
-      "detail": "yt-human BURSTINESS weakest: spoken lines 84, description 80 (REVIEW); titles and tags ok"
-    },
-    {
-      "name": "11 cover",
-      "stage": "review",
-      "result": "pass",
-      "detail": "assets/job-0013/cover.jpg exists; shows -4.28% and FDA line (also shows the gauge, same timing issue as above)"
-    },
-    {
-      "name": "12 centered",
-      "stage": "review",
-      "result": "pass",
-      "detail": "editor: axis x=535 px"
-    },
-    {
-      "name": "13 empty space",
-      "stage": "review",
-      "result": "warn",
-      "detail": "editor: scenes 1,2,4,5 have 200-275 px empty bands (23-32% vs 20% limit); no real photos/spotlight logged"
-    },
-    {
-      "name": "14 retention / loop",
-      "stage": "review",
-      "result": "pass",
-      "detail": "loop_check ok; seam reads: '...And here's the thing, | The Food and Drug Administration approved Novo Nordisk's weight-loss shot, but the stock fell 4.28%.'; comment question 'Can it catch Lilly?' in payoff"
-    },
-    {
-      "name": "music.py --check",
-      "stage": "review",
-      "result": "pass",
-      "detail": "ok, Rising Tide (faster) (CC BY 4.0)"
-    },
-    {
-      "name": "narration speech check",
-      "stage": "review",
-      "result": "warn",
-      "detail": "known: 4 sentences flagged by ASR on number formats (accepted; audio unchanged)"
-    }
-  ],
+  "checks": [],
   "created_at": "2026-12-19T12:44:26.763829+00:00",
-  "updated_at": "2026-12-19T15:20:04Z",
+  "updated_at": "2026-12-19T16:10:10Z",
   "timestamps": {
     "research_done": "2026-12-19T14:43:49Z",
-    "script_queued": "2026-12-19T14:43:49Z",
+    "script_queued": "2026-12-19T16:10:10Z",
     "build_started": "2026-12-19T14:46:38Z",
     "edit_running": "2026-12-19T15:17:09Z",
     "edit_done": "2026-12-19T15:18:11Z"
