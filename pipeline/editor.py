@@ -2217,9 +2217,16 @@ class Editor:
                         closes = [float(c) for c in series.closes]
                         break
             if closes is None:
-                closes = [float(c) for c in (self.chart_series or chart_series(self.topic, None, self.demo, self.today)[0]).closes]
-        except Exception:
+                # the same chart the chart scene builds: its own "chart" settings from the script (job-0013 preview:
+                # the topic alone has no event or window, so the hook lookup failed and the hook had no visual)
+                scene_chart = next((x.get("chart") for x in self.scenes_in
+                                    if visual_kind(x.get("visual", "")) == "chart" and x.get("chart")), None)
+                closes = [float(c) for c in (self.chart_series or chart_series(self.topic, scene_chart, self.demo, self.today)[0]).closes]
+        except Exception as ex:
             closes = None
+            if not getattr(self, "_closes_warned", False):
+                self._closes_warned = True
+                self.warnings.append(f"no price line animation: the closes could not be loaded ({type(ex).__name__}: {str(ex)[:120]})")
         if closes:
             self._pulse_closes = closes
         return closes
