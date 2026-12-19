@@ -989,3 +989,24 @@ def test_real_video_hook_text_starts_at_the_top_of_the_safe_zone(tmp_path):
         pytest.skip("F01 has no layout boxes here")
     assert real.frame.boxes["hook_text"][1] <= real.frame.safe[1] + 5
     assert demo.frame.boxes["hook_text"][1] > real.frame.boxes["hook_text"][1]
+
+
+def test_price_closes_use_the_chart_scenes_own_window(tmp_path, monkeypatch):
+    """Mitch 2026-12-19 (job-0013 preview): the topic alone has no window or event, only the chart scene's "chart" settings
+    do, so the hook's price line failed to load and the hook was text only."""
+    jid = _novo_job(tmp_path)
+    sp = tmp_path / "scripts" / f"{jid}.json"
+    d = json.loads(sp.read_text())
+    d["scenes"][1]["chart"] = {"ticker": "NVO", "start": "2026-10-05", "end": "2026-12-18"}
+    sp.write_text(json.dumps(d))
+    seen = {}
+
+    def fake(topic, scene_chart, demo, today):
+        seen["chart"] = scene_chart
+        from types import SimpleNamespace as NS
+        return NS(closes=[40.0, 39.0, 38.5]), None, None
+    monkeypatch.setattr(ed, "chart_series", fake)
+    e = editor_for(tmp_path, jid)
+    e.chart_series = None
+    assert e.price_closes() == [40.0, 39.0, 38.5]
+    assert seen["chart"] == {"ticker": "NVO", "start": "2026-10-05", "end": "2026-12-18"}
