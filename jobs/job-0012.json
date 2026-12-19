@@ -54,6 +54,24 @@
           "claude-sonnet-5-5"
         ],
         "is_error": false
+      },
+      {
+        "label": "build",
+        "job": "job-0012",
+        "at": "2026-12-19T05:29:56Z",
+        "run_id": "50448914145",
+        "input_tokens": 6,
+        "cache_creation_input_tokens": 21673,
+        "cache_read_input_tokens": 81693,
+        "output_tokens": 1187,
+        "total_tokens": 104559,
+        "num_turns": 3,
+        "duration_s": 10,
+        "cost_usd_equiv": 0.1067,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
       }
     ],
     "github_issue": 171,
@@ -357,11 +375,11 @@
     }
   ],
   "created_at": "2026-12-19T02:35:25Z",
-  "updated_at": "2026-12-19T03:44:46Z",
+  "updated_at": "2026-12-19T05:29:45Z",
   "timestamps": {
     "research_done": "2026-12-19T03:18:05Z",
     "script_queued": "2026-12-19T03:18:05Z",
-    "build_started": "2026-12-19T03:21:00Z",
+    "build_started": "2026-12-19T05:29:45Z",
     "assets_done": "2026-12-19T03:40:24Z",
     "edit_running": "2026-12-19T03:41:57Z",
     "edit_failed": "2026-12-19T03:40:37Z",
