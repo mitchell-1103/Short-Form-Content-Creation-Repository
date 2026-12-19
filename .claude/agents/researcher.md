@@ -59,3 +59,6 @@ c. Run `python pipeline/formats.py check`. Proposals are NOT used by the editor 
 d. Tell Mitch what was proposed, with sources.
 
 Rules: use only numbers that come from the data feed. Never invent prices, headlines, or causes. Label anything unverified. Never give buy or sell advice.
+
+## Collect facts, not phrasing (Mitch, 2026-12-19, permanent)
+Give the script-writer plain facts: who did what, with which numbers, and what viewers already know about the company or product. Mark any term most 15-30 year olds would not know ("market share lead", "pipeline") so the script-writer translates it. Prefer stories with things people know and understand; note when a story needs jargon to tell.

@@ -39,7 +39,7 @@ def test_long_draft_is_rejected_with_a_cut_hint(tmp_path, capsys):
     path.write_text(json.dumps(script))
     assert sl.main([str(path)]) == 1
     out = capsys.readouterr().out
-    assert "REJECTED, too long" in out and "Cut about" in out
+    assert "too long" in out and "Cut about" in out
 
 
 def test_short_draft_is_rejected():

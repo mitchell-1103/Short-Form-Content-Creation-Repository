@@ -63,7 +63,7 @@ def test_trim_reports_the_front_cut_and_keeps_the_voice():
     sr = cb.SAMPLE_RATE
     a = np.concatenate([np.zeros(sr // 2), _glide(150, 150, 0.5), np.zeros(sr // 2)]).astype(np.float32)
     out, lead = cb.trim(a)
-    assert 0.45 < lead < 0.5 and 0.5 < len(out) / sr < 0.6
+    assert 0.35 < lead < 0.45 and 0.7 < len(out) / sr < 0.85  # grace kept: 0.10 s front, 0.14 s tail
 
 
 def test_word_times_use_whisper_only_when_the_words_match():
@@ -133,3 +133,19 @@ def test_chatterbox_over_budget_raises_so_narrate_falls_back_to_kokoro(monkeypat
     monkeypatch.setattr(nr, "CHATTERBOX_BUDGET_S", 400)
     with pytest.raises(TimeoutError):
         nr.synthesize_chatterbox(["One.", "Two.", "Three."], nr.Settings(engine="chatterbox", voice="af_heart"))
+
+
+def test_soft_onset_is_not_shaved_and_edges_are_checked():
+    """Mitch 2026-12-19: "still" lost its s near 0:20. A quiet fricative (-52 dB under the vowel) must survive the trim."""
+    sr = cb.SAMPLE_RATE
+    rng = np.random.default_rng(1)
+    s_sound = (rng.standard_normal(int(sr * 0.12)) * 0.0004).astype(np.float32)   # about -52 dB under the vowel
+    vowel = _glide(150, 150, 0.4) * 0.5
+    a = np.concatenate([np.zeros(sr // 2), s_sound, vowel, np.zeros(sr // 2)]).astype(np.float32)
+    out, lead = cb.trim(a, first_start=0.5)
+    assert lead <= 0.42 and len(out) / sr > 0.12 + 0.4  # the soft s is inside the kept audio
+    assert cb.edge_clipped(out) is None                  # good audio is not flagged
+    cut_mid = a[int(sr * 0.62):int(sr * 0.9)]            # starts and ends inside the vowel
+    assert "starts mid-sound" in (cb.edge_clipped(cut_mid) or "")
+    ok, _ = cb.check_edges(cut_mid, [{"word": "x", "start": 0.0, "end": 0.2}])
+    assert not ok
