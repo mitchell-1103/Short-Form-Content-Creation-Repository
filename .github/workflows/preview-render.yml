@@ -51,7 +51,8 @@ jobs:
           WIKIMEDIA_USER_AGENT: ${{ secrets.WIKIMEDIA_USER_AGENT }}
       - run: tools/state.sh restore
       - name: Chatterbox must be installed
-        run: python -c "import chatterbox" || { echo "Chatterbox is not installed: no preview (never a Kokoro voice)"; exit 1; }
+        run: |
+          python -c "import chatterbox" || { echo "Chatterbox is not installed, so no preview (never a Kokoro voice)"; exit 1; }
       - name: Fresh helpful data (analyst ratings, similar moves)
         run: python pipeline/helpful_data.py --job "$JOB" || echo "helpful_data skipped"
       - name: Assets, narration and render (no upload)
