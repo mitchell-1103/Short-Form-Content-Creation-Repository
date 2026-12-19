@@ -98,6 +98,23 @@ SHORTHAND_RES = [
                 r"basis points?|bps|catalysts?|sentiment|volatil\w+)\b", re.I),
      "market jargon viewers may not know; say it plainly (\"jumped\", \"went up together\", \"fell\", \"optimistic\")"),
 ]
+# Insider phrasing nobody says out loud (Mitch, 2026-12-19, permanent, universal): "Lilly's lead", "weight-loss drugs race".
+# Say what happened in the words a popular news page for 15-30 year olds would use.
+INSIDER_RES = [
+    (re.compile(r"\b[A-Z][\w&.-]*['\u2019]s\s+(?:big |huge |early |growing |commanding )?lead\b|\b(?:the )?lead (?:in|over) the\b", re.I),
+     "\"X's lead\" is insider talk; say who is ahead of whom, in what, in plain words"),
+    (re.compile(r"\b(pipeline|market share|run-?rate|top line|bottom line|de-?risk\w*|moat|guidance|consensus|"
+                r"fundamentals|multiple expansion|price action|first-mover|blockbuster)\b", re.I),
+     "insider phrasing most viewers don't use; say the plain thing"),
+]
+# Repeating a key word (Mitch, 2026-12-19: "drug" over and over): a word may appear at most twice in a script.
+REPEAT_MAX = 2
+REPEAT_STOP = set("""about after again also analysts analyst been before being because between billion but could did does doing down
+each even ever every from further have having here into just like made make many more most much never only other over
+percent really rate rated same shares share should since some still stock stocks such than that their them then there
+these they this those through today under until very want was were what when where which while will with would year
+years your you and are for its not one out the two three four five six seven eight nine ten million trillion dollars
+company price move moved moves jumped fell now new first last next back week month day days time""".split())
 ADVICE_RES = [
     re.compile(r"\byou (should|need to|ought to|must|better) (buy|sell|hold|invest|get in|load up)\b", re.I),
     re.compile(r"\b(good|great|perfect|best|right) time to (buy|sell|invest|get in)\b", re.I),
@@ -274,6 +291,33 @@ def natural_flow(lines: list[str]) -> tuple[list[str], list[str]]:
     return errs, warns
 
 
+HOOK_MAX_WORDS = 12   # Mitch, 2026-12-19: the hook's first sentence lands in about 3 s
+
+
+def _stem(w: str) -> str:
+    w = w.lower().replace("\u2019", "'")
+    w = re.sub(r"'s$", "", w)
+    for suf in ("ies", "es", "s"):
+        if len(w) > 4 and w.endswith(suf):
+            return w[: -len(suf)] + ("y" if suf == "ies" else "")
+    return w
+
+
+def repeated_words(lines: list[str], company: str | None = None) -> list[str]:
+    """Errors for a content word (4+ letters, not the company's own name) said more than REPEAT_MAX times in the
+    whole voiceover (Mitch, 2026-12-19, universal: "drug" was said again and again)."""
+    own = {_stem(w) for w in re.findall(r"[A-Za-z]+", company or "")}
+    counts: dict[str, int] = {}
+    for line in lines:
+        for w in re.findall(r"[A-Za-z][A-Za-z'\u2019-]{3,}", line):
+            st = _stem(w)
+            if w.lower() in REPEAT_STOP or st in REPEAT_STOP or st in own:
+                continue
+            counts[st] = counts.get(st, 0) + 1
+    return [f"the word \"{w}\" is said {n} times; a person varies the words (at most {REPEAT_MAX} per video). Use a "
+            f"different plain word or drop the line (Mitch, 2026-12-19)" for w, n in counts.items() if n > REPEAT_MAX]
+
+
 def check(lines: list[str], ticker: str | None = None, company: str | None = None,
           move_pct: float | None = None) -> tuple[list[str], list[str]]:
     """Return (errors, warnings) for the voiceover lines (scene 1 is the hook)."""
@@ -311,6 +355,10 @@ def check(lines: list[str], ticker: str | None = None, company: str | None = Non
             m = rx.search(line)
             if m:
                 errors.append(f"scene {i}: \"{m.group(0)}\" is insider shorthand; {why}")
+        for rx, why in INSIDER_RES:
+            m = rx.search(line)
+            if m:
+                errors.append(f"scene {i}: \"{m.group(0)}\" {why} (Mitch, 2026-12-19)")
         for rx in ADVICE_RES:
             m = rx.search(line)
             if m:
@@ -364,6 +412,11 @@ def check(lines: list[str], ticker: str | None = None, company: str | None = Non
         if len(words) > 0 and not HOOK_HAS_PUNCH.search(hook):
             errors.append("scene 1 (hook): no number, question or contrast; use a proven hook type "
                           "(shocking number, contradiction, direct question, bold claim)")
+        first = re.split(r"(?<=[.!?])\s", hook.strip(), maxsplit=1)[0]
+        if len(first.split()) > HOOK_MAX_WORDS:
+            errors.append(f"scene 1 (hook): the first sentence is {len(first.split())} words; the hook's first sentence must "
+                          f"land in about 3 s, so {HOOK_MAX_WORDS} words at most (job-0012's ran to 5.9 s). Cut it to the number "
+                          f"and what happened.")
         errors += weak_hook(hook)
         errors += hook_standalone(hook, company)
         # filler right after the hook but still inside ~3 s of narration
@@ -371,6 +424,7 @@ def check(lines: list[str], ticker: str | None = None, company: str | None = Non
         if spoken_so_far < FIRST_SECONDS_WORDS and len(lines) > 1 and FILLER_RE.search(lines[1]):
             warnings.append(f"scene 2 starts inside the first ~3 s with a filler opener "
                             f"(\"{' '.join(lines[1].split()[:3])}...\"); start on the fact")
+    errors += repeated_words(lines, company)
     errors_w = natural_flow(lines)
     warnings += errors_w[1]
     errors += errors_w[0]

@@ -3,7 +3,7 @@
 Mitch compared the Micron Short with the old Chatterbox voice and with the affiliate channel's voice and
 picked George: "lock it in for good forever, only rare exceptions use other" (2026-12-19).
 George is an ElevenLabs premade library voice (JBFqnCBsd6RMkjVDRZzb), never a clone of a real person.
-Each line is spoken on its own, sped up to 1.13x with ffmpeg atempo (pitch kept), and narrate.py joins the
+Each line is spoken on its own, sped up to 1.08x (the editor then plays the whole video 5% faster) with ffmpeg atempo (pitch kept), and narrate.py joins the
 lines with 0.2 s between them. Word times come from ElevenLabs' character timestamps.
 
 Needs ELEVENLABS_API_KEY (environment or .env; a key with Text to Speech access is enough). Never printed.
@@ -22,9 +22,10 @@ from pathlib import Path
 
 VOICE = "george"
 VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"
-VOICES = {VOICE: "ElevenLabs George (premade library voice), 1.13x"}
+VOICES = {VOICE: "ElevenLabs George (premade library voice), 1.08x (about 1.13x after the video speed-up)"}
 MODELS = ["eleven_v4", "eleven_multilingual_v2"]
-SPEED = 1.13          # Mitch: 1.08 on 2026-12-18 (slightly faster, same pitch), then 5% faster on 2026-12-19
+SPEED = 1.08          # Mitch, 2026-12-18: slightly faster, same pitch. His "5% faster" (2026-12-19) is the editor's
+                      # final_speed (templates/brand.json, 1.05) on the whole video, so viewers hear about 1.13x.
 SCENE_PAUSE = 0.2     # seconds between lines, the hook included
 API = "https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128"
 REPO = Path(__file__).resolve().parent.parent

@@ -312,6 +312,11 @@ jobs:
         run: |
           python pipeline/jobrecord.py mark-failed --job "$JOB" --why "the build run stopped before review: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           python pipeline/issuebot.py failure-comment --job "$JOB" --stage build
+      - name: Keep the word times for the retention notes
+        # yt-retention: the audio is not saved between runs, so keep the word times (data/<id>/word-times.json)
+        # that pipeline/retention.py lines up with the retention curve later. Never fails the build.
+        if: always()
+        run: python pipeline/retention.py keep-words --job "$JOB" || true
       - name: Save state
         if: always()
         run: tools/state.sh save "Build $JOB"

@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import os
 import sys
 import urllib.error
@@ -426,6 +427,28 @@ def youtube_checks(jobs: list, now: dt.datetime, yt=None, want_handle: str | Non
 # Jobs and the whole report
 # --------------------------------------------------------------------------
 
+def todo_window_jobs(root: Path, shown: list) -> list:
+    """Older jobs (past load_jobs' limit) whose publish time sits in an open to-do's job_public window, so
+    the to-do can still be closed by what YouTube says (Dec 17 4 PM item never closed: its job was the 9th)."""
+    try:
+        items = json.loads((root / "dashboard" / "status" / "todo.json").read_text(encoding="utf-8")).get("items", [])
+    except (OSError, ValueError):
+        return []
+    wins = [r["publish_between"] for i in items if not i.get("done") for r in [i.get("done_when") or {}]
+            if r.get("type") == "job_public" and r.get("publish_between")]
+    if not wins:
+        return []
+    have = {j.get("id") for j in shown}
+    out = []
+    for j in load_jobs(root, limit=10**6):
+        at = parse((j.get("outputs") or {}).get("youtube_publish_at"))
+        if j.get("id") in have or not at or j.get("status") == "rejected":
+            continue
+        if any(parse(a) <= at <= parse(b) for a, b in wins):
+            out.append(j)
+    return out
+
+
 def load_jobs(root: Path, limit: int = 8) -> list:   # up to 3 videos at once + the scheduled/public ones
     jobs = []
     for p in sorted((root / "jobs").glob("job-*.json")):
@@ -534,7 +557,31 @@ def script_title(root: Path, job: dict):
         return None
 
 
-def job_rows(jobs: list, repo: str, root: Path | None = None) -> list:
+PREVIEW_TAG = "previews"   # the GitHub release the Make preview workflow keeps its mp4s in (no login to watch, no YouTube quota)
+
+
+def preview_videos(repo: str, token, fetch=github_get) -> dict:
+    """{job id: {url, at}} from the 'previews' release; empty when there is none or GitHub does not answer."""
+    try:
+        rel = fetch(repo, f"/releases/tags/{PREVIEW_TAG}", token)
+    except Exception:  # noqa: BLE001
+        return {}
+    out, posters = {}, {}
+    for a in rel.get("assets") or []:
+        m = re.fullmatch(r"preview-(job-\d+)\.(mp4|jpg)", a.get("name") or "")
+        if not (m and a.get("browser_download_url")):
+            continue
+        if m.group(2) == "jpg":
+            posters[m.group(1)] = a["browser_download_url"]
+        else:   # the label is the real build time (ISO); the upload time is only the fallback
+            built = a.get("label") if parse(a.get("label")) else None
+            out[m.group(1)] = {"url": a["browser_download_url"], "at": built or a.get("updated_at") or a.get("created_at")}
+    for j, v in out.items():
+        v["poster"] = posters.get(j)
+    return out
+
+
+def job_rows(jobs: list, repo: str, root: Path | None = None, previews: dict | None = None) -> list:
     rows = []
     for j in jobs:
         o = j.get("outputs") or {}
@@ -543,6 +590,9 @@ def job_rows(jobs: list, repo: str, root: Path | None = None) -> list:
         rows.append({"id": j.get("id"), "topic": j.get("topic"), "stage": j.get("stage"), "status": j.get("status"),
                      "state": st, "needs_you": needs_you(j, repo),
                      "issue_url": f"https://github.com/{repo}/issues/{issue}" if issue else None,
+                     "preview_video_url": ((previews or {}).get(j.get("id")) or {}).get("url"),
+                     "preview_video_at": ((previews or {}).get(j.get("id")) or {}).get("at"),
+                     "preview_poster_url": ((previews or {}).get(j.get("id")) or {}).get("poster"),
                      "youtube_url": o.get("youtube_url"), "publish_at": o.get("youtube_publish_at"),
                      "uploaded_at": o.get("youtube_uploaded_at"),
                      "updated": (j.get("timestamps") or {}).get(f"{j.get('stage')}_{j.get('status')}"),
@@ -797,12 +847,12 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
     gh, runs = github_checks(repo, token, now, fetch, jobs)
     privacy_map: dict = {}
     at_map: dict = {}
-    yc = youtube_checks([j for j in jobs if j.get("status") != "rejected"], now, yt, want_handle, oembed, seen=privacy_map, at_seen=at_map)
+    yc = youtube_checks([j for j in jobs + todo_window_jobs(root, jobs) if j.get("status") != "rejected"], now, yt, want_handle, oembed, seen=privacy_map, at_seen=at_map)
     # finished jobs (rejected, cancelled, public and waiting only for the pin-comment) never raise warning or red tiles
     open_jobs = [j for j in jobs if flowstep.daily_step(j, now, privacy_map.get(j.get("id")))["who"] != "ended"
                  and flowstep.daily_step(j, now, privacy_map.get(j.get("id")))["step"] != 8]
     checks = gh + yc + job_checks(open_jobs, now)
-    rows = job_rows(jobs, repo, root)
+    rows = job_rows(jobs, repo, root, preview_videos(repo, token, fetch))
     live_jobs = []   # the step logic uses the publish time YouTube reports (you may change it in Studio), not just our record
     for j in jobs:
         at = at_map.get(j.get("id"))
@@ -822,7 +872,7 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
     return {"generated_at": iso(now), "build": {"sha": os.environ.get("GITHUB_SHA", "")[:12]}, "repo": repo, "overall": overall(checks), "checks": checks,
             "current": cur, "last_video": last, "chat": chat,
             "workflows": (wfs := workflows(live_jobs, rows, privacy_map, now)), "scheduled_daily": scheduled_daily(wfs, now), "limits": _limits(root, live_jobs, privacy_map, now), "runs": runs[:8], "jobs": rows,
-            "todo_done": todo_done(root, repo, token, now, runs, jobs, privacy_map, fetch),
+            "todo_done": todo_done(root, repo, token, now, runs, jobs + todo_window_jobs(root, jobs), privacy_map, fetch),
             "research_today": ({"job": rt.get("id"), "created_at": rt.get("created_at")} if (rt := todays_job(jobs, now)) else None),
             "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."}
 

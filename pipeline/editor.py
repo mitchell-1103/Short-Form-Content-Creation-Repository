@@ -53,6 +53,7 @@ import price_chart as pc  # noqa: E402
 import composition  # noqa: E402
 import sync_check  # noqa: E402
 import analyst_anim  # noqa: E402
+import anim_library  # noqa: E402
 import pulse_anim  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -60,6 +61,16 @@ BRAND_PATH = REPO / "templates" / "brand.json"
 FORMATS_PATH = REPO / "templates" / "formats.json"
 EDIT_STYLES_PATH = REPO / "templates" / "edit-styles.json"
 MIN_SECONDS, MAX_SECONDS = 25.0, 45.0
+
+
+def final_speed(brand: dict | None = None) -> float:
+    """Playback speed of the finished video (Mitch, 2026-12-19: 5 percent faster; templates/brand.json final_speed)."""
+    try:
+        brand = brand if brand is not None else json.loads(BRAND_PATH.read_text())
+        v = float((brand.get("final_speed") or {}).get("factor", 1.0))
+    except Exception:
+        return 1.0
+    return v if 0.9 <= v <= 1.2 else 1.0
 MAX_SCREENSHOTS = 2
 MAX_SCREENSHOT_SECONDS = 3.0
 
@@ -283,7 +294,7 @@ def collage_sprite(photo: Image.Image, accent_hex: str, side: int, max_w: int, m
     pts += [(rnd.randint(0, 7), y) for y in range(h, 0, -18)]
     d.polygon(pts, fill=255)
     accent.putalpha(mask)
-    pad = 36
+    pad = 14
     canvas = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
     shadow = Image.new("RGBA", paper.size, (0, 0, 0, 150))
     canvas.alpha_composite(accent.rotate(-tilt * 2.2, resample=Image.BICUBIC, expand=False), (pad + 10 * side, pad + 8))
@@ -401,6 +412,16 @@ def _has_libass() -> bool:
 
 
 # ---------------------------------------------------------------------- fonts
+
+ANIM_TEXT_SCALES = (1.25, 1.1, 1.0, 0.85, 0.75, 0.65, 0.55)   # card text sizes tried, largest first, until the main visual spans the column
+TEXT_DELAY_MAX_S = 0.6   # card words without a number are on screen this soon after the cut at the latest
+MAX_PRICE_LINES = 2   # the glowing price line may appear at most this often in one video (no repetition, Mitch 2026-12-19)
+MAX_GAP_PX = 170   # widest allowed gap between two stacked elements of a card scene (Mitch, 2026-12-19)
+LIB_KEEP_H = 0.93   # share of an animation-library page kept (its bottom source strip is cropped off)
+STILL_MIN_COLUMN = 0.8   # a still card (paper border and shadow included in its width) at least this share of the column
+ANIM_MIN_COLUMN = 0.88   # an animation must be at least this share of the safe column's width (Mitch, 2026-12-19)
+MAX_AUTO_ANIMS = 3   # animated scenes the editor adds on top of backdrop-photo scenes (variety: photos stay in the rest)
+
 
 class Fonts:
     def __init__(self):
@@ -870,6 +891,8 @@ class Scene:
     tone: str = "highlight"
     text_scale: float = 1.0          # how much the card text was scaled up to fill empty space
     tokens: list = field(default_factory=list)  # the written numbers/words of the voiceover with their times
+    hide_price: bool = False         # chart scene: the voice says prices that are not the readout's price, so no running price shows
+    hide_change: bool = False        # chart scene: the voice says another percent than the readout's, so the readout shows the price only
     header_final: bool = False       # chart scene: the readout shows the final exact price from frame 1 (the voice says it)
 
     @property
@@ -901,7 +924,7 @@ class CardBuilder:
         if boxes:
             head_zone = boxes["hook_text"]
             body_zone = list(boxes["main_visual"])
-            if top > head_zone[1] + 1:          # an overlay covers hook_text: one stack below it
+            if top > head_zone[1] + 12:         # an overlay covers hook_text: one stack below it (a few px of padding do not count)
                 head_zone = None
                 body_zone[1] = max(body_zone[1], top)
         else:
@@ -1066,7 +1089,8 @@ class CardBuilder:
             # 2026-12-15: "space used bad"): a short title and a short body used to sit in
             # their own boxes with a hole between them. Together they are centered, and
             # the checks still hold because nothing else shares the stack's zone.
-            stacks.append((head + body, head_zone[1], body_zone[3], 0.5 if body_anchor is None else body_anchor))
+            # a top-anchored stack (an animation sits under it) starts a few px inside the box so the pop overshoot stays in it
+            stacks.append((head + body, head_zone[1] + (10 if body_anchor == 0.0 else 0), body_zone[3], 0.5 if body_anchor is None else body_anchor))
         else:
             blocks = title_blocks(L["title_px"], width) + body
             anchor = 1.0 if bottom_anchor else L["card_anchor"]
@@ -1090,7 +1114,9 @@ class CardBuilder:
                 elif hook and (name.startswith(("title", "kicker", "big")) or at is None):
                     appear = 0.0
                 elif at is not None:
-                    appear = at
+                    # Words without a number show within TEXT_DELAY_MAX_S of the cut (Mitch, 2026-12-19: the animation was up
+                    # for seconds while the text above it had not arrived, a big blank gap). Numbers still land on the word.
+                    appear = at if re.search(r"\d", text or "") else min(at, TEXT_DELAY_MAX_S)
                 else:
                     appear = t_next
                     t_next += L["stagger_s"] * (0.4 if name.startswith(("title", "kicker")) else 1)
@@ -1426,15 +1452,19 @@ def audio_filter(duration: float, music: bool, music_lufs: float, target_lufs: f
     d = f"{duration:.3f}"
     master = f"volume={target_lufs - voice_lufs:.1f}dB,alimiter=limit=0.84:attack=5:release=50:level=0,aresample=48000"
     voice = (f"[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I={voice_lufs}:TP=-3:LRA=7,"
+             # Clarity (Mitch, 2026-12-19: the voice sounds good but is not clear enough): rumble out, a presence lift on the
+             # consonants (3.2 kHz) and "air" (6.5 kHz), and a gentle compressor so quiet word endings stay audible.
+             "highpass=f=80,equalizer=f=3200:t=q:w=1.2:g=3,equalizer=f=6500:t=q:w=1.5:g=1.5,"
+             "acompressor=threshold=0.1:ratio=2.2:attack=8:release=120:makeup=1.5,"
              f"apad=whole_dur={d}[voice]")
     hit = f"[2:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur={d}[hit]"
     if not music:
         return f"{voice};{hit};[voice][hit]amix=inputs=2:normalize=0:duration=first,{master}[aout]"
     return (f"{voice};{hit};"
-            f"[3:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I={music_lufs}:TP=-9:LRA=7,"
+            f"[3:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I={music_lufs}:TP=-9:LRA=7,lowpass=f=5200,"
             f"atrim=0:{d},asetpts=N/SR/TB,apad=whole_dur={d}[music];"
             "[voice]asplit=2[v][key];"
-            "[music][key]sidechaincompress=threshold=0.03:ratio=4:attack=10:release=400:makeup=1[duck];"
+            "[music][key]sidechaincompress=threshold=0.03:ratio=6:attack=10:release=400:makeup=1[duck];"
             f"[v][duck][hit]amix=inputs=3:normalize=0:duration=first,{master}[aout]")
 
 
@@ -1565,7 +1595,17 @@ class Editor:
         over = (self.format_entry or {}).get("editor") or (self.format_entry or {}).get("layout") or {}
         if "caption_band_px" not in over and brand.get("captions", {}).get("band_height_px"):
             self.layout["caption_band_px"] = brand["captions"]["band_height_px"]
-        self.frame = Frame.build(brand, self.layout, (self.format_entry or {}).get("_boxes"))
+        boxes = (self.format_entry or {}).get("_boxes")
+        if boxes and not demo and "hook_text" in boxes:
+            # Mitch, 2026-12-19: the format's hook_text box starts below the sample-label strip. A real video has no
+            # sample label, so that strip (about 100 px) was dead space at the top of every scene; the hook text now
+            # starts at the top of the safe zone and the freed height goes to the text and the main visual.
+            sb = pc.SafeBox.from_brand(brand)
+            ht = list(boxes["hook_text"])
+            if sb.top + 4 < ht[1]:
+                ht[1] = sb.top + 4
+                boxes = {**boxes, "hook_text": ht}
+        self.frame = Frame.build(brand, self.layout, boxes)
         style_name = (edit_style or self.script.get("edit_style") or (self.topic or {}).get("edit_style")
                       or (self.format_entry or {}).get("edit_style"))
         self.style, notes = load_edit_style(style_name, styles_path)
@@ -1577,6 +1617,7 @@ class Editor:
         self.sources = load_sources(paths.sources)
         self.colors = brand["colors"]
         self.checks: list[dict] = []
+        self.anim_kinds: list[str] = []
         self.no_anim = os.environ.get("SHORTS_NO_ANALYST_ANIM") == "1"  # tests and quick previews: still scale card
         self.warnings: list[str] = list(self.warnings_early)
         self.chart = None
@@ -1604,8 +1645,9 @@ class Editor:
     def plan(self) -> list[Scene]:
         L, f = self.layout, self.frame
         dur = self.narration["duration"] + L["tail_s"]
-        if not MIN_SECONDS <= dur <= MAX_SECONDS:
-            raise EditError(f"the narration makes a {dur:.1f} s video; it must be "
+        self.speed = final_speed(self.brand)
+        if not MIN_SECONDS <= dur / self.speed <= MAX_SECONDS:
+            raise EditError(f"the narration makes a {dur / self.speed:.1f} s video (after the {self.speed:g}x speed-up); it must be "
                             f"{MIN_SECONDS:.0f}-{MAX_SECONDS:.0f} s. Shorten or lengthen the script")
         self.duration = dur
         self._round_screen_prices()
@@ -1651,6 +1693,16 @@ class Editor:
                 elif not ov.exists():
                     self.warnings.append(f"scene {idx}: article screenshot logged but {ov.name} is missing; "
                                          "used the text card")
+            if kind == "chart" and chart_seen >= 1:
+                swap = self.analyst_card_for(sc)
+                if swap is not None:
+                    # Mitch, 2026-12-19 (job-0013): the analyst line sat on a chart scene, so no analyst animation ran
+                    # when the voice talked about analysts. The chart is already shown; this scene becomes the analyst
+                    # card, and the editor's animation picks (never the same one twice in a row) take the spotlight.
+                    sc = {**sc, "card": swap}
+                    scene.data = sc
+                    kind = scene.kind = "stat"
+                    self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {idx}: chart scene turned into the analyst card"]
             if kind == "chart":
                 hook_text = self._hook_text_sprite(sc) if i == 0 else None
                 if hook_text is not None:
@@ -1675,6 +1727,8 @@ class Editor:
                     scene.chart_range = (L["chart_replay_from"], 1.0)
                 chart_seen += 1
                 scene.header_final = self.says_final_readout(scene, scene.chart_r or self.chart)
+                scene.hide_change = self.says_other_percent(scene, scene.chart_r or self.chart)
+                scene.hide_price = self.says_other_price(scene, scene.chart_r or self.chart)
                 scenes.append(scene)
                 continue
             spec = card_spec(sc)
@@ -1706,8 +1760,22 @@ class Editor:
                     spot_media = scene.media
                 if spot_media is not None and Path(spot_media["file"]).suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
                     spot_media = None  # videos stay behind the card
-            if self.style["media"].get("spotlight") and spot_media is None and scene.media_role != "main":
-                spot_media = self.auto_spotlight(sc, scene)
+            fallback_media = None
+            # Scenes with an article cutout keep their text (it grows to fill the space under the cutout) and their
+            # photo; an animation that vanished when the cutout arrived left a smaller card and a gap (Mitch, 2026-12-19).
+            if self.style["media"].get("spotlight") and scene.media_role != "main" and scene.overlay is None and (
+                    spot_media is None or (spot_media is scene.media and scene.media_role == "backdrop")):
+                # Mitch, 2026-12-19: job-0012 had analyst data and big empty bands, but every card scene had a backdrop
+                # photo, which took the spotlight, so no animation ever ran. Our animated scene (analyst, gauge, glowing
+                # price line) now takes the spotlight in up to MAX_AUTO_ANIMS scenes; the photo stays dimmed behind the
+                # card, and is the fallback if the animation does not fit.
+                if spot_media is None or getattr(self, "_auto_anims", 0) < MAX_AUTO_ANIMS:
+                    auto = self.auto_spotlight(sc, scene)
+                    if auto is not None:
+                        fallback_media = spot_media
+                        spot_media = auto
+                        if fallback_media is not None:
+                            self._auto_anims = getattr(self, "_auto_anims", 0) + 1
             if spot_media is not None and spot_media is not scene.media and spot_media.get("credit_required"):
                 if not spot_media.get("credit_line"):
                     raise EditError(f"scene {idx}: {spot_media['file']} needs a credit but has no credit_line")
@@ -1716,7 +1784,7 @@ class Editor:
             big = spec.get("big")
             scene.tone = big.get("tone", "highlight") if big else "highlight"
             def make(scale: float, *, spec=spec, top=top, tokens=tokens, i=i, scene=scene, credit=credit,
-                     sc=sc, spot_media=spot_media) -> list[Element]:
+                     sc=sc, spot_media=spot_media, fallback_media=fallback_media) -> list[Element]:
                 b = builder if scale == 1.0 else CardBuilder(f, self.fonts, self.brand, scaled_layout(L, scale))
                 els = b.build(scene, spec, top + (6 if spot_media is not None else 0), tokens, hook=(i == 0),
                               bottom_anchor=(scene.media_role == "main"),
@@ -1725,6 +1793,8 @@ class Editor:
                 if spot_media is not None:
                     scene.elements = els
                     spot = self.spotlight(scene, top, spot_media)
+                    if spot is None and fallback_media is not None:
+                        spot = self.spotlight(scene, top, fallback_media)
                     if spot is None and scene.overlay_window and scene.overlay_window[0] >= 1.0:
                         # No room under the cutout: the photo holds the cutout's spot until
                         # it arrives, so the top of the screen is never empty.
@@ -1737,7 +1807,50 @@ class Editor:
                         els = els + [spot]
                 return els
 
-            scene.elements = make(1.0)
+            # Mitch, 2026-12-19 (job-0012: animations too small, space not used well): an animated scene is the main
+            # visual, so the card's text steps back (ANIM_TEXT_SCALE) and the animation gets the freed height.
+            animated = spot_media is not None and (spot_media.get("auto") is not None or
+                                                   Path(spot_media.get("file", "")).name == "card-analyst-scale.png")
+            # Mitch, 2026-12-19 (job-0013): a themed still card (Novo vs Lilly, Glemway) is a main visual too, and it
+            # was a third of the column. Every spotlight that is not just the dimmed backdrop photo follows the same rule.
+            featured = spot_media is not None and (animated or spot_media is not scene.media)
+            if featured and scene.overlay is None:
+                # By design, not by tuning: the main visual must span at least ANIM_MIN_COLUMN of the safe column, so the
+                # card text steps back scale by scale until it does. An animation that never gets there is dropped for the
+                # photo (or nothing); a still card keeps its widest try. The editor check "animations fill the column"
+                # repeats the rule on the finished scene.
+                colw = f.col[1] - f.col[0]
+                scene.elements, chosen, best, best_w = None, False, None, 0
+                kinds_best: list[str] = []
+                for k in ANIM_TEXT_SCALES:
+                    n_kinds = len(self.anim_kinds)
+                    try:
+                        els = make(k)
+                    except EditError:
+                        del self.anim_kinds[n_kinds:]
+                        continue
+                    added = self.anim_kinds[n_kinds:]
+                    del self.anim_kinds[n_kinds:]   # each try would log its animation again; only the chosen one counts
+                    if k > 1.0 and not self.fits_safe(els):
+                        continue   # bigger text only when it stays inside the column, the safe zone and clear of the rest
+                    w = max((el.img.width for el in els if isinstance(el, AnimElement) or el.name == "spotlight photo"), default=0)
+                    if w >= (ANIM_MIN_COLUMN if animated else STILL_MIN_COLUMN) * colw:
+                        scene.elements, chosen = els, True
+                        self.anim_kinds += added
+                        break
+                    if w > best_w:
+                        best, best_w, kinds_best = els, w, added
+                if not chosen and not animated and best is not None:
+                    scene.elements, chosen = best, True
+                    self.anim_kinds += kinds_best
+                    self.warnings.append(f"scene {scene.index}: the still card is {best_w} px wide, under {STILL_MIN_COLUMN:.0%} of the column")
+                if not chosen:
+                    self.warnings.append(f"scene {scene.index}: the animation could not reach {ANIM_MIN_COLUMN:.0%} of the column; "
+                                         f"used the photo or card text instead")
+                    self._auto_anims = max(0, getattr(self, "_auto_anims", 0) - 1)
+                    scene.elements = make(1.0, spot_media=fallback_media)
+            else:
+                scene.elements = make(1.0)
             # Fill the screen (Mitch, 2026-12-15): a big empty band is first filled by
             # making the text bigger; a photo or themed card (spotlight) is the other way.
             if scene.media_role != "main":
@@ -1747,6 +1860,36 @@ class Editor:
             self.chart = next((s.chart_r for s in scenes if s.chart_r is not None), None)
         self.scenes = scenes
         return scenes
+
+    def fits_safe(self, els: list) -> bool:
+        """True when every element's biggest box (pop-in included) is inside the centred column and the content area,
+        and no two overlap: the test a bigger text size must pass before it is used."""
+        f = self.frame
+        area = (f.col[0], f.content[1], f.col[1], f.band[0] - self.layout["band_gap_px"])
+        boxes = [el.max_box() for el in els if not el.name.startswith(("spacer", "divider", "source", "credit"))]
+        if any(not inside(b, area) for b in boxes):
+            return False
+        return not any(boxes_overlap(a, b) for i, a in enumerate(boxes) for b in boxes[i + 1:])
+
+    def analyst_used(self) -> bool:
+        """An analyst scene already runs in this video (the best animation: once per video, no repetition)."""
+        return any(k in anim_library.ANALYST_KINDS for k in self.anim_kinds)
+
+    def analyst_card_for(self, sc: dict) -> dict | None:
+        """A card for a scene whose voice says "N% of analysts ..." when the data is Yahoo's: None if it does not apply."""
+        if self.no_anim or self.analyst_used():
+            return None
+        an = anim_library.analysts_block(self.topic)
+        vo = sc.get("voiceover", "")
+        if not an or not re.search(r"\banalysts?\b", vo, re.I):
+            return None
+        import analyst_card
+        rows = analyst_card.shares(an["now"])
+        top = next((r for r in rows if r[3]), None)
+        if top is None or not re.search(rf"\b{top[1]}\s?(?:%|percent)", vo):
+            return None
+        company = (self.topic or {}).get("company") or (self.topic or {}).get("ticker", "")
+        return {"title": "ANALYSTS", "big": f"{top[1]}%", "sub": f"rate {company} a {top[0].lower()}".strip()}
 
     def content_area(self) -> tuple[float, float]:
         """The vertical stretch a scene's visuals may fill: top of the safe content to the caption band."""
@@ -1806,7 +1949,7 @@ class Editor:
         limit = self.comp_limit_px()
         cap = float((self.brand.get("composition") or {}).get("max_text_scale", 1.5))
         band, _ = self.empty_band(sc)
-        if band <= limit or any(el.name == "spotlight photo" for el in sc.elements):
+        if band <= limit or any(el.name == "spotlight photo" or (isinstance(el, AnimElement) and el.until is None) for el in sc.elements):
             return
         best, best_band, best_scale = sc.elements, band, 1.0
         k = 1.0
@@ -1863,7 +2006,11 @@ class Editor:
         caption band. None if there is no stretch tall enough or it is a video."""
         m, f = self.style["media"], self.frame
         if media is not None and media.get("auto") == "pulse":
+            self._last_anim = "price_line"
+            self.anim_kinds.append("price_line")
             return self.pulse_element(scene, top, media, bottom, alone)
+        if media is not None and media.get("auto") in anim_library.SCENES:
+            return self.library_element(scene, top, media, bottom, alone)
         path = resolve_path(self.p.root, (media or scene.media)["file"])
         if path.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
             return None
@@ -1886,15 +2033,18 @@ class Editor:
         if h < float(m.get("spotlight_min_px", 300)):
             return None
         left, right = f.col[0] + 6, f.col[1] - 6
-        w = min((right - left) / s, h * 1.5)
+        w = min((right - left) / s, h * 1.8)   # wide cards may use the whole column width (Mitch, 2026-12-19)
         im = Image.open(path).convert("RGB")
         # Safety check: never cut text or parts off a card; shrink the box to the picture's own shape instead.
         cut = crop_fraction(im.width, im.height, w, h)
         w, h = fit_without_clipping(im.width, im.height, w, h)
         spec = self.analyst_spec(media or scene.media)
-        if spec is not None and int(w) >= 300:
+        if spec is not None and int(w) >= 300 and not self.analyst_used():
             try:
-                return self.analyst_element(scene, spec, int(w), int(h), g0, g1, float(m.get("spotlight_appear_s", 0.12)))
+                el = self.analyst_element(scene, spec, int(w), int(h), g0, g1, float(m.get("spotlight_appear_s", 0.12)))
+                self._last_anim = "analyst_say"
+                self.anim_kinds.append("analyst_say")
+                return el
             except Exception as e:  # the animation is a bonus: fall back to the still scale card
                 self.warnings.append(f"scene {scene.index}: analyst animation failed ({type(e).__name__}: {e}); used the still card")
         if cut > MAX_CARD_CROP:
@@ -1930,34 +2080,165 @@ class Editor:
         if self.no_anim:
             return None
         vo = sc.get("voiceover", "")
-        if re.search(r"\banalysts?\b", vo, re.I) and re.search(r"\d\s?(?:%|percent)", vo):
+        closes = self.price_closes()
+        kind = anim_library.choose(vo, self.topic, closes[-1] if closes else None, closes is not None,
+                                   self.last_anim(), salt=f"{self.p.job_id}-{scene.index}", analyst_used=self.analyst_used())
+        if kind == "price_line" and self.anim_kinds.count("price_line") >= MAX_PRICE_LINES:
+            return None  # Mitch, 2026-12-19: no repetition in visuals; the other scenes get cards, photos or other scenes
+        if kind == "price_line" and self.anim_kinds.count("price_line") >= MAX_PRICE_LINES:
+            return None  # no repetition in visuals: the other scenes get cards, photos or other scenes
+        if kind in anim_library.SCENES:
+            self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {scene.index}: {kind} animation picked by the editor"]
+            return {"file": "", "auto": kind, "role": "spotlight", "source": "generated", "license": "own work"}
+        if kind == "analyst_say":
             an = ((self.topic or {}).get("helpful_data") or {}).get("analysts") or {}
-            if an.get("now") and "Yahoo" in an.get("source", ""):
-                out = self.p.root / "assets" / self.p.job_id / "card-analyst-scale.png"
-                try:
-                    if not out.exists():
-                        import analyst_card
-                        analyst_card.render(an["now"], (self.topic or {}).get("company") or self.topic.get("ticker", ""),
-                                            out, an["source"], {"head": self.fonts.get("head", 56),
-                                                               "body": self.fonts.get("body", 36), "big": self.fonts.get("head", 72)})
-                    self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {scene.index}: analyst scene made by the editor"]
-                    return {"file": str(out.relative_to(self.p.root)), "role": "spotlight", "source": "generated", "license": "own work"}
-                except Exception as e:
-                    self.warnings.append(f"scene {scene.index}: automatic analyst card failed ({type(e).__name__}: {e})")
-        if self.price_closes() is None:
+            out = self.p.root / "assets" / self.p.job_id / "card-analyst-scale.png"
+            try:
+                if not out.exists():
+                    import analyst_card
+                    analyst_card.render(an["now"], (self.topic or {}).get("company") or self.topic.get("ticker", ""),
+                                        out, an["source"], {"head": self.fonts.get("head", 56),
+                                                           "body": self.fonts.get("body", 36), "big": self.fonts.get("head", 72)})
+                self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {scene.index}: analyst scene made by the editor"]
+                return {"file": str(out.relative_to(self.p.root)), "role": "spotlight", "source": "generated", "license": "own work"}
+            except Exception as e:
+                self.warnings.append(f"scene {scene.index}: automatic analyst card failed ({type(e).__name__}: {e})")
+        if closes is None:
             return None
         return {"file": "", "auto": "pulse", "role": "spotlight", "source": "generated", "license": "own work"}
 
-    def price_closes(self) -> list[float] | None:
-        if not hasattr(self, "_pulse_closes"):
+    def last_anim(self) -> str | None:
+        """The animation scene shown last (this video's previous scene, else the previous video's last)."""
+        if getattr(self, "_last_anim", None):
+            return self._last_anim
+        if not hasattr(self, "_prev_video_anim"):
             try:
-                # the script's own chart spec when topic.json has no "chart" block (job-0009 Micron: no price line at all)
-                scene_chart = next((sc["chart"] for sc in self.scenes_in if isinstance(sc.get("chart"), dict)), None)
-                series = self.chart_series or chart_series(self.topic, scene_chart, self.demo, self.today)[0]
-                self._pulse_closes = [float(c) for c in series.closes]
+                self._prev_video_anim = anim_library.previous_video_kind(self.p.root, self.p.job_id)
             except Exception:
-                self._pulse_closes = None
-        return self._pulse_closes
+                self._prev_video_anim = None
+        return self._prev_video_anim
+
+    def free_stretch(self, scene: Scene, top: float, bottom: float | None, alone: bool) -> tuple[float, float] | None:
+        """The tallest empty vertical stretch between the card's elements and the caption band."""
+        m, f = self.style["media"], self.frame
+        pad = float(m.get("spotlight_pad_px", 28))
+        lo, hi = top + pad, (f.band[0] if bottom is None else bottom) - pad
+        taken = [] if alone else sorted((b[1] - pad, b[3] + pad) for b in (el.max_box() for el in scene.elements))
+        gaps, y = [], lo
+        for a, b in taken:
+            if a > y:
+                gaps.append((y, min(a, hi)))
+            y = max(y, b)
+        if y < hi:
+            gaps.append((y, hi))
+        gaps = [g for g in gaps if g[1] > g[0]]
+        return max(gaps, key=lambda g: g[1] - g[0]) if gaps else None
+
+    def library_element(self, scene: Scene, top: float, media: dict, bottom: float | None, alone: bool) -> Element | None:
+        """A scene from pipeline/anim_library.py (consensus gauge, rating shift, price-target gauge). Its number
+        lands on screen at the moment the voice says it (the sync rule), so it starts about 1.5 s earlier."""
+        m, f = self.style["media"], self.frame
+        kind = media["auto"]
+        g = self.free_stretch(scene, top, bottom, alone)
+        if g is None:
+            return None
+        g0, g1 = g
+        # The page's own source strip (bottom 7 percent) is cropped away: the source is on screen in its own line,
+        # and the space goes to a bigger picture (Mitch, 2026-12-19).
+        aspect = 1.5 / LIB_KEEP_H
+        h = min(g1 - g0, float(m.get("spotlight_max_px", 620)))
+        w = min(f.col[1] - f.col[0] - 12, h * aspect)
+        h = min(h, w / aspect)
+        w = h * aspect
+        if int(w) < 300:
+            return None
+        vo = " ".join(t.text for t in scene.tokens)
+        closes = self.price_closes()
+        price = closes[-1] if closes else None
+        say = self.library_say_time(kind, scene, vo, price)
+        appear = float(m.get("spotlight_appear_s", 0.12))
+        reach = 1.4 if say is None else min(3.0, max(0.7, say - appear))
+        if say is not None and say - 1.5 > appear:
+            appear, reach = say - 1.5, 1.5
+        try:
+            data, shown = anim_library.scene_data(kind, reach, self.topic, vo, price)
+            source = {"target_gauge": "Finnhub price target", "past_moves": "Yahoo Finance price history"}.get(kind, "Yahoo Finance analyst ratings")
+            total = min(reach + 1.2, max(1.0, scene.length - appear))
+            key = (kind, json.dumps(data, sort_keys=True, default=str), source, round(total, 3))
+            memo = self.__dict__.setdefault("_frame_memo", {})
+            if key not in memo:  # the text-size search builds the scene several times; render the pages once
+                memo[key] = anim_library.render_frames(kind, data, source, total, self.fonts.paths)
+            frames = memo[key]
+        except Exception as e:  # a bonus: the editor falls back to the price line
+            self.warnings.append(f"scene {scene.index}: {kind} animation failed ({type(e).__name__}: {e}); used the price line")
+            self._last_anim = "price_line"
+            return self.pulse_element(scene, top, {"auto": "pulse"}, bottom, alone) if closes else None
+        frames = [fr.crop((0, 0, fr.width, int(fr.height * LIB_KEEP_H))).resize((int(w), int(h)), Image.LANCZOS) for fr in frames]
+        self._last_anim = kind
+        self.anim_kinds.append(kind)
+        return AnimElement(f"{kind} animation", "", frames[0], f.cx - w / 2, g0 + ((g1 - g0) - h) / 2,
+                           appear=appear, pop=False, frames=frames, fps=anim_library.FPS,
+                           shown_numbers=[(t, reach) for t in shown])
+
+    def library_say_time(self, kind: str, scene: Scene, vo: str, price: float | None) -> float | None:
+        """Seconds into the scene at which the voice says the number the animation lands on."""
+        want = None
+        if kind == "consensus_gauge":
+            an = anim_library.analysts_block(self.topic)
+            want = ("pct", analyst_anim.final_percent(an["now"])) if an else None
+        elif kind == "rating_shift":
+            sb = anim_library.shift_block(self.topic, vo)
+            want = ("plain", sb["now"]) if sb else None
+        elif kind == "past_moves":
+            pb = anim_library.past_block(self.topic, vo)
+            want = ("plain", pb["up"]) if pb else None
+        elif kind == "target_gauge":
+            tb = anim_library.target_block(self.topic, price)
+            want = ("usd", tb["mean"]) if tb else None
+        if want is None or want[1] is None:
+            return None
+        for t in scene.tokens:
+            if want[0] == "plain":
+                if re.sub(r"\D", "", t.text) == str(want[1]) and re.search(r"\d", t.text):
+                    return t.start - scene.start
+                continue
+            for n in sync_check.parse(t.text):
+                if n.kind == want[0] and abs(n.value - want[1]) <= max(0.5, 0.005 * want[1]):
+                    return t.start - scene.start
+        return None
+
+    def price_closes(self) -> list[float] | None:
+        """The real closes behind the glowing price-line scene. Mitch, 2026-12-19 (job-0013): this failed once for a
+        topic with no "chart" section (the hook is planned before the first chart scene builds the chart), the failure
+        was remembered for the whole video, and the hook had no visual at all. Now: the built chart, else the chart's
+        own price file from sources.json, else a fresh fetch; a failure is never remembered."""
+        if self.chart_series is not None:
+            return [float(c) for c in self.chart_series.closes]
+        if getattr(self, "_pulse_closes", None):
+            return self._pulse_closes
+        closes = None
+        try:
+            for e in self.sources:
+                if e.get("type") == "price chart" and e.get("data_file"):
+                    f = resolve_path(self.p.root, f"assets/{self.p.job_id}/{e['data_file']}")
+                    if f.exists():
+                        series = pc.load_prices_csv(f, (self.topic or {}).get("ticker", ""), e.get("data_source", "Yahoo Finance"))
+                        closes = [float(c) for c in series.closes]
+                        break
+            if closes is None:
+                # the same chart the chart scene builds: its own "chart" settings from the script (job-0013 preview:
+                # the topic alone has no event or window, so the hook lookup failed and the hook had no visual)
+                scene_chart = next((x.get("chart") for x in self.scenes_in
+                                    if visual_kind(x.get("visual", "")) == "chart" and x.get("chart")), None)
+                closes = [float(c) for c in (self.chart_series or chart_series(self.topic, scene_chart, self.demo, self.today)[0]).closes]
+        except Exception as ex:
+            closes = None
+            if not getattr(self, "_closes_warned", False):
+                self._closes_warned = True
+                self.warnings.append(f"no price line animation: the closes could not be loaded ({type(ex).__name__}: {str(ex)[:120]})")
+        if closes:
+            self._pulse_closes = closes
+        return closes
 
     def pulse_element(self, scene: Scene, top: float, media: dict, bottom: float | None, alone: bool) -> Element | None:
         m, f = self.style["media"], self.frame
@@ -2014,9 +2295,12 @@ class Editor:
             appear = say - 1.5
             reach = 1.5
         total = min(reach + 1.2, max(1.0, scene.length - appear))
-        frames = analyst_anim.render_frames(spec["now"], spec["company"], reach, total, self.fonts.paths,
-                                            spec["source"], fps=analyst_anim.FPS)
-        frames = [fr.resize((w, h), Image.LANCZOS) for fr in frames]
+        key = ("analyst", json.dumps(spec["now"], sort_keys=True), spec["company"], round(reach, 3), round(total, 3), spec["source"])
+        memo = self.__dict__.setdefault("_frame_memo", {})
+        if key not in memo:
+            memo[key] = analyst_anim.render_frames(spec["now"], spec["company"], reach, total, self.fonts.paths,
+                                                   spec["source"], fps=analyst_anim.FPS)
+        frames = [fr.resize((w, h), Image.LANCZOS) for fr in memo[key]]
         x = f.cx - w / 2
         y = g0 + ((g1 - g0) - h) / 2
         return AnimElement("analyst animation", "", frames[0], x, y, appear=appear, pop=False,
@@ -2237,6 +2521,26 @@ class Editor:
             if band > limit + 0.5:
                 over.append(f"scene {sc.index}: {band:.0f} px empty band ({100 * band / (bottom - top):.0f} percent of the "
                             f"{bottom - top:.0f} px content area, limit {limit:.0f} px)")
+        small = []
+        colw = self.frame.col[1] - self.frame.col[0]
+        for sc in self.scenes:
+            for el in sc.elements:
+                if isinstance(el, AnimElement) and el.until is None and el.img.width < ANIM_MIN_COLUMN * colw - 2:
+                    small.append(f"scene {sc.index}: {el.name} is {el.img.width} px wide, under {ANIM_MIN_COLUMN:.0%} of the {colw:.0f} px column")
+        self._check("animations fill the column", "fail" if small else "pass",
+                    "; ".join(small) if small else f"every animation spans at least {ANIM_MIN_COLUMN:.0%} of the safe column")
+        # Even spacing (Mitch, 2026-12-19): between two stacked elements of a scene (text, main visual, article cutout),
+        # no gap may be wider than MAX_GAP_PX, and the gap above and below the main visual must be about the same.
+        gaps = []
+        for sc in self.scenes:
+            if sc.kind == "chart" or sc.media_role == "main" or not sc.elements:
+                continue
+            spans = sorted(self.occupied(sc, None, max(0.0, sc.length - 0.2)))
+            for (a0, a1), (b0, b1) in zip(spans, spans[1:]):
+                if b0 - a1 > MAX_GAP_PX:
+                    gaps.append(f"scene {sc.index}: {b0 - a1:.0f} px gap between stacked elements (limit {MAX_GAP_PX} px)")
+        self._check("even gaps between elements", "warn" if gaps else "pass",
+                    "; ".join(gaps) if gaps else f"no gap between stacked elements over {MAX_GAP_PX} px")
         self._check("empty space (max empty band)", "warn" if over else "pass",
                     ("; ".join(over) + "; log a themed card, logo or photo for these scenes in sources.json with role "
                      "spotlight (see asset-finder.md)") if over else
@@ -2312,6 +2616,37 @@ class Editor:
                     return True
         return False
 
+    def says_other_percent(self, scene: Scene, chart) -> bool:
+        """The voice says a percent that is not the chart's own change ("slipped 1.2%" over a chart reading +42.3% for the
+        whole window): the change readout would contradict the voice, so the chart shows the price only (Mitch, 2026-12-18
+        rule: the number said is the number on screen)."""
+        if chart is None:
+            return False
+        _, chg = self.chart_final(chart)
+        # Mitch, 2026-12-19 (job-0013): the story says -4.28% (one day) but the chart's window ended +2.5%. The readout
+        # may never show a change that contradicts the story's own move, whatever the voice says in this scene.
+        mv = (self.topic or {}).get("move_percent")
+        try:
+            if mv is not None and abs(float(mv) - chg) > 0.3:
+                return True
+        except (TypeError, ValueError):
+            pass
+        if not scene.tokens:
+            return False
+        pcts = [n for _, n in sync_check.parse_words([t.text for t in scene.tokens]) if n.kind == "pct"]
+        return bool(pcts) and not any(sync_check.same(n, sync_check.Num(abs(chg), "pct", 1, "")) for n in pcts) \
+            and not (chart.event is not None and any(sync_check.same(n, sync_check.Num(abs(chart.event.move_pct), "pct", 1, "")) for n in pcts))
+
+    def says_other_price(self, scene: Scene, chart) -> bool:
+        """The voice says a price that is not the readout's final price ("near 32, down from 34" over a readout that
+        counts through $35.36): a running price would contradict the voice, so the header shows no price in this scene
+        (job-0012 review, 2026-12-19). A scene whose voice says only the final price keeps `header_final`."""
+        if chart is None or not scene.tokens:
+            return False
+        price, _ = self.chart_final(chart)
+        usd = [n for _, n in sync_check.parse_words([t.text for t in scene.tokens]) if n.kind == "usd" and n.value >= 1]
+        return bool(usd) and not all(sync_check.same(n, sync_check.Num(price, "usd", 2, "")) for n in usd)
+
     def chart_readout_at(self, sc: Scene, chart, rel: float) -> tuple[float, float]:
         closes = chart.s.closes
         if sc.header_final or sc.start < 3.0:
@@ -2351,6 +2686,8 @@ class Editor:
                     rows.append((t, self.chart_readout_at(sc, chart, t)))
                     t += step
                 for idx, kind in ((0, "usd"), (1, "pct")):
+                    if (idx == 1 and sc.hide_change) or (idx == 0 and sc.hide_price):
+                        continue
                     start, cur = 0.0, None
                     for t, vals in rows + [(sc.length + step, (None, None))]:
                         v = vals[idx]
@@ -2360,14 +2697,17 @@ class Editor:
                                                         sc.start + start, sc.start + t, "chart", sc.index))
                             start = t
                         cur = v if v is not None else cur
-                if chart.event is not None:
+                if chart.event is not None and not sc.hide_change:
                     mv = abs(chart.event.move_pct)
                     out.append(sync_check.Shown(sync_check.Num(mv, "pct", 1, f"{mv:.1f}%"), sc.start, sc.end, "chart", sc.index))
         return out
 
     def check_sync(self) -> None:
         """Mitch (2026-12-18, permanent): the number the voice says is the number on screen at that moment."""
-        spoken = [(n, t.start, t.end, sc.index) for sc in self.scenes for t in sc.tokens for n in sync_check.parse(t.text)]
+        spoken = []
+        for sc in self.scenes:
+            for i, n in sync_check.parse_words([t.text for t in sc.tokens]):
+                spoken.append((n, sc.tokens[i].start, sc.tokens[i].end, sc.index))
         issues = sync_check.compare(spoken, self.shown_numbers())
         bad = [i for i in issues if i.level == "fail"]
         self._check("voice and screen show the same number", "fail" if bad else ("warn" if issues else "pass"),
@@ -2439,9 +2779,11 @@ class Editor:
         # A chart in the first 3 s is the hook: its price and change read out their final, exact values from
         # frame 1 while the line draws (Mitch: every hook number is exact on frame 1, no running numbers).
         hook_chart = sc.start < 3.0 or sc.header_final
-        key = (sc.index, round(a + (b - a) * p, 4), hook_chart)
+        key = (sc.index, round(a + (b - a) * p, 4), hook_chart, sc.hide_change, sc.hide_price)
         chart = sc.chart_r or self.chart
         chart.header_final = hook_chart
+        chart.hide_change = sc.hide_change
+        chart.hide_price = sc.hide_price
         if getattr(self, "_chart_key", None) != key:
             chart.draw_frame(key[1])
             buf = np.frombuffer(chart.render_rgba(), np.uint8).reshape(self.frame.H, self.frame.W, 4)
@@ -2590,14 +2932,22 @@ class Editor:
             if self.caption_mode == "libass":
                 import ass_captions
                 ass = ass_captions.write_ass(self.captions, self.fonts, Path(td) / "captions.ass", self.duration)
-                vgraph = f"[0:v]{ass_captions.ffmpeg_filter(ass, Path(self.fonts.paths['Montserrat-ExtraBold.ttf']).parent)}[vout];"
-                vmap = "[vout]"
-            cmd += ["-filter_complex", vgraph + audio_filter(self.duration, bool(self.music), L["music_lufs"],
-                                                             L["target_lufs"], L["voice_lufs"]),
+                vgraph = f"[0:v]{ass_captions.ffmpeg_filter(ass, Path(self.fonts.paths['Montserrat-ExtraBold.ttf']).parent)}[vcap];"
+            else:
+                vgraph = "[0:v]null[vcap];"
+            vmap = "[vout]"
+            sp = getattr(self, "speed", 1.0)
+            # Mitch 2026-12-19: the finished video plays 5 percent faster (picture, voice, music and sounds together;
+            # atempo keeps the pitch). Everything is timed on the normal clock first, so sync checks still hold.
+            vgraph += f"[vcap]setpts=PTS/{sp:.4f}[vout];" if sp != 1.0 else "[vcap]null[vout];"
+            amix = audio_filter(self.duration, bool(self.music), L["music_lufs"], L["target_lufs"], L["voice_lufs"])
+            if sp != 1.0:
+                amix = amix[: -len("[aout]")] + f"[apre];[apre]atempo={sp:.4f}[aout]"
+            cmd += ["-filter_complex", vgraph + amix,
                     "-map", vmap, "-map", "[aout]",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "18",
                     "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-                    "-t", f"{self.duration:.3f}", "-movflags", "+faststart", str(tmp)]
+                    "-r", str(self.fps), "-t", f"{self.duration / getattr(self, 'speed', 1.0):.3f}", "-movflags", "+faststart", str(tmp)]
             proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
             ok = False
             try:
@@ -2790,7 +3140,7 @@ def main(argv=None, today: dt.date | None = None) -> int:
         print(f"Error: {e}\nNo video was created.", file=sys.stderr)
         return 1
     rel = out.relative_to(paths.root) if out.is_relative_to(paths.root) else out
-    update_job(paths.job, stage="edit", status="done", checks=ed.checks, outputs={"video": str(rel)},
+    update_job(paths.job, stage="edit", status="done", checks=ed.checks, outputs={"video": str(rel), "animations": getattr(ed, "anim_kinds", [])},
                log=f"rendered {rel} ({ed.duration:.1f} s)" + (f"; warnings: {'; '.join(ed.warnings)}" if ed.warnings else ""))
     for c in ed.checks:
         print(f"[{c['result']}] {c['name']}: {c['detail']}")

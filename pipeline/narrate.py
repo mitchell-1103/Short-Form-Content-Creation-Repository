@@ -94,7 +94,17 @@ DEFAULT_CONSONANT_DB = 2.0     # 2.5-6 kHz lift on consonant frames only
 DEFAULT_WARMTH_DB = 2.0        # low shelf at 180 Hz
 DEFAULT_SCENE_PAUSE = 0.18   # seconds of silence between scenes
 DEFAULT_HOOK_PAUSE = 0.30    # a beat after the hook lands
-MIN_SECONDS, MAX_SECONDS = 25.0, 45.0
+def _final_speed() -> float:
+    try:
+        v = float((json.loads((Path(__file__).resolve().parent.parent / "templates" / "brand.json").read_text())
+                   .get("final_speed") or {}).get("factor", 1.0))
+        return v if 0.9 <= v <= 1.2 else 1.0
+    except Exception:
+        return 1.0
+
+
+# The 25-45 s rule is for the finished video, which plays final_speed times faster (Mitch, 2026-12-19: 5 percent).
+MIN_SECONDS, MAX_SECONDS = round(25.0 * _final_speed(), 2), round(45.0 * _final_speed(), 2)
 
 LICENSE_NOTE = {
     "asset": "narration",
@@ -1062,6 +1072,7 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
     for line in lines:
         text = spoken(line)
         parts, times, t0, tries, bad = [], [], 0.0, 0, []
+        edge_fails: list[str] = []
         for piece, after in split_pieces(text):
             spent = time.monotonic() - start
             if spent > budget:
@@ -1070,7 +1081,13 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
             tries += r["tries"]
             if not r["ok"]:
                 bad.append(f"{piece!r}: {r['why']}")
-            audio, lead = cb.trim(r["audio"])  # Whisper's times are on the untrimmed audio
+            hw = r["heard_words"]
+            audio, lead = cb.trim(r["audio"], first_start=hw[0]["start"] if hw else None,
+                                  last_end=hw[-1]["end"] if hw else None)  # Whisper's times are on the untrimmed audio
+            clipped = cb.edge_clipped(audio)  # Mitch, 2026-12-19: no sentence may start or end mid-sound
+            if clipped:
+                bad.append(f"{piece!r}: {clipped}")
+                edge_fails.append(f"{piece!r}: {clipped}")
             words = WORD_RE.findall(piece)
             times += cb.piece_word_times(words, r["heard_words"], lead, len(audio) / SAMPLE_RATE, t0,
                                          estimate_word_times)
@@ -1081,7 +1098,10 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
                 parts.append(np.zeros(int(round(gap * SAMPLE_RATE)), dtype=np.float32))
                 t0 += gap
         audio = np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
-        out.append((audio, WORD_RE.findall(text), times, {"tries": tries, "unverified": bad}))
+        out.append((audio, WORD_RE.findall(text), times, {"tries": tries, "unverified": bad, "clipped": edge_fails}))
+    all_clipped = [f for _a, _w, _t, i in out for f in i["clipped"]]
+    if all_clipped:  # fails the build (SystemExit is not caught by narrate()'s Kokoro fallback)
+        raise SystemExit("narration has clipped sentence edges (a first or last word is cut): " + "; ".join(all_clipped))
     return out
 
 
@@ -1114,7 +1134,7 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
     notes, cb_info = [], None
     spoken_lines = None
     if settings.engine == "elevenlabs":
-        # The locked voice (Mitch, 2026-12-19): ElevenLabs George at 1.13x, 0.2 s between lines.
+        # The locked voice (Mitch, 2026-12-19): ElevenLabs George at 1.08x (x1.05 video speed-up in the editor), 0.2 s between lines.
         # A missing key is a setup error and stops the build; an ElevenLabs outage is the rare exception
         # where the old Chatterbox voice of the day steps in, with a warning in narration.json.
         import narrate_elevenlabs as elv
@@ -1138,6 +1158,8 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
             spoken_lines = [(a, w, None, None) for a, w, _t, _i in cb_lines]
             cb_info = cb_lines
         except Exception as e:  # missing packages, no model download, out of memory: Kokoro still works
+            if os.environ.get("SHORTS_REQUIRE_CHATTERBOX") == "1":  # chat previews: never a Kokoro voice (Mitch, 2026-12-19)
+                raise SystemExit(f"Chatterbox failed ({type(e).__name__}: {e}); SHORTS_REQUIRE_CHATTERBOX=1, so no Kokoro fallback")
             print(f"warning: Chatterbox failed ({type(e).__name__}: {e}); using Kokoro {DEFAULT_VOICE}", file=sys.stderr)
             notes.append(f"Chatterbox failed ({type(e).__name__}); fell back to Kokoro {DEFAULT_VOICE}")
             settings = dataclasses.replace(settings, engine="kokoro", voice=DEFAULT_VOICE)
@@ -1218,7 +1240,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--job", help="job id; reads scripts/<id>.json and writes assets/<id>/")
     p.add_argument("--out", help="output folder (default assets/<id>/)")
     p.add_argument("--engine", choices=["elevenlabs", "chatterbox", "kokoro"], default="elevenlabs",
-                   help="voice engine (default elevenlabs: George at 1.13x, locked by Mitch 2026-12-19; "
+                   help="voice engine (default elevenlabs: George at 1.08x, locked by Mitch 2026-12-19; "
                         "chatterbox and kokoro only as rare exceptions)")
     p.add_argument("--voice", default=None,
                    help="elevenlabs: george (the only one); chatterbox: af_heart, bm_george or af_heart_uk "

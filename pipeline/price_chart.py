@@ -1026,9 +1026,9 @@ class ChartRenderer:
             hk = n - 1 if e is None else min(e, n - 1)
         cur = s.closes[hk]
         chg = (cur - s.closes[0]) / s.closes[0] * 100
-        self.change_text.set_text(fmt_pct(chg))
+        self.change_text.set_text("" if getattr(self, "hide_change", False) else fmt_pct(chg))
         self.change_text.set_color(self.colors["up"] if chg >= 0 else self.colors["down"])
-        self.price_text.set_text(fmt_price(cur))
+        self.price_text.set_text("" if getattr(self, "hide_price", False) else fmt_price(cur))
         rend = self._renderer()
         pb = self.price_text.get_window_extent(rend)
         intraday = " (intraday)" if s.last_is_intraday and hk == n - 1 else ""

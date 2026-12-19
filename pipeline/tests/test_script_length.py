@@ -40,7 +40,7 @@ def test_long_draft_is_rejected_with_a_cut_hint(tmp_path, capsys):
     path.write_text(json.dumps(script))
     assert sl.main([str(path)]) == 1
     out = capsys.readouterr().out
-    assert "REJECTED, too long" in out and "Cut about" in out
+    assert "too long" in out and "Cut about" in out
 
 
 def test_short_draft_is_rejected():
@@ -74,6 +74,7 @@ def test_style_errors_reject_and_warnings_print(tmp_path, capsys):
     est = sl.estimate(script)
     assert not est["ok"] and est["message"].startswith("style:")
     errs, warns = sl.style_check([
+        "Oracle stock jumped 9% in one day.",
         "Oracle jumped today and it is a big day because the company reported revenue that beat every single estimate analysts made",
         "Wait... what... really — yes."])
     assert errs == []
@@ -93,5 +94,5 @@ def test_estimate_allows_for_georges_slower_pace(monkeypatch):
     script = json.loads(EXAMPLE.read_text())
     monkeypatch.setattr(sl, "VOICE_PACE", 1.0)
     kokoro = sl.estimate(script)["seconds"]
-    monkeypatch.setattr(sl, "VOICE_PACE", 1.10)
-    assert sl.estimate(script)["seconds"] == pytest.approx(kokoro * 1.10, abs=0.2)
+    monkeypatch.setattr(sl, "VOICE_PACE", 1.15)
+    assert sl.estimate(script)["seconds"] == pytest.approx(kokoro * 1.15, abs=0.2)

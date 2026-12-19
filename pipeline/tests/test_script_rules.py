@@ -175,3 +175,21 @@ def test_natural_flow_open_close_and_pairs():
     assert any("closed" in x for x in w) and any("same template" in x for x in w)
     e, w = sr.natural_flow(["Hook.", "Then it fell.", "Then it rose.", "Then it dipped."])
     assert any("all start" in x for x in w)
+
+
+def test_hook_first_sentence_must_be_short():
+    long_hook = "Oracle stock jumped 9.86% in one single day after the company told investors about its brand new giant cloud deal."
+    assert any("first sentence" in e for e in errs(long_hook, "It matters."))
+    assert not any("first sentence" in e for e in errs("Oracle stock jumped 9.86% in one day.", "It matters."))
+
+
+def test_repeated_key_word_and_insider_phrasing_are_errors():
+    lines = ["Novo Nordisk fell 17 percent in one day.", "Its weight-loss drug lost ground to Eli Lilly's lead.",
+             "Another drug failed, and a third drug is late.", "What do you think?"]
+    errs, _ = sr.check(lines, None, "Novo Nordisk", None)
+    assert any('"drug"' in e and "times" in e for e in errs)
+    assert any("lead" in e and "insider" in e for e in errs)
+    ok = ["Novo Nordisk fell 17 percent in one day.", "Its weight-loss shot lost ground to a rival, Eli Lilly.",
+          "A new medicine failed, and a third treatment is late.", "What do you think?"]
+    errs, _ = sr.check(ok, None, "Novo Nordisk", None)
+    assert not any("times" in e or "insider" in e for e in errs)

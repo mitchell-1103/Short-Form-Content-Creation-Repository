@@ -196,6 +196,7 @@ h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);co
 #cur.per>.cur,#needs.per>.act{border-left:5px solid var(--wf)}
 .mode{font-size:10.5px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:3px}.mode.daily{background:#14304f;color:#8ab4ff;border:1px solid #3d6db0}.mode.instant{background:#0f3320;color:#5fe39a;border:1px solid #2e9d5c}
 .ping{display:flex;gap:10px;align-items:center;flex-wrap:nowrap;background:#2a2410;border:1px solid var(--warn);border-left:5px solid var(--wf,var(--warn));border-radius:10px;padding:3px 6px 3px 12px;margin:0 0 6px;font-size:14px}.ping b{color:var(--warn)}.ping .w{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ping .b{padding:4px 14px;font-size:13px}
+.pvbox{margin:10px 0}.pvbox small{display:block;opacity:.7;margin-bottom:4px}.pvbox video{display:block;width:100%;max-width:300px;aspect-ratio:9/16;background:#000;border-radius:12px;margin:0 auto}
 </style></head><body>
 <div class="top"><h1 id="h1"><i></i>Shorts status</h1><span class="chips"><span id="keychip" class="chip btnchip" role="button" tabindex="0"></span><span id="clock" class="chip">…</span><span id="rate" class="chip" style="display:none"></span></span></div>
 <div id="upd"></div>
@@ -369,16 +370,16 @@ function threadModel(comments, cur) {
 function liveModel(cur, comments) {
   const m = liveModelBase(cur, comments);
   if (!m || m.step < 3 || m.step > 5) return m;
-  const lock = why => ({...m, lockWhy: why, next: why, allowed: (m.allowed || []).filter(a => !["approve", "reject", "retry"].includes(a))});
-  if (!window.__runsOk) return lock("Couldn't check GitHub for a running build, so Approve and Reject are paused. Reload to try again.");
+  const lock = why => ({...m, lockWhy: why, next: why, allowed: (m.allowed || []).filter(a => !["approve", "retry"].includes(a))});
+  if (!window.__runsOk) return lock("Couldn't check GitHub for a running build, so Approve is paused (Reject still works). Reload to try again.");
   const runs = window.__runs || [], ph = window.__phase;
   const run = runs.find(r => r.status !== "completed" && r.event !== "issue_comment" && runFor(r, cur && cur.job));
   if (run) {
     if (ph && ph.runId === run.id && ph.kind === "build")   // a rebuild is running or queued: the old preview is not what you should approve
       return {...m, step: 3, label: "Building again", who: "pipeline", pending: false, error: null,
         next: `${ph.waiting ? "It starts in a minute or two" : "Started " + hhmm(run.run_started_at || run.created_at)}. Wait about 10 to 20 minutes. The new preview will show up here.`,
-        allowed: (m.allowed || []).filter(a => !["approve", "reject", "retry"].includes(a))};
-    if (!ph || ph.runId !== run.id || ph.kind === "starting") return lock("A workflow run just started. Approve and Reject are paused until the page sees what it is doing.");
+        allowed: (m.allowed || []).filter(a => !["approve", "retry"].includes(a))};
+    if (!ph || ph.runId !== run.id || ph.kind === "starting") return lock("A workflow run just started. Approve is paused until the page sees what it is doing (Reject still works).");
     return m;   // a research run (a new day) does not touch this preview
   }
   // no run active: a build that started after this preview but left no newer preview means the preview here is not the latest
@@ -386,7 +387,7 @@ function liveModel(cur, comments) {
   if (pt && m.step >= 4) {
     const newer = runs.find(r => r.event !== "issue_comment" && runFor(r, cur && cur.job) && r.conclusion !== "cancelled" && +new Date(r.run_started_at || r.created_at) > pt + 30000
       && ["success", "failure", "timed_out"].includes((window.__runJobs || {})[r.id] && window.__runJobs[r.id].build));
-    if (newer) return lock("The newest build finished without a new preview, so this one may be old. Approve and Reject are paused. Use Restart workflow, or wait for the preview.");
+    if (newer) return lock("The newest build finished without a new preview, so this one may be old. Approve is paused (Reject still works). Use Restart workflow, or wait for the preview.");
   }
   return m;
 }
@@ -480,10 +481,13 @@ function barCore(cur, m, snap, liveOk, run, kicked) {
     <div class="grp"><small>Stop or redo</small><div class="row2">${stopBtn("restart", "Restart…", canStop, "Restart works from step 2 on")}${stopBtn("cancel", "Cancel video", can("cancel"), "Cancel works until the video is live")}</div></div>${lockNote ? `<p class="lock">${esc(lockNote)}</p>` : ""}`
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live` : `${ago(snap.generated_at)}`;
+  // Make preview (Mitch, 2026-12-19): the no-upload preview plays right here (a GitHub release file, no login, no YouTube quota)
+  const pvRow = (window.__jobs || []).find(j => j.id === cur.job), pvUrl = pvRow && pvRow.preview_video_url;
+  const pvBox = pvUrl ? `<div class="pvbox"><small>Preview of ${esc(cur.job)}, built ${pvRow.preview_video_at ? esc(new Date(pvRow.preview_video_at).toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"})) + " (" + esc(ago(pvRow.preview_video_at)) + ")" : "at an unknown time"}. Not uploaded.</small><video controls playsinline preload="metadata" ${pvRow.preview_poster_url ? `poster="${esc(pvRow.preview_poster_url)}"` : ""} src="${esc(pvUrl)}"></video></div>` : "";
   return `<div class="cur ${m.who}${isHeld(m) ? " held" : ""} ${cur.mode === "instant" ? "m-live" : "m-daily"}"><div class="curtop"><b>${esc(cur.title || cur.job)}${modeBadge(cur, m)}</b><small>${esc(cur.job)} · ${src}</small></div>
     <div class="steps">${pills}</div>${progBar(m.step, m.who, cur.mode, isHeld(m))}${previewAge(cur, m)}
     <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>sending…</span>" : m.who === "you" ? "<span class='you'>Your turn</span>" : m.who === "failed" ? (isHeld(m) ? "<span class='bad held'>Paused</span>" : "<span class='bad'>Failed</span>") : "<span class='wait'>working</span>"}${esc(extra)}</div>${err}
-    <div class="next">${esc(m.next)}</div><div class="row2">${buttons}</div></div>`;
+    <div class="next">${esc(m.next)}</div>${pvBox}<div class="row2">${buttons}</div></div>`;
 }
 function candHtml(cur, m) {
   if (!cur) return "";
@@ -575,14 +579,16 @@ function wfHtml(snap, cur) {
   const sd = snap.scheduled_daily, sched = sd ? `<option value="" disabled>Daily · Next run ${esc(sd.et)} · Public 4 PM after approval</option>` : "";
   const hasDaily = list.some(w => w.mode !== "instant"), dfull = full || hasDaily;
   const addD = `<option value="__newd" ${dfull ? "disabled" : ""}>+ New Daily${hasDaily ? " (one is running)" : full ? " (full)" : " (public 4 PM)"}</option>`;
+  const prev = `<option value="__prev" ${cur && !cur.placeholder && cur.job && cur.step >= 3 ? "" : "disabled"}>Make preview of this video (no upload)</option>`;
   const add = `<option value="__new" ${full ? "disabled" : ""}>+ New video${full ? ` (full: ${lim.active}/${lim.max_active})` : ` (${lim.active}/${lim.max_active})`}</option>`;
   const c = cur ? wfColor(cur.job) : "#556";
-  return `<label for="wfsel">Video</label><select id="wfsel" style="--wf:${c}" onchange="pickWf(this.value)">${none}${opts}${sched}${addD}${add}</select>
+  return `<label for="wfsel">Video</label><select id="wfsel" style="--wf:${c}" onchange="pickWf(this.value)">${none}${opts}${sched}${prev}${addD}${add}</select>
     <span><span class="sw" style="background:${c}"></span>this video<span class="sw" style="background:#556"></span>all videos</span>`;
 }
 window.pickWf = v => {
   if (v === "__new_p") return;
   if (v !== "__new" && v) localStorage.removeItem(NEWKEY);   // you chose another video: stop waiting for the new one
+  if (v === "__prev") { const s = $("wfsel"); if (s) s.value = (window.__cur && window.__cur.job) || ""; return makePreview(); }
   if (v === "__newd") { const s = $("wfsel"); if (s) s.value = (window.__cur && window.__cur.job) || ""; return newDaily(); }
   if (v === "__new") { const s = $("wfsel"); if (s) s.value = (window.__cur && window.__cur.job) || ""; return newWorkflow(); }
   if (v) localStorage.setItem(WFKEY, v);
@@ -601,6 +607,22 @@ window.newWorkflow = async () => {
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs: {new_workflow: "yes"}})});
     if (r.status === 204) { localStorage.setItem(NEWKEY, JSON.stringify({at: Date.now()})); localStorage.setItem(WFKEY, "__new");
       $("cur").dataset.h = ""; $("needs").dataset.h = ""; toast("Started! Here's your new video.", 5000); afterAction(); refresh(); updateLive(); [3000, 8000, 15000].forEach(t => setTimeout(refresh, t)); scrollTo({top: 0, behavior: "smooth"}); return; }
+    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
+    toast(`Not started: GitHub said ${r.status}. The token needs Actions: Read and write.`, 8000);
+  } catch (e) { toast("Not started: no connection to GitHub.", 6000); }
+};
+// "Make preview": the newest full pipeline on this video's picked story, kept as a GitHub artifact. No YouTube upload, no slot,
+// not the Daily Shorts workflow (so no step on the dashboard changes). Never the Kokoro fallback voice.
+window.makePreview = async () => {
+  if (!tok()) return connectPanel();
+  const job = window.__cur && window.__cur.job;
+  if (!job || String(job).startsWith("__")) return toast("Pick a story first, then make a preview.", 6000);
+  const ok = await ask("Make a preview?", `Builds ${esc(job)} with the newest full pipeline (real voice, animations, music). Nothing is uploaded or scheduled.<br>It takes about 20 to 35 minutes. The video shows up as an artifact on the run.`, "Make preview", "go");
+  if (!ok) return;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/preview-render.yml/dispatches`, {method: "POST",
+      headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs: {job}})});
+    if (r.status === 204) return toast(`Started. Watch it at github.com/${REPO}/actions/workflows/preview-render.yml`, 10000);
     if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
     toast(`Not started: GitHub said ${r.status}. The token needs Actions: Read and write.`, 8000);
   } catch (e) { toast("Not started: no connection to GitHub.", 6000); }
@@ -707,9 +729,9 @@ window.act = async (jid, kind, n) => {
   if (!job.issue && ["restart", "restart_all", "cancel"].includes(kind)) return retireResearch(job, kind === "cancel" ? "cancel" : "restart");   // failed/paused research: no issue to reply on
   const fresh = await fetchComments(job.issue);
   const m = liveModel(window.__cur && window.__cur.job === jid ? window.__cur : {job: jid, step: 0, allowed: []}, fresh);
-  if (["approve", "reject", "retry"].includes(kind)) {   // last check, straight from GitHub: never approve or reject while a build is running or can't be ruled out
+  if (["approve", "retry"].includes(kind)) {   // last check, straight from GitHub: never approve while THIS video's own build is running or can't be ruled out. Reject and Cancel always work (they cannot publish anything), and another video's run never blocks (Mitch, 2026-12-19)
     let rs = null; try { rs = await liveRuns(); } catch (e) {}
-    if (!rs || rs.some(r => r.status !== "completed" && r.event !== "issue_comment")) {
+    if (!rs || rs.some(r => r.status !== "completed" && r.event !== "issue_comment" && runFor(r, jid))) {
       modal(`<h3>Not now</h3><p>${rs ? "A workflow run is in progress (a new build may be on its way), so this preview may be old." : "Couldn't check GitHub for a running build."}<br>Nothing was sent. Wait for the new preview, then try again.</p><div class="row2"><button class="b" id="mno">OK</button></div>`);
       $("mno").onclick = closeModal; updateLive(); return;
     }

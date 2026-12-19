@@ -2,6 +2,7 @@
 narration with hand-made word timings. Run: python -m pytest pipeline/tests"""
 
 import json
+import re
 import sys
 import wave
 from pathlib import Path
@@ -136,7 +137,7 @@ def make_job(root: Path, scenes=SCENES, seconds_per_word=0.42, topic_extra=None)
             t += seconds_per_word
         out.append({"scene": i + 1, "text": vo, "spoken": " ".join(words), "start": ws[0]["start"],
                     "end": ws[-1]["end"], "words": ws})
-        t += 0.2
+        t += 0.45
     dur = round(t, 3)
     with wave.open(str(assets / "narration.wav"), "wb") as w:
         w.setnchannels(1)
@@ -250,6 +251,13 @@ def test_render_end_to_end(tmp_path):
     assert code == 0
     out = tmp_path / "output" / f"{jid}.mp4"
     assert out.exists() and out.stat().st_size > 10_000
+    # Mitch 2026-12-19: the finished video plays 5 percent faster than the narration timeline
+    import subprocess
+    probe = subprocess.run([ed.pc.require_ffmpeg(), "-i", str(out)], capture_output=True, text=True).stderr
+    h, m_, sec = re.search(r"Duration: (\d+):(\d+):([\d.]+)", probe).groups()
+    narr = json.loads((tmp_path / "assets" / jid / "narration.json").read_text())["duration"] + ed.DEFAULT_LAYOUT["tail_s"]
+    # within one frame: this test renders at 3 fps, so the length snaps to a 0.33 s grid
+    assert abs(int(h) * 3600 + int(m_) * 60 + float(sec) - narr / 1.05) < 1 / 3 + 0.02
     job = json.loads((tmp_path / "jobs" / f"{jid}.json").read_text())
     assert job["stage"] == "edit" and job["status"] == "done"
     assert job["outputs"]["video"] == f"output/{jid}.mp4"
@@ -458,6 +466,7 @@ def test_card_photo_also_shows_sharp_in_the_empty_space(tmp_path):
         {"source": "Pexels", "license": "Pexels License", "credit_required": False,
          "file": f"assets/{jid}/photo.jpg", "scene": 1, "role": "backdrop", "type": "photo"}]))
     e = editor_for(tmp_path, jid, edit_style="E01")
+    e.no_anim = True  # since 2026-12-19 an animation takes the space first; this test is about the photo
     scenes = e.plan()
     e.check()  # the spotlight never overlaps the card, the caption band or the safe-zone edge
     spots = [el for el in scenes[0].elements if el.name == "spotlight photo"]
@@ -523,6 +532,7 @@ def test_photo_holds_the_cutout_spot_until_the_cutout_arrives(tmp_path):
         {"source": "Pexels", "license": "Pexels License", "credit_required": False,
          "file": f"assets/{jid}/photo.jpg", "scene": 3, "role": "backdrop", "type": "photo"}]))
     e = editor_for(tmp_path, jid, edit_style="E01")
+    e.no_anim = True  # this test is about the photo holding the spot; animations hold it the same way
     sc = e.plan()[2]
     spots = [el for el in sc.elements if el.name == "spotlight photo"]
     if sc.overlay_window[0] < 1.0:
@@ -833,13 +843,174 @@ def test_editor_fills_card_scenes_itself_with_analyst_and_price_line_animations(
                {"title": "MICRON", "big": "-12%", "sub": "in one day"}),
               ("Still, 63% of analysts rate Micron a strong buy, which is a lot of them.", "stat card",
                {"title": "ANALYSTS", "big": "63%", "sub": "say strong buy"})]
-    jid = make_job(tmp_path, scenes, topic_extra=extra, seconds_per_word=0.6)
+    jid = make_job(tmp_path, scenes, topic_extra=extra, seconds_per_word=0.9)
     e = editor_for(tmp_path, jid)
     e.plan()
     e.check()
     names = [[el.name for el in sc.elements] for sc in e.scenes]
-    assert "price line animation" in names[0]
-    assert "analyst animation" in names[1]
+    # Mitch 2026-12-19: analyst data exists, so the analyst scene shows even in a scene whose voice never says "analysts"
+    ok = ("analyst animation", "consensus_gauge animation")
+    assert "price line animation" in names[0]            # the voice says no analysts here: the fast glowing price line
+    assert any(n in names[1] for n in ok)                # the voice says 63% of analysts: the analyst scene, number lands with the voice
+
+
+def test_animations_span_the_column_with_format_boxes(tmp_path):
+    """Mitch 2026-12-19 (Nike): with the F01 boxes the card text sat in main_visual, so animations came out at 55% of the
+    column. The text now starts in hook_text and the animation gets the rest; the editor check enforces 80%."""
+    fmt = tmp_path / "formats.json"
+    fmt.write_text(json.dumps({"layouts": {"boxes": {"sample_label": [65, 254, 928, 294], "hook_text": [65, 346, 928, 538],
+                                                      "main_visual": [65, 546, 928, 1182], "source_line": [65, 1190, 928, 1228],
+                                                      "captions": [65, 1232, 928, 1382]}},
+                               "formats": [{"id": "F01", "name": "Shock number", "length": {"min_s": 20, "max_s": 45},
+                                            "hook": {"on_screen_style": "giant number"}}]}))
+    extra = {"company": "Nike", "helpful_data": {"analysts": {"source": "Yahoo Finance analyst ratings",
+             "now": {"strong_sell": 3, "sell": 6, "hold": 25, "buy": 8, "strong_buy": 2}}}}
+    scenes = [("Nike fell 6.65% after its finance chief admitted losing market share.", "stat card",
+               {"kicker": "NIKE (NKE)", "big": "-6.65%", "sub": "after its finance chief admitted losing market share"}),
+              ("57 percent of analysts rate Nike a hold, which means they neither push it nor warn against it right now.",
+               "stat card", {"title": "ANALYSTS", "big": "57%", "sub": "say hold"}),
+              ("Nike makes shoes and clothes that people wear all over the world, every single day of the year.",
+               "stat card", {"title": "NIKE", "sub": "shoes and clothes"}),
+              ("So which one moved it, the finance chief or the Anthropic chip talks nobody has confirmed yet?",
+               "stat card", {"title": "WHICH ONE", "sub": "moved it"})]
+    jid = make_job(tmp_path, scenes, topic_extra=extra, seconds_per_word=0.6)
+    e = editor_for(tmp_path, jid, formats_path=fmt, format_id="F01")
+    e.plan()
+    e.check()
+    colw = e.frame.col[1] - e.frame.col[0]
+    widths = [el.img.width for sc in e.scenes for el in sc.elements if isinstance(el, ed.AnimElement)]
+    assert widths and all(w >= 0.88 * colw - 2 for w in widths), widths
+    assert {c["name"]: c["result"] for c in e.checks}["animations fill the column"] == "pass"
+
+
+def _novo_job(tmp_path, chart_last=True, stills=True):
+    from PIL import Image
+    extra = {"company": "Novo Nordisk", "move_percent": -4.28, "helpful_data": {"analysts": {
+        "source": "Yahoo Finance analyst ratings", "now": {"strong_sell": 0, "sell": 1, "hold": 9, "buy": 3, "strong_buy": 1}}}}
+    scenes = [("Novo Nordisk stock fell 4.28% after the FDA approved its weight-loss shot.", "stat card",
+               {"kicker": "NOVO NORDISK (NVO)", "big": "-4.28%", "sub": "after the FDA approved its weight-loss shot"}),
+              ("The shares ended the day near 38 dollars, down 4.28%.", "price chart", None),
+              ("The worry is Lilly's lead in the weight-loss race.", "stat card",
+               {"kicker": "THE WORRY", "big": "LILLY'S LEAD", "sub": "looks hard to close"}),
+              ("In trials, Glemway helped people lose 22.7 percent of their weight.", "headline card",
+               {"kicker": "GLEMWAY TRIAL", "title": "22.7% WEIGHT LOSS",
+                "headline": {"text": "FDA approves Novo's Glemway for adults with obesity", "source": "Yahoo Finance"}}),
+              ("64 percent of analysts rate Novo Nordisk a hold. Can it catch Lilly?", "price chart" if chart_last else "stat card",
+               {"title": "ANALYSTS", "big": "64%", "sub": "say hold"} if not chart_last else None)]
+    jid = make_job(tmp_path, scenes, topic_extra=extra, seconds_per_word=0.5)
+    assets = tmp_path / "assets" / jid
+    entries = []
+    if stills:
+        for n, scene in (("card-a.png", 3), ("card-b.png", 4)):
+            Image.new("RGB", (1200, 700), (20, 28, 60)).save(assets / n)
+            entries.append({"file": f"assets/{jid}/{n}", "scene": scene, "role": "spotlight", "source": "generated", "license": "own work"})
+    (assets / "sources.json").write_text(json.dumps(entries))
+    return jid
+
+
+def test_still_spotlight_cards_and_animations_fill_the_column(tmp_path):
+    """Mitch 2026-12-19 (job-0013): a themed still card was a third of the column. Every main visual spans the column."""
+    jid = _novo_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    e.check()
+    colw = e.frame.col[1] - e.frame.col[0]
+    widths = {sc.index: el.img.width for sc in e.scenes for el in sc.elements if isinstance(el, ed.AnimElement) or el.name == "spotlight photo"}
+    assert widths and all(w >= 0.8 * colw - 2 for w in widths.values()), widths
+    assert {c["name"]: c["result"] for c in e.checks}["animations fill the column"] == "pass"
+
+
+def test_analyst_line_on_a_chart_scene_gets_the_analyst_animation(tmp_path):
+    """Mitch 2026-12-19: the analyst percent was said over a chart scene, so no analyst animation ran there."""
+    jid = _novo_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    last = e.scenes[-1]
+    assert last.kind == "stat"
+    assert any(isinstance(el, ed.AnimElement) for el in last.elements)
+    assert e.anim_kinds[-1] in ("analyst_say", "consensus_gauge")
+
+
+def test_even_gaps_check_exists_and_passes_on_card_scenes(tmp_path):
+    jid = _novo_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    e.check()
+    assert {c["name"]: c["result"] for c in e.checks}["even gaps between elements"] == "pass"
+
+
+def test_chart_readout_never_contradicts_the_story_move(tmp_path):
+    """Mitch 2026-12-19 (job-0013): the story said -4.28% (one day) while the chart header read +2.5% (whole window)."""
+    from types import SimpleNamespace as NS
+    jid = _novo_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    chart = NS(s=NS(closes=[100.0, 101.0, 102.5]), event=None)
+    e.topic = {"move_percent": -4.28}
+    assert e.says_other_percent(NS(tokens=[]), chart) is True
+    e.topic = {"move_percent": 2.5}
+    assert e.says_other_percent(NS(tokens=[]), chart) is False
+
+
+def test_price_closes_come_from_the_charts_own_price_file(tmp_path):
+    """Mitch 2026-12-19: a topic with no chart section made price_closes fail once and stay failed, so the hook had no visual."""
+    jid = _novo_job(tmp_path)
+    assets = tmp_path / "assets" / jid
+    (assets / "px.csv").write_text("Date,Close\n2026-12-16,40.5\n2026-12-17,40.21\n2026-12-18,38.49\n")
+    src = json.loads((assets / "sources.json").read_text())
+    src.append({"type": "price chart", "data_file": "px.csv", "data_source": "Yahoo Finance via yfinance", "scene": 2})
+    (assets / "sources.json").write_text(json.dumps(src))
+    e = editor_for(tmp_path, jid)
+    e.chart_series = None
+    assert e.price_closes() == [40.5, 40.21, 38.49]
+
+
+def test_analyst_animation_runs_once_per_video(tmp_path):
+    """Mitch 2026-12-19: the analyst scene is the best one; once per video, other scenes get other animations."""
+    jid = _novo_job(tmp_path, chart_last=False, stills=False)
+    sp = tmp_path / "scripts" / f"{jid}.json"
+    d = json.loads(sp.read_text())
+    d["scenes"][2]["voiceover"] = "64 percent of analysts rate Novo Nordisk a hold."
+    sp.write_text(json.dumps(d))
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    analyst = [k for k in e.anim_kinds if k in ("analyst_say", "consensus_gauge", "rating_shift")]
+    assert len(analyst) <= 1, e.anim_kinds
+    assert e.anim_kinds.count("price_line") <= ed.MAX_PRICE_LINES
+
+
+def test_real_video_hook_text_starts_at_the_top_of_the_safe_zone(tmp_path):
+    """Mitch 2026-12-19: the format's hook_text box began below the sample-label strip, 100 px of dead space at the top
+    of every real video. Without the demo label it starts at the safe-zone top."""
+    jid = _novo_job(tmp_path)
+    paths = ed.JobPaths(tmp_path, jid)
+    brand = json.loads(ed.BRAND_PATH.read_text())
+    real = ed.Editor(paths, brand, demo=False, today=TODAY, format_id="F01")
+    demo = ed.Editor(paths, brand, demo=True, today=TODAY, format_id="F01")
+    if real.frame.boxes is None:
+        pytest.skip("F01 has no layout boxes here")
+    assert real.frame.boxes["hook_text"][1] <= real.frame.safe[1] + 5
+    assert demo.frame.boxes["hook_text"][1] > real.frame.boxes["hook_text"][1]
+
+
+def test_price_closes_use_the_chart_scenes_own_window(tmp_path, monkeypatch):
+    """Mitch 2026-12-19 (job-0013 preview): the topic alone has no window or event, only the chart scene's "chart" settings
+    do, so the hook's price line failed to load and the hook was text only."""
+    jid = _novo_job(tmp_path)
+    sp = tmp_path / "scripts" / f"{jid}.json"
+    d = json.loads(sp.read_text())
+    d["scenes"][1]["chart"] = {"ticker": "NVO", "start": "2026-10-05", "end": "2026-12-18"}
+    sp.write_text(json.dumps(d))
+    seen = {}
+
+    def fake(topic, scene_chart, demo, today):
+        seen["chart"] = scene_chart
+        from types import SimpleNamespace as NS
+        return NS(closes=[40.0, 39.0, 38.5]), None, None
+    monkeypatch.setattr(ed, "chart_series", fake)
+    e = editor_for(tmp_path, jid)
+    e.chart_series = None
+    assert e.price_closes() == [40.0, 39.0, 38.5]
+    assert seen["chart"] == {"ticker": "NVO", "start": "2026-10-05", "end": "2026-12-18"}
 
 
 def test_written_tokens_line_up_when_dollars_is_said_once():

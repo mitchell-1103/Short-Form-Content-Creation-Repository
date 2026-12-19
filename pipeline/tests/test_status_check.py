@@ -583,3 +583,30 @@ def test_public_early_is_a_calm_note_not_red():
     r = sc.judge_video(j, item("public"), True, "C1", NOW)
     v = [x for x in r if x[0] == "visibility"][0]
     assert v[1] == "info"
+
+
+def test_todo_window_finds_an_old_job_past_the_job_limit(tmp_path):
+    root = _todo_root(tmp_path, [{"id": "d", "what": "x", "done_when": {"type": "job_public", "publish_between": ["2026-12-17T20:30:00Z", "2026-12-17T21:30:00Z"]}}])
+    (root / "jobs").mkdir()
+    for n in range(10):
+        pub = "2026-12-17T21:00:00Z" if n == 0 else None
+        (root / "jobs" / f"job-{n:04d}.json").write_text(json.dumps(
+            {"id": f"job-{n:04d}", "created_at": f"2026-12-1{n}T00:00:00Z" if n < 10 else "", "status": "done", "outputs": {"youtube_publish_at": pub}}))
+    shown = sc.load_jobs(root)
+    assert "job-0000" not in [j["id"] for j in shown]
+    assert [j["id"] for j in sc.todo_window_jobs(root, shown)] == ["job-0000"]
+
+
+def test_preview_videos_reads_the_previews_release_and_rows_carry_the_url():
+    rel = {"assets": [{"name": "preview-job-0013.mp4", "browser_download_url": "https://x/p13.mp4", "updated_at": "2026-12-19T17:00:00Z"},
+                      {"name": "preview-job-0013.jpg", "browser_download_url": "https://x/p13.jpg"},
+                      {"name": "notes.txt", "browser_download_url": "https://x/n"}]}
+    pv = sc.preview_videos("o/r", None, lambda repo, path, token: rel)
+    assert pv == {"job-0013": {"url": "https://x/p13.mp4", "at": "2026-12-19T17:00:00Z", "poster": "https://x/p13.jpg"}}
+    rel["assets"][0]["label"] = "2026-12-19T16:20:00Z"   # the label is the real build time, not the upload time
+    assert sc.preview_videos("o/r", None, lambda repo, path, token: rel)["job-0013"]["at"] == "2026-12-19T16:20:00Z"
+    rows = sc.job_rows([{"id": "job-0013", "outputs": {}}], "o/r", None, pv)
+    assert rows[0]["preview_video_url"] == "https://x/p13.mp4"
+    def boom(repo, path, token):
+        raise OSError("404")
+    assert sc.preview_videos("o/r", None, boom) == {}
