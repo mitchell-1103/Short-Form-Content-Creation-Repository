@@ -414,10 +414,20 @@ def active_jobs(root: Path, skip: str | None = None) -> list:
     return out
 
 
+def quota_day_start(now=None):
+    """YouTube's API quota resets at midnight Pacific time (3 AM New York), not on a rolling 24 hours."""
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    now = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo("America/Los_Angeles"))
+    return now.replace(hour=0, minute=0, second=0, microsecond=0)
+
+
 def uploads_last_24h(root: Path, now=None) -> list:
-    """Times of every YouTube upload (previews and direct uploads) in the last 24 hours, oldest first."""
-    from datetime import datetime, timedelta, timezone
-    now = now or datetime.now(timezone.utc)
+    """Times of every YouTube upload (previews and direct uploads) since the quota reset (midnight Pacific), oldest first.
+    The name stayed; Mitch's 3 restart presses on 2026-12-19 were refused by a rolling 24 hours that counted
+    yesterday's evening uploads, which YouTube had already forgotten."""
+    from datetime import datetime, timezone
+    start = quota_day_start(now)
     seen = []
     for j in jobrecord.list_jobs(root):
         for t in (j.get("outputs") or {}).get("youtube_uploads") or []:
@@ -427,7 +437,7 @@ def uploads_last_24h(root: Path, now=None) -> list:
                 continue
             if at.tzinfo is None:
                 at = at.replace(tzinfo=timezone.utc)
-            if now - at < timedelta(hours=24):
+            if at >= start:
                 seen.append(at)
     return sorted(seen)
 
@@ -444,11 +454,11 @@ def budget_refusal(root: Path, now=None, skip: str | None = None) -> str | None:
         return None
     soon = f" plus {len(building)} still building ({', '.join(building)})" if building else ""
     if not ups or len(ups) < budget:
-        return (f"YouTube's daily upload budget is full: {len(ups)} uploads in the last 24 hours{soon}, of {budget}. "
-                "Wait for a build to finish, or try again tomorrow")
-    free = (ups[len(ups) - budget] + timedelta(hours=24)).astimezone(ZoneInfo("America/New_York"))
-    return (f"YouTube's daily upload budget is used up ({len(ups)} of {budget} uploads in the last 24 hours{soon}). "
-            f"The next one frees up at {free.strftime('%-I:%M %p')} New York time; try again then")
+        return (f"YouTube's daily upload budget is full: {len(ups)} uploads today{soon}, of {budget}. "
+                "Wait for a build to finish, or try again after 3 AM New York time")
+    free = (quota_day_start(now) + timedelta(days=1)).astimezone(ZoneInfo("America/New_York"))
+    return (f"YouTube's daily upload budget is used up ({len(ups)} of {budget} uploads since its 3 AM New York reset{soon}). "
+            f"It resets at {free.strftime('%-I:%M %p')} New York time; try again then")
 
 
 def taken_stories(root: Path, date: str | None, skip: str | None = None) -> dict:

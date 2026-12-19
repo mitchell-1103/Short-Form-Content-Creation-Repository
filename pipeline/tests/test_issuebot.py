@@ -505,3 +505,15 @@ def test_new_workflow_is_instant_and_an_instant_public_video_reaches_step_8(tmp_
     assert jobrecord.mode(jobrecord.load(tmp_path, "job-0005")) == "daily"
     pub = {"id": "job-0009", "stage": "publish", "status": "done", "outputs": {"youtube_privacy": "public"}}
     assert flowstep.daily_step(pub)["step"] == 8
+
+
+def test_upload_budget_counts_since_the_pacific_midnight_quota_reset(tmp_path):
+    """Mitch's restarts on 2026-12-19 were refused because yesterday evening's uploads still counted in a rolling 24 h."""
+    import issuebot, json
+    from datetime import datetime, timezone
+    (tmp_path / "jobs").mkdir()
+    ups = ["2026-12-18T20:54:10Z", "2026-12-19T03:44:13Z", "2026-12-19T06:12:11Z", "2026-12-19T15:19:32Z"]
+    (tmp_path / "jobs" / "job-0001.json").write_text(json.dumps({"id": "job-0001", "outputs": {"youtube_uploads": ups}}))
+    now = datetime(2026, 12, 19, 20, 0, tzinfo=timezone.utc)
+    got = issuebot.uploads_last_24h(tmp_path, now)
+    assert [g.strftime("%H:%M") for g in got] == ["15:19"]   # only the one after 08:00 UTC (midnight Pacific)

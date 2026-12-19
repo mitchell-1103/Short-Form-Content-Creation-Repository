@@ -330,7 +330,7 @@ function snapModel(cur) {
 // What the issue thread says, newest recognised event wins
 function threadModel(comments, cur) {
   const list = [...comments].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-  let ev = null;
+  let ev = null, refusal = null;
   for (const c of list) {
     const t = (c.body || "").trim(), mine = (c.user?.login || "").toLowerCase() === OWNER, at = c.created_at;
     let m;
@@ -346,7 +346,7 @@ function threadModel(comments, cur) {
       if (ev && ev !== before) { ev.pending = true; if (!ev.prev) ev.prev = before; }
       continue;
     }
-    if (/^(Can't do that|Couldn't (cancel|restart)|It already went public)/.test(t)) { if (ev && ev.prev !== undefined) ev = ev.prev; continue; }   // refused: nothing changed
+    if (/^(Can't do that|Couldn't (cancel|restart)|It already went public)/.test(t)) { refusal = {text: t.replace(/\s*---[\s\S]*$/, "").slice(0, 300), at}; if (ev && ev.prev !== undefined) ev = ev.prev; continue; }   // refused: nothing changed, but SAY so on the card
     if (/^Restarting from the chosen topic/.test(t)) ev = {...M(3, "Building again", "pipeline", "Wait about 10 to 20 minutes. The preview will show up here.", STOPA), at};
     else if (/^Cancelled\./.test(t)) ev = {...M(0, "Cancelled", "ended", "Nothing to do."), at};
     if ((m = t.match(/^Picked #\d+: (.+?)\. Building/))) ev = {...M(3, "Building video", "pipeline", "Wait about 10 to 20 minutes. The preview will show up here.", STOPA), at, topic: m[1]};
@@ -362,7 +362,7 @@ function threadModel(comments, cur) {
       ev = {...M(pub ? 5 : 3, pub ? "Upload failed" : "Build failed", "failed", pub ? "Tap Approve to try again." : "Tap Restart.", pub ? ["approve", "reject", ...STOPA] : ["retry", ...STOPA]), at,
         error: t.match(/Last error: (.+)/)?.[1], runLog: t.match(/Run log: (\S+)/)?.[1]}; }
   }
-  return ev && {...ev, source: "issue"};
+  return ev && {...ev, source: "issue", refused: refusal && (!ev.at || new Date(refusal.at) > new Date(ev.at)) ? refusal.text : null};
 }
 // Combine: the thread wins if its newest event is newer than the snapshot's last change
 // THE ONE STEP: every part of the page (Now bar, pills, locked-pick line, confirm boxes, button locks) reads the step from
@@ -471,7 +471,8 @@ function barCore(cur, m, snap, liveOk, run, kicked) {
   const whyRetry = "Restart only works after a failed build"; const why = window.__updating ? "Dashboard is updating, wait a few minutes" : `Not now: step ${m.step} of 8 (${m.label})`;
   const b = (a, label, cls) => `<button class="b ${cls}" ${can(a) ? "" : `disabled title="${esc(a === "retry" && !window.__updating ? whyRetry + ". Now: step " + m.step + " of 8" : why)}"`} onclick="act('${esc(cur.job)}','${a}')">${label}</button>`;
   const prev = (m.preview && m.step >= 4) ? `<a class="b ${m.step === 4 ? "" : "no"}" href="${esc(m.preview)}" target="_blank" rel="noopener">Watch preview</a>` : `<button class="b no" disabled title="Not now: the preview does not exist yet">Watch preview</button>`;
-  const err = m.error ? `<p class="err">${esc(m.error)}${m.runLog ? ` <a href="${esc(m.runLog)}" target="_blank" rel="noopener">run log</a>` : ""}</p>` : "";
+  const refused = m.refused ? `<p class="err">Your last request was refused, nothing changed: ${esc(m.refused)}</p>` : "";
+  const err = refused + (m.error ? `<p class="err">${esc(m.error)}${m.runLog ? ` <a href="${esc(m.runLog)}" target="_blank" rel="noopener">run log</a>` : ""}</p>` : "");
   const canStop = can("restart_topic") || can("restart_all");
   const stopBtn = (act, label, ok, tip) => `<button class="b red" ${ok ? "" : `disabled title="${esc(tip)}"`} onclick="act('${esc(cur.job)}','${act}')">${label}</button>`;
   const lockNote = m.pending ? "Sent. Buttons unlock in a few seconds."
