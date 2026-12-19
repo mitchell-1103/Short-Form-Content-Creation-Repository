@@ -416,30 +416,16 @@ def active_jobs(root: Path, skip: str | None = None) -> list:
 
 def quota_day_start(now=None):
     """YouTube's API quota resets at midnight Pacific time (3 AM New York), not on a rolling 24 hours."""
-    from datetime import datetime, timezone
-    from zoneinfo import ZoneInfo
-    now = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo("America/Los_Angeles"))
-    return now.replace(hour=0, minute=0, second=0, microsecond=0)
+    import upload_status
+    return upload_status.quota_day_start(now)
 
 
 def uploads_last_24h(root: Path, now=None) -> list:
     """Times of every YouTube upload (previews and direct uploads) since the quota reset (midnight Pacific), oldest first.
     The name stayed; Mitch's 3 restart presses on 2026-12-19 were refused by a rolling 24 hours that counted
-    yesterday's evening uploads, which YouTube had already forgotten."""
-    from datetime import datetime, timezone
-    start = quota_day_start(now)
-    seen = []
-    for j in jobrecord.list_jobs(root):
-        for t in (j.get("outputs") or {}).get("youtube_uploads") or []:
-            try:
-                at = datetime.fromisoformat(str(t).replace("Z", "+00:00"))
-            except ValueError:
-                continue
-            if at.tzinfo is None:
-                at = at.replace(tzinfo=timezone.utc)
-            if at >= start:
-                seen.append(at)
-    return sorted(seen)
+    yesterday's evening uploads, which YouTube had already forgotten. Shared code: pipeline/upload_status.py."""
+    import upload_status
+    return upload_status.upload_times(jobrecord.list_jobs(root), now)
 
 
 def budget_refusal(root: Path, now=None, skip: str | None = None) -> str | None:

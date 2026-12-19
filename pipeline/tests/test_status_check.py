@@ -536,7 +536,8 @@ def test_workflows_lists_every_video_on_its_way_for_the_menu(tmp_path):
     assert [(w["job"], w["step"]) for w in ws] == [("job-0007", 2), ("job-0006", 4), ("job-0005", 6)]
     assert sc.pick_current(jobs, rows)[0]["job"] == "job-0007"         # the default stays the newest
     lim = sc._limits(tmp_path, jobs, {}, None)
-    assert lim == {"max_active": 3, "active": 2, "upload_budget": 6}   # the scheduled video takes no slot
+    assert {k: v for k, v in lim.items() if k != "uploads"} == {"max_active": 3, "active": 2, "upload_budget": 6}
+    assert lim["uploads"]["budget"] == 6 and lim["uploads"]["used"] == 0 and lim["uploads"]["blocked"] is False   # the scheduled video takes no slot
 
 
 def test_scheduled_daily_always_listed_when_no_daily_video_is_on_its_way():
@@ -610,3 +611,15 @@ def test_preview_videos_reads_the_previews_release_and_rows_carry_the_url():
     def boom(repo, path, token):
         raise OSError("404")
     assert sc.preview_videos("o/r", None, boom) == {}
+
+
+def test_upload_status_block_for_status_json():
+    import upload_status
+    from datetime import datetime, timezone
+    jobs = [{"outputs": {"youtube_uploads": ["2026-12-19T15:19:32Z", "2026-12-19T16:40:24Z", "2026-12-18T20:54:10Z"]}}]
+    st = upload_status.status(jobs, 6, datetime(2026, 12, 19, 20, 0, tzinfo=timezone.utc))
+    assert (st["used"], st["remaining"], st["blocked"]) == (2, 4, False)
+    assert st["resets_at"] == "2026-12-20T08:00:00Z" and st["resets_text"] == "3:00 AM New York"
+    assert st["text"] == "YouTube uploads today: 2 of 6, resets 3:00 AM New York"
+    full = upload_status.status(jobs * 3, 6, datetime(2026, 12, 19, 20, 0, tzinfo=timezone.utc))
+    assert full["blocked"] is True

@@ -23,6 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import flowstep  # noqa: E402
+import upload_status  # noqa: E402
 import jobrecord  # noqa: E402
 
 WORKFLOW = "daily-shorts.yml"
@@ -706,7 +707,8 @@ def _limits(root: Path, jobs: list, privacy_of: dict, now) -> dict:
         cfg = {}
     active = sum(1 for j in jobs if (d := flowstep.daily_step(j, now, privacy_of.get(j.get("id"))))["who"] != "ended" and 1 <= d["step"] <= 5)
     return {"max_active": int(cfg.get("max_active_workflows") or 3), "active": active,
-            "upload_budget": int(cfg.get("daily_upload_budget") or 6)}
+            "upload_budget": int(cfg.get("daily_upload_budget") or 6),
+            "uploads": upload_status.status(jobrecord.list_jobs(root), int(cfg.get("daily_upload_budget") or 6), now)}
 
 
 def current_job(jobs: list, rows: list, privacy_of: dict | None = None, now=None, research_running: bool = False):

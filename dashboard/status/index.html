@@ -198,10 +198,11 @@ h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);co
 .ping{display:flex;gap:10px;align-items:center;flex-wrap:nowrap;background:#2a2410;border:1px solid var(--warn);border-left:5px solid var(--wf,var(--warn));border-radius:10px;padding:3px 6px 3px 12px;margin:0 0 6px;font-size:14px}.ping b{color:var(--warn)}.ping .w{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ping .b{padding:4px 14px;font-size:13px}
 .pvbox{margin:10px 0}.pvbox small{display:block;opacity:.7;margin-bottom:4px}.pvbox.old video{opacity:.45}.pvbox.old small{color:#f0a35e;opacity:1}.pvbox video{display:block;width:100%;max-width:300px;aspect-ratio:9/16;background:#000;border-radius:12px;margin:0 auto}
 </style></head><body>
-<div class="top"><h1 id="h1"><i></i>Shorts status</h1><span class="chips"><span id="keychip" class="chip btnchip" role="button" tabindex="0"></span><span id="clock" class="chip">…</span><span id="rate" class="chip" style="display:none"></span></span></div>
+<div class="top"><h1 id="h1"><i></i>Shorts status</h1><span class="chips"><span id="keychip" class="chip btnchip" role="button" tabindex="0"></span><span id="upchip" class="chip" title="YouTube upload limit (shared by every video)">YouTube uploads …</span><span id="clock" class="chip">…</span><span id="rate" class="chip" style="display:none"></span></span></div>
 <div id="upd"></div>
 <div id="pings"></div>
 <div id="wf" class="wf"></div>
+<div id="upbar" class="alert" style="display:none"></div>
 <div id="cur"></div>
 <div id="flow"></div>
 <div id="needs"></div>
@@ -469,7 +470,8 @@ function barCore(cur, m, snap, liveOk, run, kicked) {
     return `<span class="pill ${c}"><i>${k < m.step ? "✓" + k : k}</i><em>${n}</em></span>`; }).join("");
   const can = a => !window.__updating && (m.allowed || []).includes(a);
   const whyRetry = "Restart only works after a failed build"; const why = window.__updating ? "Dashboard is updating, wait a few minutes" : `Not now: step ${m.step} of 8 (${m.label})`;
-  const b = (a, label, cls) => `<button class="b ${cls}" ${can(a) ? "" : `disabled title="${esc(a === "retry" && !window.__updating ? whyRetry + ". Now: step " + m.step + " of 8" : why)}"`} onclick="act('${esc(cur.job)}','${a}')">${label}</button>`;
+  const upWhy = upBlock(cur.job);
+  const b = (a, label, cls) => `<button class="b ${cls}" ${can(a) && !(a === "retry" && upWhy) ? "" : `disabled title="${esc(a === "retry" && can(a) && upWhy ? upWhy : a === "retry" && !window.__updating ? whyRetry + ". Now: step " + m.step + " of 8" : why)}"`} onclick="act('${esc(cur.job)}','${a}')">${label}</button>`;
   const prev = (m.preview && m.step >= 4) ? `<a class="b ${m.step === 4 ? "" : "no"}" href="${esc(m.preview)}" target="_blank" rel="noopener">Watch preview</a>` : `<button class="b no" disabled title="Not now: the preview does not exist yet">Watch preview</button>`;
   const refused = m.refused ? `<p class="err">Your last request was refused, nothing changed: ${esc(m.refused)}</p>` : "";
   const err = refused + (m.error ? `<p class="err">${esc(m.error)}${m.runLog ? ` <a href="${esc(m.runLog)}" target="_blank" rel="noopener">run log</a>` : ""}</p>` : "");
@@ -483,8 +485,8 @@ function barCore(cur, m, snap, liveOk, run, kicked) {
     : `<p class="err">No comment text was saved for this video. Write your own, post it and pin it.</p>`;
   const fixRes = m.step === 1 && m.who === "failed";   // research failed or paused (Claude limit): no pick issue exists, so these two buttons dispatch the workflow
   const fixBox = `<div class="grp"><small>What to do now</small><div class="row2"><button class="b go" onclick="act('${esc(cur.job)}','restart_all')">Restart research</button><button class="b red" onclick="act('${esc(cur.job)}','cancel')">Cancel video</button></div></div><p class="lock">${isHeld(m) ? "Wait until your Claude usage resets (a few hours, or the next day), then tap Restart research." : "Tap Restart research to try again."} Nothing was uploaded.</p>`;
-  const buttons = (fixRes && tok() ? fixBox : m.step === 8 ? pinBox() + (cur.youtube_url ? `<a class="b" href="${esc(cur.youtube_url)}" target="_blank" rel="noopener">Open the video</a> ` : "") + `<button class="b go" onclick="pinDone('${esc(cur.job)}')">Done: I pinned it</button>` : tok() ? `<div class="grp"><small>Choose</small><div class="row2">${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}</div>${can("restart_topic") && m.step === 4 ? `<div class="row2"><button class="b red" onclick="act('${esc(cur.job)}','restart_topic')" title="Rejects this build (it stays private) and starts a new build of the same story right now, on this video">Reject and rebuild now</button></div>` : ""}</div>
-    <div class="grp"><small>Stop or redo</small><div class="row2">${stopBtn("restart", "Restart…", canStop, "Restart works from step 2 on")}${stopBtn("cancel", "Cancel video", can("cancel"), "Cancel works until the video is live")}</div></div>${lockNote ? `<p class="lock">${esc(lockNote)}</p>` : ""}`
+  const buttons = (fixRes && tok() ? fixBox : m.step === 8 ? pinBox() + (cur.youtube_url ? `<a class="b" href="${esc(cur.youtube_url)}" target="_blank" rel="noopener">Open the video</a> ` : "") + `<button class="b go" onclick="pinDone('${esc(cur.job)}')">Done: I pinned it</button>` : tok() ? `<div class="grp"><small>Choose</small><div class="row2">${prev}${b("approve", "Approve", "go")}${b("reject", "Reject", "no")}</div>${can("restart_topic") && m.step === 4 ? `<div class="row2"><button class="b red" ${upWhy ? `disabled title="${esc(upWhy)}"` : ""} onclick="act('${esc(cur.job)}','restart_topic')" title="Rejects this build (it stays private) and starts a new build of the same story right now, on this video">Reject and rebuild now</button></div>` : ""}</div>
+    <div class="grp"><small>Stop or redo</small><div class="row2">${stopBtn("restart", "Restart…", canStop, "Restart works from step 2 on")}${stopBtn("cancel", "Cancel video", can("cancel"), "Cancel works until the video is live")}</div></div>${upWhy && (can("restart_topic") || can("retry")) ? `<p class="lock">${esc(upWhy)} Rebuild and Retry are paused; Reject, Cancel and Approve still work.</p>` : ""}${lockNote ? `<p class="lock">${esc(lockNote)}</p>` : ""}`
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live` : `${ago(snap.generated_at)}`;
   // Make preview (Mitch, 2026-12-19): the no-upload preview plays right here (a GitHub release file, no login, no YouTube quota)
@@ -507,7 +509,7 @@ function candHtml(cur, m) {
   const lockMsg = `${pickedC ? `Picked #${pickedC.rank} ${pickedC.company}` : "Already picked"} · step ${m.step} of 8`;
   const rows = job.candidates.map(c => `<div class="cand ${!open ? "locked" : ""} ${c.rank === picked ? "picked" : ""}"><div class="t"><b>#${c.rank} ${esc(c.company)} (${esc(c.ticker)}) ${c.move_percent != null ? (c.move_percent > 0 ? "+" : "") + esc(c.move_percent) + "%" : ""}${c.recommended && open ? '<span class="rec">BEST</span>' : ""}${c.rank === picked ? '<span class="rec">PICKED</span>' : ""}</b>
     <span>${c.hook ? esc(c.hook) : ""}<br><small>Score ${esc(c.score)} · ${c.confirmed ? "cause ✓" : "cause ?"}</small></span></div>
-    ${on || !open ? `<button class="b ${c.recommended && open ? "go" : ""}" ${open ? "" : `disabled title="${esc(lockMsg)}"`} onclick="act('${esc(job.id)}','pick',${c.rank})">${c.rank === picked ? "Picked" : "Pick"}</button>` : ""}</div>`).join("");
+    ${on || !open ? `<button class="b ${c.recommended && open ? "go" : ""}" ${open && !upBlock(job.id) ? "" : `disabled title="${esc(open ? upBlock(job.id) : lockMsg)}"`} onclick="act('${esc(job.id)}','pick',${c.rank})">${c.rank === picked ? "Picked" : "Pick"}</button>` : ""}</div>`).join("");
   const head = open ? `<h2>Pick a story</h2>${on ? "" : `<div class="row2"><button class="b" onclick="connectPanel()">Connect to use buttons</button> <a href="${esc(job.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a></div>`}` : "";
   const body = `<div class="cands">${rows}</div>`;
   return open ? `<div class="act">${head}${body}</div>`
@@ -589,7 +591,8 @@ function wfHtml(snap, cur) {
   const hasDaily = list.some(w => w.mode !== "instant"), dfull = full || hasDaily;
   const addD = `<option value="__newd" ${dfull ? "disabled" : ""}>+ New Daily${hasDaily ? " (one is running)" : full ? " (full)" : " (public 4 PM)"}</option>`;
   const prev = `<option value="__prev" ${cur && !cur.placeholder && cur.job && cur.step >= 3 ? "" : "disabled"}>Make preview of this video (no upload)</option>`;
-  const add = `<option value="__new" ${full ? "disabled" : ""}>+ New video${full ? ` (full: ${lim.active}/${lim.max_active})` : ` (${lim.active}/${lim.max_active})`}</option>`;
+  const upNew = upBlock("__new");
+  const add = `<option value="__new" ${full || upNew ? "disabled" : ""}>+ New video${upNew ? " (upload limit)" : full ? ` (full: ${lim.active}/${lim.max_active})` : ` (${lim.active}/${lim.max_active})`}</option>`;
   const c = cur ? wfColor(cur.job) : "#556";
   return `<label for="wfsel">Video</label><select id="wfsel" style="--wf:${c}" onchange="pickWf(this.value)">${none}${opts}${sched}${prev}${addD}${add}</select>
     <span><span class="sw" style="background:${c}"></span>this video<span class="sw" style="background:#556"></span>all videos</span>`;
@@ -680,6 +683,22 @@ async function pingsFor(snap, cur) {
   return out;
 }
 window.__pings = [];
+// YouTube upload limit (Mitch, 2026-12-19): always visible; a red bar when the limit is reached. Reusable: docs/youtube-upload-status.md
+function renderUploads(snap) {
+  const u = snap && snap.limits && snap.limits.uploads, chip = $("upchip"), bar = $("upbar");
+  if (!u || !chip) return;
+  chip.textContent = `YouTube uploads today: ${u.used} of ${u.budget}`; chip.title = `Resets ${u.resets_text}. ${u.remaining} left. Every preview, rebuild and upload counts.`;
+  chip.style.cssText = u.blocked ? "background:#5b1d1d;color:#ffb4b4;border-color:#d33" : u.remaining <= 1 ? "background:#4a3a12;color:#ffd98a" : "";
+  if (bar) { bar.style.display = u.blocked ? "" : "none"; bar.innerHTML = u.blocked ? `<b>YouTube upload limit reached (${u.used} of ${u.budget}).</b> Pick, Restart and Reject and rebuild are refused until ${esc(u.resets_text)}. Reject, Cancel and Approve of an already-uploaded video still work.` : ""; }
+}
+// Same rule as the bot (issuebot.budget_refusal): uploads today + OTHER videos still building >= the budget. Returns the reason or "".
+function upBlock(job) {
+  const u = window.__snap && window.__snap.limits && window.__snap.limits.uploads; if (!u) return "";
+  const building = ((window.__snap.workflows) || []).filter(w => w.step === 3 && w.job !== job).length;
+  if (u.used >= u.budget) return `Upload limit reached (${u.used} of ${u.budget}). Frees up at ${u.resets_text}.`;
+  if (u.used + building >= u.budget) return `Upload limit: ${u.used} of ${u.budget} used and ${building} video${building === 1 ? "" : "s"} still building. Frees up when a build finishes, or at ${u.resets_text}.`;
+  return "";
+}
 async function updateLive() {
   const snap = window.__snap; if (!snap) return;
   const cur = chosen(snap), comments = cur && !cur.placeholder ? await fetchComments(cur.issue) : null;
@@ -754,11 +773,11 @@ window.act = async (jid, kind, n) => {
   let text, ok, label = "";
   const SAFE = "Any running build is stopped. An uploaded video stays private and its publishAt is cleared. A public video is never deleted or hidden.";
   if (kind === "restart") {   // step 1: where to restart from, step 2: the confirm below
-    const topicOk = (m.allowed || []).includes("restart_topic"), minutes = (window.__cur && window.__cur.typical_build_min) || 7;
+    const upTop = upBlock(job.id), topicOk = (m.allowed || []).includes("restart_topic") && !upTop, minutes = (window.__cur && window.__cur.typical_build_min) || 7;
     const pick = await new Promise(res => {
       modal(`<h3>Restart the workflow</h3><p><b>${esc(title)}</b><br>Now at step ${m.step} of 8: ${esc(m.label)}.<br>Where should it start from?</p>
         <div class="col"><button class="b red" id="rall">From the very beginning</button><small>Cancels this video and runs research again: new stories, you pick again.</small>
-        <button class="b red" id="rtop" ${topicOk ? "" : "disabled"}>From the chosen topic</button><small>${topicOk ? `Same story, builds the video again (about ${minutes} min).` : "Not available yet: no topic has been picked."}</small>
+        <button class="b red" id="rtop" ${topicOk ? "" : "disabled"}>From the chosen topic</button><small>${topicOk ? `Same story, builds the video again (about ${minutes} min).` : upTop ? esc(upTop) : "Not available yet: no topic has been picked."}</small>
         <button class="b no" id="rno">Go back</button></div>`);
       $("rall").onclick = () => { closeModal(); res("all"); }; if (topicOk) $("rtop").onclick = () => { closeModal(); res("topic"); }; $("rno").onclick = () => { closeModal(); res(null); };
     });
@@ -968,7 +987,7 @@ async function refresh() {
   try { if (runs) await loadRunJobs(runs); } catch (e) {}
   try { const sj = (chosen(snap) || {}).job;   // the run that matters for the video on screen
     const ar = (runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment" && runFor(r, sj)); if (ar) await livePhase(ar); else window.__phase = null; } catch (e) {}
-  window.__snap = snap; window.__jobs = snap.jobs; await updateLive();   // the one step model first: the tiles' fixes are checked against it
+  window.__snap = snap; window.__jobs = snap.jobs; renderUploads(snap); await updateLive();   // the one step model first: the tiles' fixes are checked against it
   const liveVid = {};
   for (const j of snap.jobs) {
     const id = (j.youtube_url || "").split("/").pop();
@@ -1049,7 +1068,7 @@ async function refresh() {
   document.title = ((window.__pings || []).length ? `(${window.__pings.length}) ` : "") + (cls === "ok" ? "✓ " : "● ") + head.replace(/:.*/, "") + " · Shorts status";
   $("clock").title = "Server checked = when the 10-minute status job last asked GitHub and YouTube. Browser live checks = questions this page asked itself just now (GitHub runs, YouTube's public page); 'working' means it got an answer.";
 
-  window.__snap = snap; window.__jobs = snap.jobs; keyChip(); await updateLive(); loadTodo();
+  window.__snap = snap; window.__jobs = snap.jobs; renderUploads(snap); keyChip(); await updateLive(); loadTodo();
 }
 // Shrink to fit the screen instead of making you scroll (desktop only; phones scroll)
 // ---------- Agent crew: small looping animations for whoever is busy (pure CSS/SVG; any failure hides only this panel) ----------
