@@ -64,7 +64,7 @@ jobs:
               --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
           fi
           test -f "scripts/$JOB.json"
-      - name: Narration (Chatterbox, plain step: no tool time limit; never the Kokoro fallback)
+      - name: Narration (Chatterbox, plain step, no tool time limit, never the Kokoro fallback)
         # Claude's own shell tool cuts a command at 10 minutes, and Chatterbox on this CPU runner can take longer
         # (the first branch test died there), so the narration runs here and the agent only finds the narration ready.
         run: python pipeline/narrate.py --job "$JOB"
