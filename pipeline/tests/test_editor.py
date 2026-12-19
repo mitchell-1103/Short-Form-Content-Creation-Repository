@@ -936,3 +936,28 @@ def test_even_gaps_check_exists_and_passes_on_card_scenes(tmp_path):
     e.plan()
     e.check()
     assert {c["name"]: c["result"] for c in e.checks}["even gaps between elements"] == "pass"
+
+
+def test_chart_readout_never_contradicts_the_story_move(tmp_path):
+    """Mitch 2026-12-19 (job-0013): the story said -4.28% (one day) while the chart header read +2.5% (whole window)."""
+    from types import SimpleNamespace as NS
+    jid = _novo_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    chart = NS(s=NS(closes=[100.0, 101.0, 102.5]), event=None)
+    e.topic = {"move_percent": -4.28}
+    assert e.says_other_percent(NS(tokens=[]), chart) is True
+    e.topic = {"move_percent": 2.5}
+    assert e.says_other_percent(NS(tokens=[]), chart) is False
+
+
+def test_price_closes_come_from_the_charts_own_price_file(tmp_path):
+    """Mitch 2026-12-19: a topic with no chart section made price_closes fail once and stay failed, so the hook had no visual."""
+    jid = _novo_job(tmp_path)
+    assets = tmp_path / "assets" / jid
+    (assets / "px.csv").write_text("Date,Close\n2026-12-16,40.5\n2026-12-17,40.21\n2026-12-18,38.49\n")
+    src = json.loads((assets / "sources.json").read_text())
+    src.append({"type": "price chart", "data_file": "px.csv", "data_source": "Yahoo Finance via yfinance", "scene": 2})
+    (assets / "sources.json").write_text(json.dumps(src))
+    e = editor_for(tmp_path, jid)
+    e.chart_series = None
+    assert e.price_closes() == [40.5, 40.21, 38.49]

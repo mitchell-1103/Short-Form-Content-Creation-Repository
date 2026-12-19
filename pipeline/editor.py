@@ -413,7 +413,8 @@ def _has_libass() -> bool:
 
 # ---------------------------------------------------------------------- fonts
 
-ANIM_TEXT_SCALES = (0.85, 0.75, 0.65, 0.55)   # card text sizes tried, in order, until the animation spans the column
+ANIM_TEXT_SCALES = (1.25, 1.1, 1.0, 0.85, 0.75, 0.65, 0.55)   # card text sizes tried, largest first, until the main visual spans the column
+MAX_PRICE_LINES = 2   # the glowing price line may appear at most this often in one video (no repetition, Mitch 2026-12-19)
 MAX_GAP_PX = 170   # widest allowed gap between two stacked elements of a card scene (Mitch, 2026-12-19)
 LIB_KEEP_H = 0.93   # share of an animation-library page kept (its bottom source strip is cropped off)
 STILL_MIN_COLUMN = 0.8   # a still card (paper border and shadow included in its width) at least this share of the column
@@ -1798,19 +1799,28 @@ class Editor:
                 # repeats the rule on the finished scene.
                 colw = f.col[1] - f.col[0]
                 scene.elements, chosen, best, best_w = None, False, None, 0
+                kinds_best: list[str] = []
                 for k in ANIM_TEXT_SCALES:
+                    n_kinds = len(self.anim_kinds)
                     try:
                         els = make(k)
                     except EditError:
+                        del self.anim_kinds[n_kinds:]
                         continue
+                    added = self.anim_kinds[n_kinds:]
+                    del self.anim_kinds[n_kinds:]   # each try would log its animation again; only the chosen one counts
+                    if k > 1.0 and not self.fits_safe(els):
+                        continue   # bigger text only when it stays inside the column, the safe zone and clear of the rest
                     w = max((el.img.width for el in els if isinstance(el, AnimElement) or el.name == "spotlight photo"), default=0)
                     if w >= (ANIM_MIN_COLUMN if animated else STILL_MIN_COLUMN) * colw:
                         scene.elements, chosen = els, True
+                        self.anim_kinds += added
                         break
                     if w > best_w:
-                        best, best_w = els, w
+                        best, best_w, kinds_best = els, w, added
                 if not chosen and not animated and best is not None:
                     scene.elements, chosen = best, True
+                    self.anim_kinds += kinds_best
                     self.warnings.append(f"scene {scene.index}: the still card is {best_w} px wide, under {STILL_MIN_COLUMN:.0%} of the column")
                 if not chosen:
                     self.warnings.append(f"scene {scene.index}: the animation could not reach {ANIM_MIN_COLUMN:.0%} of the column; "
@@ -1828,6 +1838,16 @@ class Editor:
             self.chart = next((s.chart_r for s in scenes if s.chart_r is not None), None)
         self.scenes = scenes
         return scenes
+
+    def fits_safe(self, els: list) -> bool:
+        """True when every element's biggest box (pop-in included) is inside the centred column and the content area,
+        and no two overlap: the test a bigger text size must pass before it is used."""
+        f = self.frame
+        area = (f.col[0], f.content[1], f.col[1], f.band[0] - self.layout["band_gap_px"])
+        boxes = [el.max_box() for el in els if not el.name.startswith(("spacer", "divider", "source", "credit"))]
+        if any(not inside(b, area) for b in boxes):
+            return False
+        return not any(boxes_overlap(a, b) for i, a in enumerate(boxes) for b in boxes[i + 1:])
 
     def analyst_card_for(self, sc: dict) -> dict | None:
         """A card for a scene whose voice says "N% of analysts ..." when the data is Yahoo's: None if it does not apply."""
@@ -2037,6 +2057,10 @@ class Editor:
         closes = self.price_closes()
         kind = anim_library.choose(vo, self.topic, closes[-1] if closes else None, closes is not None,
                                    self.last_anim(), salt=f"{self.p.job_id}-{scene.index}")
+        if kind == "price_line" and self.anim_kinds.count("price_line") >= MAX_PRICE_LINES:
+            return None  # Mitch, 2026-12-19: no repetition in visuals; the other scenes get cards, photos or other scenes
+        if kind == "price_line" and self.anim_kinds.count("price_line") >= MAX_PRICE_LINES:
+            return None  # no repetition in visuals: the other scenes get cards, photos or other scenes
         if kind in anim_library.SCENES:
             self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {scene.index}: {kind} animation picked by the editor"]
             return {"file": "", "auto": kind, "role": "spotlight", "source": "generated", "license": "own work"}
@@ -2114,7 +2138,11 @@ class Editor:
             data, shown = anim_library.scene_data(kind, reach, self.topic, vo, price)
             source = {"target_gauge": "Finnhub price target", "past_moves": "Yahoo Finance price history"}.get(kind, "Yahoo Finance analyst ratings")
             total = min(reach + 1.2, max(1.0, scene.length - appear))
-            frames = anim_library.render_frames(kind, data, source, total, self.fonts.paths)
+            key = (kind, json.dumps(data, sort_keys=True, default=str), source, round(total, 3))
+            memo = self.__dict__.setdefault("_frame_memo", {})
+            if key not in memo:  # the text-size search builds the scene several times; render the pages once
+                memo[key] = anim_library.render_frames(kind, data, source, total, self.fonts.paths)
+            frames = memo[key]
         except Exception as e:  # a bonus: the editor falls back to the price line
             self.warnings.append(f"scene {scene.index}: {kind} animation failed ({type(e).__name__}: {e}); used the price line")
             self._last_anim = "price_line"
@@ -2154,13 +2182,30 @@ class Editor:
         return None
 
     def price_closes(self) -> list[float] | None:
-        if not hasattr(self, "_pulse_closes"):
-            try:
-                series = self.chart_series or chart_series(self.topic, None, self.demo, self.today)[0]
-                self._pulse_closes = [float(c) for c in series.closes]
-            except Exception:
-                self._pulse_closes = None
-        return self._pulse_closes
+        """The real closes behind the glowing price-line scene. Mitch, 2026-12-19 (job-0013): this failed once for a
+        topic with no "chart" section (the hook is planned before the first chart scene builds the chart), the failure
+        was remembered for the whole video, and the hook had no visual at all. Now: the built chart, else the chart's
+        own price file from sources.json, else a fresh fetch; a failure is never remembered."""
+        if self.chart_series is not None:
+            return [float(c) for c in self.chart_series.closes]
+        if getattr(self, "_pulse_closes", None):
+            return self._pulse_closes
+        closes = None
+        try:
+            for e in self.sources:
+                if e.get("type") == "price chart" and e.get("data_file"):
+                    f = resolve_path(self.p.root, f"assets/{self.p.job_id}/{e['data_file']}")
+                    if f.exists():
+                        series = pc.load_prices_csv(f, (self.topic or {}).get("ticker", ""), e.get("data_source", "Yahoo Finance"))
+                        closes = [float(c) for c in series.closes]
+                        break
+            if closes is None:
+                closes = [float(c) for c in (self.chart_series or chart_series(self.topic, None, self.demo, self.today)[0]).closes]
+        except Exception:
+            closes = None
+        if closes:
+            self._pulse_closes = closes
+        return closes
 
     def pulse_element(self, scene: Scene, top: float, media: dict, bottom: float | None, alone: bool) -> Element | None:
         m, f = self.style["media"], self.frame
@@ -2217,9 +2262,12 @@ class Editor:
             appear = say - 1.5
             reach = 1.5
         total = min(reach + 1.2, max(1.0, scene.length - appear))
-        frames = analyst_anim.render_frames(spec["now"], spec["company"], reach, total, self.fonts.paths,
-                                            spec["source"], fps=analyst_anim.FPS)
-        frames = [fr.resize((w, h), Image.LANCZOS) for fr in frames]
+        key = ("analyst", json.dumps(spec["now"], sort_keys=True), spec["company"], round(reach, 3), round(total, 3), spec["source"])
+        memo = self.__dict__.setdefault("_frame_memo", {})
+        if key not in memo:
+            memo[key] = analyst_anim.render_frames(spec["now"], spec["company"], reach, total, self.fonts.paths,
+                                                   spec["source"], fps=analyst_anim.FPS)
+        frames = [fr.resize((w, h), Image.LANCZOS) for fr in memo[key]]
         x = f.cx - w / 2
         y = g0 + ((g1 - g0) - h) / 2
         return AnimElement("analyst animation", "", frames[0], x, y, appear=appear, pop=False,
@@ -2539,9 +2587,19 @@ class Editor:
         """The voice says a percent that is not the chart's own change ("slipped 1.2%" over a chart reading +42.3% for the
         whole window): the change readout would contradict the voice, so the chart shows the price only (Mitch, 2026-12-18
         rule: the number said is the number on screen)."""
-        if chart is None or not scene.tokens:
+        if chart is None:
             return False
         _, chg = self.chart_final(chart)
+        # Mitch, 2026-12-19 (job-0013): the story says -4.28% (one day) but the chart's window ended +2.5%. The readout
+        # may never show a change that contradicts the story's own move, whatever the voice says in this scene.
+        mv = (self.topic or {}).get("move_percent")
+        try:
+            if mv is not None and abs(float(mv) - chg) > 0.3:
+                return True
+        except (TypeError, ValueError):
+            pass
+        if not scene.tokens:
+            return False
         pcts = [n for _, n in sync_check.parse_words([t.text for t in scene.tokens]) if n.kind == "pct"]
         return bool(pcts) and not any(sync_check.same(n, sync_check.Num(abs(chg), "pct", 1, "")) for n in pcts) \
             and not (chart.event is not None and any(sync_check.same(n, sync_check.Num(abs(chart.event.move_pct), "pct", 1, "")) for n in pcts))
