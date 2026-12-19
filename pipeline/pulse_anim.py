@@ -42,7 +42,10 @@ def render_frames(closes: list[float], w: int, h: int, seconds: float, up: bool 
     frames = []
     for k in range(n):
         t = k / max(1, n - 1)
-        draw_t = _ease(t / 0.75)
+        ts = k / fps
+        # Fast (Mitch, 2026-12-19: the first version was too slow): the line is drawn in about a second whatever the
+        # scene length, then the camera pushes in on the head while it glows and pulses.
+        draw_t = _ease(ts / min(1.0, 0.5 * seconds))
         head = draw_t * (len(pts) - 1)
         i = int(head)
         seg = pts[: i + 1]
@@ -52,7 +55,7 @@ def render_frames(closes: list[float], w: int, h: int, seconds: float, up: bool 
         if len(seg) < 2:
             seg = [pts[0], pts[1]]
         # slow zoom toward the head as the line finishes: crop a window that tightens around the last stretch
-        z = _ease((t - 0.35) / 0.65) * 0.35
+        z = _ease((ts - 0.3) / max(0.6, seconds - 0.3)) * (0.55 if big else 0.4)
         base = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         d = ImageDraw.Draw(base)
         d.rounded_rectangle((0, 0, w - 1, h - 1), 34, fill=(15, 19, 40, 255), outline=(255, 255, 255, 40), width=3)
@@ -72,7 +75,7 @@ def render_frames(closes: list[float], w: int, h: int, seconds: float, up: bool 
         hx, hy = seg[-1]
         pulse = 0.5 + 0.5 * math.sin(2 * math.pi * 1.6 * t * seconds)
         r = 13
-        ring = r + 10 + 22 * pulse if t > 0.7 else r + 8
+        ring = r + 10 + 22 * pulse if draw_t >= 1 else r + 8
         d.ellipse((hx - ring, hy - ring, hx + ring, hy + ring), outline=col + (150,), width=4)
         d.ellipse((hx - r, hy - r, hx + r, hy + r), fill=(255, 255, 255, 255), outline=col + (255,), width=5)
         if z > 0.001:

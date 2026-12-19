@@ -1,0 +1,74 @@
+# Preview render for the chat (Mitch, 2026-12-19): the REAL pipeline (Chatterbox voice, assets, animation library, music,
+# 5% faster finish) for a job that already has a script, with NO YouTube upload, no issue comment, no state saved and no
+# publish slot touched. The mp4 is a workflow artifact (14 days). It never uses the Kokoro fallback voice: if Chatterbox
+# cannot run, the run fails instead of making a bad-voice preview.
+# Run it by hand: Actions, "Preview render", Run workflow, type the job id (for example job-0010).
+name: Preview render
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Job id that already has scripts/<id>.json, for example job-0010"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+  ANTHROPIC_MODEL: claude-sonnet-5-5
+  TQDM_DISABLE: "1"
+  HF_HUB_DISABLE_PROGRESS_BARS: "1"
+  TRANSFORMERS_VERBOSITY: error
+  CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
+  CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0"
+  SHORTS_REQUIRE_CHATTERBOX: "1"
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    # Its own group: never waits for or blocks a build, a schedule slot or another video.
+    concurrency: { group: "shorts-preview-${{ inputs.job }}", cancel-in-progress: false }
+    env:
+      JOB: ${{ inputs.job }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Secrets (prints only set / not set)
+        run: tools/write_secrets.sh
+        env:
+          FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
+          PEXELS_KEY: ${{ secrets.PEXELS_KEY }}
+          WIKIMEDIA_USER_AGENT: ${{ secrets.WIKIMEDIA_USER_AGENT }}
+      - run: tools/state.sh restore
+      - name: Chatterbox must be installed
+        run: python -c "import chatterbox" || { echo "Chatterbox is not installed: no preview (never a Kokoro voice)"; exit 1; }
+      - name: Fresh helpful data (analyst ratings, similar moves)
+        run: python pipeline/helpful_data.py --job "$JOB" || echo "helpful_data skipped"
+      - name: Assets, narration and render (no upload)
+        run: |
+          test -f "scripts/$JOB.json" || { echo "no script for $JOB"; exit 1; }
+          claude -p "You are running unattended in GitHub Actions to make a PREVIEW of $JOB; nobody can answer questions. The script scripts/$JOB.json exists: do not rewrite it. Follow CLAUDE.md and the agent files in order: asset-finder (.claude/agents/asset-finder.md) gets the narration (Chatterbox, never Kokoro: if narrate.py reports a fallback, fail) and the creative, on-topic assets; editor renders output/$JOB.mp4 with pipeline/editor.py (never --no-music). Run everything in the foreground. Never upload, never touch jobs/ or approval, never print secrets." \
+            --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
+      - name: The voice must be Chatterbox
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          n = json.load(open(f"assets/{os.environ['JOB']}/narration.json"))
+          print("voice engine:", n.get("engine"), n.get("voice"))
+          sys.exit(0 if n.get("engine") == "chatterbox" else 1)
+          PY
+      - name: Keep the preview (artifact, 14 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ env.JOB }}
+          path: |
+            output/${{ env.JOB }}.mp4
+            assets/${{ env.JOB }}/narration.json
+          retention-days: 14

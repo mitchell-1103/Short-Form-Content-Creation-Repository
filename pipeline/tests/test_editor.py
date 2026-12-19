@@ -845,5 +845,7 @@ def test_editor_fills_card_scenes_itself_with_analyst_and_price_line_animations(
     e.plan()
     e.check()
     names = [[el.name for el in sc.elements] for sc in e.scenes]
-    assert "price line animation" in names[0]
-    assert any(n in names[1] for n in ("analyst animation", "consensus_gauge animation"))  # library picks one, never a repeat
+    # Mitch 2026-12-19: analyst data exists, so the analyst scene shows even in a scene whose voice never says "analysts"
+    ok = ("analyst animation", "consensus_gauge animation")
+    assert any(n in names[0] for n in ok)
+    assert any(n in names[1] for n in ok)  # library picks one, never a repeat of the same kind
