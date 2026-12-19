@@ -5,9 +5,12 @@
 # It never uses the Kokoro fallback voice: if Chatterbox cannot run, it fails instead of making a bad-voice preview.
 # If scripts/<job>.json is missing it is written first; an existing script is not rewritten.
 name: Preview render
-run-name: "Preview · ${{ inputs.job }}"
+run-name: "Preview · ${{ inputs.job || 'job-0012' }}"
 
 on:
+  push:   # TEMPORARY test run of job-0012 from this branch; removed before merge
+    branches: [claude/project-thread-1bd3un]
+    paths: [.github/workflows/preview-render.yml]
   workflow_dispatch:
     inputs:
       job:
@@ -33,9 +36,9 @@ jobs:
   preview:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    concurrency: { group: "shorts-preview-${{ inputs.job }}", cancel-in-progress: false }
+    concurrency: { group: "shorts-preview-${{ inputs.job || 'job-0012' }}", cancel-in-progress: false }
     env:
-      JOB: ${{ inputs.job }}
+      JOB: ${{ inputs.job || 'job-0012' }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
