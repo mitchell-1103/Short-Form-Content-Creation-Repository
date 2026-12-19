@@ -199,3 +199,7 @@ Cold-read test before you keep a hook: read only the hook, as a stranger who wil
 
 ## Say the number so the animation can run (Mitch, 2026-12-19)
 The editor picks an animation from pipeline/anim_library.py by what the voice says: the analyst percent ("45% of analysts rate it a buy"), the count of strong buys now and last month ("38 analysts say strong buy, up from 29"), the average price target ("$860", only when helpful_data.price_target exists) or how often earlier moves of the same size went up ("5 of the last 8 times it rose within 5 days", from helpful_data.similar_moves). When helpful_data holds one of these and it fits the story, say that number out loud in a useful line (information only, never buy or sell advice); the number on screen lands when you say it. Never invent a number that helpful_data lacks.
+
+## Analyst animation first (Mitch, 2026-12-19, permanent)
+The analyst clip-art animation is the best visual we have, so give it the best place: when helpful_data.analysts exists, say the analyst percent in the hook scene (or the scene right after it) whenever the hook still passes the stranger test and the content strategy, so the animation is on screen in the first seconds and keeps going. The editor shows ONE analyst scene per video (extra mentions become plain text; other animations fill the rest), so say the percent once, clearly, in its own scene, and let the scene run long enough for the animation (about 4 s). Never repeat a visual idea or a word in the script (no "drug" three times): vary the wording like a real news page would.
+

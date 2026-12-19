@@ -414,6 +414,7 @@ def _has_libass() -> bool:
 # ---------------------------------------------------------------------- fonts
 
 ANIM_TEXT_SCALES = (1.25, 1.1, 1.0, 0.85, 0.75, 0.65, 0.55)   # card text sizes tried, largest first, until the main visual spans the column
+TEXT_DELAY_MAX_S = 0.6   # card words without a number are on screen this soon after the cut at the latest
 MAX_PRICE_LINES = 2   # the glowing price line may appear at most this often in one video (no repetition, Mitch 2026-12-19)
 MAX_GAP_PX = 170   # widest allowed gap between two stacked elements of a card scene (Mitch, 2026-12-19)
 LIB_KEEP_H = 0.93   # share of an animation-library page kept (its bottom source strip is cropped off)
@@ -1104,7 +1105,9 @@ class CardBuilder:
                 elif hook and (name.startswith(("title", "kicker", "big")) or at is None):
                     appear = 0.0
                 elif at is not None:
-                    appear = at
+                    # Words without a number show within TEXT_DELAY_MAX_S of the cut (Mitch, 2026-12-19: the animation was up
+                    # for seconds while the text above it had not arrived, a big blank gap). Numbers still land on the word.
+                    appear = at if re.search(r"\d", text or "") else min(at, TEXT_DELAY_MAX_S)
                 else:
                     appear = t_next
                     t_next += L["stagger_s"] * (0.4 if name.startswith(("title", "kicker")) else 1)
@@ -1583,7 +1586,17 @@ class Editor:
         over = (self.format_entry or {}).get("editor") or (self.format_entry or {}).get("layout") or {}
         if "caption_band_px" not in over and brand.get("captions", {}).get("band_height_px"):
             self.layout["caption_band_px"] = brand["captions"]["band_height_px"]
-        self.frame = Frame.build(brand, self.layout, (self.format_entry or {}).get("_boxes"))
+        boxes = (self.format_entry or {}).get("_boxes")
+        if boxes and not demo and "hook_text" in boxes:
+            # Mitch, 2026-12-19: the format's hook_text box starts below the sample-label strip. A real video has no
+            # sample label, so that strip (about 100 px) was dead space at the top of every scene; the hook text now
+            # starts at the top of the safe zone and the freed height goes to the text and the main visual.
+            sb = pc.SafeBox.from_brand(brand)
+            ht = list(boxes["hook_text"])
+            if sb.top + 4 < ht[1]:
+                ht[1] = sb.top + 4
+                boxes = {**boxes, "hook_text": ht}
+        self.frame = Frame.build(brand, self.layout, boxes)
         style_name = (edit_style or self.script.get("edit_style") or (self.topic or {}).get("edit_style")
                       or (self.format_entry or {}).get("edit_style"))
         self.style, notes = load_edit_style(style_name, styles_path)
@@ -1849,9 +1862,13 @@ class Editor:
             return False
         return not any(boxes_overlap(a, b) for i, a in enumerate(boxes) for b in boxes[i + 1:])
 
+    def analyst_used(self) -> bool:
+        """An analyst scene already runs in this video (the best animation: once per video, no repetition)."""
+        return any(k in anim_library.ANALYST_KINDS for k in self.anim_kinds)
+
     def analyst_card_for(self, sc: dict) -> dict | None:
         """A card for a scene whose voice says "N% of analysts ..." when the data is Yahoo's: None if it does not apply."""
-        if self.no_anim:
+        if self.no_anim or self.analyst_used():
             return None
         an = anim_library.analysts_block(self.topic)
         vo = sc.get("voiceover", "")
@@ -2013,7 +2030,7 @@ class Editor:
         cut = crop_fraction(im.width, im.height, w, h)
         w, h = fit_without_clipping(im.width, im.height, w, h)
         spec = self.analyst_spec(media or scene.media)
-        if spec is not None and int(w) >= 300:
+        if spec is not None and int(w) >= 300 and not self.analyst_used():
             try:
                 el = self.analyst_element(scene, spec, int(w), int(h), g0, g1, float(m.get("spotlight_appear_s", 0.12)))
                 self._last_anim = "analyst_say"
@@ -2056,7 +2073,7 @@ class Editor:
         vo = sc.get("voiceover", "")
         closes = self.price_closes()
         kind = anim_library.choose(vo, self.topic, closes[-1] if closes else None, closes is not None,
-                                   self.last_anim(), salt=f"{self.p.job_id}-{scene.index}")
+                                   self.last_anim(), salt=f"{self.p.job_id}-{scene.index}", analyst_used=self.analyst_used())
         if kind == "price_line" and self.anim_kinds.count("price_line") >= MAX_PRICE_LINES:
             return None  # Mitch, 2026-12-19: no repetition in visuals; the other scenes get cards, photos or other scenes
         if kind == "price_line" and self.anim_kinds.count("price_line") >= MAX_PRICE_LINES:

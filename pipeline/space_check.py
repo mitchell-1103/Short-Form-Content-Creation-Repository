@@ -24,6 +24,8 @@ EDGE = 18                   # grey-level step that counts as an edge (soft gradi
 MIN_EDGES = 2               # edges a row needs to count as "something is here"
 WARN_PERCENT = 20
 FAIL_PERCENT = 30
+TOP_WARN, TOP_FAIL = 6, 10      # percent of the safe height left empty above the first element
+GAP_WARN, GAP_FAIL = 12, 20     # tallest empty stretch between two elements, percent of the safe height
 
 
 def frame_gray(video: Path, t: float) -> bytes:
@@ -60,6 +62,44 @@ def empty_band(px: bytes, safe: dict) -> tuple[float, int, int]:
             best, best_at = run, start
     pct = 100.0 * best / max(bottom - top, 1)
     return round(pct, 1), best_at * SCALE, (best_at + best) * SCALE
+
+
+def layout_metrics(px: bytes, safe: dict) -> tuple[float, float, int, int]:
+    """(top margin %, tallest gap between two filled rows %, gap top px, gap bottom px), as percents of the safe height.
+    Mitch, 2026-12-19: the Novo video had its text spread far apart and a blank top strip; both look wrong even when
+    the tallest empty band is under the limit. The top margin is the empty stretch above the first filled row; the gap
+    is the tallest empty stretch BETWEEN filled rows (margins excluded)."""
+    w, h = W // SCALE, H // SCALE
+    top, bottom = safe["top"] // SCALE, (H - safe["bottom"]) // SCALE
+    left, right = safe["left"] // SCALE, (W - safe["right"]) // SCALE
+    filled = []
+    for y in range(top, bottom):
+        row, nxt = y * w, min(y + 1, h - 1) * w
+        edges = 0
+        for x in range(left, right - 1):
+            p = px[row + x]
+            if abs(p - px[row + x + 1]) > EDGE or abs(p - px[nxt + x]) > EDGE:
+                edges += 1
+                if edges >= MIN_EDGES:
+                    break
+        filled.append(edges >= MIN_EDGES)
+    if not any(filled):
+        return 100.0, 0.0, 0, 0
+    first = filled.index(True)
+    last = len(filled) - 1 - filled[::-1].index(True)
+    best, run, start, best_at = 0, 0, 0, 0
+    for i in range(first, last + 1):
+        if filled[i]:
+            run = 0
+            continue
+        if run == 0:
+            start = i
+        run += 1
+        if run > best:
+            best, best_at = run, start
+    n = max(len(filled), 1)
+    return (round(100.0 * first / n, 1), round(100.0 * best / n, 1),
+            (top + best_at) * SCALE, (top + best_at + best) * SCALE)
 
 
 def scene_middles(job: str | None, video: Path) -> list[float]:
@@ -104,9 +144,23 @@ def check(video: Path, job: str | None = None, root: Path = ROOT) -> dict:
     warn_at = float((b.get("composition") or {}).get("max_empty_band_percent", WARN_PERCENT))
     scenes = []
     for i, t in enumerate(scene_middles(job, video), 1):
-        pct, a, b = empty_band(frame_gray(video, t), safe)
+        gray = frame_gray(video, t)
+        pct, a, b = empty_band(gray, safe)
+        top_m, gap, g0, g1 = layout_metrics(gray, safe)
         level = "fail" if pct > FAIL_PERCENT else "warn" if pct > warn_at else "ok"
-        scenes.append({"scene": i, "at_s": t, "empty_percent": pct, "band_px": [a, b], "level": level})
+        # Even, tight spacing (Mitch, 2026-12-19): a blank top strip or a wide hole between elements fails too
+        # (a chart scene fills its own frame, so only its hole counts).
+        why = []
+        if top_m > TOP_FAIL or gap > GAP_FAIL:
+            level = "fail"
+        elif top_m > TOP_WARN or gap > GAP_WARN:
+            level = level if level == "fail" else "warn"
+        if top_m > TOP_WARN:
+            why.append(f"{top_m:g}% blank above the first element")
+        if gap > GAP_WARN:
+            why.append(f"{gap:g}% gap between elements (y {g0}-{g1} px)")
+        scenes.append({"scene": i, "at_s": t, "empty_percent": pct, "band_px": [a, b], "level": level,
+                       "top_margin_percent": top_m, "max_gap_percent": gap, "why": why})
     worst = max(scenes, key=lambda s: s["empty_percent"]) if scenes else None
     res = {"ok": all(s["level"] != "fail" for s in scenes), "warn_percent": warn_at, "fail_percent": FAIL_PERCENT,
            "worst": worst, "scenes": scenes}
@@ -124,7 +178,8 @@ def main(argv=None) -> int:
     res = check(video, a.job)
     for s in res["scenes"]:
         print(f"scene {s['scene']:>2} at {s['at_s']:>5.1f}s: {s['empty_percent']:>5.1f}% empty "
-              f"(y {s['band_px'][0]}-{s['band_px'][1]} px) {s['level'].upper() if s['level'] != 'ok' else 'ok'}")
+              f"(y {s['band_px'][0]}-{s['band_px'][1]} px), top blank {s['top_margin_percent']:g}%, widest gap "
+              f"{s['max_gap_percent']:g}% {s['level'].upper() if s['level'] != 'ok' else 'ok'}" + (f" ({'; '.join(s['why'])})" if s["why"] else ""))
     if a.job:
         (ROOT / "output").mkdir(exist_ok=True)
         (ROOT / "output" / f"{a.job}.space.json").write_text(json.dumps(res, indent=1) + "\n")

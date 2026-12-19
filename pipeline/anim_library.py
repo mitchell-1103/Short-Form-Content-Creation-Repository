@@ -282,6 +282,9 @@ def past_block(topic: dict | None, voice: str) -> dict | None:
             "up": int(up), "of": int(of), "horizon": word, "lead": lead}
 
 
+ANALYST_KINDS = ("analyst_say", "consensus_gauge", "rating_shift")   # one of these per video (Mitch, 2026-12-19)
+
+
 def eligible(voice: str, topic: dict | None, price: float | None, have_closes: bool) -> list[str]:
     out: list[str] = []
     an = analysts_block(topic)
@@ -304,10 +307,12 @@ def eligible(voice: str, topic: dict | None, price: float | None, have_closes: b
 
 
 def choose(voice: str, topic: dict | None, price: float | None, have_closes: bool, prev: str | None,
-           salt: str = "") -> str | None:
+           salt: str = "", analyst_used: bool = False) -> str | None:
     """The scene to show. Never the one just shown (prev); among the rest the voice decides first (a price target
     line gets the target gauge, "up from" the rating shift), otherwise the job id picks, so videos differ."""
     ok = eligible(voice, topic, price, have_closes)
+    if analyst_used:   # the analyst scene is the best one: once per video, and the rest of the video gets other scenes
+        ok = [k for k in ok if k not in ANALYST_KINDS]
     if not ok:
         return None
     pool = [k for k in ok if k != prev] or ok

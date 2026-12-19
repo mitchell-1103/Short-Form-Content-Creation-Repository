@@ -66,6 +66,9 @@ It refuses an approved job. Read its [warn] lines and fix the script or assets w
   box, or a spotlight visual) and render again. Clean, not crowded: never add a second element just to fill a gap when a
   bigger first one does it. Then `python -I .claude/skills/yt-shorts/shorts.py check output/<id>.mp4` (yt-shorts skill:
   9:16, length, sound) must say ok.
+  The same command now also flags a blank top strip (over 10 percent fails) and a gap over 20 percent between two
+  elements (Mitch, 2026-12-19): re-render until it says OK. The editor already starts the hook text at the top of
+  the safe zone in real videos, shows card words within 0.6 s of the cut and grows the text as far as the main visual allows.
 
 ## Checks (the render fails, with no video, on a layout problem)
 - Every element inside the safe zone; nothing but captions in the caption band; no two elements overlapping at any
