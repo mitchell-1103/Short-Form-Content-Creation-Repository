@@ -1,0 +1,91 @@
+{
+  "company": "Nike",
+  "ticker": "NKE",
+  "move_percent": -6.65,
+  "price": 31.75,
+  "cause": "Quarterly report: second-quarter revenue fell 11% and the CFO told staff Nike is losing market share; stock fell the day after.",
+  "cause_confirmed": true,
+  "sources": [
+    {
+      "headline": "\"We're Losing Market Share,\" Admits Nike's CFO. His Plan Still Targets $3 to $3.50 of EPS by Fiscal 2031",
+      "outlet": "Yahoo Finance"
+    },
+    {
+      "headline": "Why Nike Stock Is Sinking Today",
+      "outlet": "Yahoo Finance"
+    },
+    {
+      "headline": "Weekly earnings results: Jabil surges on guidance while Micron, Nike and Accenture disappoint",
+      "outlet": "Investing.com via Yahoo"
+    }
+  ],
+  "hook_idea": "Nike's own finance chief just admitted the brand is losing customers, and the stock fell 6.65%.",
+  "visual_idea": "Red one-day chart from $34.01 to $31.75, headline cutout of the CFO quote, comparison of Nike's -11% revenue.",
+  "story_type": "big_move",
+  "est_spoken_s": 33,
+  "inventory": {
+    "headlines": 3,
+    "numbers": 3,
+    "price_chart": true
+  },
+  "facts": [
+    "12-17 close $34.01, 12-18 close $31.75 (-6.65%) (yfinance)",
+    "Q2 revenue -11%, rivals gained $5 billion of business (Yahoo, CFO quote)",
+    "Analysts 14 of 50 strong buy or buy, 26 hold, 10 sell or strong sell on 2026-12-01 vs 14 of 49 on 2026-11-01 (Finnhub)"
+  ],
+  "scores": {
+    "hook": 22,
+    "recency": 19,
+    "curiosity": 13,
+    "audience": 10,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 4
+  },
+  "score_notes": {
+    "hook": "A famous brand admits a weakness in plain words.",
+    "recency": "Reported this week, still on the front page 12-18.",
+    "curiosity": "Why does a brand teens wear every day lose to rivals?",
+    "audience": "Sneakers and Caitlin Clark launch, brand viewers know.",
+    "visual": "Clear -6.65% drop plus quote card.",
+    "freshness": "Not covered in jobs/ or data/.",
+    "competition": "Earnings recaps are common; angle is the CFO admission.",
+    "followup": "Could follow with what Nike does next quarter."
+  },
+  "risks": "CFO quote must be attributed exactly as the Yahoo headline; do not infer why customers left. Information only.",
+  "returning_angle": "Series: brands you know, after the earnings call.",
+  "search_keyword": "why is Nike stock down",
+  "as_of_et": "2026-12-18T16:00:00-05:00",
+  "total_score": 89,
+  "format_id": "F01-shock-number",
+  "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 30
+  },
+  "alternatives": [
+    {
+      "format_id": "F02-why-did-it-move",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F08-myth-buster",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F04-hype-tie-in",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "job": "job-0012",
+  "research_date": "2026-12-18",
+  "picked_from": "data/research/2026-12-18/candidates.json"
+}
