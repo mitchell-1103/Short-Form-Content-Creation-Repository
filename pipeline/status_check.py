@@ -566,11 +566,18 @@ def preview_videos(repo: str, token, fetch=github_get) -> dict:
         rel = fetch(repo, f"/releases/tags/{PREVIEW_TAG}", token)
     except Exception:  # noqa: BLE001
         return {}
-    out = {}
+    out, posters = {}, {}
     for a in rel.get("assets") or []:
-        m = re.fullmatch(r"preview-(job-\d+)\.mp4", a.get("name") or "")
-        if m and a.get("browser_download_url"):
-            out[m.group(1)] = {"url": a["browser_download_url"], "at": a.get("updated_at") or a.get("created_at")}
+        m = re.fullmatch(r"preview-(job-\d+)\.(mp4|jpg)", a.get("name") or "")
+        if not (m and a.get("browser_download_url")):
+            continue
+        if m.group(2) == "jpg":
+            posters[m.group(1)] = a["browser_download_url"]
+        else:   # the label is the real build time (ISO); the upload time is only the fallback
+            built = a.get("label") if parse(a.get("label")) else None
+            out[m.group(1)] = {"url": a["browser_download_url"], "at": built or a.get("updated_at") or a.get("created_at")}
+    for j, v in out.items():
+        v["poster"] = posters.get(j)
     return out
 
 
@@ -585,6 +592,7 @@ def job_rows(jobs: list, repo: str, root: Path | None = None, previews: dict | N
                      "issue_url": f"https://github.com/{repo}/issues/{issue}" if issue else None,
                      "preview_video_url": ((previews or {}).get(j.get("id")) or {}).get("url"),
                      "preview_video_at": ((previews or {}).get(j.get("id")) or {}).get("at"),
+                     "preview_poster_url": ((previews or {}).get(j.get("id")) or {}).get("poster"),
                      "youtube_url": o.get("youtube_url"), "publish_at": o.get("youtube_publish_at"),
                      "uploaded_at": o.get("youtube_uploaded_at"),
                      "updated": (j.get("timestamps") or {}).get(f"{j.get('stage')}_{j.get('status')}"),

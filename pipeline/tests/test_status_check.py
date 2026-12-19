@@ -599,9 +599,12 @@ def test_todo_window_finds_an_old_job_past_the_job_limit(tmp_path):
 
 def test_preview_videos_reads_the_previews_release_and_rows_carry_the_url():
     rel = {"assets": [{"name": "preview-job-0013.mp4", "browser_download_url": "https://x/p13.mp4", "updated_at": "2026-12-19T17:00:00Z"},
+                      {"name": "preview-job-0013.jpg", "browser_download_url": "https://x/p13.jpg"},
                       {"name": "notes.txt", "browser_download_url": "https://x/n"}]}
     pv = sc.preview_videos("o/r", None, lambda repo, path, token: rel)
-    assert pv == {"job-0013": {"url": "https://x/p13.mp4", "at": "2026-12-19T17:00:00Z"}}
+    assert pv == {"job-0013": {"url": "https://x/p13.mp4", "at": "2026-12-19T17:00:00Z", "poster": "https://x/p13.jpg"}}
+    rel["assets"][0]["label"] = "2026-12-19T16:20:00Z"   # the label is the real build time, not the upload time
+    assert sc.preview_videos("o/r", None, lambda repo, path, token: rel)["job-0013"]["at"] == "2026-12-19T16:20:00Z"
     rows = sc.job_rows([{"id": "job-0013", "outputs": {}}], "o/r", None, pv)
     assert rows[0]["preview_video_url"] == "https://x/p13.mp4"
     def boom(repo, path, token):
