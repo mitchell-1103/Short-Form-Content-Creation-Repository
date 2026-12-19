@@ -107,3 +107,19 @@ def test_failed_or_paused_research_always_has_an_action(tmp_path):
     assert j["status"] == "rejected" and j["outputs"]["cancelled_at"] and flowstep.daily_step(j)["label"] == "Cancelled"
     jobrecord.save(tmp_path, {**base, "id": "job-0011", "stage": "review", "status": "awaiting"})
     assert not jobrecord.retire_failed_research(tmp_path, "job-0011")
+
+
+def test_five_hour_limit_message_is_a_limit_not_a_failure():
+    """job-0012 Nike (2026-12-19): "You've hit your 5-hour limit · resets 10pm (UTC)" was not matched (hyphen), so the
+    build was marked failed with a generic 'Tap Restart' instead of paused."""
+    assert cu.is_limit("You've hit your 5-hour limit · resets 10pm (UTC)")
+    assert not cu.is_limit("Traceback: script_rules failed on hook")
+
+
+def test_failure_reason_names_why_and_fix():
+    import failure_reason as fr
+    r = fr.classify("You've hit your 5-hour limit · resets 10pm (UTC)")
+    assert r["kind"] == "claude_limit" and "10pm" in r["fix"]
+    assert fr.classify("quotaExceeded")["kind"] == "upload_quota"
+    u = fr.classify("something odd happened\nValueError: bad thing")
+    assert u["kind"] == "unknown" and "bad thing" in u["why"] and "run log" in u["fix"]
