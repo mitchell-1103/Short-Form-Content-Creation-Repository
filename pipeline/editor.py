@@ -413,6 +413,9 @@ def _has_libass() -> bool:
 
 # ---------------------------------------------------------------------- fonts
 
+MAX_AUTO_ANIMS = 2   # animated scenes the editor adds on top of backdrop-photo scenes (variety: photos stay in the rest)
+
+
 class Fonts:
     def __init__(self):
         self.paths = pc.ensure_fonts()
@@ -1712,8 +1715,20 @@ class Editor:
                     spot_media = scene.media
                 if spot_media is not None and Path(spot_media["file"]).suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
                     spot_media = None  # videos stay behind the card
-            if self.style["media"].get("spotlight") and spot_media is None and scene.media_role != "main":
-                spot_media = self.auto_spotlight(sc, scene)
+            fallback_media = None
+            if self.style["media"].get("spotlight") and scene.media_role != "main" and (
+                    spot_media is None or (spot_media is scene.media and scene.media_role == "backdrop")):
+                # Mitch, 2026-12-19: job-0012 had analyst data and big empty bands, but every card scene had a backdrop
+                # photo, which took the spotlight, so no animation ever ran. Our animated scene (analyst, gauge, glowing
+                # price line) now takes the spotlight in up to MAX_AUTO_ANIMS scenes; the photo stays dimmed behind the
+                # card, and is the fallback if the animation does not fit.
+                if spot_media is None or getattr(self, "_auto_anims", 0) < MAX_AUTO_ANIMS:
+                    auto = self.auto_spotlight(sc, scene)
+                    if auto is not None:
+                        fallback_media = spot_media
+                        spot_media = auto
+                        if fallback_media is not None:
+                            self._auto_anims = getattr(self, "_auto_anims", 0) + 1
             if spot_media is not None and spot_media is not scene.media and spot_media.get("credit_required"):
                 if not spot_media.get("credit_line"):
                     raise EditError(f"scene {idx}: {spot_media['file']} needs a credit but has no credit_line")
@@ -1722,7 +1737,7 @@ class Editor:
             big = spec.get("big")
             scene.tone = big.get("tone", "highlight") if big else "highlight"
             def make(scale: float, *, spec=spec, top=top, tokens=tokens, i=i, scene=scene, credit=credit,
-                     sc=sc, spot_media=spot_media) -> list[Element]:
+                     sc=sc, spot_media=spot_media, fallback_media=fallback_media) -> list[Element]:
                 b = builder if scale == 1.0 else CardBuilder(f, self.fonts, self.brand, scaled_layout(L, scale))
                 els = b.build(scene, spec, top + (6 if spot_media is not None else 0), tokens, hook=(i == 0),
                               bottom_anchor=(scene.media_role == "main"),
@@ -1731,6 +1746,8 @@ class Editor:
                 if spot_media is not None:
                     scene.elements = els
                     spot = self.spotlight(scene, top, spot_media)
+                    if spot is None and fallback_media is not None:
+                        spot = self.spotlight(scene, top, fallback_media)
                     if spot is None and scene.overlay_window and scene.overlay_window[0] >= 1.0:
                         # No room under the cutout: the photo holds the cutout's spot until
                         # it arrives, so the top of the screen is never empty.
