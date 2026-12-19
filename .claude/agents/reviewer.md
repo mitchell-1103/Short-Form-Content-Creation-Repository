@@ -33,3 +33,5 @@ Packaging check (Mitch, 2026-12-15): run `python pipeline/publish.py --check <id
 confirm by eye that the title, the spoken hook and the first comment make the same promise, that the title does not claim
 anything the video does not show, that no buy/sell wording or begging call to action slipped in, and that hashtags are about
 the video. A mismatch is a review failure.
+
+Voice check is not a FAIL by itself (Mitch, 2026-12-19, job-0013: the audio was fine to his ears while the build flagged "garbled"): a "not verified after N tries" warning from narrate.py comes from the speech-to-text check, which trips on number formats and the loop lead-in line ("And here's the thing,"). Mark it a WARN. FAIL only when the words or numbers actually heard are clearly different from the script.
