@@ -6,6 +6,9 @@
 name: Preview render
 
 on:
+  push:   # TEMPORARY: first run from the PR branch before the workflow exists on main; removed before merge
+    branches: [claude/project-thread-1bd3un]
+    paths: [.github/workflows/preview-render.yml]
   workflow_dispatch:
     inputs:
       job:
@@ -32,9 +35,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     # Its own group: never waits for or blocks a build, a schedule slot or another video.
-    concurrency: { group: "shorts-preview-${{ inputs.job }}", cancel-in-progress: false }
+    concurrency: { group: "shorts-preview-${{ inputs.job || 'job-0010' }}", cancel-in-progress: false }
     env:
-      JOB: ${{ inputs.job }}
+      JOB: ${{ inputs.job || 'job-0010' }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
