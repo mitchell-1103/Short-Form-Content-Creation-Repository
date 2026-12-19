@@ -8,6 +8,8 @@ Scenes (all our own work, drawn in HTML/SVG and captured with Chromium, free, no
   rating_shift     last month vs now: how many analysts say strong buy (or buy), bars growing, a "+N" badge
   target_gauge     analysts' lowest, average and highest price target on a range, the current price marked
                    (only when topic.json has a verified price target and the voice talks about it)
+  past_moves       the stock's own earlier moves of the same size and what it did next (one bar per earlier case, green up /
+                   red down, "N of M went up" counting) (only with topic.json similar_moves and the voice saying the count)
   price_line       the real price line drawing itself with a glowing head (pulse_anim.py, always possible)
 
 Permanent rules every scene follows: the number on screen is the number the voice says at that moment (each scene's
@@ -37,7 +39,7 @@ import analyst_card  # noqa: E402
 REPO = Path(__file__).resolve().parent.parent
 SIZE = (1200, 800)
 FPS = 30
-KINDS = ("analyst_say", "consensus_gauge", "rating_shift", "target_gauge", "price_line")
+KINDS = ("analyst_say", "consensus_gauge", "rating_shift", "target_gauge", "past_moves", "price_line")
 
 # ----------------------------------------------------------------------------- shared page pieces
 
@@ -156,7 +158,33 @@ function setT(t){
  dm.style.transform='translateY('+(-10*Math.sin(clamp((t-D.reach)/0.5)*Math.PI))+'px) scale('+(1+0.25*Math.sin(clamp((t-D.reach)/0.5)*Math.PI))+')';
 }""")
 
-SCENES = {"consensus_gauge": GAUGE, "rating_shift": SHIFT, "target_gauge": TARGET}
+PAST = dict(css=r"""
+#hd{top:30px;font:800 42px/1.1 M;color:#fff;white-space:normal;left:50px;width:1100px}
+#cnt{top:150px;font:800 150px/1 M;color:#ffd84d;letter-spacing:-3px}
+#cnt small{font-size:64px;color:#c9ccd6;margin-left:10px;letter-spacing:0}
+#sub{top:322px;font:700 36px/1 I;color:#c9ccd6}
+#zero{position:absolute;left:80px;width:1040px;top:575px;height:3px;background:rgba(255,255,255,.35)}
+.b{position:absolute;width:88px;border-radius:10px}
+.d{position:absolute;width:120px;margin-left:-16px;text-align:center;top:690px;font:700 24px/1 I;color:#8a90a8}
+""", html=r"""
+<div class="t" id="hd"></div><div class="t" id="cnt">0<small>of 0</small></div><div class="t" id="sub"></div><div id="zero"></div><div id="bars"></div>
+""", js=r"""
+const n=D.vals.length,gap=(1040-n*88)/(n+1),sc=150/Math.max(...D.vals.map(Math.abs),1);
+$('hd').innerHTML=D.company+' '+D.lead;
+$('sub').textContent='went up '+D.horizon;
+D.vals.forEach((v,i)=>{const x=80+gap+i*(88+gap);
+ $('bars').insertAdjacentHTML('beforeend',`<div class="b" id="b${i}" style="left:${x}px;background:${v>=0?'#5fe0b4':'#ff7b7b'}"></div><div class="d" style="left:${x+44-60+16}px">${D.dates[i]}</div>`)});
+function setT(t){
+ $('hd').style.opacity=clamp(t/0.25);
+ D.vals.forEach((v,i)=>{const g=ease((t-0.3-i*0.12)/0.5),h=Math.max(8,Math.abs(v)*sc)*g,el=$('b'+i);
+  el.style.height=h+'px';el.style.top=(v>=0?575-h:578)+'px'});
+ const k=ease((t-0.3)/Math.max(0.3,D.reach-0.3));
+ $('cnt').innerHTML=Math.round(D.up*k)+'<small>of '+D.of+'</small>';
+ $('cnt').style.transform='scale('+(t>=D.reach?1+0.1*Math.sin(clamp((t-D.reach)/0.4)*Math.PI):1)+')';
+ $('sub').style.opacity=clamp((t-0.3)/0.3);
+}""")
+
+SCENES = {"consensus_gauge": GAUGE, "rating_shift": SHIFT, "target_gauge": TARGET, "past_moves": PAST}
 
 
 def _fmt_js(prices: list[float]) -> str:
@@ -240,6 +268,20 @@ def shift_block(topic: dict | None, voice: str) -> dict | None:
     return {"now": n, "before": b, "metric": "strong buy" if strong else "buy or strong buy"}
 
 
+def past_block(topic: dict | None, voice: str) -> dict | None:
+    """Earlier moves of the same size and what the stock did N days later; the voice must say how many went up."""
+    sm = ((topic or {}).get("helpful_data") or {}).get("similar_moves") or {}
+    n = 20 if re.search(r"\b(?:month|20 days)\b", voice, re.I) else 1 if re.search(r"\b(?:next day|day later|following day)\b", voice, re.I) else 5
+    evs = [e for e in sm.get("events", []) if f"after_{n}d_pct" in e]
+    up, of = sm.get(f"up_after_{n}d"), sm.get(f"of_{n}d")
+    if len(evs) < 3 or up is None or not of or of < 3 or not re.search(r"(?<![\d.])" + str(up) + r"(?![\d.%])", voice):
+        return None
+    word = {1: "the next day", 5: "after 5 days", 20: "after a month"}[n]
+    lead = "fell like this before. What came next?" if (sm.get("events") or [{}])[-1].get("move_pct", 0) < 0 else "jumped like this before. What came next?"
+    return {"vals": [e[f"after_{n}d_pct"] for e in evs[-8:]], "dates": [e["date"][5:] for e in evs[-8:]],
+            "up": int(up), "of": int(of), "horizon": word, "lead": lead}
+
+
 def eligible(voice: str, topic: dict | None, price: float | None, have_closes: bool) -> list[str]:
     out: list[str] = []
     an = analysts_block(topic)
@@ -249,6 +291,8 @@ def eligible(voice: str, topic: dict | None, price: float | None, have_closes: b
         out += ["analyst_say", "consensus_gauge"]
     if an and talks_analysts and shift_block(topic, voice):
         out.append("rating_shift")
+    if past_block(topic, voice):
+        out.append("past_moves")
     if re.search(r"\btargets?\b", voice, re.I) and target_block(topic, price):
         out.append("target_gauge")
     if have_closes:
@@ -265,8 +309,8 @@ def choose(voice: str, topic: dict | None, price: float | None, have_closes: boo
         return None
     pool = [k for k in ok if k != prev] or ok
     if len(pool) > 1:
-        specific = [k for k in pool if k in ("target_gauge", "rating_shift")]
-        if specific and re.search(r"\b(?:target|up from|last month|before)\b", voice, re.I):
+        specific = [k for k in pool if k in ("target_gauge", "rating_shift", "past_moves")]
+        if specific and re.search(r"\b(?:target|up from|last month|before|times|out of)\b", voice, re.I):
             pool = specific
         else:
             nonline = [k for k in pool if k != "price_line"]
@@ -303,6 +347,9 @@ def scene_data(kind: str, voice_say_s: float | None, topic: dict, voice: str, pr
     if kind == "rating_shift":
         s = shift_block(topic, voice)
         return ({**s, "company": company, "reach": reach}, [])
+    if kind == "past_moves":
+        pb = past_block(topic, voice)
+        return ({**pb, "company": company, "reach": reach}, [])
     if kind == "target_gauge":
         t = target_block(topic, price)
         return ({**{k: t[k] for k in ("low", "mean", "high", "now")}, "reach": reach},
@@ -321,9 +368,15 @@ SAMPLE_TOPIC = {"company": "Micron", "helpful_data": {
     "analysts": {"source": "Yahoo Finance analyst ratings",
                  "now": {"strong_buy": 14, "buy": 20, "hold": 9, "sell": 1, "strong_sell": 0, "buy_or_strong_buy": 34},
                  "before": {"strong_buy": 9, "buy": 22, "hold": 11, "sell": 1, "strong_sell": 0, "buy_or_strong_buy": 31}},
+    "similar_moves": {"source": "Yahoo Finance price history", "up_after_5d": 5, "of_5d": 8, "events": [
+        {"date": "2025-03-04", "move_pct": -9.1, "after_5d_pct": 6.2}, {"date": "2025-05-19", "move_pct": -8.7, "after_5d_pct": -3.1},
+        {"date": "2025-07-08", "move_pct": -9.8, "after_5d_pct": 4.4}, {"date": "2025-08-27", "move_pct": -10.2, "after_5d_pct": 8.9},
+        {"date": "2025-09-30", "move_pct": -8.9, "after_5d_pct": -5.6}, {"date": "2025-10-21", "move_pct": -9.5, "after_5d_pct": 2.3},
+        {"date": "2025-11-12", "move_pct": -9.0, "after_5d_pct": 5.1}, {"date": "2025-12-03", "move_pct": -9.6, "after_5d_pct": -1.8}]},
     "price_target": {"low": 520.0, "mean": 860.0, "high": 1100.0, "source": "Finnhub price target"}}}
 SAMPLE_VOICE = {"consensus_gauge": "45 percent of analysts rate Micron a buy", "rating_shift": "14 analysts say strong buy, up from 9",
-                "target_gauge": "analysts' average price target is $860"}
+                "target_gauge": "analysts' average price target is $860",
+                "past_moves": "after a drop like this it went up 5 times out of 8 within 5 days"}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -335,7 +388,7 @@ def main(argv: list[str] | None = None) -> int:
     fonts = editor.pc.ensure_fonts()
     import analyst_anim
     rows = []
-    for kind in ("analyst_say", "consensus_gauge", "rating_shift", "target_gauge"):
+    for kind in ("analyst_say", "consensus_gauge", "rating_shift", "target_gauge", "past_moves"):
         if kind == "analyst_say":
             fr = analyst_anim.render_frames(SAMPLE_TOPIC["helpful_data"]["analysts"]["now"], "Micron", 1.5, 3.0, fonts)
         else:
