@@ -432,3 +432,11 @@ def test_no_script_and_no_download_is_an_error():
 def test_unit_said_once():
     assert nr.spoken("from $120 to $98") == "from 120 to 98 dollars"
     assert nr.spoken("between $5 and $9") == "between 5 and 9 dollars"
+
+
+def test_dollars_said_once_per_sentence_and_comma_kept():
+    # Mitch (2026-12-19): "860 dollars now 803 dollars" said "dollars" twice and lost the comma's pause
+    assert nr.spoken("It closed at $860, now $803.") == "It closed at 860 dollars, now 803."
+    assert nr.spoken("At $40, then $50. Later $60.") == "At 40 dollars, then 50. Later 60 dollars."
+    assert nr.spoken("up to $3.5B, from $2B") == "up to 3.5 billion dollars, from 2 billion dollars"
+    assert nr.spoken("$1,200.00") == "1200 dollars"

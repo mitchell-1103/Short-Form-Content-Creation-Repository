@@ -637,7 +637,16 @@ def written_tokens(scene_text: str, scene_words: list[dict]) -> list[Token]:
     import narrate
 
     written = scene_text.split()
-    counts = [len(narrate.spoken(w).split()) for w in written]
+    counts, k = [], 0
+    for w in written:
+        said = narrate.spoken(w).split()
+        n = len(said)
+        # "dollars" is said once per sentence ("860 dollars, now 803"): a later price has no unit word
+        if n >= 2 and said[-1].rstrip(",.;:?!") in ("dollars", "dollar") and \
+                not (k + n - 1 < len(scene_words) and scene_words[k + n - 1]["word"].lower().startswith("dollar")):
+            n -= 1
+        counts.append(n)
+        k += n
     if sum(counts) != len(scene_words):
         return [Token(w["word"], w["start"], w["end"]) for w in scene_words]
     out, k = [], 0

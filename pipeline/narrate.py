@@ -181,14 +181,29 @@ def _money(m: re.Match) -> str:
     return f"{prefix}{dollars} {'dollar' if dollars == 1 else 'dollars'}"
 
 
+def _unit_once(m: re.Match) -> str:
+    seen = [False]
+
+    def drop(d: re.Match) -> str:
+        if seen[0]:
+            return d.group(1)
+        seen[0] = True
+        return d.group(0)
+    return re.sub(r"\b(\d[\d.]*) dollars\b", drop, m.group(0))
+
+
 def spoken(text: str) -> str:
     """Rewrite symbols and abbreviations so the voice reads them naturally."""
     t = text
     # $3.5B, $3.5 billion, $210.15, -$4
-    t = re.sub(r"(-)?\$(\d[\d,]*)(?:\.(\d+))?(?:\s*(billion|million|trillion|thousand|[kmbtKMBT])\b)?",
+    # commas only between digits ("$1,200"), so the comma after "$860," stays a pause
+    t = re.sub(r"(-)?\$(\d(?:[\d,]*\d)?)(?:\.(\d+))?(?:\s*(billion|million|trillion|thousand|[kmbtKMBT])\b)?",
                _money, t)
     # Say the unit once (Mitch, 2026-12-18): "from 120 dollars to 98 dollars" -> "from 120 to 98 dollars"
     t = re.sub(r"\b(\d[\d.]*) dollars? (to|and|or|through) (\d[\d.]*) dollars?\b", r"\1 \2 \3 dollars", t)
+    # ...and once per sentence (Mitch, 2026-12-19, "dollars" twice sounded robotic): "closed at 860 dollars,
+    # now 803 dollars" -> "closed at 860 dollars, now 803". Scaled amounts ("3.5 billion dollars") keep theirs.
+    t = re.sub(r"[^.?!]+[.?!]*", _unit_once, t)
     # -9.4% / +3.2% / 9.4%
     t = re.sub(r"(?<![\w.])-(\d[\d.]*)\s*%", r"minus \1 percent", t)
     t = re.sub(r"(?<![\w.])\+(\d[\d.]*)\s*%", r"plus \1 percent", t)

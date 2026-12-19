@@ -840,3 +840,11 @@ def test_editor_fills_card_scenes_itself_with_analyst_and_price_line_animations(
     names = [[el.name for el in sc.elements] for sc in e.scenes]
     assert "price line animation" in names[0]
     assert "analyst animation" in names[1]
+
+
+def test_written_tokens_line_up_when_dollars_is_said_once():
+    words = [{"word": w, "start": i * 0.3, "end": i * 0.3 + 0.25}
+             for i, w in enumerate("It closed at 860 dollars, now 803.".split())]
+    toks = ed.written_tokens("It closed at $860, now $803.", words)
+    assert [t.text for t in toks] == ["It", "closed", "at", "$860,", "now", "$803."]
+    assert toks[3].end == words[4]["end"] and toks[5].start == words[6]["start"]
