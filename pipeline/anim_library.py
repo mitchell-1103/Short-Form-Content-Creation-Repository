@@ -287,7 +287,10 @@ def eligible(voice: str, topic: dict | None, price: float | None, have_closes: b
     an = analysts_block(topic)
     talks_analysts = re.search(r"\banalysts?\b", voice, re.I) is not None
     has_pct = re.search(r"\d\s?(?:%|percent)", voice) is not None
-    if an and talks_analysts and has_pct:
+    # Mitch, 2026-12-19: the analyst scene shows whenever Yahoo's analyst numbers exist, not only when the voice happens
+    # to say "analysts" and a percent (job-0010 had the data, the script never said it, so nothing showed). When the
+    # voice does not say it, the counter simply runs on its own timing; a number nobody says is not a sync clash.
+    if an:
         out += ["analyst_say", "consensus_gauge"]
     if an and talks_analysts and shift_block(topic, voice):
         out.append("rating_shift")
@@ -314,7 +317,12 @@ def choose(voice: str, topic: dict | None, price: float | None, have_closes: boo
             pool = specific
         else:
             nonline = [k for k in pool if k != "price_line"]
-            pool = nonline or pool
+            big = abs(float((topic or {}).get("move_percent") or 0)) >= 5
+            # a big move alternates: analyst scene, then the fast glowing price line, then analysts again
+            if big and "price_line" in pool and prev in ("analyst_say", "consensus_gauge", "rating_shift", "target_gauge", "past_moves"):
+                pool = ["price_line"]
+            else:
+                pool = nonline or pool
     h = int(hashlib.sha256(salt.encode()).hexdigest(), 16)
     return sorted(pool, key=lambda k: KINDS.index(k))[h % len(pool)]
 

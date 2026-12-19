@@ -1114,6 +1114,8 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
             spoken_lines = [(a, w, None, None) for a, w, _t, _i in cb_lines]
             cb_info = cb_lines
         except Exception as e:  # missing packages, no model download, out of memory: Kokoro still works
+            if os.environ.get("SHORTS_REQUIRE_CHATTERBOX") == "1":  # chat previews: never a Kokoro voice (Mitch, 2026-12-19)
+                raise SystemExit(f"Chatterbox failed ({type(e).__name__}: {e}); SHORTS_REQUIRE_CHATTERBOX=1, so no Kokoro fallback")
             print(f"warning: Chatterbox failed ({type(e).__name__}: {e}); using Kokoro {DEFAULT_VOICE}", file=sys.stderr)
             notes.append(f"Chatterbox failed ({type(e).__name__}); fell back to Kokoro {DEFAULT_VOICE}")
             settings = dataclasses.replace(settings, engine="kokoro", voice=DEFAULT_VOICE)

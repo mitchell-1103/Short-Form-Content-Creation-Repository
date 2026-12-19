@@ -872,6 +872,7 @@ class Scene:
     tone: str = "highlight"
     text_scale: float = 1.0          # how much the card text was scaled up to fill empty space
     tokens: list = field(default_factory=list)  # the written numbers/words of the voiceover with their times
+    hide_change: bool = False        # chart scene: the voice says another percent than the readout's, so the readout shows the price only
     header_final: bool = False       # chart scene: the readout shows the final exact price from frame 1 (the voice says it)
 
     @property
@@ -1679,6 +1680,7 @@ class Editor:
                     scene.chart_range = (L["chart_replay_from"], 1.0)
                 chart_seen += 1
                 scene.header_final = self.says_final_readout(scene, scene.chart_r or self.chart)
+                scene.hide_change = self.says_other_percent(scene, scene.chart_r or self.chart)
                 scenes.append(scene)
                 continue
             spec = card_spec(sc)
@@ -2419,6 +2421,17 @@ class Editor:
                     return True
         return False
 
+    def says_other_percent(self, scene: Scene, chart) -> bool:
+        """The voice says a percent that is not the chart's own change ("slipped 1.2%" over a chart reading +42.3% for the
+        whole window): the change readout would contradict the voice, so the chart shows the price only (Mitch, 2026-12-18
+        rule: the number said is the number on screen)."""
+        if chart is None or not scene.tokens:
+            return False
+        _, chg = self.chart_final(chart)
+        pcts = [n for _, n in sync_check.parse_words([t.text for t in scene.tokens]) if n.kind == "pct"]
+        return bool(pcts) and not any(sync_check.same(n, sync_check.Num(abs(chg), "pct", 1, "")) for n in pcts) \
+            and not (chart.event is not None and any(sync_check.same(n, sync_check.Num(abs(chart.event.move_pct), "pct", 1, "")) for n in pcts))
+
     def chart_readout_at(self, sc: Scene, chart, rel: float) -> tuple[float, float]:
         closes = chart.s.closes
         if sc.header_final or sc.start < 3.0:
@@ -2458,6 +2471,8 @@ class Editor:
                     rows.append((t, self.chart_readout_at(sc, chart, t)))
                     t += step
                 for idx, kind in ((0, "usd"), (1, "pct")):
+                    if idx == 1 and sc.hide_change:
+                        continue
                     start, cur = 0.0, None
                     for t, vals in rows + [(sc.length + step, (None, None))]:
                         v = vals[idx]
@@ -2467,14 +2482,17 @@ class Editor:
                                                         sc.start + start, sc.start + t, "chart", sc.index))
                             start = t
                         cur = v if v is not None else cur
-                if chart.event is not None:
+                if chart.event is not None and not sc.hide_change:
                     mv = abs(chart.event.move_pct)
                     out.append(sync_check.Shown(sync_check.Num(mv, "pct", 1, f"{mv:.1f}%"), sc.start, sc.end, "chart", sc.index))
         return out
 
     def check_sync(self) -> None:
         """Mitch (2026-12-18, permanent): the number the voice says is the number on screen at that moment."""
-        spoken = [(n, t.start, t.end, sc.index) for sc in self.scenes for t in sc.tokens for n in sync_check.parse(t.text)]
+        spoken = []
+        for sc in self.scenes:
+            for i, n in sync_check.parse_words([t.text for t in sc.tokens]):
+                spoken.append((n, sc.tokens[i].start, sc.tokens[i].end, sc.index))
         issues = sync_check.compare(spoken, self.shown_numbers())
         bad = [i for i in issues if i.level == "fail"]
         self._check("voice and screen show the same number", "fail" if bad else ("warn" if issues else "pass"),
@@ -2546,9 +2564,10 @@ class Editor:
         # A chart in the first 3 s is the hook: its price and change read out their final, exact values from
         # frame 1 while the line draws (Mitch: every hook number is exact on frame 1, no running numbers).
         hook_chart = sc.start < 3.0 or sc.header_final
-        key = (sc.index, round(a + (b - a) * p, 4), hook_chart)
+        key = (sc.index, round(a + (b - a) * p, 4), hook_chart, sc.hide_change)
         chart = sc.chart_r or self.chart
         chart.header_final = hook_chart
+        chart.hide_change = sc.hide_change
         if getattr(self, "_chart_key", None) != key:
             chart.draw_frame(key[1])
             buf = np.frombuffer(chart.render_rgba(), np.uint8).reshape(self.frame.H, self.frame.W, 4)

@@ -41,10 +41,12 @@ class Shown:
     scene: int = 0
 
 
-def parse(text: str) -> list[Num]:
+def parse(text: str, limit: int | None = None) -> list[Num]:
     """Prices, percents and unit numbers in a piece of text. Day numbers in dates ("Dec 10") and years are skipped."""
     out = []
     for m in NUM.finditer(text or ""):
+        if limit is not None and m.start() >= limit:
+            continue
         if MONTH.search(text[:m.start()]):
             continue
         raw = m.group("num").replace(",", "")
@@ -60,6 +62,15 @@ def parse(text: str) -> list[Num]:
         if kind == "plain" and unit not in UNIT:
             continue  # a bare number ("2 beats", "2026") is not a price or a percent
         out.append(Num(abs(v), kind, dec, m.group(0).strip(" ,.")))
+    return out
+
+
+def parse_words(texts: list[str]) -> list[tuple[int, Num]]:
+    """Numbers per spoken word, where the unit may be the next word ("$300" + "billion" is $300 billion, not $300)."""
+    out = []
+    for i, t in enumerate(texts):
+        joined = t + (" " + texts[i + 1] if i + 1 < len(texts) else "")
+        out += [(i, n) for n in parse(joined, limit=len(t))]
     return out
 
 
@@ -92,7 +103,9 @@ def compare(spoken: list[tuple[Num, float, float, int]], shown: list[Shown]) -> 
             issues.append(Issue(lvl, f"scene {sc}: the voice says {n.text} at {a:.1f} s, but it is on screen only at "
                                      f"{e.start:.1f}-{e.end:.1f} s; at that moment the screen shows {now}"))
         else:
-            conflict = sorted({s.num.text for s in at if s.num.kind == n.kind and s.scene == sc})
+            # a price of another size ("$17 billion" while the chart reads $125) is another quantity, not a clash
+            conflict = sorted({s.num.text for s in at if s.num.kind == n.kind and s.scene == sc
+                               and (n.kind != "usd" or 0.05 <= (s.num.value or 1) / (n.value or 1) <= 20)})
             if conflict:
                 issues.append(Issue("warn", f"scene {sc}: the voice says {n.text} at {a:.1f} s while the screen shows "
                                             f"{', '.join(conflict)}"))

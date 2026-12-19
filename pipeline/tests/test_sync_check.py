@@ -63,3 +63,11 @@ def test_editor_pins_the_chart_readout_when_the_voice_says_the_final_price():
     assert editor.Editor.says_final_readout(me, scene("$802"), chart) is True
     assert editor.Editor.says_final_readout(me, scene("$931"), chart) is False
     assert editor.Editor.says_final_readout(me, scene("138%"), chart) is True   # 802 / 337.84 - 1
+
+
+def test_unit_in_the_next_word_counts_and_other_sized_prices_are_no_clash():
+    n = sc.parse_words(["it", "added", "$300", "billion", "today"])
+    assert [(i, x.value) for i, x in n] == [(2, 300e9)]
+    spoken = [(sc.Num(17e9, "usd", 0, "$17 billion"), 1.0, 1.4, 1)]
+    shown = [sc.Shown(sc.Num(125.57, "usd", 2, "$125.57"), 0.0, 3.0, "chart", 1)]
+    assert sc.compare(spoken, shown) == []
