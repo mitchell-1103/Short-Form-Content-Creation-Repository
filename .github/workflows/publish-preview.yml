@@ -1,0 +1,28 @@
+# Put an EXISTING Make-preview artifact on the dashboard (Mitch, 2026-12-19). Backfill for previews made before
+# preview-render.yml learned to do it itself. No upload to YouTube, no build, no state saved.
+name: Publish preview to dashboard
+run-name: "Show preview · ${{ inputs.job }}"
+on:
+  workflow_dispatch:
+    inputs:
+      job: { description: "Job id, for example job-0013", required: true }
+      run_id: { description: "The Preview render run that holds the artifact preview-<job>", required: true }
+permissions:
+  contents: write
+  actions: read
+concurrency: { group: "shorts-preview-publish-${{ inputs.job }}", cancel-in-progress: false }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview-${{ inputs.job }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: dl
+      - run: tools/publish_preview.sh "${{ inputs.job }}" "dl/output/${{ inputs.job }}.mp4"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

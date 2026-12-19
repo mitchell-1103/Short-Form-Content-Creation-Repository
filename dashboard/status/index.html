@@ -196,6 +196,7 @@ h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);co
 #cur.per>.cur,#needs.per>.act{border-left:5px solid var(--wf)}
 .mode{font-size:10.5px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:3px}.mode.daily{background:#14304f;color:#8ab4ff;border:1px solid #3d6db0}.mode.instant{background:#0f3320;color:#5fe39a;border:1px solid #2e9d5c}
 .ping{display:flex;gap:10px;align-items:center;flex-wrap:nowrap;background:#2a2410;border:1px solid var(--warn);border-left:5px solid var(--wf,var(--warn));border-radius:10px;padding:3px 6px 3px 12px;margin:0 0 6px;font-size:14px}.ping b{color:var(--warn)}.ping .w{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ping .b{padding:4px 14px;font-size:13px}
+.pvbox{margin:10px 0}.pvbox small{display:block;opacity:.7;margin-bottom:4px}.pvbox video{display:block;width:100%;max-width:300px;aspect-ratio:9/16;background:#000;border-radius:12px;margin:0 auto}
 </style></head><body>
 <div class="top"><h1 id="h1"><i></i>Shorts status</h1><span class="chips"><span id="keychip" class="chip btnchip" role="button" tabindex="0"></span><span id="clock" class="chip">…</span><span id="rate" class="chip" style="display:none"></span></span></div>
 <div id="upd"></div>
@@ -480,10 +481,13 @@ function barCore(cur, m, snap, liveOk, run, kicked) {
     <div class="grp"><small>Stop or redo</small><div class="row2">${stopBtn("restart", "Restart…", canStop, "Restart works from step 2 on")}${stopBtn("cancel", "Cancel video", can("cancel"), "Cancel works until the video is live")}</div></div>${lockNote ? `<p class="lock">${esc(lockNote)}</p>` : ""}`
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live` : `${ago(snap.generated_at)}`;
+  // Make preview (Mitch, 2026-12-19): the no-upload preview plays right here (a GitHub release file, no login, no YouTube quota)
+  const pvRow = (window.__jobs || []).find(j => j.id === cur.job), pvUrl = pvRow && pvRow.preview_video_url;
+  const pvBox = pvUrl ? `<div class="pvbox"><small>Preview video (made by Make preview${pvRow.preview_video_at ? ", " + esc(ago(pvRow.preview_video_at)) : ""}, not uploaded)</small><video controls playsinline preload="metadata" src="${esc(pvUrl)}"></video></div>` : "";
   return `<div class="cur ${m.who}${isHeld(m) ? " held" : ""} ${cur.mode === "instant" ? "m-live" : "m-daily"}"><div class="curtop"><b>${esc(cur.title || cur.job)}${modeBadge(cur, m)}</b><small>${esc(cur.job)} · ${src}</small></div>
     <div class="steps">${pills}</div>${progBar(m.step, m.who, cur.mode, isHeld(m))}${previewAge(cur, m)}
     <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>sending…</span>" : m.who === "you" ? "<span class='you'>Your turn</span>" : m.who === "failed" ? (isHeld(m) ? "<span class='bad held'>Paused</span>" : "<span class='bad'>Failed</span>") : "<span class='wait'>working</span>"}${esc(extra)}</div>${err}
-    <div class="next">${esc(m.next)}</div><div class="row2">${buttons}</div></div>`;
+    <div class="next">${esc(m.next)}</div>${pvBox}<div class="row2">${buttons}</div></div>`;
 }
 function candHtml(cur, m) {
   if (!cur) return "";
