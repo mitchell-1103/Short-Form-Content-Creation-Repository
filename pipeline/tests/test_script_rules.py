@@ -175,3 +175,9 @@ def test_natural_flow_open_close_and_pairs():
     assert any("closed" in x for x in w) and any("same template" in x for x in w)
     e, w = sr.natural_flow(["Hook.", "Then it fell.", "Then it rose.", "Then it dipped."])
     assert any("all start" in x for x in w)
+
+
+def test_hook_first_sentence_must_be_short():
+    long_hook = "Oracle stock jumped 9.86% in one single day after the company told investors about its brand new giant cloud deal."
+    assert any("first sentence" in e for e in errs(long_hook, "It matters."))
+    assert not any("first sentence" in e for e in errs("Oracle stock jumped 9.86% in one day.", "It matters."))

@@ -287,10 +287,10 @@ def eligible(voice: str, topic: dict | None, price: float | None, have_closes: b
     an = analysts_block(topic)
     talks_analysts = re.search(r"\banalysts?\b", voice, re.I) is not None
     has_pct = re.search(r"\d\s?(?:%|percent)", voice) is not None
-    # Mitch, 2026-12-19: the analyst scene shows whenever Yahoo's analyst numbers exist, not only when the voice happens
-    # to say "analysts" and a percent (job-0010 had the data, the script never said it, so nothing showed). When the
-    # voice does not say it, the counter simply runs on its own timing; a number nobody says is not a sync clash.
-    if an:
+    # The analyst number must be on screen when the narrator says it (Mitch, permanent), so these scenes show only in a
+    # scene whose voice says "analysts" and the percent. The script-writer must say it whenever analyst data exists
+    # (2026-12-19: job-0012 showed a 57% gauge in the hook while the voice said 57% at 23 s).
+    if an and talks_analysts and has_pct:
         out += ["analyst_say", "consensus_gauge"]
     if an and talks_analysts and shift_block(topic, voice):
         out.append("rating_shift")

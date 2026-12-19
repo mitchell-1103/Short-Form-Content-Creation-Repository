@@ -413,7 +413,8 @@ def _has_libass() -> bool:
 
 # ---------------------------------------------------------------------- fonts
 
-ANIM_TEXT_SCALE = 0.8   # card text size when an animation is the scene's main visual
+ANIM_TEXT_SCALES = (0.85, 0.75, 0.65, 0.55)   # card text sizes tried, in order, until the animation spans the column
+ANIM_MIN_COLUMN = 0.8   # an animation must be at least this share of the safe column's width (Mitch, 2026-12-19)
 MAX_AUTO_ANIMS = 3   # animated scenes the editor adds on top of backdrop-photo scenes (variety: photos stay in the rest)
 
 
@@ -876,6 +877,7 @@ class Scene:
     tone: str = "highlight"
     text_scale: float = 1.0          # how much the card text was scaled up to fill empty space
     tokens: list = field(default_factory=list)  # the written numbers/words of the voiceover with their times
+    hide_price: bool = False         # chart scene: the voice says prices that are not the readout's price, so no running price shows
     hide_change: bool = False        # chart scene: the voice says another percent than the readout's, so the readout shows the price only
     header_final: bool = False       # chart scene: the readout shows the final exact price from frame 1 (the voice says it)
 
@@ -908,7 +910,7 @@ class CardBuilder:
         if boxes:
             head_zone = boxes["hook_text"]
             body_zone = list(boxes["main_visual"])
-            if top > head_zone[1] + 1:          # an overlay covers hook_text: one stack below it
+            if top > head_zone[1] + 12:         # an overlay covers hook_text: one stack below it (a few px of padding do not count)
                 head_zone = None
                 body_zone[1] = max(body_zone[1], top)
         else:
@@ -1073,7 +1075,8 @@ class CardBuilder:
             # 2026-12-15: "space used bad"): a short title and a short body used to sit in
             # their own boxes with a hole between them. Together they are centered, and
             # the checks still hold because nothing else shares the stack's zone.
-            stacks.append((head + body, head_zone[1], body_zone[3], 0.5 if body_anchor is None else body_anchor))
+            # a top-anchored stack (an animation sits under it) starts a few px inside the box so the pop overshoot stays in it
+            stacks.append((head + body, head_zone[1] + (10 if body_anchor == 0.0 else 0), body_zone[3], 0.5 if body_anchor is None else body_anchor))
         else:
             blocks = title_blocks(L["title_px"], width) + body
             anchor = 1.0 if bottom_anchor else L["card_anchor"]
@@ -1689,6 +1692,7 @@ class Editor:
                 chart_seen += 1
                 scene.header_final = self.says_final_readout(scene, scene.chart_r or self.chart)
                 scene.hide_change = self.says_other_percent(scene, scene.chart_r or self.chart)
+                scene.hide_price = self.says_other_price(scene, scene.chart_r or self.chart)
                 scenes.append(scene)
                 continue
             spec = card_spec(sc)
@@ -1721,6 +1725,8 @@ class Editor:
                 if spot_media is not None and Path(spot_media["file"]).suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
                     spot_media = None  # videos stay behind the card
             fallback_media = None
+            # Scenes with an article cutout keep their text (it grows to fill the space under the cutout) and their
+            # photo; an animation that vanished when the cutout arrived left a smaller card and a gap (Mitch, 2026-12-19).
             if self.style["media"].get("spotlight") and scene.media_role != "main" and scene.overlay is None and (
                     spot_media is None or (spot_media is scene.media and scene.media_role == "backdrop")):
                 # Mitch, 2026-12-19: job-0012 had analyst data and big empty bands, but every card scene had a backdrop
@@ -1767,11 +1773,30 @@ class Editor:
 
             # Mitch, 2026-12-19 (job-0012: animations too small, space not used well): an animated scene is the main
             # visual, so the card's text steps back (ANIM_TEXT_SCALE) and the animation gets the freed height.
-            animated = spot_media is not None and spot_media.get("auto") is not None or \
-                (spot_media is not None and Path(spot_media.get("file", "")).name == "card-analyst-scale.png")
-            try:
-                scene.elements = make(ANIM_TEXT_SCALE if animated else 1.0)
-            except EditError:
+            animated = spot_media is not None and (spot_media.get("auto") is not None or
+                                                   Path(spot_media.get("file", "")).name == "card-analyst-scale.png")
+            if animated and scene.overlay is None:
+                # By design, not by tuning: the animation must span at least ANIM_MIN_COLUMN of the safe column, so the
+                # card text steps back scale by scale until it does. If it never does, the animation is dropped for the
+                # photo (or nothing) instead of shipping a small one. The editor check "animations fill the column"
+                # repeats the rule on the finished scene.
+                colw = f.col[1] - f.col[0]
+                scene.elements, chosen = None, False
+                for k in ANIM_TEXT_SCALES:
+                    try:
+                        els = make(k)
+                    except EditError:
+                        continue
+                    w = max((el.img.width for el in els if isinstance(el, AnimElement)), default=0)
+                    if w >= ANIM_MIN_COLUMN * colw:
+                        scene.elements, chosen = els, True
+                        break
+                if not chosen:
+                    self.warnings.append(f"scene {scene.index}: the animation could not reach {ANIM_MIN_COLUMN:.0%} of the column; "
+                                         f"used the photo or card text instead")
+                    self._auto_anims = max(0, getattr(self, "_auto_anims", 0) - 1)
+                    scene.elements = make(1.0, spot_media=fallback_media)
+            else:
                 scene.elements = make(1.0)
             # Fill the screen (Mitch, 2026-12-15): a big empty band is first filled by
             # making the text bigger; a photo or themed card (spotlight) is the other way.
@@ -1841,7 +1866,7 @@ class Editor:
         limit = self.comp_limit_px()
         cap = float((self.brand.get("composition") or {}).get("max_text_scale", 1.5))
         band, _ = self.empty_band(sc)
-        if band <= limit or any(el.name == "spotlight photo" or isinstance(el, AnimElement) for el in sc.elements):
+        if band <= limit or any(el.name == "spotlight photo" or (isinstance(el, AnimElement) and el.until is None) for el in sc.elements):
             return
         best, best_band, best_scale = sc.elements, band, 1.0
         k = 1.0
@@ -2375,6 +2400,14 @@ class Editor:
             if band > limit + 0.5:
                 over.append(f"scene {sc.index}: {band:.0f} px empty band ({100 * band / (bottom - top):.0f} percent of the "
                             f"{bottom - top:.0f} px content area, limit {limit:.0f} px)")
+        small = []
+        colw = self.frame.col[1] - self.frame.col[0]
+        for sc in self.scenes:
+            for el in sc.elements:
+                if isinstance(el, AnimElement) and el.until is None and el.img.width < ANIM_MIN_COLUMN * colw - 2:
+                    small.append(f"scene {sc.index}: {el.name} is {el.img.width} px wide, under {ANIM_MIN_COLUMN:.0%} of the {colw:.0f} px column")
+        self._check("animations fill the column", "fail" if small else "pass",
+                    "; ".join(small) if small else f"every animation spans at least {ANIM_MIN_COLUMN:.0%} of the safe column")
         self._check("empty space (max empty band)", "warn" if over else "pass",
                     ("; ".join(over) + "; log a themed card, logo or photo for these scenes in sources.json with role "
                      "spotlight (see asset-finder.md)") if over else
@@ -2461,6 +2494,16 @@ class Editor:
         return bool(pcts) and not any(sync_check.same(n, sync_check.Num(abs(chg), "pct", 1, "")) for n in pcts) \
             and not (chart.event is not None and any(sync_check.same(n, sync_check.Num(abs(chart.event.move_pct), "pct", 1, "")) for n in pcts))
 
+    def says_other_price(self, scene: Scene, chart) -> bool:
+        """The voice says a price that is not the readout's final price ("near 32, down from 34" over a readout that
+        counts through $35.36): a running price would contradict the voice, so the header shows no price in this scene
+        (job-0012 review, 2026-12-19). A scene whose voice says only the final price keeps `header_final`."""
+        if chart is None or not scene.tokens:
+            return False
+        price, _ = self.chart_final(chart)
+        usd = [n for _, n in sync_check.parse_words([t.text for t in scene.tokens]) if n.kind == "usd" and n.value >= 1]
+        return bool(usd) and not all(sync_check.same(n, sync_check.Num(price, "usd", 2, "")) for n in usd)
+
     def chart_readout_at(self, sc: Scene, chart, rel: float) -> tuple[float, float]:
         closes = chart.s.closes
         if sc.header_final or sc.start < 3.0:
@@ -2500,7 +2543,7 @@ class Editor:
                     rows.append((t, self.chart_readout_at(sc, chart, t)))
                     t += step
                 for idx, kind in ((0, "usd"), (1, "pct")):
-                    if idx == 1 and sc.hide_change:
+                    if (idx == 1 and sc.hide_change) or (idx == 0 and sc.hide_price):
                         continue
                     start, cur = 0.0, None
                     for t, vals in rows + [(sc.length + step, (None, None))]:
@@ -2593,10 +2636,11 @@ class Editor:
         # A chart in the first 3 s is the hook: its price and change read out their final, exact values from
         # frame 1 while the line draws (Mitch: every hook number is exact on frame 1, no running numbers).
         hook_chart = sc.start < 3.0 or sc.header_final
-        key = (sc.index, round(a + (b - a) * p, 4), hook_chart, sc.hide_change)
+        key = (sc.index, round(a + (b - a) * p, 4), hook_chart, sc.hide_change, sc.hide_price)
         chart = sc.chart_r or self.chart
         chart.header_final = hook_chart
         chart.hide_change = sc.hide_change
+        chart.hide_price = sc.hide_price
         if getattr(self, "_chart_key", None) != key:
             chart.draw_frame(key[1])
             buf = np.frombuffer(chart.render_rgba(), np.uint8).reshape(self.frame.H, self.frame.W, 4)
