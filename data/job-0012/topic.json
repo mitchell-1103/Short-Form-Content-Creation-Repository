@@ -87,5 +87,50 @@
   ],
   "job": "job-0012",
   "research_date": "2026-12-18",
-  "picked_from": "data/research/2026-12-18/candidates.json"
+  "picked_from": "data/research/2026-12-18/candidates.json",
+  "helpful_data": {
+    "ticker": "NKE",
+    "fetched": "2026-12-19T03:20Z",
+    "note": "information only, never buy or sell advice; say sources on screen, never aloud",
+    "unverified": [
+      "past similar moves: the move size was not given",
+      "valuation vs history: not fetched; leave it out of the script"
+    ],
+    "analysts": {
+      "now": {
+        "period": "2026-12-01",
+        "strong_buy": 2,
+        "buy": 8,
+        "hold": 25,
+        "sell": 6,
+        "strong_sell": 3,
+        "buy_or_strong_buy": 10,
+        "sell_or_strong_sell": 9,
+        "total": 44,
+        "pct_buy_or_strong_buy": 23,
+        "pct_strong_buy": 5,
+        "pct_hold": 57,
+        "pct_sell_or_strong_sell": 20
+      },
+      "source": "Yahoo Finance analyst ratings",
+      "as_of": "2026-12-01",
+      "before": {
+        "period": "2026-11-01",
+        "strong_buy": 2,
+        "buy": 8,
+        "hold": 25,
+        "sell": 6,
+        "strong_sell": 3,
+        "buy_or_strong_buy": 10,
+        "sell_or_strong_sell": 9,
+        "total": 44,
+        "pct_buy_or_strong_buy": 23,
+        "pct_strong_buy": 5,
+        "pct_hold": 57,
+        "pct_sell_or_strong_sell": 20
+      },
+      "strong_buy_change": 0,
+      "buy_or_strong_buy_change": 0
+    }
+  }
 }

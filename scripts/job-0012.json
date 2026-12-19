@@ -1,0 +1,151 @@
+{
+ "id": "job-0012",
+ "format": "F01-shock-number",
+ "hooks": [
+  {
+   "rank": 1,
+   "text": "Nike admitted defeat, and shares fell 6.65%.",
+   "reason": "Who admitted what plus the exact move; clear with zero context."
+  },
+  {
+   "rank": 2,
+   "text": "Nike stock fell 6.65% after its own finance chief said rivals are winning.",
+   "reason": "Clear actor and number, a bit longer."
+  },
+  {
+   "rank": 3,
+   "text": "Only 23% of analysts rate Nike a buy, and the stock just fell 6.65%.",
+   "reason": "Analyst-led, but the admission is the stronger pull."
+  },
+  {
+   "rank": 4,
+   "text": "Why did Nike stock fall 6.65% in one day?",
+   "reason": "Direct question, but the answer is hidden."
+  },
+  {
+   "rank": 5,
+   "text": "Nike just lost 6.65% in one day.",
+   "reason": "Format template; clear but no stakes."
+  }
+ ],
+ "scenes": [
+  {
+   "beat": "hook",
+   "voiceover": "Nike admitted defeat. Shares fell 6.65%.",
+   "on_screen_text": "-6.65%",
+   "visual": "stat card",
+   "source": "Yahoo Finance",
+   "delivery": "excited",
+   "card": {
+    "kicker": "NIKE (NKE)",
+    "big": "-6.65%",
+    "sub": "Nike admitted defeat"
+   }
+  },
+  {
+   "beat": "context",
+   "voiceover": "It's the sneaker brand that everyone knows.",
+   "on_screen_text": "NIKE (NKE)",
+   "visual": "stock clip",
+   "source": ""
+  },
+  {
+   "beat": "chart",
+   "voiceover": "In one day, the stock fell from $34.01 to $31.75.",
+   "on_screen_text": "$31.75",
+   "visual": "price chart",
+   "source": "Yahoo Finance (yfinance), Dec 17 and Dec 18 close",
+   "chart": {
+    "ticker": "NKE",
+    "start": "2026-10-05",
+    "end": "2026-12-18"
+   }
+  },
+  {
+   "beat": "cause",
+   "voiceover": "Second-quarter revenue fell 11%, and the finance chief told staff, Nike is losing market share.",
+   "on_screen_text": "LOSING MARKET SHARE",
+   "visual": "headline card",
+   "source": "Yahoo Finance",
+   "card": {
+    "kicker": "AS REPORTED",
+    "title": "LOSING MARKET SHARE",
+    "headline": {
+     "text": "\"We're Losing Market Share,\" Admits Nike's CFO",
+     "source": "Yahoo Finance"
+    }
+   }
+  },
+  {
+   "beat": "scale",
+   "voiceover": "Meanwhile, rivals gained $5 billion of business.",
+   "on_screen_text": "+$5B",
+   "visual": "stat card",
+   "source": "Yahoo Finance",
+   "card": {
+    "kicker": "RIVALS",
+    "big": "+$5B",
+    "sub": "of business gained by rivals"
+   }
+  },
+  {
+   "beat": "payoff",
+   "voiceover": "57% of analysts rate Nike a hold. Will it win customers back? So",
+   "on_screen_text": "-6.65% / DEC 18",
+   "visual": "price chart",
+   "source": "Yahoo Finance analyst ratings",
+   "chart": {
+    "ticker": "NKE",
+    "start": "2026-10-05",
+    "end": "2026-12-18"
+   }
+  }
+ ],
+ "title": "Nike stock fell 6.65%. Its finance chief admitted why",
+ "description": "Nike stock fell 6.65% on Dec 18.\n\nIts finance chief admitted losing market share.\n\nSecond-quarter revenue fell 11%, and rivals gained $5 billion of business. Nike closed at $31.75. 57% of Wall Street analysts rate it a hold (Yahoo Finance, Dec 1).\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #NKE #stockmarket #shorts",
+ "hashtags": [
+  "#Nike",
+  "#NKE",
+  "#stockmarket",
+  "#shorts"
+ ],
+ "packaging": {
+  "keyword": "Nike stock",
+  "title_pattern": "number_first",
+  "hook_type": "shocking number",
+  "hashtag_set": "mover",
+  "cta_type": "end_question",
+  "cta_text": "Will Nike win customers back?",
+  "first_comment": "Can Nike win its customers back, or are the rivals too far ahead?",
+  "comment_type": "opinion_question",
+  "voice": "set at narration time",
+  "series": null,
+  "returning_viewer_angle": "Brands you know after earnings, plus a new mover every weekday.",
+  "title_alternatives": [
+   {
+    "title": "Nike's finance chief admits losing ground. Stock: -6.65%",
+    "reason": "Leads with the admission."
+   },
+   {
+    "title": "Why Nike stock fell 6.65% in one day",
+    "reason": "Direct question style."
+   }
+  ]
+ },
+ "unverified": [
+  "Why customers left: not in the data, not claimed.",
+  "Nike makes sneakers everyone knows: general knowledge, no source.",
+  "Valuation and similar past moves: not available, left out.",
+  "Format beat timing: hook ~0.1 s over its 3.5 s beat; accepted (same as job-0010)."
+ ],
+ "advice_risk": [
+  "Analyst hold share is stated as a rating only, no advice."
+ ],
+ "checks": [
+  {
+   "check": "script_length",
+   "seconds": 28.1,
+   "ok": true
+  }
+ ]
+}

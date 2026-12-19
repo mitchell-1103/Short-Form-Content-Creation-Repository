@@ -1,0 +1,194 @@
+[
+  {
+    "file": "assets/job-0012/chart_NKE_2026-10-05_2026-12-18.mp4",
+    "asset": "chart:chart_NKE_2026-10-05_2026-12-18.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_NKE_2026-10-05_2026-12-18.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2026-12-19T03:22:57+00:00"
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
+    "source": "https://github.com/resemble-ai/chatterbox",
+    "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "bm_george",
+    "engine": "chatterbox"
+  },
+  {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0012/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fantasia%20Fantasia.mp3",
+    "title": "Fantasia Fantasia",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 28.3 s from 0.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1800006",
+    "feels": [
+      "bright",
+      "grooving",
+      "driving"
+    ],
+    "collection": "Medium Electronic",
+    "bpm": 118.0,
+    "instruments": "synths, drums, guitar",
+    "mood": "neutral",
+    "track_seconds": 152.0,
+    "seconds": 28.337,
+    "start_in_track": 0.0,
+    "modified": "cut to 28.3 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-19T03:40:24Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "file": "assets/job-0012/card_nike_hook.png",
+    "scene": 1,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": null,
+    "author": null,
+    "license": "own work; logo: public domain (Wikimedia Commons File:Logo NIKE.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Nike",
+    "modified": "own card, Nike orange gradient, public domain logo, Montserrat ExtraBold",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-19T03:40:24Z"
+  },
+  {
+    "file": "assets/job-0012/card_nike_share.png",
+    "scene": 4,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": null,
+    "author": null,
+    "license": "own work; logo: public domain (Wikimedia Commons File:Logo NIKE.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Nike",
+    "modified": "own card, falling red line, public domain logo, Montserrat ExtraBold",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-19T03:40:24Z"
+  },
+  {
+    "file": "assets/job-0012/card_nike_rivals.png",
+    "scene": 5,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": null,
+    "author": null,
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": "own text card, NIKE vs RIVALS, Montserrat ExtraBold (no logo)",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-19T03:40:24Z"
+  },
+  {
+    "file": "assets/job-0012/nike_store_crop.jpg",
+    "scene": 2,
+    "role": "main",
+    "source": "Wikimedia Commons",
+    "source_url": "https://commons.wikimedia.org/wiki/File:NIKE_Store_Karl_Johans_gate,_Oslo.jpg",
+    "author": "Ssu",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "credit_required": true,
+    "credit_line": "Photo: Ssu / Wikimedia Commons, CC BY-SA 4.0 (cropped; our version is also CC BY-SA 4.0)",
+    "modified": "cropped to 3:2, slow zoom",
+    "real_person": null,
+    "date_taken": "2023-10-25",
+    "downloaded_at": "2026-12-19T03:40:24Z"
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0012.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 1,
+        "visual": "stat",
+        "data_source": "Yahoo Finance"
+      },
+      {
+        "scene": 2,
+        "visual": "media",
+        "data_source": ""
+      },
+      {
+        "scene": 4,
+        "visual": "headline",
+        "data_source": "Yahoo Finance"
+      },
+      {
+        "scene": 5,
+        "visual": "stat",
+        "data_source": "Yahoo Finance"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 2.108,
+        "sound": "hit"
+      },
+      {
+        "time": 3.972,
+        "sound": "whoosh"
+      },
+      {
+        "time": 6.438,
+        "sound": "whoosh"
+      },
+      {
+        "time": 13.008,
+        "sound": "whoosh"
+      },
+      {
+        "time": 19.205,
+        "sound": "whoosh"
+      },
+      {
+        "time": 20.896,
+        "sound": "hit"
+      },
+      {
+        "time": 23.045,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]
