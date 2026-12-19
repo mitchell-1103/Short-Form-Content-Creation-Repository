@@ -442,23 +442,47 @@ def uploads_last_24h(root: Path, now=None) -> list:
     return sorted(seen)
 
 
-def budget_refusal(root: Path, now=None, skip: str | None = None) -> str | None:
+def budget_refusal(root: Path, now=None, skip: str | None = None, sister=None) -> str | None:
     """YouTube allows about 6 uploads a day (API quota 10,000 units, an upload costs 1,600). Every pick, retry and
-    restart ends in a new upload, so refuse when the last 24 hours' uploads PLUS the other videos still building (each
-    will upload its preview soon) already use the budget. Shared by every workflow, so parallel videos can't overrun it."""
+    restart ends in a new upload, so refuse when today's uploads PLUS the other videos still building (each
+    will upload its preview soon) already use the budget. Shared by every workflow, so parallel videos can't overrun it.
+    Since 2026-12-19 (Mitch: the limit is the same on every dashboard) it also counts the affiliate channel's uploads
+    today (same Google project, same quota; templates/automation.json youtube_quota_shared_with) and refuses when
+    YouTube itself said "quota used up" or "upload limit" in a log today."""
     from datetime import timedelta
     from zoneinfo import ZoneInfo
+    import youtube_limit
     budget, ups = limits(root)["upload_budget"], uploads_last_24h(root, now)
     building = [j["id"] for j, d in active_jobs(root, skip=skip) if d["step"] == 3]
-    if len(ups) + len(building) < budget:
+    if sister is None:
+        sister = youtube_limit.fetch_sister(_shared_with_url(root))
+    start = quota_day_start(now)
+    there = sum(1 for t in (sister or {}).get("uploads") or [] if (a := youtube_limit._dt(t)) and a >= start)
+    reset = (start + timedelta(days=1)).astimezone(ZoneInfo("America/New_York")).strftime('%-I:%M %p')
+    hits = youtube_limit.limit_hits(jobrecord.list_jobs(root), now)
+    sister_hit = (sister or {}).get("quota_hit_at")
+    if hits["quota"] or (sister_hit and youtube_limit._dt(sister_hit) >= start):
+        return f"YouTube said today's upload limit is used up. It resets at {reset} New York time; try again then"
+    if hits["channel"]:
+        return f"YouTube said this channel hit its daily upload limit. It resets at {reset} New York time; try again then"
+    if len(ups) + there + len(building) < budget:
         return None
     soon = f" plus {len(building)} still building ({', '.join(building)})" if building else ""
-    if not ups or len(ups) < budget:
-        return (f"YouTube's daily upload budget is full: {len(ups)} uploads today{soon}, of {budget}. "
+    other = f" and {there} on the {sister.get('name') or 'other channel'}" if there else ""
+    if len(ups) + there < budget:
+        return (f"YouTube's daily upload budget is full: {len(ups)} uploads today{other}{soon}, of {budget}. "
                 "Wait for a build to finish, or try again after 3 AM New York time")
-    free = (quota_day_start(now) + timedelta(days=1)).astimezone(ZoneInfo("America/New_York"))
-    return (f"YouTube's daily upload budget is used up ({len(ups)} of {budget} uploads since its 3 AM New York reset{soon}). "
-            f"It resets at {free.strftime('%-I:%M %p')} New York time; try again then")
+    return (f"YouTube's daily upload budget is used up ({len(ups) + there} of {budget} uploads since its 3 AM New York reset"
+            f"{f', {there} of them on the ' + (sister.get('name') or 'other channel') if there else ''}{soon}). "
+            f"It resets at {reset} New York time; try again then")
+
+
+def _shared_with_url(root: Path) -> str | None:
+    try:
+        cfg = jobrecord.read_json(root / "templates" / "automation.json")
+    except (OSError, ValueError):
+        return None
+    return ((cfg or {}).get("youtube_quota_shared_with") or {}).get("status_url")
 
 
 def taken_stories(root: Path, date: str | None, skip: str | None = None) -> dict:

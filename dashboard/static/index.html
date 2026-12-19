@@ -50,6 +50,7 @@
 <header>
   <h1>Shorts dashboard</h1>
   <span class="muted" id="updated"></span>
+  <span id="ytlimit" class="pill"></span>
   <button class="ghost" onclick="refresh()">Refresh</button>
 </header>
 <main>
@@ -101,8 +102,12 @@ function pillClass(v) {
 }
 
 async function loadJobs() {
-  const {jobs} = await api("/api/jobs");
+  const {jobs, youtube_limit: yl} = await api("/api/jobs");
   jobsCache = jobs;
+  // YouTube's daily upload limit (Mitch, 2026-12-19): same numbers as the status page; Approve greys out when it would upload
+  const yt = document.getElementById("ytlimit");
+  if (yt && yl) { yt.textContent = yl.full ? `Upload limit hit · back ${yl.resets_et} Toronto` : `YouTube uploads ${yl.used + yl.pending}/${yl.budget}`;
+    yt.title = yl.reason; yt.style.background = yl.full ? "#5a1d22" : ""; yt.style.color = yl.full ? "#fff" : ""; }
   const el = document.getElementById("jobs");
   if (!jobs.length) { el.innerHTML = `<p class="muted">No jobs yet. Jobs appear here when research starts.</p>`; return; }
   el.innerHTML = jobs.map(j => `
@@ -136,6 +141,7 @@ async function selectJob(id, keepVideo) {
   else if (v.failed_earlier) notice = `<p class="err"><b>Failed at the ${esc(j.stage)} stage.</b> This is not an upload problem; the pipeline has to rerun that stage.</p>`;
   if (v.last_error && (v.publish_failed || v.failed_earlier)) notice += `<p class="err">${esc(v.last_error)}</p>`;
   if (j.uploading) notice += `<p><b>Uploading to YouTube…</b></p>`;
+  if (v.can_approve && v.limit_blocks_approve) notice += `<p class="err"><b>YouTube upload limit reached.</b> ${esc(v.limit_blocks_approve)}</p>`;
   if (out.youtube_url) notice += `<p>On YouTube (${esc(out.youtube_privacy || "")}): <a style="color:var(--hi)" href="${esc(out.youtube_url)}" target="_blank" rel="noopener">${esc(out.youtube_url)}</a></p>`;
   if (v.can_pick) notice += `<p><b>Pick a story</b> from the candidates below.</p>`;
   const checks = (j.checks || []).map(c => typeof c === "object"
@@ -150,7 +156,7 @@ async function selectJob(id, keepVideo) {
       <div class="info">
         ${notice}
         <div class="row" style="margin:6px 0 14px${v.can_approve || v.can_reject ? "" : ";display:none"}">
-          <button class="approve" ${v.can_approve && !j.uploading ? "" : "disabled"} onclick="act('approve')">${v.publish_failed ? "Approve again (retry upload)" : "Approve"}</button>
+          <button class="approve" ${v.can_approve && !j.uploading && !v.limit_blocks_approve ? "" : `disabled title="${esc(v.limit_blocks_approve || "")}"`} onclick="act('approve')">${v.publish_failed ? "Approve again (retry upload)" : "Approve"}</button>
           <button class="reject" ${v.can_reject && !j.uploading ? "" : "disabled"} onclick="act('reject')">Reject</button>
           <span class="muted">${esc(j.stage)} · ${esc(j.status)}</span>
         </div>
