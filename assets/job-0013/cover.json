@@ -1,11 +1,11 @@
 {
   "video": "/home/runner/work/Short-Form-Content-Creation-Repository/Short-Form-Content-Creation-Repository/output/job-0013.mp4",
   "cover": "/home/runner/work/Short-Form-Content-Creation-Repository/Short-Form-Content-Creation-Repository/assets/job-0013/cover.jpg",
-  "time_s": 2.25,
-  "score": 0.85,
+  "time_s": 3.0,
+  "score": 0.79,
   "picked_from": "hook",
   "wide_cover": "/home/runner/work/Short-Form-Content-Creation-Repository/Short-Form-Content-Creation-Repository/assets/job-0013/cover_wide.jpg",
-  "wide_top_px": 511,
+  "wide_top_px": 550,
   "weights": {
     "sharp": 0.3,
     "colorful": 0.2,
@@ -14,16 +14,16 @@
   },
   "runners_up": [
     {
-      "time_s": 2.5,
-      "score": 0.78
-    },
-    {
-      "time_s": 2.0,
-      "score": 0.64
-    },
-    {
       "time_s": 2.75,
-      "score": 0.63
+      "score": 0.71
+    },
+    {
+      "time_s": 1.75,
+      "score": 0.67
+    },
+    {
+      "time_s": 2.25,
+      "score": 0.65
     }
   ]
 }

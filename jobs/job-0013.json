@@ -1,8 +1,8 @@
 {
   "id": "job-0013",
   "topic": "Novo Nordisk (NVO) -4.28%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-19",
     "candidates_file": "data/research/2026-12-19/candidates.json",
@@ -13,10 +13,47 @@
   "outputs": {
     "github_issue": 176,
     "youtube_uploads": [
-      "2026-12-19T15:19:32Z"
+      "2026-12-19T15:19:32Z",
+      "2026-12-19T16:40:24Z"
     ],
     "restarted_at": "2026-12-19T16:10:10Z",
-    "previous_youtube_video_id": "KvKT37zGsk4"
+    "previous_youtube_video_id": "KvKT37zGsk4",
+    "video": "output/job-0013.mp4",
+    "animations": [
+      "analyst_say",
+      "analyst_say"
+    ],
+    "cover": "assets/job-0013/cover.jpg",
+    "claude_usage": [
+      {
+        "label": "build",
+        "job": "job-0013",
+        "at": "2026-12-19T16:40:21Z",
+        "run_id": "50509265188",
+        "input_tokens": 16,
+        "cache_creation_input_tokens": 28640,
+        "cache_read_input_tokens": 278812,
+        "output_tokens": 2879,
+        "total_tokens": 310347,
+        "num_turns": 10,
+        "duration_s": 1639,
+        "cost_usd_equiv": 1.0552,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "build_run_id": "50509265188",
+    "youtube_video_id": "-OOxELbfksI",
+    "youtube_url": "https://www.youtube.com/shorts/-OOxELbfksI",
+    "youtube_studio_url": "https://studio.youtube.com/video/-OOxELbfksI/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_uploaded_at": "2026-12-19T16:40:24Z",
+    "youtube_cover_set": true,
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h"
   },
   "logs": [
     {
@@ -100,16 +137,288 @@
       "time": "2026-12-19T16:10:10Z",
       "level": "info",
       "message": "Restarted from the chosen topic by @mitchell-1103 on GitHub issue #176"
+    },
+    {
+      "time": "2026-12-19T16:13:08.059084Z",
+      "level": "info",
+      "message": "Rebuild started on commit c719e1e (script-writer first)"
+    },
+    {
+      "time": "2026-12-19T16:30:00Z",
+      "level": "info",
+      "message": "Script rewritten (F08, ~32 s) after restart. Retention notes avoided: none exist yet. Analyst percent said only in the payoff scene; chart scene says final price 38.49."
+    },
+    {
+      "time": "2026-12-19T16:38:19Z",
+      "level": "info",
+      "message": "Assets done: narration (Chatterbox bm_george, 31.2 s; scene 6 last line failed verification after 8 tries, 'Will the launch change that?'), chart, 3 own cards, analyst scale card, music (Kevin MacLeod)."
+    },
+    {
+      "time": "2026-12-19T16:38:30.550491+00:00",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-19T16:38:31Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-19T16:39:30Z",
+      "stage": "edit",
+      "message": "rendered output/job-0013.mp4 (31.3 s); warnings: card-glemway-approved.png: a cover-crop would have cut 17% off the picture; shown whole instead (449x299 px); card-glemway-approved.png: a cover-crop would have cut 17% off the picture; shown whole instead (565x376 px); card-glemway-approved.png: a cover-crop would have cut 17% off the picture; shown whole instead (598x399 px); card-glemway-approved.png: a cover-crop would have cut 4% off the picture; shown whole instead (702x468 px); card-novo-vs-lilly.png: a cover-crop would have cut 13% off the picture; shown whole instead (730x486 px); card-glemway.png: a cover-crop would have cut 17% off the picture; shown whole instead (600x400 px); card-glemway.png: a cover-crop would have cut 14% off the picture; shown whole instead (629x419 px); card-glemway.png: a cover-crop would have cut 9% off the picture; shown whole instead (661x440 px); card-glemway.png: a cover-crop would have cut 4% off the picture; shown whole instead (730x486 px)"
+    },
+    {
+      "time": "2026-12-19T16:39:32.638288+00:00",
+      "stage": "edit",
+      "message": "rendered output/job-0013.mp4 (31.3 s); warns: scene 1 empty band 30%, still stretch 3.5 s"
+    },
+    {
+      "time": "2026-12-19T16:39:34Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 3.00 s (score 0.79, from the hook)"
+    },
+    {
+      "time": "2026-12-19T16:40:09Z",
+      "stage": "review",
+      "level": "warn",
+      "message": "Review: 1 FAIL (final line audio garbled, failed 8 ASR tries), warns: scene 1 empty band 28.8-30%, 3.5 s still stretch, chart readout +2.5% vs -4.28% story, hook card 11 words. Awaiting Mitch."
+    },
+    {
+      "time": "2026-12-19T16:40:24Z",
+      "level": "info",
+      "message": "Preview uploaded private as -OOxELbfksI to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-19T16:40:59Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0013/cover.jpg"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 32.0,
+      "ok": true
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 35 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "11 words on the hook card (max 10); hook card words not spoken in the hook: after, weight, loss"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "animations fill the column",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every animation spans at least 88% of the safe column"
+    },
+    {
+      "name": "even gaps between elements",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no gap between stacked elements over 170 px"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "scene 1: 262 px empty band (30 percent of the 862 px content area, limit 172 px); log a themed card, logo or photo for these scenes in sources.json with role spotlight (see asset-finder.md)"
+    },
+    {
+      "name": "voice and screen show the same number",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "3 spoken price/percent/amount numbers checked against the screen (±0.3 s)"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "prices match the chart",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every price with cents matches a chart close"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest gap 3.5 s, from 0.9 s"
+    },
+    {
+      "name": "edit style E02 (Hype, fast)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest still stretch 3.5 s is over the style's 2.0 s; add a photo or clip behind a card, or split the scene; 0 scenes with a real photo or clip (style wants 4); log more in sources.json with role backdrop or chart_intro"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "31.3 s"
+    },
+    {
+      "name": "format F08 (Myth buster)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "name": "1 hook visible by 1.5 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "-4.28% big at 0.0 s; 'after the FDA approved its weight-loss drug' by 1.5 s; hook text card has 11 words (editor warn, max 10)"
+    },
+    {
+      "name": "2 safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor layout check pass; frames show everything inside the column"
+    },
+    {
+      "name": "3 captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": "white/yellow caption band on dark, no text over text"
+    },
+    {
+      "name": "4 no black/empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": "frames at 0, 0.5, 1.5, 4, 9, 13, 18, 23, 28 s all filled"
+    },
+    {
+      "name": "5 visual change every 3 s",
+      "stage": "review",
+      "result": "warn",
+      "detail": "longest gap 3.5 s from 0.9 s (hook still); E02 style wants 4 photo scenes, has 0"
+    },
+    {
+      "name": "6 length",
+      "stage": "review",
+      "result": "pass",
+      "detail": "29.8 s finished (31.3 s before the 5% speed-up)"
+    },
+    {
+      "name": "7 voice over music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "integrated -14.7 LUFS master; editor mix voice -16 / music -28.5 LUFS (not re-measured separately)"
+    },
+    {
+      "name": "8 numbers vs data",
+      "stage": "review",
+      "result": "pass",
+      "detail": "-4.28%, $38.49, 22.7%, 64% hold match topic.json; sync check pass. WARN: chart readout shows +2.5% (Oct 5 to Dec 18 range) next to a story about -4.28%, can confuse viewers"
+    },
+    {
+      "name": "9 format F08 layout/beats",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor format check pass, no overlaps"
+    },
+    {
+      "name": "10 publish.py --check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "ok, 0 errors; title 'Novo Nordisk stock fell 4.28% on FDA approval' carries the hook in 40 chars; first comment matches"
+    },
+    {
+      "name": "10a/10a2/10b hook",
+      "stage": "review",
+      "result": "pass",
+      "detail": "'The Food and Drug Administration approved Novo Nordisk's drug. Yet shares fell 4.28%.' names who, what, which stock; contradiction. Note: hook uses 'Food and Drug Administration' then 'FDA' on screen (acceptable)"
+    },
+    {
+      "name": "10b script_rules",
+      "stage": "review",
+      "result": "pass",
+      "detail": "content rules: ok"
+    },
+    {
+      "name": "10c helpful",
+      "stage": "review",
+      "result": "pass",
+      "detail": "analyst 64% hold matches Yahoo helpful_data (as of 2026-12-01); information only; scale card/animation on screen while said"
+    },
+    {
+      "name": "10d voice and screen",
+      "stage": "review",
+      "result": "pass",
+      "detail": "3 numbers checked; analyst counter reads 64%"
+    },
+    {
+      "name": "10e yt_checks",
+      "stage": "review",
+      "result": "pass",
+      "detail": "0 flagged"
+    },
+    {
+      "name": "11 cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "cover.jpg and cover_wide.jpg (1280x720, 96 KB) ok"
+    },
+    {
+      "name": "11b filled screen",
+      "stage": "review",
+      "result": "warn",
+      "detail": "space_check: scene 1 28.8% empty (y 250-575 px), under the 30% fail line; shorts.py check ok"
+    },
+    {
+      "name": "12 centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "axis x=535 px"
+    },
+    {
+      "name": "13 empty space",
+      "stage": "review",
+      "result": "warn",
+      "detail": "editor: scene 1 262 px band (30% of content area, limit 172 px); hook has no visual, only text"
+    },
+    {
+      "name": "14 retention / loop",
+      "stage": "review",
+      "result": "pass",
+      "detail": "loop_check ok; seam: '...But here's the thing, | The Food and Drug Administration approved...' reads naturally. Question line in payoff exists in script but is NOT clearly audible (see FAIL)"
+    },
+    {
+      "name": "NARRATION final line",
+      "stage": "review",
+      "result": "fail",
+      "detail": "Scene 6 'Will the launch change that?' failed transcript verification after 8 tries; best ASR 'Were the lawns changed there?'. The shipped audio is garbled at ~26-29 s while captions show 'WILL THE LAUNCH'. Re-narrate that line (reword e.g. 'Could the launch change that?') and re-render before approval"
+    }
+  ],
   "created_at": "2026-12-19T12:44:26.763829+00:00",
-  "updated_at": "2026-12-19T16:10:10Z",
+  "updated_at": "2026-12-19T16:40:59Z",
   "timestamps": {
     "research_done": "2026-12-19T14:43:49Z",
     "script_queued": "2026-12-19T16:10:10Z",
-    "build_started": "2026-12-19T14:46:38Z",
-    "edit_running": "2026-12-19T15:17:09Z",
-    "edit_done": "2026-12-19T15:18:11Z"
+    "build_started": "2026-12-19T16:13:01Z",
+    "edit_running": "2026-12-19T16:38:31Z",
+    "edit_done": "2026-12-19T16:39:30Z"
   }
 }

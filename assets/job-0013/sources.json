@@ -17,38 +17,17 @@
     "data_source": "Yahoo Finance analyst ratings"
   },
   {
-    "file": "assets/job-0013/card-novo-vs-lilly.png",
-    "scene": 4,
-    "role": "spotlight",
+    "file": "assets/job-0013/chart_NVO_2026-10-05_2026-12-18.mp4",
+    "asset": "chart:chart_NVO_2026-10-05_2026-12-18.mp4",
+    "type": "price chart",
     "source": "generated",
-    "source_url": null,
-    "author": "own work",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_NVO_2026-10-05_2026-12-18.prices.csv",
+    "sample_data": false,
     "license": "own work",
-    "license_url": null,
     "credit_required": false,
-    "credit_line": null,
-    "modified": "own typographic title card, text only, no logos",
-    "real_person": null,
-    "date_taken": null,
-    "downloaded_at": "2026-12-19T15:10:00Z",
-    "data_source": null
-  },
-  {
-    "file": "assets/job-0013/card-glemway.png",
-    "scene": 5,
-    "role": "spotlight",
-    "source": "generated",
-    "source_url": null,
-    "author": "own work",
-    "license": "own work",
-    "license_url": null,
-    "credit_required": false,
-    "credit_line": null,
-    "modified": "own typographic title card, text only, no logos",
-    "real_person": null,
-    "date_taken": null,
-    "downloaded_at": "2026-12-19T15:10:00Z",
-    "data_source": "Yahoo Finance analyst ratings; Novo Nordisk press release (22.7%)"
+    "created_at": "2026-12-19T16:25:02+00:00",
+    "scene": 3
   },
   {
     "asset": "narration",
@@ -76,7 +55,7 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "credit_required": true,
-    "credit_line": "\"Rising Tide (faster)\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 30.5 s from 0.0 s, faded out, level matched)",
+    "credit_line": "\"Rising Tide (faster)\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 31.2 s from 0.0 s, faded out, level matched)",
     "commercial_use": true,
     "isrc": "USUAN1900011",
     "feels": [
@@ -89,11 +68,62 @@
     "instruments": "synths, percussion",
     "mood": "neutral",
     "track_seconds": 241.0,
-    "seconds": 30.531,
+    "seconds": 31.204,
     "start_in_track": 0.0,
-    "modified": "cut to 30.5 s from 0.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-19T15:16:56Z",
+    "modified": "cut to 31.2 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-19T16:38:11Z",
     "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "file": "assets/job-0013/card-glemway-approved.png",
+    "scene": 2,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "own work",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": "own typographic card, text only, no logos",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-19T16:38:19Z",
+    "data_source": "Novo Nordisk press release via Yahoo Finance"
+  },
+  {
+    "file": "assets/job-0013/card-novo-vs-lilly.png",
+    "scene": 4,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "own work",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": "own typographic title card, text only, no logos",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-19T16:38:19Z",
+    "data_source": "Yahoo Finance analyst commentary"
+  },
+  {
+    "file": "assets/job-0013/card-glemway.png",
+    "scene": 5,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "own work",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": "own typographic stat card, text only, no logos",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-19T16:38:19Z",
+    "data_source": "Novo Nordisk press release (22.7% in REDEFINE 1)"
   },
   {
     "asset": "editor-cards",
@@ -110,7 +140,7 @@
       {
         "scene": 2,
         "visual": "headline",
-        "data_source": "Yahoo Finance"
+        "data_source": "Novo Nordisk press release via Yahoo Finance"
       },
       {
         "scene": 4,
@@ -121,6 +151,11 @@
         "scene": 5,
         "visual": "headline",
         "data_source": "Novo Nordisk press release via Yahoo Finance"
+      },
+      {
+        "scene": 6,
+        "visual": "stat",
+        "data_source": "Yahoo Finance analyst ratings"
       }
     ]
   },
@@ -137,28 +172,32 @@
         "sound": "hit"
       },
       {
-        "time": 5.495,
+        "time": 4.397,
         "sound": "hit"
       },
       {
-        "time": 6.667,
+        "time": 6.455,
         "sound": "whoosh"
       },
       {
-        "time": 9.854,
+        "time": 10.054,
         "sound": "whoosh"
       },
       {
-        "time": 14.856,
+        "time": 14.734,
         "sound": "whoosh"
       },
       {
-        "time": 19.884,
+        "time": 19.124,
         "sound": "whoosh"
       },
       {
-        "time": 24.949,
+        "time": 24.365,
         "sound": "whoosh"
+      },
+      {
+        "time": 25.057,
+        "sound": "hit"
       }
     ]
   }
