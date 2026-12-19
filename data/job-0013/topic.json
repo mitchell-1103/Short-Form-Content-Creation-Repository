@@ -1,0 +1,80 @@
+{
+  "company": "Novo Nordisk",
+  "ticker": "NVO",
+  "move_percent": -4.28,
+  "price": 38.49,
+  "as_of_et": "2026-12-18T16:00:00-05:00",
+  "cause": "FDA approved Glemway, its next-generation weight-loss shot, but the stock fell: the approval was widely expected and a Lilly lead looks hard to close (analyst commentary, not company-confirmed motive).",
+  "cause_confirmed": true,
+  "sources": [
+    {
+      "headline": "Novo Nordisk Stocks Fall 3.95% Despite FDA Approval of Glemway",
+      "outlet": "Yahoo Finance"
+    },
+    {
+      "headline": "FDA approves Novo's Glemway, the first combination GLP-1 and amylin treatment for adults with obesity",
+      "outlet": "Novo Nordisk press release via Yahoo Finance"
+    },
+    {
+      "headline": "Novo Wins Approval For Next-Gen Obesity Drug. But Lilly's Lead Looks Unassailable.",
+      "outlet": "Yahoo Finance"
+    }
+  ],
+  "hook_idea": "Novo Nordisk, the Ozempic maker, got a new weight-loss drug approved by the FDA, and its stock fell 4.3% anyway.",
+  "visual_idea": "Dec 17 close $40.21 vs Dec 18 close $38.49 comparison card, FDA approval headline, red one-day chart.",
+  "story_type": "good_news_bad_stock",
+  "facts": [
+    "Dec 17 close $40.21 (Yahoo/Investing.com), Dec 18 close $38.49 -4.28% (yfinance)",
+    "Glemway 22.7% mean weight loss in REDEFINE 1 (Novo press release)",
+    "Launch: telehealth late December, pharmacies early January (Yahoo)",
+    "Eli Lilly also fell 2.26% intraday per Yahoo headline (unverified close)"
+  ],
+  "est_spoken_s": 36,
+  "returning_angle": "Follow-up: Lilly reaction or January launch.",
+  "search_keyword": "Novo Nordisk stock falls",
+  "risks": "The 'sold the news' explanation is analyst commentary; keep wording as 'investors expected it'. Analyst counts not pulled (helpful_data unverified). Not advice.",
+  "hype": "none sourced",
+  "scores": {
+    "hook": 22,
+    "recency": 18,
+    "curiosity": 14,
+    "audience": 7,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 4
+  },
+  "total_score": 86,
+  "format_id": "F08-myth-buster",
+  "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+  },
+  "alternatives": [
+    {
+      "format_id": "F04-hype-tie-in",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F02-why-did-it-move",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F03-good-news-bad-stock",
+      "ok": false,
+      "issues": [
+        "comparison split beats need a second company or period with its own sourced numbers"
+      ]
+    }
+  ],
+  "job": "job-0013",
+  "research_date": "2026-12-19",
+  "picked_from": "data/research/2026-12-19/candidates.json"
+}
