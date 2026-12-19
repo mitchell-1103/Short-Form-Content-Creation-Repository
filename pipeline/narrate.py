@@ -1114,7 +1114,7 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
     notes, cb_info = [], None
     spoken_lines = None
     if settings.engine == "elevenlabs":
-        # The locked voice (Mitch, 2026-12-19): ElevenLabs George at 1.08x, 0.2 s between lines.
+        # The locked voice (Mitch, 2026-12-19): ElevenLabs George at 1.13x, 0.2 s between lines.
         # A missing key is a setup error and stops the build; an ElevenLabs outage is the rare exception
         # where the old Chatterbox voice of the day steps in, with a warning in narration.json.
         import narrate_elevenlabs as elv
@@ -1218,7 +1218,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--job", help="job id; reads scripts/<id>.json and writes assets/<id>/")
     p.add_argument("--out", help="output folder (default assets/<id>/)")
     p.add_argument("--engine", choices=["elevenlabs", "chatterbox", "kokoro"], default="elevenlabs",
-                   help="voice engine (default elevenlabs: George at 1.08x, locked by Mitch 2026-12-19; "
+                   help="voice engine (default elevenlabs: George at 1.13x, locked by Mitch 2026-12-19; "
                         "chatterbox and kokoro only as rare exceptions)")
     p.add_argument("--voice", default=None,
                    help="elevenlabs: george (the only one); chatterbox: af_heart, bm_george or af_heart_uk "

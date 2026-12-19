@@ -89,9 +89,9 @@ def test_outside_28_to_38_target_warns_but_still_passes(monkeypatch):
 
 
 def test_estimate_allows_for_georges_slower_pace(monkeypatch):
-    # ElevenLabs George at 1.08x (locked 2026-12-19) read the Micron script 15% slower than the Kokoro fit
+    # ElevenLabs George (locked 2026-12-19) reads slower than the Kokoro fit; VOICE_PACE scales the estimate
     script = json.loads(EXAMPLE.read_text())
     monkeypatch.setattr(sl, "VOICE_PACE", 1.0)
     kokoro = sl.estimate(script)["seconds"]
-    monkeypatch.setattr(sl, "VOICE_PACE", 1.15)
-    assert sl.estimate(script)["seconds"] == pytest.approx(kokoro * 1.15, abs=0.2)
+    monkeypatch.setattr(sl, "VOICE_PACE", 1.10)
+    assert sl.estimate(script)["seconds"] == pytest.approx(kokoro * 1.10, abs=0.2)
