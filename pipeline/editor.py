@@ -413,7 +413,8 @@ def _has_libass() -> bool:
 
 # ---------------------------------------------------------------------- fonts
 
-ANIM_TEXT_SCALE = 0.8   # card text size when an animation is the scene's main visual
+ANIM_TEXT_SCALES = (0.85, 0.75, 0.65, 0.55)   # card text sizes tried, in order, until the animation spans the column
+ANIM_MIN_COLUMN = 0.8   # an animation must be at least this share of the safe column's width (Mitch, 2026-12-19)
 MAX_AUTO_ANIMS = 3   # animated scenes the editor adds on top of backdrop-photo scenes (variety: photos stay in the rest)
 
 
@@ -909,7 +910,7 @@ class CardBuilder:
         if boxes:
             head_zone = boxes["hook_text"]
             body_zone = list(boxes["main_visual"])
-            if top > head_zone[1] + 1:          # an overlay covers hook_text: one stack below it
+            if top > head_zone[1] + 12:         # an overlay covers hook_text: one stack below it (a few px of padding do not count)
                 head_zone = None
                 body_zone[1] = max(body_zone[1], top)
         else:
@@ -1074,7 +1075,8 @@ class CardBuilder:
             # 2026-12-15: "space used bad"): a short title and a short body used to sit in
             # their own boxes with a hole between them. Together they are centered, and
             # the checks still hold because nothing else shares the stack's zone.
-            stacks.append((head + body, head_zone[1], body_zone[3], 0.5 if body_anchor is None else body_anchor))
+            # a top-anchored stack (an animation sits under it) starts a few px inside the box so the pop overshoot stays in it
+            stacks.append((head + body, head_zone[1] + (10 if body_anchor == 0.0 else 0), body_zone[3], 0.5 if body_anchor is None else body_anchor))
         else:
             blocks = title_blocks(L["title_px"], width) + body
             anchor = 1.0 if bottom_anchor else L["card_anchor"]
@@ -1723,7 +1725,9 @@ class Editor:
                 if spot_media is not None and Path(spot_media["file"]).suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
                     spot_media = None  # videos stay behind the card
             fallback_media = None
-            if self.style["media"].get("spotlight") and scene.media_role != "main" and (
+            # Scenes with an article cutout keep their text (it grows to fill the space under the cutout) and their
+            # photo; an animation that vanished when the cutout arrived left a smaller card and a gap (Mitch, 2026-12-19).
+            if self.style["media"].get("spotlight") and scene.media_role != "main" and scene.overlay is None and (
                     spot_media is None or (spot_media is scene.media and scene.media_role == "backdrop")):
                 # Mitch, 2026-12-19: job-0012 had analyst data and big empty bands, but every card scene had a backdrop
                 # photo, which took the spotlight, so no animation ever ran. Our animated scene (analyst, gauge, glowing
@@ -1769,11 +1773,30 @@ class Editor:
 
             # Mitch, 2026-12-19 (job-0012: animations too small, space not used well): an animated scene is the main
             # visual, so the card's text steps back (ANIM_TEXT_SCALE) and the animation gets the freed height.
-            animated = spot_media is not None and spot_media.get("auto") is not None or \
-                (spot_media is not None and Path(spot_media.get("file", "")).name == "card-analyst-scale.png")
-            try:
-                scene.elements = make(ANIM_TEXT_SCALE if animated else 1.0)
-            except EditError:
+            animated = spot_media is not None and (spot_media.get("auto") is not None or
+                                                   Path(spot_media.get("file", "")).name == "card-analyst-scale.png")
+            if animated and scene.overlay is None:
+                # By design, not by tuning: the animation must span at least ANIM_MIN_COLUMN of the safe column, so the
+                # card text steps back scale by scale until it does. If it never does, the animation is dropped for the
+                # photo (or nothing) instead of shipping a small one. The editor check "animations fill the column"
+                # repeats the rule on the finished scene.
+                colw = f.col[1] - f.col[0]
+                scene.elements, chosen = None, False
+                for k in ANIM_TEXT_SCALES:
+                    try:
+                        els = make(k)
+                    except EditError:
+                        continue
+                    w = max((el.img.width for el in els if isinstance(el, AnimElement)), default=0)
+                    if w >= ANIM_MIN_COLUMN * colw:
+                        scene.elements, chosen = els, True
+                        break
+                if not chosen:
+                    self.warnings.append(f"scene {scene.index}: the animation could not reach {ANIM_MIN_COLUMN:.0%} of the column; "
+                                         f"used the photo or card text instead")
+                    self._auto_anims = max(0, getattr(self, "_auto_anims", 0) - 1)
+                    scene.elements = make(1.0, spot_media=fallback_media)
+            else:
                 scene.elements = make(1.0)
             # Fill the screen (Mitch, 2026-12-15): a big empty band is first filled by
             # making the text bigger; a photo or themed card (spotlight) is the other way.
@@ -1843,7 +1866,7 @@ class Editor:
         limit = self.comp_limit_px()
         cap = float((self.brand.get("composition") or {}).get("max_text_scale", 1.5))
         band, _ = self.empty_band(sc)
-        if band <= limit or any(el.name == "spotlight photo" or isinstance(el, AnimElement) for el in sc.elements):
+        if band <= limit or any(el.name == "spotlight photo" or (isinstance(el, AnimElement) and el.until is None) for el in sc.elements):
             return
         best, best_band, best_scale = sc.elements, band, 1.0
         k = 1.0
@@ -2377,6 +2400,14 @@ class Editor:
             if band > limit + 0.5:
                 over.append(f"scene {sc.index}: {band:.0f} px empty band ({100 * band / (bottom - top):.0f} percent of the "
                             f"{bottom - top:.0f} px content area, limit {limit:.0f} px)")
+        small = []
+        colw = self.frame.col[1] - self.frame.col[0]
+        for sc in self.scenes:
+            for el in sc.elements:
+                if isinstance(el, AnimElement) and el.until is None and el.img.width < ANIM_MIN_COLUMN * colw - 2:
+                    small.append(f"scene {sc.index}: {el.name} is {el.img.width} px wide, under {ANIM_MIN_COLUMN:.0%} of the {colw:.0f} px column")
+        self._check("animations fill the column", "fail" if small else "pass",
+                    "; ".join(small) if small else f"every animation spans at least {ANIM_MIN_COLUMN:.0%} of the safe column")
         self._check("empty space (max empty band)", "warn" if over else "pass",
                     ("; ".join(over) + "; log a themed card, logo or photo for these scenes in sources.json with role "
                      "spotlight (see asset-finder.md)") if over else

@@ -851,3 +851,32 @@ def test_editor_fills_card_scenes_itself_with_analyst_and_price_line_animations(
     ok = ("analyst animation", "consensus_gauge animation")
     assert "price line animation" in names[0]            # the voice says no analysts here: the fast glowing price line
     assert any(n in names[1] for n in ok)                # the voice says 63% of analysts: the analyst scene, number lands with the voice
+
+
+def test_animations_span_the_column_with_format_boxes(tmp_path):
+    """Mitch 2026-12-19 (Nike): with the F01 boxes the card text sat in main_visual, so animations came out at 55% of the
+    column. The text now starts in hook_text and the animation gets the rest; the editor check enforces 80%."""
+    fmt = tmp_path / "formats.json"
+    fmt.write_text(json.dumps({"layouts": {"boxes": {"sample_label": [65, 254, 928, 294], "hook_text": [65, 346, 928, 538],
+                                                      "main_visual": [65, 546, 928, 1182], "source_line": [65, 1190, 928, 1228],
+                                                      "captions": [65, 1232, 928, 1382]}},
+                               "formats": [{"id": "F01", "name": "Shock number", "length": {"min_s": 20, "max_s": 45},
+                                            "hook": {"on_screen_style": "giant number"}}]}))
+    extra = {"company": "Nike", "helpful_data": {"analysts": {"source": "Yahoo Finance analyst ratings",
+             "now": {"strong_sell": 3, "sell": 6, "hold": 25, "buy": 8, "strong_buy": 2}}}}
+    scenes = [("Nike fell 6.65% after its finance chief admitted losing market share.", "stat card",
+               {"kicker": "NIKE (NKE)", "big": "-6.65%", "sub": "after its finance chief admitted losing market share"}),
+              ("57 percent of analysts rate Nike a hold, which means they neither push it nor warn against it right now.",
+               "stat card", {"title": "ANALYSTS", "big": "57%", "sub": "say hold"}),
+              ("Nike makes shoes and clothes that people wear all over the world, every single day of the year.",
+               "stat card", {"title": "NIKE", "sub": "shoes and clothes"}),
+              ("So which one moved it, the finance chief or the Anthropic chip talks nobody has confirmed yet?",
+               "stat card", {"title": "WHICH ONE", "sub": "moved it"})]
+    jid = make_job(tmp_path, scenes, topic_extra=extra, seconds_per_word=0.6)
+    e = editor_for(tmp_path, jid, formats_path=fmt, format_id="F01")
+    e.plan()
+    e.check()
+    colw = e.frame.col[1] - e.frame.col[0]
+    widths = [el.img.width for sc in e.scenes for el in sc.elements if isinstance(el, ed.AnimElement)]
+    assert widths and all(w >= 0.8 * colw for w in widths), widths
+    assert {c["name"]: c["result"] for c in e.checks}["animations fill the column"] == "pass"
