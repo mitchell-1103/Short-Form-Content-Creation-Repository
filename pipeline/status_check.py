@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import os
 import sys
 import urllib.error
@@ -556,7 +557,24 @@ def script_title(root: Path, job: dict):
         return None
 
 
-def job_rows(jobs: list, repo: str, root: Path | None = None) -> list:
+PREVIEW_TAG = "previews"   # the GitHub release the Make preview workflow keeps its mp4s in (no login to watch, no YouTube quota)
+
+
+def preview_videos(repo: str, token, fetch=github_get) -> dict:
+    """{job id: {url, at}} from the 'previews' release; empty when there is none or GitHub does not answer."""
+    try:
+        rel = fetch(repo, f"/releases/tags/{PREVIEW_TAG}", token)
+    except Exception:  # noqa: BLE001
+        return {}
+    out = {}
+    for a in rel.get("assets") or []:
+        m = re.fullmatch(r"preview-(job-\d+)\.mp4", a.get("name") or "")
+        if m and a.get("browser_download_url"):
+            out[m.group(1)] = {"url": a["browser_download_url"], "at": a.get("updated_at") or a.get("created_at")}
+    return out
+
+
+def job_rows(jobs: list, repo: str, root: Path | None = None, previews: dict | None = None) -> list:
     rows = []
     for j in jobs:
         o = j.get("outputs") or {}
@@ -565,6 +583,8 @@ def job_rows(jobs: list, repo: str, root: Path | None = None) -> list:
         rows.append({"id": j.get("id"), "topic": j.get("topic"), "stage": j.get("stage"), "status": j.get("status"),
                      "state": st, "needs_you": needs_you(j, repo),
                      "issue_url": f"https://github.com/{repo}/issues/{issue}" if issue else None,
+                     "preview_video_url": ((previews or {}).get(j.get("id")) or {}).get("url"),
+                     "preview_video_at": ((previews or {}).get(j.get("id")) or {}).get("at"),
                      "youtube_url": o.get("youtube_url"), "publish_at": o.get("youtube_publish_at"),
                      "uploaded_at": o.get("youtube_uploaded_at"),
                      "updated": (j.get("timestamps") or {}).get(f"{j.get('stage')}_{j.get('status')}"),
@@ -824,7 +844,7 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
     open_jobs = [j for j in jobs if flowstep.daily_step(j, now, privacy_map.get(j.get("id")))["who"] != "ended"
                  and flowstep.daily_step(j, now, privacy_map.get(j.get("id")))["step"] != 8]
     checks = gh + yc + job_checks(open_jobs, now)
-    rows = job_rows(jobs, repo, root)
+    rows = job_rows(jobs, repo, root, preview_videos(repo, token, fetch))
     live_jobs = []   # the step logic uses the publish time YouTube reports (you may change it in Studio), not just our record
     for j in jobs:
         at = at_map.get(j.get("id"))

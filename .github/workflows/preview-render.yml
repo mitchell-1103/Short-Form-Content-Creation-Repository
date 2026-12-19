@@ -15,7 +15,7 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write   # only to keep the preview mp4 in the 'previews' release (never code, never a push)
   actions: read
 
 env:
@@ -86,3 +86,7 @@ jobs:
             output/${{ env.JOB }}.mp4
             assets/${{ env.JOB }}/narration.json
           retention-days: 14
+      - name: Show it on the dashboard (release "previews", newest 8 kept)
+        # The dashboard plays this file in its own video player: no login, no YouTube upload, no quota. One asset per job
+        # (preview-<job>.mp4, replaced by a newer preview of the same job); older ones are deleted so nothing piles up.
+        run: tools/publish_preview.sh "$JOB"
