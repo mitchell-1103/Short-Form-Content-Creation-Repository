@@ -1951,7 +1951,9 @@ class Editor:
     def price_closes(self) -> list[float] | None:
         if not hasattr(self, "_pulse_closes"):
             try:
-                series = self.chart_series or chart_series(self.topic, None, self.demo, self.today)[0]
+                # the script's own chart spec when topic.json has no "chart" block (job-0009 Micron: no price line at all)
+                scene_chart = next((sc["chart"] for sc in self.scenes_in if isinstance(sc.get("chart"), dict)), None)
+                series = self.chart_series or chart_series(self.topic, scene_chart, self.demo, self.today)[0]
                 self._pulse_closes = [float(c) for c in series.closes]
             except Exception:
                 self._pulse_closes = None

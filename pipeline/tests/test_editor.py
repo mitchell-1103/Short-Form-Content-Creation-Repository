@@ -848,3 +848,18 @@ def test_written_tokens_line_up_when_dollars_is_said_once():
     toks = ed.written_tokens("It closed at $860, now $803.", words)
     assert [t.text for t in toks] == ["It", "closed", "at", "$860,", "now", "$803."]
     assert toks[3].end == words[4]["end"] and toks[5].start == words[6]["start"]
+
+
+def test_price_line_uses_the_scripts_chart_when_topic_has_none(tmp_path):
+    # job-0009 (Micron): topic.json had no "chart" block, only the script's chart scene did, so the
+    # animated price line never filled the empty card scenes (Mitch, 2026-12-19: high-quality animations)
+    jid = make_job(tmp_path)
+    t = tmp_path / "data" / jid / "topic.json"
+    topic = json.loads(t.read_text())
+    topic.pop("chart")
+    t.write_text(json.dumps(topic))
+    s = tmp_path / "scripts" / f"{jid}.json"
+    script = json.loads(s.read_text())
+    script["scenes"][1]["chart"] = {"ticker": "TTWO", "start": "2026-10-05", "end": "2026-12-12"}
+    s.write_text(json.dumps(script))
+    assert editor_for(tmp_path, jid).price_closes()
