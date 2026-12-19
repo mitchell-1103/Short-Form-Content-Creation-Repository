@@ -1,8 +1,8 @@
 {
   "id": "job-0010",
   "topic": "Nvidia (NVDA) +11.75%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-18",
     "candidates_file": "data/research/2026-12-18/candidates.json",
@@ -13,10 +13,44 @@
   "outputs": {
     "github_issue": 160,
     "youtube_uploads": [
-      "2026-12-18T20:54:10Z"
+      "2026-12-18T20:54:10Z",
+      "2026-12-19T15:22:32Z"
     ],
     "restarted_at": "2026-12-19T15:04:41Z",
-    "previous_youtube_video_id": "1LVx0rgSxrI"
+    "previous_youtube_video_id": "1LVx0rgSxrI",
+    "video": "output/job-0010.mp4",
+    "animations": [],
+    "cover": "assets/job-0010/cover.jpg",
+    "claude_usage": [
+      {
+        "label": "build",
+        "job": "job-0010",
+        "at": "2026-12-19T15:22:28Z",
+        "run_id": "50502564271",
+        "input_tokens": 18,
+        "cache_creation_input_tokens": 26279,
+        "cache_read_input_tokens": 309610,
+        "output_tokens": 2544,
+        "total_tokens": 338451,
+        "num_turns": 11,
+        "duration_s": 880,
+        "cost_usd_equiv": 0.797,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "build_run_id": "50502564271",
+    "youtube_video_id": "5WoZmHH-wq8",
+    "youtube_url": "https://www.youtube.com/shorts/5WoZmHH-wq8",
+    "youtube_studio_url": "https://studio.youtube.com/video/5WoZmHH-wq8/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_uploaded_at": "2026-12-19T15:22:32Z",
+    "youtube_cover_set": true,
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h"
   },
   "logs": [
     {
@@ -114,17 +148,273 @@
       "time": "2026-12-19T15:04:41Z",
       "level": "info",
       "message": "Restarted from the chosen topic by @mitchell-1103 on GitHub issue #160"
+    },
+    {
+      "time": "2026-12-19T15:08:38Z",
+      "level": "info",
+      "message": "script written to scripts/job-0010.json (32.6 s). Retention notes avoided: none exist yet. Analyst tip skipped (+11.75% jump). Format beat timing FAIL on hook/payoff accepted."
+    },
+    {
+      "time": "2026-12-19T15:19:45Z",
+      "level": "info",
+      "message": "Assets ready: Chatterbox narration (bm_george, 32.6 s), chart to 2026-12-17, 5 cards/photos, sources.json. Script says Dec 18 but the +11.75% day is Dec 17."
+    },
+    {
+      "time": "2026-12-19T15:19:55Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-19T15:20:15Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 4: credit 'Photo: Anderseidesvik / Wikimedia Commons, CC BY-SA 4.0 (cropped; our version is also CC BY-SA 4.0)' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-19T15:20:20Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-19T15:21:37Z",
+      "stage": "edit",
+      "message": "rendered output/job-0010.mp4 (32.7 s)"
+    },
+    {
+      "time": "2026-12-19T15:21:41Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.50 s (score 0.87, from the hook)"
+    },
+    {
+      "time": "2026-12-19T15:22:32Z",
+      "level": "info",
+      "message": "Preview uploaded private as 5WoZmHH-wq8 to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-19T15:23:05Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0010/cover.jpg"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 32.6,
+      "ok": true
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 31 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "hook card words not spoken in the hook: nvda; the hook's first sentence ends at 5.66 s (aim for 3.0 s or less)"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "animations fill the column",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every animation spans at least 80% of the safe column"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "scene 4: 229 px empty band (27 percent of the 862 px content area, limit 172 px); log a themed card, logo or photo for these scenes in sources.json with role spotlight (see asset-finder.md)"
+    },
+    {
+      "name": "voice and screen show the same number",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "4 spoken price/percent/amount numbers checked against the screen (±0.3 s)"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "prices match the chart",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every price with cents matches a chart close"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest gap 3.2 s, from 17.4 s"
+    },
+    {
+      "name": "edit style E01 (Punchy news)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest still stretch 3.2 s is over the style's 2.5 s; add a photo or clip behind a card, or split the scene"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "32.7 s"
+    },
+    {
+      "name": "format F01 (Shock number)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "name": "review: 1 hook visible 0-1.5 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "+11.75% with NVIDIA (NVDA) kicker on screen at 0.0/0.5/1.5 s; sub line appears later (~3 s); caption alone is not the hook"
+    },
+    {
+      "name": "review: 2 safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor layout check pass; frames show content inside column, captions band y1232-1382"
+    },
+    {
+      "name": "review: 3 captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": "yellow/white captions on dark backdrop in all sampled frames"
+    },
+    {
+      "name": "review: 4 no black/empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": "11 sampled frames all filled"
+    },
+    {
+      "name": "review: 5 visual change every 3 s",
+      "stage": "review",
+      "result": "warn",
+      "detail": "longest gap 3.2 s from 17.4 s (scene 4 headline card); edit style still stretch 3.2 s vs 2.5 s"
+    },
+    {
+      "name": "review: 6 length",
+      "stage": "review",
+      "result": "pass",
+      "detail": "31.1 s finished (shorts.py ok)"
+    },
+    {
+      "name": "review: 7 voice over music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "mix set voice -16 / music -28.5 LUFS (about 12 dB); master -14.5 LUFS"
+    },
+    {
+      "name": "review: 8 numbers match data",
+      "stage": "review",
+      "result": "pass",
+      "detail": "edit checks: numbers traced to job data, prices match chart, voice and screen same number all pass"
+    },
+    {
+      "name": "review: 9 format F01 layout/overlaps",
+      "stage": "review",
+      "result": "pass",
+      "detail": "edit check format F01 pass, no overlaps seen; $300B fades in during scene 5 (fine)"
+    },
+    {
+      "name": "review: 10 publish check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "publish.py --check ok, no errors or warnings"
+    },
+    {
+      "name": "review: 10a/10a2 hook universal + stranger test",
+      "stage": "review",
+      "result": "warn",
+      "detail": "Hook 'Nvidia jumped 11.75% after Trump's Commerce chief defended its CEO' says who/what, but 'defended its CEO' from what is unclear and the CEO is unnamed until later; clear enough but a stranger may ask 'defended from what?'. Hook sentence runs 5.66 s (aim 3 s)"
+    },
+    {
+      "name": "review: 10b script_rules",
+      "stage": "review",
+      "result": "pass",
+      "detail": "content rules ok; only warning: no helpful scene (topic.json helpful_data has analysts 78% buy/strong buy, 65 analysts, unused; could be added)"
+    },
+    {
+      "name": "review: 10b text-on-text",
+      "stage": "review",
+      "result": "pass",
+      "detail": "no same-colour text overlap seen; ghost NVIDIA word in scene 1 backdrop sits behind the card, not behind captions/title"
+    },
+    {
+      "name": "review: 10d voice and screen",
+      "stage": "review",
+      "result": "pass",
+      "detail": "4 numbers checked, pass"
+    },
+    {
+      "name": "review: 10e yt_checks",
+      "stage": "review",
+      "result": "warn",
+      "detail": "yt-human overall 74 weakest VOICE REVIEW (warning only); titles ok, tags ok"
+    },
+    {
+      "name": "review: 11 cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "cover.jpg exists; cover_wide.jpg 1280x720 118 KB ok"
+    },
+    {
+      "name": "review: 11b filled screen",
+      "stage": "review",
+      "result": "warn",
+      "detail": "space_check: scene 2 21.7% and scene 4 21.2% empty (warn, none over 30%); editor measured scene 4 at 27%; shorts.py ok"
+    },
+    {
+      "name": "review: 12 centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "axis x=535 px, 0.5% left of center"
+    },
+    {
+      "name": "review: 13 empty space",
+      "stage": "review",
+      "result": "warn",
+      "detail": "editor: scene 4 229 px band (27% vs 20% limit); no spotlight visual logged"
+    },
+    {
+      "name": "review: 14 retention / loop",
+      "stage": "review",
+      "result": "warn",
+      "detail": "loop_check ok, seam reads '...And here's the thing, | Nvidia jumped 11.75% after ...' (natural); comment question 'Will the jump last?' present; hook 5.66 s and 3.2 s still stretch lower retention"
+    },
+    {
+      "name": "review: packaging",
+      "stage": "review",
+      "result": "pass",
+      "detail": "title/hook/first comment promise the same; payoff line has Anthropic 'reportedly in talks, unconfirmed' claim, labelled unconfirmed in voice and description; no buy/sell wording"
+    }
+  ],
   "created_at": "2026-12-18T10:29:06-05:00",
-  "updated_at": "2026-12-19T15:04:41Z",
+  "updated_at": "2026-12-19T15:23:05Z",
   "timestamps": {
     "research_done": "2026-12-18T20:18:19Z",
     "script_queued": "2026-12-19T15:04:41Z",
-    "build_started": "2026-12-18T20:21:40Z",
-    "edit_running": "2026-12-18T20:52:07Z",
-    "edit_failed": "2026-12-18T20:52:00Z",
-    "edit_done": "2026-12-18T20:53:15Z"
+    "build_started": "2026-12-19T15:07:47Z",
+    "edit_running": "2026-12-19T15:20:20Z",
+    "edit_failed": "2026-12-19T15:20:15Z",
+    "edit_done": "2026-12-19T15:21:37Z",
+    "assets_done": "2026-12-19T15:19:45Z"
   }
 }

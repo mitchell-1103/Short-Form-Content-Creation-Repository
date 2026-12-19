@@ -1,155 +1,154 @@
 {
- "id": "job-0010",
- "format": "F01-shock-number",
- "hooks": [
-  {
-   "rank": 1,
-   "text": "Nvidia rose 11.75% as Trump's team backed its CEO.",
-   "reason": "Big number plus who backed whom; stands alone, cause detailed in scene 4."
-  },
-  {
-   "rank": 2,
-   "text": "Nvidia added $300 billion in one day after a US official spoke up for its CEO.",
-   "reason": "Huge dollar scale, but 'spoke up' is vaguer."
-  },
-  {
-   "rank": 3,
-   "text": "Nvidia stock jumped 11.75% in one day. Nobody has confirmed why.",
-   "reason": "Mystery, but weaker on who and what."
-  },
-  {
-   "rank": 4,
-   "text": "Why did Nvidia stock jump 11.75% in a day?",
-   "reason": "Direct question, but the answer is hidden."
-  },
-  {
-   "rank": 5,
-   "text": "Nvidia just gained 11.75% in one day.",
-   "reason": "Format template; clear but no stakes."
-  }
- ],
- "scenes": [
-  {
-   "beat": "hook",
-   "voiceover": "Nvidia rose 11.75% as Trump's team backed its CEO.",
-   "on_screen_text": "+11.75%",
-   "visual": "stat card",
-   "source": "Yahoo Finance",
-   "delivery": "excited",
-   "card": {
-    "kicker": "NVIDIA (NVDA)",
-    "big": "+11.75%",
-    "sub": "as Trump's team backed its CEO"
-   }
-  },
-  {
-   "beat": "context",
-   "voiceover": "Nvidia makes the chips behind most of today's AI tools and apps.",
-   "on_screen_text": "NVIDIA (NVDA)",
-   "visual": "stock clip",
-   "source": ""
-  },
-  {
-   "beat": "chart",
-   "voiceover": "It closed at $138, then slipped 1.2% right before the open today.",
-   "on_screen_text": "$137.77",
-   "visual": "price chart",
-   "source": "Yahoo Finance (yfinance), Dec 17 close and Dec 18 premarket",
-   "chart": {
-    "ticker": "NVDA",
-    "start": "2026-10-05",
-    "end": "2026-12-17"
-   }
-  },
-  {
-   "beat": "cause",
-   "voiceover": "Reportedly, Howard Lutnick, the US Commerce Secretary, said CEO Jensen Huang shouldn't face any charges.",
-   "on_screen_text": "LUTNICK: NO CHARGES",
-   "visual": "headline card",
-   "source": "Yahoo Finance",
-   "card": {
-    "kicker": "AS REPORTED",
-    "title": "LUTNICK: NO CHARGES",
-    "headline": {
-     "text": "Nvidia shares jump nearly 12% as Lutnick says CEO Jensen Huang should not face charges",
-     "source": "Yahoo Finance"
+  "id": "job-0010",
+  "format": "F01-shock-number",
+  "hooks": [
+    {
+      "rank": 1,
+      "text": "Nvidia stock jumped 11.75% after Trump's Commerce chief defended its CEO.",
+      "reason": "Exact number, who acted and what happened to which stock; clear cold."
+    },
+    {
+      "rank": 2,
+      "text": "Nvidia added about $300 billion in one day after a US official backed its CEO.",
+      "reason": "Biggest number first, but longer and the official is vague."
+    },
+    {
+      "rank": 3,
+      "text": "Why did Nvidia stock jump 11.75% in one day?",
+      "reason": "Direct question, but the payoff is hidden."
+    },
+    {
+      "rank": 4,
+      "text": "Nvidia started the day down 1.2%, then ended up 11.75%.",
+      "reason": "Contradiction, but the cause is missing."
+    },
+    {
+      "rank": 5,
+      "text": "Nvidia just gained 11.75% in one day.",
+      "reason": "Format template; clear but no stakes."
     }
-   }
+  ],
+  "scenes": [
+    {
+      "beat": "hook",
+      "voiceover": "Nvidia jumped 11.75% after Trump's Commerce chief defended its CEO.",
+      "on_screen_text": "+11.75%",
+      "visual": "stat card",
+      "source": "Yahoo Finance",
+      "delivery": "excited",
+      "card": {
+        "kicker": "NVIDIA (NVDA)",
+        "big": "+11.75%",
+        "sub": "after Trump's Commerce chief defended its CEO"
+      }
+    },
+    {
+      "beat": "context",
+      "voiceover": "Nvidia makes the chips behind most of today's AI.",
+      "on_screen_text": "NVIDIA (NVDA)",
+      "visual": "stock clip",
+      "source": ""
+    },
+    {
+      "beat": "chart",
+      "voiceover": "It was down 1.2% before the market opened, then ended near 138 dollars.",
+      "on_screen_text": "$137.77",
+      "visual": "price chart",
+      "source": "Yahoo Finance (yfinance), Dec 17",
+      "chart": {
+        "ticker": "NVDA",
+        "start": "2026-10-05",
+        "end": "2026-12-17"
+      }
+    },
+    {
+      "beat": "cause",
+      "voiceover": "Commerce Secretary Howard Lutnick said Nvidia's CEO, Jensen Huang, shouldn't face charges.",
+      "on_screen_text": "NO CHARGES, SAYS LUTNICK",
+      "visual": "headline card",
+      "source": "Yahoo Finance",
+      "card": {
+        "kicker": "AS REPORTED",
+        "title": "NO CHARGES, SAYS LUTNICK",
+        "headline": {
+          "text": "Nvidia shares jump nearly 12% as Lutnick says CEO Jensen Huang should not face charges",
+          "source": "Yahoo Finance"
+        }
+      }
+    },
+    {
+      "beat": "scale",
+      "voiceover": "That swing added about 300 billion dollars in a single day.",
+      "on_screen_text": "$300B",
+      "visual": "stat card",
+      "source": "Yahoo Finance",
+      "card": {
+        "kicker": "ADDED IN ONE DAY",
+        "big": "$300B",
+        "sub": "in Nvidia's value"
+      }
+    },
+    {
+      "beat": "payoff",
+      "voiceover": "Anthropic's reportedly in talks over 17 billion dollars of chips, unconfirmed. Will the jump last? And here's the thing,",
+      "on_screen_text": "+11.75% / DEC 17",
+      "visual": "price chart",
+      "source": "Yahoo Finance",
+      "chart": {
+        "ticker": "NVDA",
+        "start": "2026-10-05",
+        "end": "2026-12-17"
+      }
+    }
+  ],
+  "title": "Nvidia stock jumped 11.75%. Here's why",
+  "description": "Nvidia stock jumped 11.75% on Dec 17. Commerce Secretary Howard Lutnick said CEO Jensen Huang should not face charges.\n\nThe move added about $300 billion in a day. Anthropic is reportedly in talks over $17 billion of Nvidia chips (not confirmed). Nvidia (NVDA) ended near $137.77.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nvidia #NVDA #stockmarket #shorts",
+  "hashtags": [
+    "#Nvidia",
+    "#NVDA",
+    "#stockmarket",
+    "#shorts"
+  ],
+  "packaging": {
+    "keyword": "Nvidia stock",
+    "title_pattern": "number_first",
+    "hook_type": "shocking number",
+    "hashtag_set": "mover",
+    "cta_type": "end_question",
+    "cta_text": "Will the jump last?",
+    "first_comment": "Will Nvidia's jump last, or was this a one-day reaction?",
+    "comment_type": "opinion_question",
+    "voice": "set at narration time",
+    "series": null,
+    "returning_viewer_angle": "A new stock story every weekday; the Anthropic chip talks are a natural follow-up.",
+    "title_alternatives": [
+      {
+        "title": "Nvidia added $300 billion in one day. Why?",
+        "reason": "Biggest number first, but the exact percent is lost."
+      },
+      {
+        "title": "Why did Nvidia stock jump 11.75% in one day?",
+        "reason": "Direct question, same promise."
+      }
+    ]
   },
-  {
-   "beat": "scale",
-   "voiceover": "That's reportedly $300 billion added to Nvidia's total value in a single trading day.",
-   "on_screen_text": "+$300B",
-   "visual": "stat card",
-   "source": "Yahoo Finance",
-   "card": {
-    "kicker": "AS REPORTED",
-    "big": "+$300B",
-    "sub": "added in one day"
-   }
-  },
-  {
-   "beat": "payoff",
-   "voiceover": "Reported $17 billion Anthropic chip talks aren't confirmed. So which one moved it? Because",
-   "on_screen_text": "+11.75% / DEC 17",
-   "visual": "price chart",
-   "source": "Yahoo Finance; CNBC",
-   "chart": {
-    "ticker": "NVDA",
-    "start": "2026-10-05",
-    "end": "2026-12-17"
-   }
-  }
- ],
- "title": "Nvidia stock jumped 11.75% in one day. Here's why",
- "description": "Nvidia stock jumped 11.75% on Dec 17, reportedly after a US official's comment.\n\nCommerce Secretary Howard Lutnick reportedly said CEO Jensen Huang shouldn't face charges.\n\nNvidia (NVDA) closed at $137.77 and was down 1.2% in premarket on Dec 18. The cause is reported, not confirmed.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nvidia #NVDA #stockmarket #shorts",
- "hashtags": [
-  "#Nvidia",
-  "#NVDA",
-  "#stockmarket",
-  "#shorts"
- ],
- "packaging": {
-  "keyword": "Nvidia stock",
-  "title_pattern": "number_first",
-  "hook_type": "shocking number",
-  "hashtag_set": "mover",
-  "cta_type": "end_question",
-  "cta_text": "Which one moved it?",
-  "first_comment": "Which reason moved Nvidia more: the CEO comment or the chip talks?",
-  "comment_type": "opinion_question",
-  "voice": "set at narration time",
-  "series": null,
-  "returning_viewer_angle": "Follow-up on the Anthropic chip talks; plus a new mover every weekday.",
-  "title_alternatives": [
-   {
-    "title": "Nvidia added $300 billion in one day. Why?",
-    "reason": "Dollar scale first."
-   },
-   {
-    "title": "Why Nvidia stock jumped 11.75% overnight",
-    "reason": "Direct question style."
-   }
+  "unverified": [
+    "Nvidia makes the chips behind most of today's AI: general knowledge, no source; source left empty.",
+    "The $300 billion figure comes from the Yahoo Finance headline ('about'); not computed by us.",
+    "Cause mixes several reports (cause_confirmed false); Anthropic talks stated as reported, not confirmed.",
+    "Senator's call for a DOJ probe of Huang left out; the script implies no guilt.",
+    "Valuation vs history and similar past moves: not in helpful_data, left out.",
+    "Format beat timing: hook ~1.3 s and payoff ~0.8 s over their beats; accepted (hook keeps who and what, same as job-0012)."
+  ],
+  "advice_risk": [
+    "Analyst tip skipped on purpose: a buy-side tip after a +11.75% jump is rejected by the rules; analysts data unchanged vs last month (78% buy or strong buy)."
+  ],
+  "retention_notes_avoided": "No retention notes exist yet (no posted video has a curve); nothing to avoid.",
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 32.6,
+      "ok": true
+    }
   ]
- },
- "unverified": [
-  "The cause is unconfirmed: Lutnick's remark, export relief and Anthropic's chip talks are reported, mixed together; stated only as reported.",
-  "$300 billion gain is from a Yahoo Finance headline, not computed.",
-  "Anthropic $17 billion talks: reported, not confirmed.",
-  "A senator's call for a DOJ probe: not used.",
-  "Nvidia makes chips behind most AI: general knowledge, no source.",
-  "Analyst tip skipped (+11.75% move).",
-  "No helpful_data point used: analyst tip skipped on a +11.75% move; ratings unchanged month to month.",
-  "Format beat timing: hook ~0.1 s over its 4.0 s beat; accepted, the hook stays intact (same as job-0009)."
- ],
- "advice_risk": [
-  "None; Huang only as reported statements, no guilt implied."
- ],
- "checks": [
-  {
-   "check": "script_length",
-   "seconds": 34.0,
-   "ok": true
-  }
- ]
 }

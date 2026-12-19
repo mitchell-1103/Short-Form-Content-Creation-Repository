@@ -1,30 +1,5 @@
 [
   {
-    "file": "assets/job-0010/chart_NVDA_2026-10-05_2026-12-17.mp4",
-    "asset": "chart:chart_NVDA_2026-10-05_2026-12-17.mp4",
-    "type": "price chart",
-    "source": "generated",
-    "data_source": "Yahoo Finance via yfinance",
-    "data_file": "chart_NVDA_2026-10-05_2026-12-17.prices.csv",
-    "sample_data": false,
-    "license": "own work",
-    "credit_required": false,
-    "created_at": "2026-12-18T20:33:52+00:00"
-  },
-  {
-    "asset": "narration",
-    "type": "voiceover",
-    "tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
-    "source": "https://github.com/resemble-ai/chatterbox",
-    "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0",
-    "commercial_use": true,
-    "credit_required": false,
-    "synthetic_voice": true,
-    "file": "narration.wav",
-    "voice": "af_heart",
-    "engine": "chatterbox"
-  },
-  {
     "file": "assets/job-0010/card_nvidia_hook.png",
     "scene": 1,
     "role": "backdrop",
@@ -50,7 +25,7 @@
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
     "credit_required": true,
-    "credit_line": "Photo: Coolcaesar / Wikimedia Commons, CC BY-SA 4.0 (cropped; our version is also CC BY-SA 4.0)",
+    "credit_line": "Photo: Coolcaesar / Wikimedia Commons, CC BY-SA 4.0",
     "modified": "cropped to 3:2, slow zoom",
     "real_person": null,
     "date_taken": "2018-08-04",
@@ -108,7 +83,32 @@
   {
     "asset": "note",
     "scene": 4,
-    "note": "article_shot failed for Yahoo Finance (cookie/sign-up box covers headline) on scenes 4 and 5; editor uses text headline cards. Newest person photo date 2026-04-30 (under 3 years)."
+    "note": "article_shot failed for Yahoo Finance (cookie/sign-up box covers headline) on scenes 4 and 5; editor uses text headline cards. Newest person photo date 2026-04-30 (under 3 years). Chart ends 2026-12-17 (the +11.75% day, close $137.77); 12-18 closed +2.50% at $141.22 so the voice number would not match. Script says \"Dec 18\" in on-screen text and chart end: should read Dec 17."
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
+    "source": "https://github.com/resemble-ai/chatterbox",
+    "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "bm_george",
+    "engine": "chatterbox"
+  },
+  {
+    "file": "assets/job-0010/chart_NVDA_2026-10-05_2026-12-17.mp4",
+    "asset": "chart:chart_NVDA_2026-10-05_2026-12-17.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_NVDA_2026-10-05_2026-12-17.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2026-12-19T15:19:22+00:00"
   },
   {
     "asset": "music",
@@ -123,7 +123,7 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "credit_required": true,
-    "credit_line": "\"Beauty Flow\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 34.1 s from 0.0 s, faded out, level matched)",
+    "credit_line": "\"Beauty Flow\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 32.6 s from 0.0 s, faded out, level matched)",
     "commercial_use": true,
     "isrc": "USUAN1900008",
     "feels": [
@@ -136,10 +136,10 @@
     "instruments": "synths, bass, percussion",
     "mood": "neutral",
     "track_seconds": 433.0,
-    "seconds": 34.128,
+    "seconds": 32.553,
     "start_in_track": 0.0,
-    "modified": "cut to 34.1 s from 0.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-18T20:51:59Z",
+    "modified": "cut to 32.6 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-19T15:20:13Z",
     "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
   },
   {
@@ -184,31 +184,31 @@
         "sound": "hit"
       },
       {
-        "time": 0.946,
+        "time": 1.033,
         "sound": "hit"
       },
       {
-        "time": 4.93,
+        "time": 5.884,
         "sound": "whoosh"
       },
       {
-        "time": 8.993,
+        "time": 8.781,
         "sound": "whoosh"
       },
       {
-        "time": 14.328,
+        "time": 14.491,
         "sound": "whoosh"
       },
       {
-        "time": 21.441,
+        "time": 20.567,
         "sound": "whoosh"
       },
       {
-        "time": 22.554,
+        "time": 21.996,
         "sound": "hit"
       },
       {
-        "time": 27.529,
+        "time": 24.704,
         "sound": "whoosh"
       }
     ]
