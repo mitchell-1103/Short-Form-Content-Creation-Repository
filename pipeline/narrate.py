@@ -94,7 +94,17 @@ DEFAULT_CONSONANT_DB = 2.0     # 2.5-6 kHz lift on consonant frames only
 DEFAULT_WARMTH_DB = 2.0        # low shelf at 180 Hz
 DEFAULT_SCENE_PAUSE = 0.18   # seconds of silence between scenes
 DEFAULT_HOOK_PAUSE = 0.30    # a beat after the hook lands
-MIN_SECONDS, MAX_SECONDS = 25.0, 45.0
+def _final_speed() -> float:
+    try:
+        v = float((json.loads((Path(__file__).resolve().parent.parent / "templates" / "brand.json").read_text())
+                   .get("final_speed") or {}).get("factor", 1.0))
+        return v if 0.9 <= v <= 1.2 else 1.0
+    except Exception:
+        return 1.0
+
+
+# The 25-45 s rule is for the finished video, which plays final_speed times faster (Mitch, 2026-12-19: 5 percent).
+MIN_SECONDS, MAX_SECONDS = round(25.0 * _final_speed(), 2), round(45.0 * _final_speed(), 2)
 
 LICENSE_NOTE = {
     "asset": "narration",

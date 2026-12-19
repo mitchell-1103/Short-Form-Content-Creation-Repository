@@ -38,5 +38,9 @@
     "transition_seconds": 0.2,
     "max_seconds_between_visual_changes": 3,
     "static_image_zoom": "100% to 108%"
+  },
+  "final_speed": {
+    "note": "Mitch 2026-12-19: every finished video plays this much faster (1.05 = 5 percent). Applied once at the end of the render to picture, voice and music together (pitch kept, no chipmunk), so captions, visuals and the voice-and-screen number check stay in sync. The 25-45 s rule is measured on the finished video, so the narration may run 26.25-47.25 s before the speed-up. 1.0 turns it off.",
+    "factor": 1.05
   }
 }

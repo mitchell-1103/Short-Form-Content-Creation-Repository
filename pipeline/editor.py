@@ -53,6 +53,7 @@ import price_chart as pc  # noqa: E402
 import composition  # noqa: E402
 import sync_check  # noqa: E402
 import analyst_anim  # noqa: E402
+import anim_library  # noqa: E402
 import pulse_anim  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -60,6 +61,16 @@ BRAND_PATH = REPO / "templates" / "brand.json"
 FORMATS_PATH = REPO / "templates" / "formats.json"
 EDIT_STYLES_PATH = REPO / "templates" / "edit-styles.json"
 MIN_SECONDS, MAX_SECONDS = 25.0, 45.0
+
+
+def final_speed(brand: dict | None = None) -> float:
+    """Playback speed of the finished video (Mitch, 2026-12-19: 5 percent faster; templates/brand.json final_speed)."""
+    try:
+        brand = brand if brand is not None else json.loads(BRAND_PATH.read_text())
+        v = float((brand.get("final_speed") or {}).get("factor", 1.0))
+    except Exception:
+        return 1.0
+    return v if 0.9 <= v <= 1.2 else 1.0
 MAX_SCREENSHOTS = 2
 MAX_SCREENSHOT_SECONDS = 3.0
 
@@ -1568,6 +1579,7 @@ class Editor:
         self.sources = load_sources(paths.sources)
         self.colors = brand["colors"]
         self.checks: list[dict] = []
+        self.anim_kinds: list[str] = []
         self.no_anim = os.environ.get("SHORTS_NO_ANALYST_ANIM") == "1"  # tests and quick previews: still scale card
         self.warnings: list[str] = list(self.warnings_early)
         self.chart = None
@@ -1595,8 +1607,9 @@ class Editor:
     def plan(self) -> list[Scene]:
         L, f = self.layout, self.frame
         dur = self.narration["duration"] + L["tail_s"]
-        if not MIN_SECONDS <= dur <= MAX_SECONDS:
-            raise EditError(f"the narration makes a {dur:.1f} s video; it must be "
+        self.speed = final_speed(self.brand)
+        if not MIN_SECONDS <= dur / self.speed <= MAX_SECONDS:
+            raise EditError(f"the narration makes a {dur / self.speed:.1f} s video (after the {self.speed:g}x speed-up); it must be "
                             f"{MIN_SECONDS:.0f}-{MAX_SECONDS:.0f} s. Shorten or lengthen the script")
         self.duration = dur
         self._round_screen_prices()
@@ -1854,7 +1867,11 @@ class Editor:
         caption band. None if there is no stretch tall enough or it is a video."""
         m, f = self.style["media"], self.frame
         if media is not None and media.get("auto") == "pulse":
+            self._last_anim = "price_line"
+            self.anim_kinds.append("price_line")
             return self.pulse_element(scene, top, media, bottom, alone)
+        if media is not None and media.get("auto") in anim_library.SCENES:
+            return self.library_element(scene, top, media, bottom, alone)
         path = resolve_path(self.p.root, (media or scene.media)["file"])
         if path.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
             return None
@@ -1885,7 +1902,10 @@ class Editor:
         spec = self.analyst_spec(media or scene.media)
         if spec is not None and int(w) >= 300:
             try:
-                return self.analyst_element(scene, spec, int(w), int(h), g0, g1, float(m.get("spotlight_appear_s", 0.12)))
+                el = self.analyst_element(scene, spec, int(w), int(h), g0, g1, float(m.get("spotlight_appear_s", 0.12)))
+                self._last_anim = "analyst_say"
+                self.anim_kinds.append("analyst_say")
+                return el
             except Exception as e:  # the animation is a bonus: fall back to the still scale card
                 self.warnings.append(f"scene {scene.index}: analyst animation failed ({type(e).__name__}: {e}); used the still card")
         if cut > MAX_CARD_CROP:
@@ -1921,23 +1941,118 @@ class Editor:
         if self.no_anim:
             return None
         vo = sc.get("voiceover", "")
-        if re.search(r"\banalysts?\b", vo, re.I) and re.search(r"\d\s?(?:%|percent)", vo):
+        closes = self.price_closes()
+        kind = anim_library.choose(vo, self.topic, closes[-1] if closes else None, closes is not None,
+                                   self.last_anim(), salt=f"{self.p.job_id}-{scene.index}")
+        if kind in anim_library.SCENES:
+            self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {scene.index}: {kind} animation picked by the editor"]
+            return {"file": "", "auto": kind, "role": "spotlight", "source": "generated", "license": "own work"}
+        if kind == "analyst_say":
             an = ((self.topic or {}).get("helpful_data") or {}).get("analysts") or {}
-            if an.get("now") and "Yahoo" in an.get("source", ""):
-                out = self.p.root / "assets" / self.p.job_id / "card-analyst-scale.png"
-                try:
-                    if not out.exists():
-                        import analyst_card
-                        analyst_card.render(an["now"], (self.topic or {}).get("company") or self.topic.get("ticker", ""),
-                                            out, an["source"], {"head": self.fonts.get("head", 56),
-                                                               "body": self.fonts.get("body", 36), "big": self.fonts.get("head", 72)})
-                    self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {scene.index}: analyst scene made by the editor"]
-                    return {"file": str(out.relative_to(self.p.root)), "role": "spotlight", "source": "generated", "license": "own work"}
-                except Exception as e:
-                    self.warnings.append(f"scene {scene.index}: automatic analyst card failed ({type(e).__name__}: {e})")
-        if self.price_closes() is None:
+            out = self.p.root / "assets" / self.p.job_id / "card-analyst-scale.png"
+            try:
+                if not out.exists():
+                    import analyst_card
+                    analyst_card.render(an["now"], (self.topic or {}).get("company") or self.topic.get("ticker", ""),
+                                        out, an["source"], {"head": self.fonts.get("head", 56),
+                                                           "body": self.fonts.get("body", 36), "big": self.fonts.get("head", 72)})
+                self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {scene.index}: analyst scene made by the editor"]
+                return {"file": str(out.relative_to(self.p.root)), "role": "spotlight", "source": "generated", "license": "own work"}
+            except Exception as e:
+                self.warnings.append(f"scene {scene.index}: automatic analyst card failed ({type(e).__name__}: {e})")
+        if closes is None:
             return None
         return {"file": "", "auto": "pulse", "role": "spotlight", "source": "generated", "license": "own work"}
+
+    def last_anim(self) -> str | None:
+        """The animation scene shown last (this video's previous scene, else the previous video's last)."""
+        if getattr(self, "_last_anim", None):
+            return self._last_anim
+        if not hasattr(self, "_prev_video_anim"):
+            try:
+                self._prev_video_anim = anim_library.previous_video_kind(self.p.root, self.p.job_id)
+            except Exception:
+                self._prev_video_anim = None
+        return self._prev_video_anim
+
+    def free_stretch(self, scene: Scene, top: float, bottom: float | None, alone: bool) -> tuple[float, float] | None:
+        """The tallest empty vertical stretch between the card's elements and the caption band."""
+        m, f = self.style["media"], self.frame
+        pad = float(m.get("spotlight_pad_px", 28))
+        lo, hi = top + pad, (f.band[0] if bottom is None else bottom) - pad
+        taken = [] if alone else sorted((b[1] - pad, b[3] + pad) for b in (el.max_box() for el in scene.elements))
+        gaps, y = [], lo
+        for a, b in taken:
+            if a > y:
+                gaps.append((y, min(a, hi)))
+            y = max(y, b)
+        if y < hi:
+            gaps.append((y, hi))
+        gaps = [g for g in gaps if g[1] > g[0]]
+        return max(gaps, key=lambda g: g[1] - g[0]) if gaps else None
+
+    def library_element(self, scene: Scene, top: float, media: dict, bottom: float | None, alone: bool) -> Element | None:
+        """A scene from pipeline/anim_library.py (consensus gauge, rating shift, price-target gauge). Its number
+        lands on screen at the moment the voice says it (the sync rule), so it starts about 1.5 s earlier."""
+        m, f = self.style["media"], self.frame
+        kind = media["auto"]
+        g = self.free_stretch(scene, top, bottom, alone)
+        if g is None:
+            return None
+        g0, g1 = g
+        h = min(g1 - g0, float(m.get("spotlight_max_px", 620)))
+        w = min(f.col[1] - f.col[0] - 12, h * 1.5)
+        h = min(h, w / 1.5)
+        w = h * 1.5
+        if int(w) < 300:
+            return None
+        vo = " ".join(t.text for t in scene.tokens)
+        closes = self.price_closes()
+        price = closes[-1] if closes else None
+        say = self.library_say_time(kind, scene, vo, price)
+        appear = float(m.get("spotlight_appear_s", 0.12))
+        reach = 1.4 if say is None else min(3.0, max(0.7, say - appear))
+        if say is not None and say - 1.5 > appear:
+            appear, reach = say - 1.5, 1.5
+        try:
+            data, shown = anim_library.scene_data(kind, reach, self.topic, vo, price)
+            source = {"target_gauge": "Finnhub price target"}.get(kind, "Yahoo Finance analyst ratings")
+            total = min(reach + 1.2, max(1.0, scene.length - appear))
+            frames = anim_library.render_frames(kind, data, source, total, self.fonts.paths)
+        except Exception as e:  # a bonus: the editor falls back to the price line
+            self.warnings.append(f"scene {scene.index}: {kind} animation failed ({type(e).__name__}: {e}); used the price line")
+            self._last_anim = "price_line"
+            return self.pulse_element(scene, top, {"auto": "pulse"}, bottom, alone) if closes else None
+        frames = [fr.resize((int(w), int(h)), Image.LANCZOS) for fr in frames]
+        self._last_anim = kind
+        self.anim_kinds.append(kind)
+        return AnimElement(f"{kind} animation", "", frames[0], f.cx - w / 2, g0 + ((g1 - g0) - h) / 2,
+                           appear=appear, pop=False, frames=frames, fps=anim_library.FPS,
+                           shown_numbers=[(t, reach) for t in shown])
+
+    def library_say_time(self, kind: str, scene: Scene, vo: str, price: float | None) -> float | None:
+        """Seconds into the scene at which the voice says the number the animation lands on."""
+        want = None
+        if kind == "consensus_gauge":
+            an = anim_library.analysts_block(self.topic)
+            want = ("pct", analyst_anim.final_percent(an["now"])) if an else None
+        elif kind == "rating_shift":
+            sb = anim_library.shift_block(self.topic, vo)
+            want = ("plain", sb["now"]) if sb else None
+        elif kind == "target_gauge":
+            tb = anim_library.target_block(self.topic, price)
+            want = ("usd", tb["mean"]) if tb else None
+        if want is None or want[1] is None:
+            return None
+        for t in scene.tokens:
+            if want[0] == "plain":
+                if re.sub(r"\D", "", t.text) == str(want[1]) and re.search(r"\d", t.text):
+                    return t.start - scene.start
+                continue
+            for n in sync_check.parse(t.text):
+                if n.kind == want[0] and abs(n.value - want[1]) <= max(0.5, 0.005 * want[1]):
+                    return t.start - scene.start
+        return None
 
     def price_closes(self) -> list[float] | None:
         if not hasattr(self, "_pulse_closes"):
@@ -2579,14 +2694,22 @@ class Editor:
             if self.caption_mode == "libass":
                 import ass_captions
                 ass = ass_captions.write_ass(self.captions, self.fonts, Path(td) / "captions.ass", self.duration)
-                vgraph = f"[0:v]{ass_captions.ffmpeg_filter(ass, Path(self.fonts.paths['Montserrat-ExtraBold.ttf']).parent)}[vout];"
-                vmap = "[vout]"
-            cmd += ["-filter_complex", vgraph + audio_filter(self.duration, bool(self.music), L["music_lufs"],
-                                                             L["target_lufs"], L["voice_lufs"]),
+                vgraph = f"[0:v]{ass_captions.ffmpeg_filter(ass, Path(self.fonts.paths['Montserrat-ExtraBold.ttf']).parent)}[vcap];"
+            else:
+                vgraph = "[0:v]null[vcap];"
+            vmap = "[vout]"
+            sp = getattr(self, "speed", 1.0)
+            # Mitch 2026-12-19: the finished video plays 5 percent faster (picture, voice, music and sounds together;
+            # atempo keeps the pitch). Everything is timed on the normal clock first, so sync checks still hold.
+            vgraph += f"[vcap]setpts=PTS/{sp:.4f}[vout];" if sp != 1.0 else "[vcap]null[vout];"
+            amix = audio_filter(self.duration, bool(self.music), L["music_lufs"], L["target_lufs"], L["voice_lufs"])
+            if sp != 1.0:
+                amix = amix[: -len("[aout]")] + f"[apre];[apre]atempo={sp:.4f}[aout]"
+            cmd += ["-filter_complex", vgraph + amix,
                     "-map", vmap, "-map", "[aout]",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "18",
                     "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-                    "-t", f"{self.duration:.3f}", "-movflags", "+faststart", str(tmp)]
+                    "-r", str(self.fps), "-t", f"{self.duration / getattr(self, 'speed', 1.0):.3f}", "-movflags", "+faststart", str(tmp)]
             proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
             ok = False
             try:
@@ -2779,7 +2902,7 @@ def main(argv=None, today: dt.date | None = None) -> int:
         print(f"Error: {e}\nNo video was created.", file=sys.stderr)
         return 1
     rel = out.relative_to(paths.root) if out.is_relative_to(paths.root) else out
-    update_job(paths.job, stage="edit", status="done", checks=ed.checks, outputs={"video": str(rel)},
+    update_job(paths.job, stage="edit", status="done", checks=ed.checks, outputs={"video": str(rel), "animations": getattr(ed, "anim_kinds", [])},
                log=f"rendered {rel} ({ed.duration:.1f} s)" + (f"; warnings: {'; '.join(ed.warnings)}" if ed.warnings else ""))
     for c in ed.checks:
         print(f"[{c['result']}] {c['name']}: {c['detail']}")
