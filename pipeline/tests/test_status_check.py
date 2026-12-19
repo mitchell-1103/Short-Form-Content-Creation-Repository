@@ -583,3 +583,15 @@ def test_public_early_is_a_calm_note_not_red():
     r = sc.judge_video(j, item("public"), True, "C1", NOW)
     v = [x for x in r if x[0] == "visibility"][0]
     assert v[1] == "info"
+
+
+def test_todo_window_finds_an_old_job_past_the_job_limit(tmp_path):
+    root = _todo_root(tmp_path, [{"id": "d", "what": "x", "done_when": {"type": "job_public", "publish_between": ["2026-12-17T20:30:00Z", "2026-12-17T21:30:00Z"]}}])
+    (root / "jobs").mkdir()
+    for n in range(10):
+        pub = "2026-12-17T21:00:00Z" if n == 0 else None
+        (root / "jobs" / f"job-{n:04d}.json").write_text(json.dumps(
+            {"id": f"job-{n:04d}", "created_at": f"2026-12-1{n}T00:00:00Z" if n < 10 else "", "status": "done", "outputs": {"youtube_publish_at": pub}}))
+    shown = sc.load_jobs(root)
+    assert "job-0000" not in [j["id"] for j in shown]
+    assert [j["id"] for j in sc.todo_window_jobs(root, shown)] == ["job-0000"]

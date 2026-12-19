@@ -31,7 +31,7 @@
    "what": "Confirm the 4 PM ET publish goes public on schedule",
    "status": "watch",
    "due": "2026-12-17T21:15:00Z",
-   "note": "Check it is Public in Studio, then pin the first comment",
+   "note": "Verified Dec 19: Strategy (job-0004, publishAt Dec 17 21:00Z) is public on the channel in Studio (Mitch's screenshot, 6 views). The auto rule could not see it because status_check only loads the latest 8 jobs. Pin the first comment in Studio if not done.",
    "link": "https://studio.youtube.com",
    "done_when": {
     "type": "job_public",
@@ -39,7 +39,8 @@
      "2026-12-17T20:30:00Z",
      "2026-12-17T21:30:00Z"
     ]
-   }
+   },
+   "done": true
   },
   {
    "id": "verify-cancel",
