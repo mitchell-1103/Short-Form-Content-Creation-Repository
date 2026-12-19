@@ -58,8 +58,9 @@
    "id": "elevenlabs-key",
    "what": "Add the ElevenLabs key to this repo so videos use George",
    "status": "you",
-   "note": "New repository secret named ELEVENLABS_API_KEY, the same key as the affiliate repo. Without it the build stops at the voice step.",
-   "link": "https://github.com/mitchell-1103/short-form-content-creation-repository/settings/secrets/actions/new"
+   "note": "New repository secret named ELEVENLABS_API_KEY, the same key as the affiliate repo. Without it the build stops at the voice step. Mitch added it 2026-12-19.",
+   "link": "https://github.com/mitchell-1103/short-form-content-creation-repository/settings/secrets/actions/new",
+   "done": true
   }
  ]
 }
