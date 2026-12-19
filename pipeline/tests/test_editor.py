@@ -878,5 +878,61 @@ def test_animations_span_the_column_with_format_boxes(tmp_path):
     e.check()
     colw = e.frame.col[1] - e.frame.col[0]
     widths = [el.img.width for sc in e.scenes for el in sc.elements if isinstance(el, ed.AnimElement)]
-    assert widths and all(w >= 0.8 * colw for w in widths), widths
+    assert widths and all(w >= 0.88 * colw - 2 for w in widths), widths
     assert {c["name"]: c["result"] for c in e.checks}["animations fill the column"] == "pass"
+
+
+def _novo_job(tmp_path, chart_last=True, stills=True):
+    from PIL import Image
+    extra = {"company": "Novo Nordisk", "move_percent": -4.28, "helpful_data": {"analysts": {
+        "source": "Yahoo Finance analyst ratings", "now": {"strong_sell": 0, "sell": 1, "hold": 9, "buy": 3, "strong_buy": 1}}}}
+    scenes = [("Novo Nordisk stock fell 4.28% after the FDA approved its weight-loss shot.", "stat card",
+               {"kicker": "NOVO NORDISK (NVO)", "big": "-4.28%", "sub": "after the FDA approved its weight-loss shot"}),
+              ("The shares ended the day near 38 dollars, down 4.28%.", "price chart", None),
+              ("The worry is Lilly's lead in the weight-loss race.", "stat card",
+               {"kicker": "THE WORRY", "big": "LILLY'S LEAD", "sub": "looks hard to close"}),
+              ("In trials, Glemway helped people lose 22.7 percent of their weight.", "headline card",
+               {"kicker": "GLEMWAY TRIAL", "title": "22.7% WEIGHT LOSS",
+                "headline": {"text": "FDA approves Novo's Glemway for adults with obesity", "source": "Yahoo Finance"}}),
+              ("64 percent of analysts rate Novo Nordisk a hold. Can it catch Lilly?", "price chart" if chart_last else "stat card",
+               {"title": "ANALYSTS", "big": "64%", "sub": "say hold"} if not chart_last else None)]
+    jid = make_job(tmp_path, scenes, topic_extra=extra, seconds_per_word=0.5)
+    assets = tmp_path / "assets" / jid
+    entries = []
+    if stills:
+        for n, scene in (("card-a.png", 3), ("card-b.png", 4)):
+            Image.new("RGB", (1200, 700), (20, 28, 60)).save(assets / n)
+            entries.append({"file": f"assets/{jid}/{n}", "scene": scene, "role": "spotlight", "source": "generated", "license": "own work"})
+    (assets / "sources.json").write_text(json.dumps(entries))
+    return jid
+
+
+def test_still_spotlight_cards_and_animations_fill_the_column(tmp_path):
+    """Mitch 2026-12-19 (job-0013): a themed still card was a third of the column. Every main visual spans the column."""
+    jid = _novo_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    e.check()
+    colw = e.frame.col[1] - e.frame.col[0]
+    widths = {sc.index: el.img.width for sc in e.scenes for el in sc.elements if isinstance(el, ed.AnimElement) or el.name == "spotlight photo"}
+    assert widths and all(w >= 0.8 * colw - 2 for w in widths.values()), widths
+    assert {c["name"]: c["result"] for c in e.checks}["animations fill the column"] == "pass"
+
+
+def test_analyst_line_on_a_chart_scene_gets_the_analyst_animation(tmp_path):
+    """Mitch 2026-12-19: the analyst percent was said over a chart scene, so no analyst animation ran there."""
+    jid = _novo_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    last = e.scenes[-1]
+    assert last.kind == "stat"
+    assert any(isinstance(el, ed.AnimElement) for el in last.elements)
+    assert e.anim_kinds[-1] in ("analyst_say", "consensus_gauge")
+
+
+def test_even_gaps_check_exists_and_passes_on_card_scenes(tmp_path):
+    jid = _novo_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    e.check()
+    assert {c["name"]: c["result"] for c in e.checks}["even gaps between elements"] == "pass"
