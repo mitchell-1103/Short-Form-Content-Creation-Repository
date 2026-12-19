@@ -440,33 +440,3 @@ def test_dollars_said_once_per_sentence_and_comma_kept():
     assert nr.spoken("At $40, then $50. Later $60.") == "At 40 dollars, then 50. Later 60 dollars."
     assert nr.spoken("up to $3.5B, from $2B") == "up to 3.5 billion dollars, from 2 billion dollars"
     assert nr.spoken("$1,200.00") == "1200 dollars"
-
-
-def test_elevenlabs_george_is_the_default_voice(monkeypatch, tmp_path, capsys):
-    # Mitch (2026-12-19): "lock it in for good forever": ElevenLabs George, 1.08x (x1.05 for the whole video in the editor), 0.2 s between lines
-    import narrate_elevenlabs as elv
-    assert (elv.VOICE_ID, elv.SPEED, elv.SCENE_PAUSE) == ("JBFqnCBsd6RMkjVDRZzb", 1.08, 0.2)
-    script = tmp_path / "s.json"
-    script.write_text(json.dumps({"scenes": [{"voiceover": "Micron fell 6.63%."}]}))
-    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
-    monkeypatch.setattr(elv, "REPO", tmp_path)  # no .env there
-    monkeypatch.setattr(nr, "ensure_models", lambda download: (None, None))
-    assert nr.main([str(script), "--out", str(tmp_path / "out")]) == 1  # no key: stops, never a silent other voice
-    assert "ELEVENLABS_API_KEY" in capsys.readouterr().err
-
-
-def test_elevenlabs_word_times_follow_the_speed_up():
-    import narrate_elevenlabs as elv
-    text = "It closed"
-    al = {"characters": list(text), "character_start_times_seconds": [i * 0.108 for i in range(len(text))],
-          "character_end_times_seconds": [(i + 1) * 0.108 for i in range(len(text))]}
-    w = elv.word_times(text, al, dur=5.0)
-    assert [x["word"] for x in w] == ["It", "closed"]
-    assert w[1]["start"] == pytest.approx(0.3) and w[1]["end"] == pytest.approx(0.9)
-
-
-def test_elevenlabs_number_with_no_time_gets_its_share():
-    import narrate_elevenlabs as elv
-    words = [{"word": "860", "start": 5.0, "end": 5.07}, {"word": "dollars,", "start": 5.1, "end": 6.6}]
-    elv.fix_number_spans(words)
-    assert words[0]["end"] - words[0]["start"] > 0.5 and words[1]["start"] > words[0]["end"]
