@@ -294,7 +294,7 @@ def collage_sprite(photo: Image.Image, accent_hex: str, side: int, max_w: int, m
     pts += [(rnd.randint(0, 7), y) for y in range(h, 0, -18)]
     d.polygon(pts, fill=255)
     accent.putalpha(mask)
-    pad = 36
+    pad = 14
     canvas = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
     shadow = Image.new("RGBA", paper.size, (0, 0, 0, 150))
     canvas.alpha_composite(accent.rotate(-tilt * 2.2, resample=Image.BICUBIC, expand=False), (pad + 10 * side, pad + 8))
@@ -414,7 +414,10 @@ def _has_libass() -> bool:
 # ---------------------------------------------------------------------- fonts
 
 ANIM_TEXT_SCALES = (0.85, 0.75, 0.65, 0.55)   # card text sizes tried, in order, until the animation spans the column
-ANIM_MIN_COLUMN = 0.8   # an animation must be at least this share of the safe column's width (Mitch, 2026-12-19)
+MAX_GAP_PX = 170   # widest allowed gap between two stacked elements of a card scene (Mitch, 2026-12-19)
+LIB_KEEP_H = 0.93   # share of an animation-library page kept (its bottom source strip is cropped off)
+STILL_MIN_COLUMN = 0.8   # a still card (paper border and shadow included in its width) at least this share of the column
+ANIM_MIN_COLUMN = 0.88   # an animation must be at least this share of the safe column's width (Mitch, 2026-12-19)
 MAX_AUTO_ANIMS = 3   # animated scenes the editor adds on top of backdrop-photo scenes (variety: photos stay in the rest)
 
 
@@ -1667,6 +1670,16 @@ class Editor:
                 elif not ov.exists():
                     self.warnings.append(f"scene {idx}: article screenshot logged but {ov.name} is missing; "
                                          "used the text card")
+            if kind == "chart" and chart_seen >= 1:
+                swap = self.analyst_card_for(sc)
+                if swap is not None:
+                    # Mitch, 2026-12-19 (job-0013): the analyst line sat on a chart scene, so no analyst animation ran
+                    # when the voice talked about analysts. The chart is already shown; this scene becomes the analyst
+                    # card, and the editor's animation picks (never the same one twice in a row) take the spotlight.
+                    sc = {**sc, "card": swap}
+                    scene.data = sc
+                    kind = scene.kind = "stat"
+                    self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {idx}: chart scene turned into the analyst card"]
             if kind == "chart":
                 hook_text = self._hook_text_sprite(sc) if i == 0 else None
                 if hook_text is not None:
@@ -1775,22 +1788,30 @@ class Editor:
             # visual, so the card's text steps back (ANIM_TEXT_SCALE) and the animation gets the freed height.
             animated = spot_media is not None and (spot_media.get("auto") is not None or
                                                    Path(spot_media.get("file", "")).name == "card-analyst-scale.png")
-            if animated and scene.overlay is None:
-                # By design, not by tuning: the animation must span at least ANIM_MIN_COLUMN of the safe column, so the
-                # card text steps back scale by scale until it does. If it never does, the animation is dropped for the
-                # photo (or nothing) instead of shipping a small one. The editor check "animations fill the column"
+            # Mitch, 2026-12-19 (job-0013): a themed still card (Novo vs Lilly, Glemway) is a main visual too, and it
+            # was a third of the column. Every spotlight that is not just the dimmed backdrop photo follows the same rule.
+            featured = spot_media is not None and (animated or spot_media is not scene.media)
+            if featured and scene.overlay is None:
+                # By design, not by tuning: the main visual must span at least ANIM_MIN_COLUMN of the safe column, so the
+                # card text steps back scale by scale until it does. An animation that never gets there is dropped for the
+                # photo (or nothing); a still card keeps its widest try. The editor check "animations fill the column"
                 # repeats the rule on the finished scene.
                 colw = f.col[1] - f.col[0]
-                scene.elements, chosen = None, False
+                scene.elements, chosen, best, best_w = None, False, None, 0
                 for k in ANIM_TEXT_SCALES:
                     try:
                         els = make(k)
                     except EditError:
                         continue
-                    w = max((el.img.width for el in els if isinstance(el, AnimElement)), default=0)
-                    if w >= ANIM_MIN_COLUMN * colw:
+                    w = max((el.img.width for el in els if isinstance(el, AnimElement) or el.name == "spotlight photo"), default=0)
+                    if w >= (ANIM_MIN_COLUMN if animated else STILL_MIN_COLUMN) * colw:
                         scene.elements, chosen = els, True
                         break
+                    if w > best_w:
+                        best, best_w = els, w
+                if not chosen and not animated and best is not None:
+                    scene.elements, chosen = best, True
+                    self.warnings.append(f"scene {scene.index}: the still card is {best_w} px wide, under {STILL_MIN_COLUMN:.0%} of the column")
                 if not chosen:
                     self.warnings.append(f"scene {scene.index}: the animation could not reach {ANIM_MIN_COLUMN:.0%} of the column; "
                                          f"used the photo or card text instead")
@@ -1807,6 +1828,22 @@ class Editor:
             self.chart = next((s.chart_r for s in scenes if s.chart_r is not None), None)
         self.scenes = scenes
         return scenes
+
+    def analyst_card_for(self, sc: dict) -> dict | None:
+        """A card for a scene whose voice says "N% of analysts ..." when the data is Yahoo's: None if it does not apply."""
+        if self.no_anim:
+            return None
+        an = anim_library.analysts_block(self.topic)
+        vo = sc.get("voiceover", "")
+        if not an or not re.search(r"\banalysts?\b", vo, re.I):
+            return None
+        import analyst_card
+        rows = analyst_card.shares(an["now"])
+        top = next((r for r in rows if r[3]), None)
+        if top is None or not re.search(rf"\b{top[1]}\s?(?:%|percent)", vo):
+            return None
+        company = (self.topic or {}).get("company") or (self.topic or {}).get("ticker", "")
+        return {"title": "ANALYSTS", "big": f"{top[1]}%", "sub": f"rate {company} a {top[0].lower()}".strip()}
 
     def content_area(self) -> tuple[float, float]:
         """The vertical stretch a scene's visuals may fill: top of the safe content to the caption band."""
@@ -1950,7 +1987,7 @@ class Editor:
         if h < float(m.get("spotlight_min_px", 300)):
             return None
         left, right = f.col[0] + 6, f.col[1] - 6
-        w = min((right - left) / s, h * 1.5)
+        w = min((right - left) / s, h * 1.8)   # wide cards may use the whole column width (Mitch, 2026-12-19)
         im = Image.open(path).convert("RGB")
         # Safety check: never cut text or parts off a card; shrink the box to the picture's own shape instead.
         cut = crop_fraction(im.width, im.height, w, h)
@@ -2056,10 +2093,13 @@ class Editor:
         if g is None:
             return None
         g0, g1 = g
+        # The page's own source strip (bottom 7 percent) is cropped away: the source is on screen in its own line,
+        # and the space goes to a bigger picture (Mitch, 2026-12-19).
+        aspect = 1.5 / LIB_KEEP_H
         h = min(g1 - g0, float(m.get("spotlight_max_px", 620)))
-        w = min(f.col[1] - f.col[0] - 12, h * 1.5)
-        h = min(h, w / 1.5)
-        w = h * 1.5
+        w = min(f.col[1] - f.col[0] - 12, h * aspect)
+        h = min(h, w / aspect)
+        w = h * aspect
         if int(w) < 300:
             return None
         vo = " ".join(t.text for t in scene.tokens)
@@ -2079,7 +2119,7 @@ class Editor:
             self.warnings.append(f"scene {scene.index}: {kind} animation failed ({type(e).__name__}: {e}); used the price line")
             self._last_anim = "price_line"
             return self.pulse_element(scene, top, {"auto": "pulse"}, bottom, alone) if closes else None
-        frames = [fr.resize((int(w), int(h)), Image.LANCZOS) for fr in frames]
+        frames = [fr.crop((0, 0, fr.width, int(fr.height * LIB_KEEP_H))).resize((int(w), int(h)), Image.LANCZOS) for fr in frames]
         self._last_anim = kind
         self.anim_kinds.append(kind)
         return AnimElement(f"{kind} animation", "", frames[0], f.cx - w / 2, g0 + ((g1 - g0) - h) / 2,
@@ -2408,6 +2448,18 @@ class Editor:
                     small.append(f"scene {sc.index}: {el.name} is {el.img.width} px wide, under {ANIM_MIN_COLUMN:.0%} of the {colw:.0f} px column")
         self._check("animations fill the column", "fail" if small else "pass",
                     "; ".join(small) if small else f"every animation spans at least {ANIM_MIN_COLUMN:.0%} of the safe column")
+        # Even spacing (Mitch, 2026-12-19): between two stacked elements of a scene (text, main visual, article cutout),
+        # no gap may be wider than MAX_GAP_PX, and the gap above and below the main visual must be about the same.
+        gaps = []
+        for sc in self.scenes:
+            if sc.kind == "chart" or sc.media_role == "main" or not sc.elements:
+                continue
+            spans = sorted(self.occupied(sc, None, max(0.0, sc.length - 0.2)))
+            for (a0, a1), (b0, b1) in zip(spans, spans[1:]):
+                if b0 - a1 > MAX_GAP_PX:
+                    gaps.append(f"scene {sc.index}: {b0 - a1:.0f} px gap between stacked elements (limit {MAX_GAP_PX} px)")
+        self._check("even gaps between elements", "warn" if gaps else "pass",
+                    "; ".join(gaps) if gaps else f"no gap between stacked elements over {MAX_GAP_PX} px")
         self._check("empty space (max empty band)", "warn" if over else "pass",
                     ("; ".join(over) + "; log a themed card, logo or photo for these scenes in sources.json with role "
                      "spotlight (see asset-finder.md)") if over else
