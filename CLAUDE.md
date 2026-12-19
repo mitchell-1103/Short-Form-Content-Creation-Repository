@@ -94,6 +94,9 @@ Narration is natural spoken grammar, tuned for retention (Mitch, 2026-12-16, per
 - Log the source and license of every asset in sources.json.
 - Fonts: Montserrat and Inter. If they are missing, download them from Google Fonts into assets/fonts/.
 
+## Previews use the newest full pipeline (Mitch, 2026-12-19, permanent, every preview)
+A preview Mitch is shown (in chat or anywhere) is built by the real, newest pipeline from main: Chatterbox voice rotation, asset-finder assets, the animation library, music, the 5% speed-up and every check. Never a hand-made local render, never the Kokoro fallback voice (`SHORTS_REQUIRE_CHATTERBOX=1` makes narrate.py fail instead), and if Chatterbox cannot run, say so instead of delivering a bad-voice preview. The default path is the dashboard's "Make preview of this video (no upload)" (`.github/workflows/preview-render.yml`, its own concurrency group `shorts-preview-<job>`, not the Daily Shorts workflow: no upload, no slot, no state saved, no change to any video's step). The finished mp4 is a workflow artifact; the normal build's private YouTube preview stays the way to watch it on a phone. Token cost: a build or preview costs about 250k-1.4M Claude tokens (about $1.1-1.5 equivalent, 7-30 turns, measured on job-0009/0010/0012); doing it from chat adds that PLUS the chat session's own tokens, the dashboard button adds only the build's. So the dashboard path is the default; use chat only for what needs judgement.
+
 ## Token use (Mitch, 2026-12-17, permanent, every session and run)
 Spend tokens only where they improve the video; never skip a check or lower quality to save them.
 - Read only what the step needs: `python pipeline/formats.py show <id>` for one format (never read templates/formats.json whole, 59 KB); `--help` or grep for pipeline code (editor.py is 128 KB); a one-line python/jq for the fields you need from big JSON.

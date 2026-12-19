@@ -413,6 +413,10 @@ def _has_libass() -> bool:
 
 # ---------------------------------------------------------------------- fonts
 
+ANIM_TEXT_SCALE = 0.8   # card text size when an animation is the scene's main visual
+MAX_AUTO_ANIMS = 3   # animated scenes the editor adds on top of backdrop-photo scenes (variety: photos stay in the rest)
+
+
 class Fonts:
     def __init__(self):
         self.paths = pc.ensure_fonts()
@@ -1429,15 +1433,19 @@ def audio_filter(duration: float, music: bool, music_lufs: float, target_lufs: f
     d = f"{duration:.3f}"
     master = f"volume={target_lufs - voice_lufs:.1f}dB,alimiter=limit=0.84:attack=5:release=50:level=0,aresample=48000"
     voice = (f"[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I={voice_lufs}:TP=-3:LRA=7,"
+             # Clarity (Mitch, 2026-12-19: the voice sounds good but is not clear enough): rumble out, a presence lift on the
+             # consonants (3.2 kHz) and "air" (6.5 kHz), and a gentle compressor so quiet word endings stay audible.
+             "highpass=f=80,equalizer=f=3200:t=q:w=1.2:g=3,equalizer=f=6500:t=q:w=1.5:g=1.5,"
+             "acompressor=threshold=0.1:ratio=2.2:attack=8:release=120:makeup=1.5,"
              f"apad=whole_dur={d}[voice]")
     hit = f"[2:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur={d}[hit]"
     if not music:
         return f"{voice};{hit};[voice][hit]amix=inputs=2:normalize=0:duration=first,{master}[aout]"
     return (f"{voice};{hit};"
-            f"[3:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I={music_lufs}:TP=-9:LRA=7,"
+            f"[3:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I={music_lufs}:TP=-9:LRA=7,lowpass=f=5200,"
             f"atrim=0:{d},asetpts=N/SR/TB,apad=whole_dur={d}[music];"
             "[voice]asplit=2[v][key];"
-            "[music][key]sidechaincompress=threshold=0.03:ratio=4:attack=10:release=400:makeup=1[duck];"
+            "[music][key]sidechaincompress=threshold=0.03:ratio=6:attack=10:release=400:makeup=1[duck];"
             f"[v][duck][hit]amix=inputs=3:normalize=0:duration=first,{master}[aout]")
 
 
@@ -1712,8 +1720,20 @@ class Editor:
                     spot_media = scene.media
                 if spot_media is not None and Path(spot_media["file"]).suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
                     spot_media = None  # videos stay behind the card
-            if self.style["media"].get("spotlight") and spot_media is None and scene.media_role != "main":
-                spot_media = self.auto_spotlight(sc, scene)
+            fallback_media = None
+            if self.style["media"].get("spotlight") and scene.media_role != "main" and scene.overlay is None and (
+                    spot_media is None or (spot_media is scene.media and scene.media_role == "backdrop")):
+                # Mitch, 2026-12-19: job-0012 had analyst data and big empty bands, but every card scene had a backdrop
+                # photo, which took the spotlight, so no animation ever ran. Our animated scene (analyst, gauge, glowing
+                # price line) now takes the spotlight in up to MAX_AUTO_ANIMS scenes; the photo stays dimmed behind the
+                # card, and is the fallback if the animation does not fit.
+                if spot_media is None or getattr(self, "_auto_anims", 0) < MAX_AUTO_ANIMS:
+                    auto = self.auto_spotlight(sc, scene)
+                    if auto is not None:
+                        fallback_media = spot_media
+                        spot_media = auto
+                        if fallback_media is not None:
+                            self._auto_anims = getattr(self, "_auto_anims", 0) + 1
             if spot_media is not None and spot_media is not scene.media and spot_media.get("credit_required"):
                 if not spot_media.get("credit_line"):
                     raise EditError(f"scene {idx}: {spot_media['file']} needs a credit but has no credit_line")
@@ -1722,7 +1742,7 @@ class Editor:
             big = spec.get("big")
             scene.tone = big.get("tone", "highlight") if big else "highlight"
             def make(scale: float, *, spec=spec, top=top, tokens=tokens, i=i, scene=scene, credit=credit,
-                     sc=sc, spot_media=spot_media) -> list[Element]:
+                     sc=sc, spot_media=spot_media, fallback_media=fallback_media) -> list[Element]:
                 b = builder if scale == 1.0 else CardBuilder(f, self.fonts, self.brand, scaled_layout(L, scale))
                 els = b.build(scene, spec, top + (6 if spot_media is not None else 0), tokens, hook=(i == 0),
                               bottom_anchor=(scene.media_role == "main"),
@@ -1731,6 +1751,8 @@ class Editor:
                 if spot_media is not None:
                     scene.elements = els
                     spot = self.spotlight(scene, top, spot_media)
+                    if spot is None and fallback_media is not None:
+                        spot = self.spotlight(scene, top, fallback_media)
                     if spot is None and scene.overlay_window and scene.overlay_window[0] >= 1.0:
                         # No room under the cutout: the photo holds the cutout's spot until
                         # it arrives, so the top of the screen is never empty.
@@ -1743,7 +1765,14 @@ class Editor:
                         els = els + [spot]
                 return els
 
-            scene.elements = make(1.0)
+            # Mitch, 2026-12-19 (job-0012: animations too small, space not used well): an animated scene is the main
+            # visual, so the card's text steps back (ANIM_TEXT_SCALE) and the animation gets the freed height.
+            animated = spot_media is not None and spot_media.get("auto") is not None or \
+                (spot_media is not None and Path(spot_media.get("file", "")).name == "card-analyst-scale.png")
+            try:
+                scene.elements = make(ANIM_TEXT_SCALE if animated else 1.0)
+            except EditError:
+                scene.elements = make(1.0)
             # Fill the screen (Mitch, 2026-12-15): a big empty band is first filled by
             # making the text bigger; a photo or themed card (spotlight) is the other way.
             if scene.media_role != "main":
@@ -1812,7 +1841,7 @@ class Editor:
         limit = self.comp_limit_px()
         cap = float((self.brand.get("composition") or {}).get("max_text_scale", 1.5))
         band, _ = self.empty_band(sc)
-        if band <= limit or any(el.name == "spotlight photo" for el in sc.elements):
+        if band <= limit or any(el.name == "spotlight photo" or isinstance(el, AnimElement) for el in sc.elements):
             return
         best, best_band, best_scale = sc.elements, band, 1.0
         k = 1.0
