@@ -23,6 +23,11 @@ jobs:
           run-id: ${{ inputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: dl
-      - run: tools/publish_preview.sh "${{ inputs.job }}" "dl/output/${{ inputs.job }}.mp4"
+      - name: ffmpeg (light copy and poster frame)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Publish with the real build time of that run
+        run: |
+          BUILT=$(gh api "repos/${{ github.repository }}/actions/runs/${{ inputs.run_id }}" --jq .updated_at)
+          tools/publish_preview.sh "${{ inputs.job }}" "dl/output/${{ inputs.job }}.mp4" "$BUILT"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

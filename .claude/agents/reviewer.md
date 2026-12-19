@@ -35,3 +35,6 @@ anything the video does not show, that no buy/sell wording or begging call to ac
 the video. A mismatch is a review failure.
 
 Voice check is not a FAIL by itself (Mitch, 2026-12-19, job-0013: the audio was fine to his ears while the build flagged "garbled"): a "not verified after N tries" warning from narrate.py comes from the speech-to-text check, which trips on number formats and the loop lead-in line ("And here's the thing,"). Mark it a WARN. FAIL only when the words or numbers actually heard are clearly different from the script.
+
+## Cut-off audio and plain wording (Mitch, 2026-12-19, permanent)
+Fail the video if a sentence in the voice starts or ends mid-word (check narration.json `unverified`/clipped notes and listen at each sentence start, e.g. "still" heard as "till"). Re-run `python pipeline/script_rules.py --job <id>`: it fails insider phrasing and any word said more than twice. Cold-read the script as a viewer who knows nothing: any line you would need explained fails.
