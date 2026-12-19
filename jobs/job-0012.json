@@ -2,7 +2,7 @@
   "id": "job-0012",
   "topic": "Research 2026-12-18",
   "stage": "research",
-  "status": "running",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-18",
     "candidates_file": "data/research/2026-12-18/job-0012.json",
@@ -14,16 +14,47 @@
     ]
   },
   "outputs": {
-    "candidates": "data/research/2026-12-18/job-0012.json"
+    "candidates": "data/research/2026-12-18/job-0012.json",
+    "claude_usage": [
+      {
+        "label": "research",
+        "job": "job-0012",
+        "at": "2026-12-19T02:36:44Z",
+        "run_id": "50432264113",
+        "input_tokens": 22,
+        "cache_creation_input_tokens": 41486,
+        "cache_read_input_tokens": 432578,
+        "output_tokens": 10625,
+        "total_tokens": 484711,
+        "num_turns": 12,
+        "duration_s": 76,
+        "cost_usd_equiv": 0.3155,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "github_issue": 171
   },
   "logs": [
     {
       "time": "2026-12-19T02:35:25Z",
       "level": "info",
       "message": "New workflow: own research started (skipping MU, NVDA, already being made)"
+    },
+    {
+      "time": "2026-12-19T02:36:38Z",
+      "level": "info",
+      "message": "research done: 10 candidates saved to data/research/2026-12-18/job-0012.json (8 pass, 2 rejected: SOFI, PLTR); MU and NVDA excluded; formats.py fit run; awaiting Mitch's pick"
+    },
+    {
+      "time": "2026-12-19T02:36:45Z",
+      "level": "info",
+      "message": "Pick requested on GitHub issue #171"
     }
   ],
   "checks": [],
   "created_at": "2026-12-19T02:35:25Z",
-  "updated_at": "2026-12-19T02:35:25Z"
+  "updated_at": "2026-12-19T02:36:45Z"
 }
