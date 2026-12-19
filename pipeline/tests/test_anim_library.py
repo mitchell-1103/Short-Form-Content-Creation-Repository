@@ -1,0 +1,71 @@
+"""Animation library: what each scene needs, no back-to-back repeats, numbers land when the voice says them."""
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import anim_library as lib  # noqa: E402
+import article_shot  # noqa: E402
+
+T = lib.SAMPLE_TOPIC
+PCT = "45 percent of analysts rate Micron a buy"
+SHIFT = "14 analysts say strong buy, up from 9"
+TARGET = "Analysts' average price target is $860"
+
+
+def test_scene_needs_its_data_and_its_words():
+    assert set(lib.eligible(PCT, T, 720.0, True)) == {"analyst_say", "consensus_gauge", "price_line"}
+
+    assert "rating_shift" not in lib.eligible("Analysts like it, 45 percent say buy", T, None, False)  # voice never says the count
+    assert "target_gauge" in lib.eligible(TARGET, T, 720.0, True)
+    assert "target_gauge" not in lib.eligible(TARGET, T, None, True)              # no current price: no gauge
+    no_target = {"helpful_data": {"analysts": T["helpful_data"]["analysts"]}}
+    assert "target_gauge" not in lib.eligible(TARGET, no_target, 720.0, True)     # unverified target is never shown
+    assert lib.eligible(PCT, {}, None, False) == []                               # no data, nothing invented
+
+
+def test_never_the_same_scene_twice_in_a_row():
+    kinds = ("analyst_say", "consensus_gauge", "price_line")
+    for salt in range(40):
+        prev = None
+        for i in range(6):
+            k = lib.choose(PCT, T, 720.0, True, prev, salt=f"job-{salt}-{i}")
+            assert k in kinds and k != prev
+            prev = k
+    assert lib.choose(PCT, T, None, False, "analyst_say", "x") == "consensus_gauge"
+    assert lib.choose(PCT, T, None, False, "consensus_gauge", "x") == "analyst_say"
+
+
+def test_voice_decides_for_targets_and_shifts():
+    assert lib.choose(TARGET, T, 720.0, True, None, "a") == "target_gauge"
+    assert lib.choose(SHIFT, T, 720.0, True, None, "a") == "rating_shift"
+
+
+def test_videos_in_a_row_differ(tmp_path):
+    import json
+    (tmp_path / "jobs").mkdir()
+    (tmp_path / "jobs" / "job-0001.json").write_text(json.dumps({"outputs": {"animations": ["price_line", "analyst_say"]}}))
+    (tmp_path / "jobs" / "job-0002.json").write_text(json.dumps({"outputs": {"animations": ["consensus_gauge"]}}))
+    assert lib.previous_video_kind(tmp_path, "job-0003") == "consensus_gauge"
+    assert lib.previous_video_kind(tmp_path, "job-0002") == "analyst_say"
+    assert lib.previous_video_kind(tmp_path, "job-0001") is None
+
+
+def test_numbers_registered_for_the_sync_check():
+    d, shown = lib.scene_data("consensus_gauge", 1.5, T, PCT, None)
+    assert d["pct"] == 45 and d["reach"] == 1.5 and shown == ["45%"]
+    d, shown = lib.scene_data("target_gauge", 2.0, T, TARGET, 720.0)
+    assert shown[0] == "$860" and d["mean"] == 860.0
+    d, _ = lib.scene_data("rating_shift", 1.0, T, SHIFT, None)
+    assert (d["before"], d["now"]) == (9, 14)
+
+
+@pytest.mark.skipif(not article_shot.chromium_path() and not Path("/opt/pw-browsers").exists(), reason="no Chromium")
+@pytest.mark.parametrize("kind,voice,price", [("consensus_gauge", PCT, None), ("rating_shift", SHIFT, None),
+                                              ("target_gauge", TARGET, 720.0)])
+def test_frames_render(kind, voice, price):
+    import editor
+    data, _ = lib.scene_data(kind, 0.6, T, voice, price)
+    fr = lib.render_frames(kind, data, "sample", 0.8, editor.pc.ensure_fonts(), fps=5)
+    assert len(fr) == 4 and fr[0].size == lib.SIZE and fr[-1].getbbox() is not None
