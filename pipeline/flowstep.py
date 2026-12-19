@@ -48,9 +48,10 @@ def daily_step(job: dict, now: dt.datetime | None = None, privacy: str | None = 
         return out(0, "Rejected", "ended", "Nothing to do.")
     if status == "failed" and o.get("claude_limit") and stage != "publish":
         # Claude's usage limit, not a bug: grey "Paused" on the page (it keys on the word), one plain line, one fix.
+        says = (o["claude_limit"] or {}).get("says") if isinstance(o["claude_limit"], dict) else None
         if stage == "research":
-            return out(1, "Paused: Claude limit", "failed", "Claude usage is used up. After it resets, tap Restart research. Nothing is lost.", RESEARCH_FIX)
-        return out(3, "Paused: Claude limit", "failed", "Claude usage is used up. Tap Restart after it resets.", ["retry"] + STOP)
+            return out(1, "Paused: Claude limit", "failed", says or "Claude usage is used up. After it resets, tap Restart research. Nothing is lost.", RESEARCH_FIX)
+        return out(3, "Paused: Claude limit", "failed", says or "Claude usage is used up. Tap Restart after it resets.", ["retry"] + STOP)
     if status == "failed":
         if stage == "publish":
             f = o.get("failure") or {}

@@ -123,3 +123,9 @@ def test_failure_reason_names_why_and_fix():
     assert fr.classify("quotaExceeded")["kind"] == "upload_quota"
     u = fr.classify("something odd happened\nValueError: bad thing")
     assert u["kind"] == "unknown" and "bad thing" in u["why"] and "run log" in u["fix"]
+
+
+def test_limit_sentence_says_what_happened_and_when():
+    import failure_reason as fr
+    s = fr.limit_sentence("You've hit your 5-hour limit · resets 10pm (UTC)")
+    assert "5-hour limit" in s and "5 PM Toronto" in s and "Restart" in s

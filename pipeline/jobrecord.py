@@ -135,7 +135,13 @@ def mark_claude_limit(root: Path, job_id: str, why: str = "") -> bool:
         return False
     set_state(job, job["stage"], "failed",
               "Paused: Claude usage limit reached. Nothing is broken; retry once your Claude usage resets." + (f" {why}" if why else ""), "warn")
-    job.setdefault("outputs", {})["claude_limit"] = {"at": now(), "stage": job["stage"]}
+    msg = ""
+    try:
+        msg = json.loads((root / "data" / "usage" / "last_run.txt").read_text()).get("tail") or ""
+    except (OSError, ValueError):
+        pass
+    import failure_reason
+    job.setdefault("outputs", {})["claude_limit"] = {"at": now(), "stage": job["stage"], "says": failure_reason.limit_sentence(msg)}
     save(root, job)
     return True
 

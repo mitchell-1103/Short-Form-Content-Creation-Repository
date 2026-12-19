@@ -43,3 +43,21 @@ def classify(text: str) -> dict:
     last = next((l.strip() for l in reversed(text.splitlines()) if l.strip()), "")
     return {"kind": "unknown", "why": (last[:200] or "The build run stopped before the video was ready."),
             "fix": "Tap Restart. If it fails again, open the run log (link on this card) and send the last lines to Claude."}
+
+
+def limit_sentence(text: str) -> str:
+    """"Claude hit its 5-hour limit. It resets at 5 PM Toronto time. Tap Restart then." from claude's own message."""
+    import datetime as dt
+    t = text or ""
+    w = re.search(r"hit your ([\w-]+(?: \w+)?) limit", t, re.I)
+    window = (w.group(1) if w else "usage").lower()
+    r = re.search(r"resets? (?:at )?(\d{1,2})(?::(\d\d))?\s*([ap])m\s*\(?(UTC|GMT)?", t, re.I)
+    when = ""
+    if r:
+        h = int(r.group(1)) % 12 + (12 if r.group(3).lower() == "p" else 0)
+        if (r.group(4) or "").upper() in ("UTC", "GMT"):
+            h = (h - 5) % 24   # Toronto (EST, winter)
+            when = f" It resets at {h % 12 or 12}{':' + r.group(2) if r.group(2) else ''} {'PM' if h >= 12 else 'AM'} Toronto time."
+        else:
+            when = f" It resets at {r.group(1)}{':' + r.group(2) if r.group(2) else ''} {r.group(3).upper()}M."
+    return f"Claude hit its {window} limit (not a bug).{when} Nothing was uploaded. Tap Restart after that and the build runs again."
