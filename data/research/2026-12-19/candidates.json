@@ -1,0 +1,616 @@
+{
+  "sample": false,
+  "generated_as_of_et": "2026-12-18T16:00:00-05:00",
+  "data_note": "Prices from yfinance (Dec 18 close, last session; markets closed Dec 19). News from Finnhub. Research run Sat 2026-12-19.",
+  "candidates": [
+    {
+      "company": "Novo Nordisk",
+      "ticker": "NVO",
+      "move_percent": -4.28,
+      "price": 38.49,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "FDA approved Glemway, its next-generation weight-loss shot, but the stock fell: the approval was widely expected and a Lilly lead looks hard to close (analyst commentary, not company-confirmed motive).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Novo Nordisk Stocks Fall 3.95% Despite FDA Approval of Glemway",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "FDA approves Novo's Glemway, the first combination GLP-1 and amylin treatment for adults with obesity",
+          "outlet": "Novo Nordisk press release via Yahoo Finance"
+        },
+        {
+          "headline": "Novo Wins Approval For Next-Gen Obesity Drug. But Lilly's Lead Looks Unassailable.",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Novo Nordisk, the Ozempic maker, got a new weight-loss drug approved by the FDA, and its stock fell 4.3% anyway.",
+      "visual_idea": "Dec 17 close $40.21 vs Dec 18 close $38.49 comparison card, FDA approval headline, red one-day chart.",
+      "story_type": "good_news_bad_stock",
+      "facts": [
+        "Dec 17 close $40.21 (Yahoo/Investing.com), Dec 18 close $38.49 -4.28% (yfinance)",
+        "Glemway 22.7% mean weight loss in REDEFINE 1 (Novo press release)",
+        "Launch: telehealth late December, pharmacies early January (Yahoo)",
+        "Eli Lilly also fell 2.26% intraday per Yahoo headline (unverified close)"
+      ],
+      "est_spoken_s": 36,
+      "returning_angle": "Follow-up: Lilly reaction or January launch.",
+      "search_keyword": "Novo Nordisk stock falls",
+      "risks": "The 'sold the news' explanation is analyst commentary; keep wording as 'investors expected it'. Analyst counts not pulled (helpful_data unverified). Not advice.",
+      "hype": "none sourced",
+      "scores": {
+        "hook": 22,
+        "recency": 18,
+        "curiosity": 14,
+        "audience": 7,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 86,
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 1,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F03-good-news-bad-stock",
+          "ok": false,
+          "issues": [
+            "comparison split beats need a second company or period with its own sourced numbers"
+          ]
+        }
+      ]
+    },
+    {
+      "company": "Carnival",
+      "ticker": "CCL",
+      "move_percent": 6.51,
+      "price": 31.25,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Carnival's fiscal Q4 earnings missed analysts by a cent (EPS $0.24 vs $0.25 expected) yet the stock jumped on record yearly profit, strong bookings and a 33% dividend raise.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Carnival Corp earnings analysis: questions answered and next catalysts",
+          "outlet": "Investing.com via Yahoo Finance"
+        },
+        {
+          "headline": "Carnival Stocks Climb as 2027 Guidance Points to About $2.50 a Share",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Cruise Stocks Surge After Carnival's Strong Q4",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Carnival missed its earnings target, and the stock still jumped 6.5%.",
+      "visual_idea": "Dec 17 close $29.34 to $31.25 chart; card: expected $0.25, actual $0.24; record $3.1B profit card.",
+      "story_type": "good_news_bad_stock",
+      "facts": [
+        "Dec 17 close $29.34, Dec 18 close $31.25 +6.51% (yfinance)",
+        "EPS $0.24 vs $0.25, revenue $6.46B vs $6.50B (Investing.com)",
+        "Record annual net income over $3.1 billion; dividend up 33% (Yahoo)",
+        "Other cruise stocks rose too (Yahoo)"
+      ],
+      "est_spoken_s": 33,
+      "returning_angle": "Follow-up: cruise stocks together.",
+      "search_keyword": "Carnival stock jumps",
+      "risks": "Intraday quote in Investing.com (+8.06%) differs from close; use yfinance close. Cruise names familiar but less so for 15-30.",
+      "hype": "none sourced",
+      "scores": {
+        "hook": 20,
+        "recency": 18,
+        "curiosity": 13,
+        "audience": 7,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "total_score": 83,
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 2,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Darden Restaurants (Olive Garden)",
+      "ticker": "DRI",
+      "move_percent": 5.99,
+      "price": 245.37,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Darden beat on sales ($3.29B) and raised full-year guidance, and announced an exclusive long-term US deal making Uber Eats the only delivery app for its restaurants.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Darden Restaurants Stock Is Up 6.0%: What's Changed After Guidance Raise",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Darden's Q2 2027 Earnings Call: What to Know",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Olive Garden's owner just made Uber Eats its only delivery app, and the stock jumped 6%.",
+      "visual_idea": "Olive Garden/Uber Eats logos card, Dec 17 $231.51 to $245.37 chart.",
+      "story_type": "big_move",
+      "facts": [
+        "Dec 17 close $231.51, Dec 18 close $245.37 +5.99% (yfinance)",
+        "Q2 sales $3,287.3M, EPS $2.21, full-year sales guidance about $13.75B (Yahoo)",
+        "Management expects cost pressure through Q3 (Yahoo)"
+      ],
+      "est_spoken_s": 32,
+      "returning_angle": "Series: brands viewers use plus Uber.",
+      "search_keyword": "Olive Garden Uber Eats stock",
+      "risks": "Exclusive-deal wording must match the Yahoo headline; check Darden release before scripting. Brand logos only as official press images.",
+      "hype": "none sourced",
+      "scores": {
+        "hook": 19,
+        "recency": 17,
+        "curiosity": 10,
+        "audience": 8,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 4
+      },
+      "total_score": 79,
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 3,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Micron Technology",
+      "ticker": "MU",
+      "move_percent": -6.22,
+      "price": 806.37,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Record earnings but a second-quarter outlook short of some analyst expectations (covered as job-0009).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Micron beats on earnings as revenue more than quadruples",
+          "outlet": "CNBC"
+        },
+        {
+          "headline": "Micron Technology Shares Fall 6%...",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Micron's revenue quadrupled and the stock fell 6% anyway.",
+      "visual_idea": "Revenue card vs red close chart.",
+      "story_type": "good_news_bad_stock",
+      "facts": [
+        "Dec 17 close from yfinance, Dec 18 close $806.37 -6.22%"
+      ],
+      "est_spoken_s": 34,
+      "returning_angle": "Third Micron video.",
+      "search_keyword": "Micron stock falling",
+      "risks": "Covered twice already (job-0007, job-0009): no new angle, stale by a day.",
+      "hype": "none sourced",
+      "scores": {
+        "hook": 22,
+        "recency": 14,
+        "curiosity": 14,
+        "audience": 8,
+        "visual": 9,
+        "freshness": 0,
+        "competition": 2,
+        "followup": 5
+      },
+      "total_score": 74,
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 4,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "CarMax",
+      "ticker": "KMX",
+      "move_percent": 7.03,
+      "price": 60.25,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Second jump in two days: stock surged about 14% after its Dec 17 earnings beat, then UBS upgraded it to buy and raised its price target to $71 from $62.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "CarMax earns UBS upgrade on stronger sales outlook and cost cuts",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "CarMax Surged 14% After an Earnings Beat",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "A used-car chain jumped 14% on earnings, then jumped another 7% a day later.",
+      "visual_idea": "Two-day chart with earnings and UBS upgrade cards.",
+      "story_type": "big_move",
+      "facts": [
+        "Dec 17 close $56.29, Dec 18 close $60.25 +7.03% (yfinance)",
+        "UBS target $71 from $62 (Yahoo)",
+        "5-day gain +16.2% (yfinance)"
+      ],
+      "est_spoken_s": 33,
+      "returning_angle": "Follow-up vs Carvana.",
+      "search_keyword": "CarMax stock jumps",
+      "risks": "Less known to 15-30; the two-day framing needs the Dec 17 close from yfinance.",
+      "hype": "none sourced",
+      "scores": {
+        "hook": 17,
+        "recency": 15,
+        "curiosity": 9,
+        "audience": 6,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 70,
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 5,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Nike",
+      "ticker": "NKE",
+      "move_percent": -6.65,
+      "price": 31.75,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Fell after earnings (covered as job-0012 today).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Nike Stock Is Back at 2013 Prices in Its Worst Year in at Least 2 Decades",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Nike stock is back at 2013 prices.",
+      "visual_idea": "Long-term chart.",
+      "story_type": "big_move",
+      "facts": [
+        "Dec 18 close $31.75 -6.65% (yfinance)"
+      ],
+      "est_spoken_s": 33,
+      "returning_angle": "Repeat.",
+      "search_keyword": "Nike stock down",
+      "risks": "Already the pick for job-0012; repeating the same story.",
+      "hype": "none sourced",
+      "scores": {
+        "hook": 20,
+        "recency": 13,
+        "curiosity": 12,
+        "audience": 9,
+        "visual": 8,
+        "freshness": 0,
+        "competition": 2,
+        "followup": 3
+      },
+      "total_score": 67,
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 6,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Accenture",
+      "ticker": "ACN",
+      "move_percent": 3.82,
+      "price": 222.15,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Rebounded after Jefferies and William Blair upgrades, a day after earnings beat estimates but the stock gave back a premarket 7% jump on a weak revenue guide.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Accenture Soars 6% on Twin Upgrades as Jefferies Says AI Is Getting 'Harder for Clients to Ignore'",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "ACN Stock Falls After Earnings. Is AI Eating Accenture's Business?",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "A company that sells AI help to other companies is down 7% in a week.",
+      "visual_idea": "Weekly chart with the upgrade card.",
+      "story_type": "unexplained_move",
+      "facts": [
+        "Dec 17 close $213.98, Dec 18 close $222.15 +3.82% (yfinance)",
+        "5-day change -7.0% (yfinance)",
+        "Jefferies upgrade hold to buy (Yahoo)"
+      ],
+      "est_spoken_s": 33,
+      "returning_angle": "Follow-up: IT services and AI.",
+      "search_keyword": "Accenture stock AI",
+      "risks": "Consulting story is abstract for teens; the 'AI eating consulting' claim is a headline question, not fact.",
+      "hype": "none sourced",
+      "scores": {
+        "hook": 15,
+        "recency": 14,
+        "curiosity": 10,
+        "audience": 4,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 66,
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 7,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Tesla",
+      "ticker": "TSLA",
+      "move_percent": 4.6,
+      "price": 393.33,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Unconfirmed: headlines mention Musk's $500 million Nvidia chip claim and SpaceX talk, but no sourced cause for the day's move.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Elon Musk's $500 million Nvidia chip claim still hangs over Tesla",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Tesla jumped 4.6% and nobody agrees why.",
+      "visual_idea": "Chart only.",
+      "story_type": "unexplained_move",
+      "facts": [
+        "Dec 17 close from yfinance; Dec 18 close $393.33 +4.60%"
+      ],
+      "est_spoken_s": 30,
+      "returning_angle": "",
+      "search_keyword": "Tesla stock why",
+      "risks": "",
+      "hype": "none sourced",
+      "rejected": true,
+      "rejected_reason": "No reliable source for the cause; Tesla also covered in job-0005 (filters a, b).",
+      "scores": null,
+      "total_score": null,
+      "rank": 8
+    },
+    {
+      "company": "Rivian",
+      "ticker": "RIVN",
+      "move_percent": 6.35,
+      "price": 12.57,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Unconfirmed: headlines about Rivian autonomy and the R2 ramp, none tied to the day's move.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Rivian Is Up 13% This Week but Still Down 37% in 2026 Despite a Record R2 Ramp",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Rivian jumped 6%.",
+      "visual_idea": "Chart.",
+      "story_type": "unexplained_move",
+      "facts": [
+        "Dec 18 close $12.57 +6.35% (yfinance)"
+      ],
+      "est_spoken_s": 30,
+      "returning_angle": "",
+      "search_keyword": "Rivian stock up",
+      "risks": "",
+      "hype": "none sourced",
+      "rejected": true,
+      "rejected_reason": "No confirmed cause for the one-day move (filter a).",
+      "scores": null,
+      "total_score": null,
+      "rank": 9
+    },
+    {
+      "company": "Palantir",
+      "ticker": "PLTR",
+      "move_percent": 4.86,
+      "price": 204.26,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Unconfirmed: only opinion pieces and a 5-day rally of 13.6%; no event.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Palantir: It's Lonely At The Top",
+          "outlet": "Seeking Alpha"
+        }
+      ],
+      "hook_idea": "Palantir passed $200.",
+      "visual_idea": "Chart.",
+      "story_type": "hype",
+      "facts": [
+        "Dec 18 close $204.26 +4.86% (yfinance)"
+      ],
+      "est_spoken_s": 30,
+      "returning_angle": "",
+      "search_keyword": "Palantir stock",
+      "risks": "",
+      "hype": "none sourced",
+      "rejected": true,
+      "rejected_reason": "No reliable cause source; opinion pieces only (filter a).",
+      "scores": null,
+      "total_score": null,
+      "rank": 10
+    }
+  ]
+}
