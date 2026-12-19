@@ -11,7 +11,7 @@ You check output/<id>.mp4 (with scripts/<id>.json and data/<id>/topic.json) by e
 6. Length between 25 and 45 seconds.
 7. Voice clearly above the music (about 8 dB or more).
 8. Every number on screen matches the data source.
-9. Length, beat order and layout match the format named by topic.json's "format" (`python pipeline/formats.py show <id>`); no element overlaps another.
+9. Length, beat order and layout match the format named by topic.json's "format" (`python pipeline/formats.py show <id>`); no element overlaps another, and main visuals keep their size minimums (88% animations, 80% still cards of the safe column); fail a frame that trades one for the other.
 10. Title, hashtags and description pass `python pipeline/publish.py --check <id>` (rules in templates/publish-rules.json):
     an error is a fail, a warning is a warn.
 10a. UNIVERSAL HOOK RULE (Mitch, 2026-12-18, PERMANENT, every video): every hook must be STRONG and UNDERSTANDABLE UNIVERSALLY: anyone, with zero context and no knowledge of the story, gets it on first listen AND wants to keep watching. Both at once; a clear but dull hook fails, and a punchy but confusing hook fails. It says WHAT happened to WHICH company or stock in plain words. It works together with the earlier hook rules (proven pattern, number or question first, no filler, no jargon, full name then short form), never against them. Fail the video if either half is missing.
