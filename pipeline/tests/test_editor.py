@@ -256,7 +256,8 @@ def test_render_end_to_end(tmp_path):
     probe = subprocess.run([ed.pc.require_ffmpeg(), "-i", str(out)], capture_output=True, text=True).stderr
     h, m_, sec = re.search(r"Duration: (\d+):(\d+):([\d.]+)", probe).groups()
     narr = json.loads((tmp_path / "assets" / jid / "narration.json").read_text())["duration"] + ed.DEFAULT_LAYOUT["tail_s"]
-    assert abs(int(h) * 3600 + int(m_) * 60 + float(sec) - narr / 1.05) < 0.25
+    # within one frame: this test renders at 3 fps, so the length snaps to a 0.33 s grid
+    assert abs(int(h) * 3600 + int(m_) * 60 + float(sec) - narr / 1.05) < 1 / 3 + 0.02
     job = json.loads((tmp_path / "jobs" / f"{jid}.json").read_text())
     assert job["stage"] == "edit" and job["status"] == "done"
     assert job["outputs"]["video"] == f"output/{jid}.mp4"
@@ -1030,3 +1031,26 @@ def test_text_only_scene_is_centred_between_top_and_source(tmp_path):
         assert abs(above - below) <= 40 or min(above, below) < 24, (sc.index, above, below)
         checked += 1
     assert checked >= 1
+
+
+def test_written_tokens_line_up_when_dollars_is_said_once():
+    words = [{"word": w, "start": i * 0.3, "end": i * 0.3 + 0.25}
+             for i, w in enumerate("It closed at 860 dollars, now 803.".split())]
+    toks = ed.written_tokens("It closed at $860, now $803.", words)
+    assert [t.text for t in toks] == ["It", "closed", "at", "$860,", "now", "$803."]
+    assert toks[3].end == words[4]["end"] and toks[5].start == words[6]["start"]
+
+
+def test_price_line_uses_the_scripts_chart_when_topic_has_none(tmp_path):
+    # job-0009 (Micron): topic.json had no "chart" block, only the script's chart scene did, so the
+    # animated price line never filled the empty card scenes (Mitch, 2026-12-19: high-quality animations)
+    jid = make_job(tmp_path)
+    t = tmp_path / "data" / jid / "topic.json"
+    topic = json.loads(t.read_text())
+    topic.pop("chart")
+    t.write_text(json.dumps(topic))
+    s = tmp_path / "scripts" / f"{jid}.json"
+    script = json.loads(s.read_text())
+    script["scenes"][1]["chart"] = {"ticker": "TTWO", "start": "2026-10-05", "end": "2026-12-12"}
+    s.write_text(json.dumps(script))
+    assert editor_for(tmp_path, jid).price_closes()

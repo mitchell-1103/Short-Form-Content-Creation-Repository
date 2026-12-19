@@ -191,14 +191,29 @@ def _money(m: re.Match) -> str:
     return f"{prefix}{dollars} {'dollar' if dollars == 1 else 'dollars'}"
 
 
+def _unit_once(m: re.Match) -> str:
+    seen = [False]
+
+    def drop(d: re.Match) -> str:
+        if seen[0]:
+            return d.group(1)
+        seen[0] = True
+        return d.group(0)
+    return re.sub(r"\b(\d[\d.]*) dollars\b", drop, m.group(0))
+
+
 def spoken(text: str) -> str:
     """Rewrite symbols and abbreviations so the voice reads them naturally."""
     t = text
     # $3.5B, $3.5 billion, $210.15, -$4
-    t = re.sub(r"(-)?\$(\d[\d,]*)(?:\.(\d+))?(?:\s*(billion|million|trillion|thousand|[kmbtKMBT])\b)?",
+    # commas only between digits ("$1,200"), so the comma after "$860," stays a pause
+    t = re.sub(r"(-)?\$(\d(?:[\d,]*\d)?)(?:\.(\d+))?(?:\s*(billion|million|trillion|thousand|[kmbtKMBT])\b)?",
                _money, t)
     # Say the unit once (Mitch, 2026-12-18): "from 120 dollars to 98 dollars" -> "from 120 to 98 dollars"
     t = re.sub(r"\b(\d[\d.]*) dollars? (to|and|or|through) (\d[\d.]*) dollars?\b", r"\1 \2 \3 dollars", t)
+    # ...and once per sentence (Mitch, 2026-12-19, "dollars" twice sounded robotic): "closed at 860 dollars,
+    # now 803 dollars" -> "closed at 860 dollars, now 803". Scaled amounts ("3.5 billion dollars") keep theirs.
+    t = re.sub(r"[^.?!]+[.?!]*", _unit_once, t)
     # -9.4% / +3.2% / 9.4%
     t = re.sub(r"(?<![\w.])-(\d[\d.]*)\s*%", r"minus \1 percent", t)
     t = re.sub(r"(?<![\w.])\+(\d[\d.]*)\s*%", r"plus \1 percent", t)
@@ -760,7 +775,7 @@ class Settings:
     consonant_db: float = DEFAULT_CONSONANT_DB
     warmth_db: float = DEFAULT_WARMTH_DB
     lang: str = "en-us"
-    engine: str = "kokoro"     # "kokoro" or "chatterbox" (narrate_chatterbox.py); CLI default is chatterbox
+    engine: str = "kokoro"     # "elevenlabs" (CLI default, locked), "chatterbox" or "kokoro"
     extras: dict = field(default_factory=dict)
 
 
@@ -1118,7 +1133,26 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
     deliveries = scene_deliveries(script, lines)
     notes, cb_info = [], None
     spoken_lines = None
-    if settings.engine == "chatterbox":
+    if settings.engine == "elevenlabs":
+        # The locked voice (Mitch, 2026-12-19): ElevenLabs George at 1.08x (x1.05 video speed-up in the editor), 0.2 s between lines.
+        # A missing key is a setup error and stops the build; an ElevenLabs outage is the rare exception
+        # where the old Chatterbox voice of the day steps in, with a warning in narration.json.
+        import narrate_elevenlabs as elv
+        try:
+            el_lines = elv.synthesize([spoken(line) for line in lines], SAMPLE_RATE)
+            spoken_lines = [(a, w, None, None) for a, w, _t, _i in el_lines]
+            cb_info = el_lines
+            settings = dataclasses.replace(settings, hook_pause=elv.SCENE_PAUSE, scene_pause=elv.SCENE_PAUSE,
+                                           speed=elv.SPEED)
+        except elv.MissingKey:
+            raise
+        except Exception as e:
+            import narrate_chatterbox as cbx
+            print(f"warning: ElevenLabs failed ({type(e).__name__}: {e}); using Chatterbox for this video",
+                  file=sys.stderr)
+            notes.append(f"ElevenLabs failed ({type(e).__name__}); fell back to Chatterbox {cbx.voice_for_day()}")
+            settings = dataclasses.replace(settings, engine="chatterbox", voice=cbx.voice_for_day())
+    if spoken_lines is None and settings.engine == "chatterbox":
         try:
             cb_lines = synthesize_chatterbox(lines, settings, download)
             spoken_lines = [(a, w, None, None) for a, w, _t, _i in cb_lines]
@@ -1143,7 +1177,7 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         if cb_info is not None:
             timed = [{**w, "start": round(w["start"] + start, 3), "end": round(w["end"] + start, 3)}
                      for w in cb_info[i][2]]
-            methods.add("whisper")
+            methods.add("elevenlabs" if settings.engine == "elevenlabs" else "whisper")
         else:
             timed = timed_word_times(words, word_phonemes, timings, start) if timings else None
             methods.add("model" if timed else "estimate")
@@ -1159,7 +1193,9 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         "engine": settings.engine,
         "voice": settings.voice,
         "voice_label": (__import__("narrate_chatterbox").VOICES.get(settings.voice, "")
-                        if settings.engine == "chatterbox" else "Kokoro locked voice"),
+                        if settings.engine == "chatterbox" else
+                        __import__("narrate_elevenlabs").VOICES.get(settings.voice, "")
+                        if settings.engine == "elevenlabs" else "Kokoro voice (fallback)"),
         "speed": settings.speed,
         "pauses": {"sentence": settings.sentence_pause, "clause": settings.clause_pause,
                    "beat": settings.beat_pause},
@@ -1176,7 +1212,7 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         "files": {"wav": str(wav), "mp3": str(out_dir / "narration.mp3") if mp3_ok else None},
     }
     warnings = list(notes)
-    if cb_info is not None:
+    if cb_info is not None and settings.engine == "chatterbox":
         for i, (_a, _w, _t, info) in enumerate(cb_info):
             result["scenes"][i]["checks"] = info
             warnings += [f"scene {i + 1} not verified after {info['tries']} tries: {b}" for b in info["unverified"]]
@@ -1185,7 +1221,11 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
     result["warnings"] = warnings
     (out_dir / "narration.json").write_text(json.dumps(result, indent=2) + "\n")
     note = dict(LICENSE_NOTE)
-    if settings.engine == "chatterbox":
+    if settings.engine == "elevenlabs":
+        note.update({"tool": "ElevenLabs text to speech, premade library voice George (not a real person's clone)",
+                     "source": "https://elevenlabs.io", "voice_id": __import__("narrate_elevenlabs").VOICE_ID,
+                     "license": "ElevenLabs terms for the account's plan (paid plans include commercial use)"})
+    elif settings.engine == "chatterbox":
         note.update({"tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
                      "source": "https://github.com/resemble-ai/chatterbox",
                      "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0"})
@@ -1199,10 +1239,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("script", nargs="?", help="scripts/<id>.json")
     p.add_argument("--job", help="job id; reads scripts/<id>.json and writes assets/<id>/")
     p.add_argument("--out", help="output folder (default assets/<id>/)")
-    p.add_argument("--engine", choices=["chatterbox", "kokoro"], default="chatterbox",
-                   help="voice engine (default chatterbox; falls back to Kokoro if it cannot run)")
+    p.add_argument("--engine", choices=["elevenlabs", "chatterbox", "kokoro"], default="elevenlabs",
+                   help="voice engine (default elevenlabs: George at 1.08x, locked by Mitch 2026-12-19; "
+                        "chatterbox and kokoro only as rare exceptions)")
     p.add_argument("--voice", default=None,
-                   help="chatterbox: af_heart or bm_george (default alternates by day, the A/B test); "
+                   help="elevenlabs: george (the only one); chatterbox: af_heart, bm_george or af_heart_uk "
+                        "(default by day); "
                         f"kokoro: any Kokoro voice (default {DEFAULT_VOICE})")
     p.add_argument("--speed", type=float, default=DEFAULT_SPEED)
     p.add_argument("--scene-pause", type=float, default=DEFAULT_SCENE_PAUSE)
@@ -1252,7 +1294,12 @@ def main(argv: list[str] | None = None) -> int:
     if not script_path.exists():
         print(f"error: {script_path} not found", file=sys.stderr)
         return 1
-    if a.engine == "chatterbox":
+    if a.engine == "elevenlabs":
+        import narrate_elevenlabs as elv
+        voice = a.voice or elv.VOICE
+        if voice not in elv.VOICES:
+            p.error(f"elevenlabs voice must be one of {', '.join(elv.VOICES)}")
+    elif a.engine == "chatterbox":
         import narrate_chatterbox as cbx
         voice = a.voice or cbx.voice_for_day()
         if voice not in cbx.VOICES:
@@ -1269,7 +1316,13 @@ def main(argv: list[str] | None = None) -> int:
                         punch_semitones=a.punch_semitones, punch_gain_db=a.punch_gain_db,
                         presence_db=a.presence_db, debuzz_db=a.debuzz_db,
                         consonant_db=a.consonant_db, warmth_db=a.warmth_db)
-    result = narrate(script_path, out_dir, settings, a.download_models)
+    try:
+        result = narrate(script_path, out_dir, settings, a.download_models)
+    except RuntimeError as e:
+        if type(e).__name__ != "MissingKey":
+            raise
+        print(f"error: {e}", file=sys.stderr)
+        return 1
     print(f"{result['files']['wav']}: {result['duration']:.1f} s, voice {result['voice']}, "
           f"word timing {result['word_timing']}")
     for w in result["warnings"]:
