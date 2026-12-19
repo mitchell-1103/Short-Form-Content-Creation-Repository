@@ -1,0 +1,29 @@
+{
+  "id": "job-0012",
+  "topic": "Research 2026-12-18",
+  "stage": "research",
+  "status": "running",
+  "inputs": {
+    "research_date": "2026-12-18",
+    "candidates_file": "data/research/2026-12-18/job-0012.json",
+    "started_as": "new workflow",
+    "mode": "instant",
+    "avoid_tickers": [
+      "MU",
+      "NVDA"
+    ]
+  },
+  "outputs": {
+    "candidates": "data/research/2026-12-18/job-0012.json"
+  },
+  "logs": [
+    {
+      "time": "2026-12-19T02:35:25Z",
+      "level": "info",
+      "message": "New workflow: own research started (skipping MU, NVDA, already being made)"
+    }
+  ],
+  "checks": [],
+  "created_at": "2026-12-19T02:35:25Z",
+  "updated_at": "2026-12-19T02:35:25Z"
+}
