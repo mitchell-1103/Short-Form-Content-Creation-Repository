@@ -56,11 +56,23 @@ jobs:
           python -c "import chatterbox" || { echo "Chatterbox is not installed, so no preview (never a Kokoro voice)"; exit 1; }
       - name: Fresh helpful data (analyst ratings, similar moves)
         run: python pipeline/helpful_data.py --job "$JOB" || echo "helpful_data skipped"
-      - name: Script (only if missing), assets, narration and render (no upload)
+      - name: Script (only if missing)
         run: |
           test -f "data/$JOB/topic.json" || { echo "no picked story for $JOB"; exit 1; }
-          claude -p "You are running unattended in GitHub Actions to make a PREVIEW of $JOB; nobody can answer questions. Follow CLAUDE.md and the agent files in order: if scripts/$JOB.json does not exist, script-writer (.claude/agents/script-writer.md) writes it from data/$JOB/topic.json, otherwise keep it as is; asset-finder (.claude/agents/asset-finder.md) gets the narration (Chatterbox, never Kokoro: if narrate.py reports a fallback, fail) and creative, on-topic assets; editor renders output/$JOB.mp4 with pipeline/editor.py (never --no-music). Run everything in the foreground. Never upload, never set approved or rejected, never print secrets." \
+          if [ ! -f "scripts/$JOB.json" ]; then
+            claude -p "You are running unattended in GitHub Actions; nobody can answer questions. Follow CLAUDE.md and script-writer (.claude/agents/script-writer.md): write scripts/$JOB.json from data/$JOB/topic.json. Run in the foreground. Never upload, never set approved or rejected, never print secrets." \
+              --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
+          fi
+          test -f "scripts/$JOB.json"
+      - name: Narration (Chatterbox, plain step: no tool time limit; never the Kokoro fallback)
+        # Claude's own shell tool cuts a command at 10 minutes, and Chatterbox on this CPU runner can take longer
+        # (the first branch test died there), so the narration runs here and the agent only finds the narration ready.
+        run: python pipeline/narrate.py --job "$JOB"
+      - name: Assets and render (no upload)
+        run: |
+          claude -p "You are running unattended in GitHub Actions to make a PREVIEW of $JOB; nobody can answer questions. The script scripts/$JOB.json and the narration assets/$JOB/narration.json already exist: keep both as they are, do not run narrate.py again. Follow CLAUDE.md and the agent files in order: asset-finder (.claude/agents/asset-finder.md) finds the creative, on-topic assets for the existing narration; editor renders output/$JOB.mp4 with pipeline/editor.py (never --no-music). Run everything in the foreground. Never upload, never set approved or rejected, never print secrets." \
             --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
+          test -f "output/$JOB.mp4"
       - name: The voice must be Chatterbox
         run: |
           python - <<'PY'
