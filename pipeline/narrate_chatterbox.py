@@ -115,6 +115,23 @@ def check_piece(text: str, audio, heard: str, sr: int = SAMPLE_RATE) -> tuple[bo
     return True, "ok"
 
 
+def check_edges(raw_audio, heard_words: list[dict], sr: int = SAMPLE_RATE) -> tuple[bool, str]:
+    """Clipped-word gate on the model's own audio (Mitch, 2026-12-19): the sentence must not begin or end mid-sound,
+    and Whisper's first word must start (and last word end) clear of the audio edges, so nothing was cut by the model."""
+    import numpy as np
+    n = len(raw_audio)
+    if n == 0:
+        return False, "empty audio"
+    if heard_words:
+        if heard_words[0]["start"] < 0.0 or heard_words[-1]["end"] > n / sr + 0.05:
+            return False, "first or last word runs past the audio edge"
+    lead, tail = edge_levels(raw_audio, sr)
+    # the model sometimes ends on a hard stop: only the front is a hard failure on raw audio, the end is padded later
+    if lead > EDGE_FLOOR_DB and (not heard_words or heard_words[0]["start"] < 0.03):
+        return False, f"starts mid-sound ({lead:.0f} dB): the first word is clipped"
+    return True, "ok"
+
+
 # ---------------------------------------------------------------------------
 # The engine
 # ---------------------------------------------------------------------------
@@ -179,15 +196,52 @@ class Engine:
             audio = self.say(text, SEED_BASE + t)
             heard, words = self.transcribe(audio)
             ok, why = check_piece(text, audio, heard)
+            if ok:
+                ok, why = check_edges(audio, words)
             last = {"audio": audio, "heard_words": words, "ok": ok, "why": why, "tries": t + 1}
             if ok:
                 break
         return last
 
 
-def trim(audio, sr: int = SAMPLE_RATE, floor_db: float = -45.0, keep: float = 0.03):
-    """Cut silence at both ends (keeping `keep` s) and fade the edges 5 ms.
-    Returns (audio, seconds cut from the front)."""
+# Grace around every spoken sentence (Mitch, 2026-12-19, permanent: "still" lost its s near 0:20). The old trim cut at
+# -45 dB below the loudest vowel and kept 30 ms, which shaved soft starts (s, f, th, h) and soft endings off a sentence.
+TRIM_FLOOR_DB = -60.0   # only silence this far below the loudest 10 ms is cut
+KEEP_FRONT = 0.10       # seconds of lead kept before the first sound
+KEEP_TAIL = 0.14        # seconds of release kept after the last sound
+WORD_GRACE = 0.08       # never cut inside this distance of Whisper's first/last word edge
+EDGE_FLOOR_DB = -30.0   # a finished sentence's first/last 10 ms must be this far below its peak, else it is clipped
+TRIM_FADE = 0.012
+
+
+def edge_levels(audio, sr: int = SAMPLE_RATE, ms: float = 10.0) -> tuple[float, float]:
+    """(first, last) `ms` of the audio in dB below its loudest 10 ms (0 = as loud as the peak)."""
+    import numpy as np
+    a = np.asarray(audio, dtype=np.float64)
+    if len(a) < 4:
+        return -120.0, -120.0
+    n = max(1, int(sr * ms / 1000))
+    k = min(n, len(a))
+    peak = max(float(np.sqrt((a[i:i + k] ** 2).mean())) for i in range(0, max(len(a) - k, 1), k)) or 1.0
+    db = lambda seg: 20 * np.log10(max(float(np.sqrt((seg ** 2).mean())), 1e-9) / peak)  # noqa: E731
+    return db(a[:k]), db(a[-k:])
+
+
+def edge_clipped(audio, sr: int = SAMPLE_RATE) -> str | None:
+    """Why this sentence starts or ends mid-sound, or None. A clean sentence starts and ends in near silence."""
+    first, last = edge_levels(audio, sr)
+    if first > EDGE_FLOOR_DB:
+        return f"starts mid-sound ({first:.0f} dB at its first 10 ms): the first word is clipped"
+    if last > EDGE_FLOOR_DB:
+        return f"ends mid-sound ({last:.0f} dB at its last 10 ms): the last word is clipped"
+    return None
+
+
+def trim(audio, sr: int = SAMPLE_RATE, floor_db: float = TRIM_FLOOR_DB, keep: float | None = None,
+         first_start: float | None = None, last_end: float | None = None):
+    """Cut silence at both ends but keep grace (KEEP_FRONT / KEEP_TAIL) so no soft consonant is shaved, never cutting
+    inside WORD_GRACE of Whisper's first word start (`first_start`) or last word end (`last_end`, seconds on the
+    untrimmed audio). Fades the edges 12 ms. Returns (audio, seconds cut from the front)."""
     import numpy as np
     from scipy.ndimage import uniform_filter1d
     a = np.asarray(audio, dtype=np.float32)
@@ -197,9 +251,16 @@ def trim(audio, sr: int = SAMPLE_RATE, floor_db: float = -45.0, keep: float = 0.
     loud = np.nonzero(lv > lv.max() * 10 ** (floor_db / 20))[0]
     if not len(loud):
         return a, 0.0
-    s, e = max(0, int(loud[0] - keep * sr)), min(len(a), int(loud[-1] + keep * sr))
+    front, tail = (keep, keep) if keep is not None else (KEEP_FRONT, KEEP_TAIL)
+    s = loud[0] - front * sr
+    e = loud[-1] + tail * sr
+    if first_start is not None:
+        s = min(s, (first_start - WORD_GRACE) * sr)
+    if last_end is not None:
+        e = max(e, (last_end + WORD_GRACE) * sr)
+    s, e = max(0, int(s)), min(len(a), int(e))
     out = a[s:e].copy()
-    n = min(int(0.005 * sr), len(out) // 2)
+    n = min(int(TRIM_FADE * sr), len(out) // 2)
     if n:
         out[:n] *= np.linspace(0, 1, n, dtype=np.float32)
         out[-n:] *= np.linspace(1, 0, n, dtype=np.float32)

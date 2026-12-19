@@ -1057,6 +1057,7 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
     for line in lines:
         text = spoken(line)
         parts, times, t0, tries, bad = [], [], 0.0, 0, []
+        edge_fails: list[str] = []
         for piece, after in split_pieces(text):
             spent = time.monotonic() - start
             if spent > budget:
@@ -1065,7 +1066,13 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
             tries += r["tries"]
             if not r["ok"]:
                 bad.append(f"{piece!r}: {r['why']}")
-            audio, lead = cb.trim(r["audio"])  # Whisper's times are on the untrimmed audio
+            hw = r["heard_words"]
+            audio, lead = cb.trim(r["audio"], first_start=hw[0]["start"] if hw else None,
+                                  last_end=hw[-1]["end"] if hw else None)  # Whisper's times are on the untrimmed audio
+            clipped = cb.edge_clipped(audio)  # Mitch, 2026-12-19: no sentence may start or end mid-sound
+            if clipped:
+                bad.append(f"{piece!r}: {clipped}")
+                edge_fails.append(f"{piece!r}: {clipped}")
             words = WORD_RE.findall(piece)
             times += cb.piece_word_times(words, r["heard_words"], lead, len(audio) / SAMPLE_RATE, t0,
                                          estimate_word_times)
@@ -1076,7 +1083,10 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
                 parts.append(np.zeros(int(round(gap * SAMPLE_RATE)), dtype=np.float32))
                 t0 += gap
         audio = np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
-        out.append((audio, WORD_RE.findall(text), times, {"tries": tries, "unverified": bad}))
+        out.append((audio, WORD_RE.findall(text), times, {"tries": tries, "unverified": bad, "clipped": edge_fails}))
+    all_clipped = [f for _a, _w, _t, i in out for f in i["clipped"]]
+    if all_clipped:  # fails the build (SystemExit is not caught by narrate()'s Kokoro fallback)
+        raise SystemExit("narration has clipped sentence edges (a first or last word is cut): " + "; ".join(all_clipped))
     return out
 
 
