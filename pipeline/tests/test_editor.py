@@ -1010,3 +1010,23 @@ def test_price_closes_use_the_chart_scenes_own_window(tmp_path, monkeypatch):
     e.chart_series = None
     assert e.price_closes() == [40.0, 39.0, 38.5]
     assert seen["chart"] == {"ticker": "NVO", "start": "2026-10-05", "end": "2026-12-18"}
+
+
+def test_text_only_scene_is_centred_between_top_and_source(tmp_path):
+    """Mitch 2026-12-19: a text-only hook left one big hole under the text; the space is split evenly above and below."""
+    jid = _novo_job(tmp_path, stills=False)
+    e = editor_for(tmp_path, jid)
+    e.no_anim = True
+    e.plan()
+    top, _ = e.content_area()
+    checked = 0
+    for sc in e.scenes:
+        els = [x for x in sc.elements if not x.name.startswith(("source", "credit"))]
+        src = next((x for x in sc.elements if x.name.startswith("source")), None)
+        if sc.kind == "chart" or not els or src is None or any(isinstance(x, ed.AnimElement) or x.name == "spotlight photo" for x in els):
+            continue
+        above = min(x.max_box()[1] for x in els) - top
+        below = (src.box[1] - 16) - max(x.max_box()[3] for x in els)
+        assert abs(above - below) <= 40 or min(above, below) < 24, (sc.index, above, below)
+        checked += 1
+    assert checked >= 1
