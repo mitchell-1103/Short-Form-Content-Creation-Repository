@@ -104,14 +104,22 @@ Spend tokens only where they improve the video; never skip a check or lower qual
 - Do not re-run a check that passed when nothing it reads has changed.
 - The daily run logs its tokens per step (pipeline/claude_usage.py, data/usage/); `python pipeline/claude_usage.py report` gives before/after numbers.
 
-## YouTube agent skills (Mitch, 2026-12-19)
-8 of pedrambuilds/youtube-agent-skill's 12 skills, copied unchanged at a pinned commit (.claude/skills/yt-skills.lock.json;
+## YouTube agent skills (Mitch, 2026-12-19: all 12, "apply whenever helpful")
+All 12 of pedrambuilds/youtube-agent-skill's skills, copied unchanged at a pinned commit (.claude/skills/yt-skills.lock.json;
 tools/check_yt_skills.py and pipeline/tests/test_retention.py fail on any change). In the flow: yt-retention (the weekly
 "Retention notes" workflow and pipeline/retention.py write data/retention/notes.md; script-writer and researcher read it;
-docs/retention.md), yt-hook (among the five hooks), yt-human, yt-title and yt-seo (pipeline/yt_checks.py, warnings only).
-Local only, with Claude in Chrome: yt-stats (read Studio's numbers into formats.json performance.videos for packaging_loop.py),
-yt-reply (drafts replies; posts only after Mitch's yes), yt-ideas (outlier finance Shorts as idea input), yt-retention by hand.
-Skipped: yt-script, yt-thumb, yt-shorts, yt-plan (reasons in the lock file). This file wins wherever a skill says otherwise.
+docs/retention.md), yt-script (its read-the-notes-first step), yt-hook (among the five hooks), yt-human, yt-title and yt-seo
+(pipeline/yt_checks.py, warnings only), yt-shorts (shorts.py check on every render), yt-thumb (thumbs.py check on
+cover_wide.jpg). Local, with Claude in Chrome or in chat: yt-stats (read Studio's numbers into formats.json
+performance.videos for packaging_loop.py), yt-reply (drafts replies; posts only after Mitch's yes), yt-ideas (outlier finance
+Shorts as idea input), yt-plan (a week plan to compare with templates/schedule.json; it never changes the slots without
+Mitch), yt-retention by hand. This file wins wherever a skill says otherwise.
+
+## Fill the screen (Mitch, 2026-12-19, permanent, every video)
+Clean, efficient, and it fills up the space well. Besides the editor's layout check, pipeline/space_check.py measures the
+finished pixels: the tallest empty band inside the safe zone at the middle of each scene. The editor fixes anything over
+composition.max_empty_band_percent (20) and renders again; the reviewer fails over 30 percent. Clean beats crowded: a
+bigger first element before a second one.
 
 ## Secrets
 Read keys from .env. Never print them, never commit them.

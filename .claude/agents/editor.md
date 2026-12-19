@@ -59,6 +59,13 @@ It refuses an approved job. Read its [warn] lines and fix the script or assets w
   zone) until it fits; what is still over becomes the warning "empty space (max empty band)" that tells the asset
   finder to add a "spotlight" visual. Rendering fails with the "centering" check if any element is off the axis
   (for example a headline cutout made before the rule: run pipeline/article_shot.py again).
+- Fill the screen on the finished pixels too (Mitch, 2026-12-19: clean, efficient, fills up the space well): after the render
+  run `python pipeline/space_check.py --job <id>`. It measures the real frames at the middle of every scene, so it also
+  catches what the layout plan misses (a small chart under an empty top band, a card that faded out). Any scene over 20
+  percent: apply the same fixes as above (bigger card text up to max_text_scale, a larger chart or photo inside its format
+  box, or a spotlight visual) and render again. Clean, not crowded: never add a second element just to fill a gap when a
+  bigger first one does it. Then `python -I .claude/skills/yt-shorts/shorts.py check output/<id>.mp4` (yt-shorts skill:
+  9:16, length, sound) must say ok.
 
 ## Checks (the render fails, with no video, on a layout problem)
 - Every element inside the safe zone; nothing but captions in the caption band; no two elements overlapping at any
