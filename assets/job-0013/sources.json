@@ -1,0 +1,165 @@
+[
+  {
+    "file": "assets/job-0013/card-analyst-scale.png",
+    "scene": 6,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "own work",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": "Yahoo Finance five-step scale, hold highlighted",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-19T15:10:00Z",
+    "data_source": "Yahoo Finance analyst ratings"
+  },
+  {
+    "file": "assets/job-0013/card-novo-vs-lilly.png",
+    "scene": 4,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "own work",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": "own typographic title card, text only, no logos",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-19T15:10:00Z",
+    "data_source": null
+  },
+  {
+    "file": "assets/job-0013/card-glemway.png",
+    "scene": 5,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "own work",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": "own typographic title card, text only, no logos",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-19T15:10:00Z",
+    "data_source": "Yahoo Finance analyst ratings; Novo Nordisk press release (22.7%)"
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
+    "source": "https://github.com/resemble-ai/chatterbox",
+    "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "bm_george",
+    "engine": "chatterbox"
+  },
+  {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0013/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Rising%20Tide%20%28faster%29.mp3",
+    "title": "Rising Tide (faster)",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Rising Tide (faster)\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 30.5 s from 0.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1900011",
+    "feels": [
+      "mysterious",
+      "grooving",
+      "driving"
+    ],
+    "collection": "Medium Electronic",
+    "bpm": 122.0,
+    "instruments": "synths, percussion",
+    "mood": "neutral",
+    "track_seconds": 241.0,
+    "seconds": 30.531,
+    "start_in_track": 0.0,
+    "modified": "cut to 30.5 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-19T15:16:56Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0013.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 1,
+        "visual": "stat",
+        "data_source": "Yahoo Finance"
+      },
+      {
+        "scene": 2,
+        "visual": "headline",
+        "data_source": "Yahoo Finance"
+      },
+      {
+        "scene": 4,
+        "visual": "stat",
+        "data_source": "Yahoo Finance"
+      },
+      {
+        "scene": 5,
+        "visual": "headline",
+        "data_source": "Novo Nordisk press release via Yahoo Finance"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 5.495,
+        "sound": "hit"
+      },
+      {
+        "time": 6.667,
+        "sound": "whoosh"
+      },
+      {
+        "time": 9.854,
+        "sound": "whoosh"
+      },
+      {
+        "time": 14.856,
+        "sound": "whoosh"
+      },
+      {
+        "time": 19.884,
+        "sound": "whoosh"
+      },
+      {
+        "time": 24.949,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]

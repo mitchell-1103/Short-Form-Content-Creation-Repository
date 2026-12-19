@@ -1,0 +1,165 @@
+{
+ "id": "job-0013",
+ "format": "F08-myth-buster",
+ "hooks": [
+  {
+   "rank": 1,
+   "text": "The Food and Drug Administration approved Novo Nordisk's weight-loss shot, but the stock fell 4.28%.",
+   "reason": "Names who approved what and the exact drop; the contradiction is clear cold."
+  },
+  {
+   "rank": 2,
+   "text": "Good news, and Novo Nordisk stock still fell 4.28%.",
+   "reason": "Myth-buster contradiction, but the news is not named."
+  },
+  {
+   "rank": 3,
+   "text": "Only 21% of analysts rate Novo Nordisk a buy, even after its new drug approval.",
+   "reason": "Analyst-led and useful, but no price move so weaker pull."
+  },
+  {
+   "rank": 4,
+   "text": "Why did Novo Nordisk stock fall 4.28% on good news?",
+   "reason": "Direct question, but the answer is hidden."
+  },
+  {
+   "rank": 5,
+   "text": "Novo Nordisk stock just fell 4.28%.",
+   "reason": "Clear but no stakes."
+  }
+ ],
+ "scenes": [
+  {
+   "beat": "hook",
+   "voiceover": "The Food and Drug Administration approved Novo Nordisk's weight-loss shot, but the stock fell 4.28%.",
+   "on_screen_text": "-4.28%",
+   "visual": "stat card",
+   "source": "Yahoo Finance",
+   "delivery": "excited",
+   "card": {
+    "kicker": "NOVO NORDISK (NVO)",
+    "big": "-4.28%",
+    "sub": "after the FDA approved its weight-loss shot"
+   }
+  },
+  {
+   "beat": "context",
+   "voiceover": "Analysts say investors expected the approval.",
+   "on_screen_text": "ALREADY EXPECTED",
+   "visual": "headline card",
+   "source": "Yahoo Finance",
+   "card": {
+    "kicker": "AS REPORTED",
+    "title": "ALREADY EXPECTED",
+    "headline": {
+     "text": "Novo Wins Approval For Next-Gen Obesity Drug. But Lilly's Lead Looks Unassailable.",
+     "source": "Yahoo Finance"
+    }
+   }
+  },
+  {
+   "beat": "proof",
+   "voiceover": "The shares ended the day near 38.49 dollars, down 4.28%.",
+   "on_screen_text": "$38.49",
+   "visual": "price chart",
+   "source": "Yahoo Finance (yfinance), Dec 18 close",
+   "chart": {
+    "ticker": "NVO",
+    "start": "2026-10-05",
+    "end": "2026-12-18"
+   }
+  },
+  {
+   "beat": "why",
+   "voiceover": "The worry is Eli Lilly's lead, which looks too big for Novo Nordisk to close.",
+   "on_screen_text": "LILLY'S LEAD",
+   "visual": "stat card",
+   "source": "Yahoo Finance",
+   "card": {
+    "kicker": "THE WORRY",
+    "big": "LILLY'S LEAD",
+    "sub": "looks hard to close"
+   }
+  },
+  {
+   "beat": "scale",
+   "voiceover": "In trials, Glemway helped people lose 22.7% of their weight on average.",
+   "on_screen_text": "22.7%",
+   "visual": "headline card",
+   "source": "Novo Nordisk press release via Yahoo Finance",
+   "card": {
+    "kicker": "GLEMWAY TRIAL",
+    "title": "22.7% WEIGHT LOSS",
+    "headline": {
+     "text": "FDA approves Novo's Glemway, the first combination GLP-1 and amylin treatment for adults with obesity",
+     "source": "Novo Nordisk press release via Yahoo Finance"
+    }
+   }
+  },
+  {
+   "beat": "payoff",
+   "voiceover": "64% of analysts rate Novo Nordisk a hold. Can it catch Lilly? And here's the thing,",
+   "on_screen_text": "-4.28% / DEC 18",
+   "visual": "price chart",
+   "source": "Yahoo Finance analyst ratings",
+   "analyst": {
+    "step": "hold",
+    "pct": 64
+   },
+   "chart": {
+    "ticker": "NVO",
+    "start": "2026-10-05",
+    "end": "2026-12-18"
+   }
+  }
+ ],
+ "title": "Novo Nordisk stock fell 4.28% on good news",
+ "description": "Novo Nordisk stock fell 4.28% on Dec 18.\n\nThe FDA had just approved its new weight-loss shot, Glemway. Analysts say the approval was expected and Eli Lilly's lead looks hard to close. Novo Nordisk (NVO) ended near $38.49.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#NovoNordisk #NVO #stockmarket #shorts",
+ "hashtags": [
+  "#NovoNordisk",
+  "#NVO",
+  "#stockmarket",
+  "#shorts"
+ ],
+ "packaging": {
+  "keyword": "Novo Nordisk stock",
+  "title_pattern": "bold_claim",
+  "hook_type": "bold claim",
+  "hashtag_set": "mover",
+  "cta_type": "end_question",
+  "cta_text": "Can Novo Nordisk catch Eli Lilly?",
+  "first_comment": "Can Novo Nordisk ever catch Eli Lilly in weight-loss drugs?",
+  "comment_type": "opinion_question",
+  "voice": "set at narration time",
+  "series": null,
+  "returning_viewer_angle": "A new stock story every weekday; the January launch and Eli Lilly's reaction are natural follow-ups.",
+  "title_alternatives": [
+   {
+    "title": "Why Novo Nordisk stock fell 4.28% after FDA approval",
+    "reason": "Direct question, same promise."
+   },
+   {
+    "title": "The FDA approved Novo's drug. Stock fell 4.28%",
+    "reason": "Leads with the contradiction and the actor."
+   }
+  ]
+ },
+ "unverified": [
+  "Approval 'widely expected' and Lilly's lead are analyst commentary (Yahoo), stated as 'analysts say'.",
+  "Eli Lilly's 2.26% fall: unverified close, left out.",
+  "Past similar moves and valuation vs history: not in helpful_data, left out.",
+  "Analyst ratings (hold 64%) are as of 2026-12-01; Dec 17 vs Dec 18 close both from topic.json.",
+  "Format beat timing: hook ~2.8 s over its 3.7 s beat (full 'the Food and Drug Administration' kept as actor, same acceptance as job-0010/0012)."
+ ],
+ "advice_risk": [
+  "Analyst hold share is stated as a rating, not a recommendation."
+ ],
+ "retention_notes_avoided": "No retention notes exist yet (no posted video has a curve); nothing to avoid.",
+ "checks": [
+  {
+   "check": "script_length",
+   "seconds": 32.3,
+   "ok": true
+  }
+ ]
+}

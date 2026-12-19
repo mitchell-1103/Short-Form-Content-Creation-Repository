@@ -76,5 +76,50 @@
   ],
   "job": "job-0013",
   "research_date": "2026-12-19",
-  "picked_from": "data/research/2026-12-19/candidates.json"
+  "picked_from": "data/research/2026-12-19/candidates.json",
+  "helpful_data": {
+    "ticker": "NVO",
+    "fetched": "2026-12-19T14:46Z",
+    "note": "information only, never buy or sell advice; say sources on screen, never aloud",
+    "unverified": [
+      "past similar moves: the move size was not given",
+      "valuation vs history: not fetched; leave it out of the script"
+    ],
+    "analysts": {
+      "now": {
+        "period": "2026-12-01",
+        "strong_buy": 1,
+        "buy": 2,
+        "hold": 9,
+        "sell": 1,
+        "strong_sell": 1,
+        "buy_or_strong_buy": 3,
+        "sell_or_strong_sell": 2,
+        "total": 14,
+        "pct_buy_or_strong_buy": 21,
+        "pct_strong_buy": 7,
+        "pct_hold": 64,
+        "pct_sell_or_strong_sell": 14
+      },
+      "source": "Yahoo Finance analyst ratings",
+      "as_of": "2026-12-01",
+      "before": {
+        "period": "2026-11-01",
+        "strong_buy": 1,
+        "buy": 2,
+        "hold": 10,
+        "sell": 1,
+        "strong_sell": 0,
+        "buy_or_strong_buy": 3,
+        "sell_or_strong_sell": 1,
+        "total": 14,
+        "pct_buy_or_strong_buy": 21,
+        "pct_strong_buy": 7,
+        "pct_hold": 71,
+        "pct_sell_or_strong_sell": 7
+      },
+      "strong_buy_change": 0,
+      "buy_or_strong_buy_change": 0
+    }
+  }
 }
