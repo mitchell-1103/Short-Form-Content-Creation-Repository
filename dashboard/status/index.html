@@ -369,16 +369,16 @@ function threadModel(comments, cur) {
 function liveModel(cur, comments) {
   const m = liveModelBase(cur, comments);
   if (!m || m.step < 3 || m.step > 5) return m;
-  const lock = why => ({...m, lockWhy: why, next: why, allowed: (m.allowed || []).filter(a => !["approve", "reject", "retry"].includes(a))});
-  if (!window.__runsOk) return lock("Couldn't check GitHub for a running build, so Approve and Reject are paused. Reload to try again.");
+  const lock = why => ({...m, lockWhy: why, next: why, allowed: (m.allowed || []).filter(a => !["approve", "retry"].includes(a))});
+  if (!window.__runsOk) return lock("Couldn't check GitHub for a running build, so Approve is paused (Reject still works). Reload to try again.");
   const runs = window.__runs || [], ph = window.__phase;
   const run = runs.find(r => r.status !== "completed" && r.event !== "issue_comment" && runFor(r, cur && cur.job));
   if (run) {
     if (ph && ph.runId === run.id && ph.kind === "build")   // a rebuild is running or queued: the old preview is not what you should approve
       return {...m, step: 3, label: "Building again", who: "pipeline", pending: false, error: null,
         next: `${ph.waiting ? "It starts in a minute or two" : "Started " + hhmm(run.run_started_at || run.created_at)}. Wait about 10 to 20 minutes. The new preview will show up here.`,
-        allowed: (m.allowed || []).filter(a => !["approve", "reject", "retry"].includes(a))};
-    if (!ph || ph.runId !== run.id || ph.kind === "starting") return lock("A workflow run just started. Approve and Reject are paused until the page sees what it is doing.");
+        allowed: (m.allowed || []).filter(a => !["approve", "retry"].includes(a))};
+    if (!ph || ph.runId !== run.id || ph.kind === "starting") return lock("A workflow run just started. Approve is paused until the page sees what it is doing (Reject still works).");
     return m;   // a research run (a new day) does not touch this preview
   }
   // no run active: a build that started after this preview but left no newer preview means the preview here is not the latest
@@ -386,7 +386,7 @@ function liveModel(cur, comments) {
   if (pt && m.step >= 4) {
     const newer = runs.find(r => r.event !== "issue_comment" && runFor(r, cur && cur.job) && r.conclusion !== "cancelled" && +new Date(r.run_started_at || r.created_at) > pt + 30000
       && ["success", "failure", "timed_out"].includes((window.__runJobs || {})[r.id] && window.__runJobs[r.id].build));
-    if (newer) return lock("The newest build finished without a new preview, so this one may be old. Approve and Reject are paused. Use Restart workflow, or wait for the preview.");
+    if (newer) return lock("The newest build finished without a new preview, so this one may be old. Approve is paused (Reject still works). Use Restart workflow, or wait for the preview.");
   }
   return m;
 }
@@ -725,9 +725,9 @@ window.act = async (jid, kind, n) => {
   if (!job.issue && ["restart", "restart_all", "cancel"].includes(kind)) return retireResearch(job, kind === "cancel" ? "cancel" : "restart");   // failed/paused research: no issue to reply on
   const fresh = await fetchComments(job.issue);
   const m = liveModel(window.__cur && window.__cur.job === jid ? window.__cur : {job: jid, step: 0, allowed: []}, fresh);
-  if (["approve", "reject", "retry"].includes(kind)) {   // last check, straight from GitHub: never approve or reject while a build is running or can't be ruled out
+  if (["approve", "retry"].includes(kind)) {   // last check, straight from GitHub: never approve while THIS video's own build is running or can't be ruled out. Reject and Cancel always work (they cannot publish anything), and another video's run never blocks (Mitch, 2026-12-19)
     let rs = null; try { rs = await liveRuns(); } catch (e) {}
-    if (!rs || rs.some(r => r.status !== "completed" && r.event !== "issue_comment")) {
+    if (!rs || rs.some(r => r.status !== "completed" && r.event !== "issue_comment" && runFor(r, jid))) {
       modal(`<h3>Not now</h3><p>${rs ? "A workflow run is in progress (a new build may be on its way), so this preview may be old." : "Couldn't check GitHub for a running build."}<br>Nothing was sent. Wait for the new preview, then try again.</p><div class="row2"><button class="b" id="mno">OK</button></div>`);
       $("mno").onclick = closeModal; updateLive(); return;
     }
