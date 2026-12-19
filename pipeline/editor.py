@@ -1846,6 +1846,7 @@ class Editor:
             # making the text bigger; a photo or themed card (spotlight) is the other way.
             if scene.media_role != "main":
                 self.grow_text(scene, make)
+            self.balance_stack(scene)
             scenes.append(scene)
         if self.chart is None:  # the hook chart is the only chart
             self.chart = next((s.chart_r for s in scenes if s.chart_r is not None), None)
@@ -1861,6 +1862,26 @@ class Editor:
         if any(not inside(b, area) for b in boxes):
             return False
         return not any(boxes_overlap(a, b) for i, a in enumerate(boxes) for b in boxes[i + 1:])
+
+    def balance_stack(self, sc: Scene) -> None:
+        """A text-only card scene (no animation, no still card): centre its stack between the top of the content area and
+        the source line, so the empty space is split evenly above and below instead of sitting as one hole under the
+        text (Mitch, 2026-12-19: "just balance out the spacing")."""
+        if sc.kind == "chart" or sc.media_role == "main" or sc.overlay is not None or not sc.elements:
+            return
+        els = [e for e in sc.elements if not e.name.startswith(("source", "credit"))]
+        if not els or any(isinstance(e, AnimElement) or e.name == "spotlight photo" for e in els):
+            return
+        top, bottom = self.content_area()
+        src = next((e for e in sc.elements if e.name.startswith("source")), None)
+        if src is not None:
+            bottom = min(bottom, src.box[1] - 16)
+        s_top = min(e.max_box()[1] for e in els)
+        s_bot = max(e.max_box()[3] for e in els)
+        shift = ((bottom - s_bot) - (s_top - top)) / 2
+        if shift > 24:
+            for e in els:
+                e.y += shift
 
     def analyst_used(self) -> bool:
         """An analyst scene already runs in this video (the best animation: once per video, no repetition)."""
