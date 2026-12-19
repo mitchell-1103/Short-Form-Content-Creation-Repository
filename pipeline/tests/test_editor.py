@@ -961,3 +961,31 @@ def test_price_closes_come_from_the_charts_own_price_file(tmp_path):
     e = editor_for(tmp_path, jid)
     e.chart_series = None
     assert e.price_closes() == [40.5, 40.21, 38.49]
+
+
+def test_analyst_animation_runs_once_per_video(tmp_path):
+    """Mitch 2026-12-19: the analyst scene is the best one; once per video, other scenes get other animations."""
+    jid = _novo_job(tmp_path, chart_last=False, stills=False)
+    sp = tmp_path / "scripts" / f"{jid}.json"
+    d = json.loads(sp.read_text())
+    d["scenes"][2]["voiceover"] = "64 percent of analysts rate Novo Nordisk a hold."
+    sp.write_text(json.dumps(d))
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    analyst = [k for k in e.anim_kinds if k in ("analyst_say", "consensus_gauge", "rating_shift")]
+    assert len(analyst) <= 1, e.anim_kinds
+    assert e.anim_kinds.count("price_line") <= ed.MAX_PRICE_LINES
+
+
+def test_real_video_hook_text_starts_at_the_top_of_the_safe_zone(tmp_path):
+    """Mitch 2026-12-19: the format's hook_text box began below the sample-label strip, 100 px of dead space at the top
+    of every real video. Without the demo label it starts at the safe-zone top."""
+    jid = _novo_job(tmp_path)
+    paths = ed.JobPaths(tmp_path, jid)
+    brand = json.loads(ed.BRAND_PATH.read_text())
+    real = ed.Editor(paths, brand, demo=False, today=TODAY, format_id="F01")
+    demo = ed.Editor(paths, brand, demo=True, today=TODAY, format_id="F01")
+    if real.frame.boxes is None:
+        pytest.skip("F01 has no layout boxes here")
+    assert real.frame.boxes["hook_text"][1] <= real.frame.safe[1] + 5
+    assert demo.frame.boxes["hook_text"][1] > real.frame.boxes["hook_text"][1]
