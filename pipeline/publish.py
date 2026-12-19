@@ -54,6 +54,9 @@ REPO = jobrecord.REPO
 # videos.list to wait for processing, thumbnails.set for the cover.
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
           "https://www.googleapis.com/auth/youtube"]
+# Asked for only at sign-in, so pipeline/retention.py can read the audience-retention curve (read only).
+# Uploads keep refreshing with SCOPES alone, so a token signed in before this still posts.
+SIGN_IN_SCOPES = SCOPES + ["https://www.googleapis.com/auth/yt-analytics.readonly"]
 RULES_FILE = Path("templates") / "publish-rules.json"
 CHANNEL_FILE = Path("templates") / "youtube-channel.json"
 SCHEDULE_FILE = Path("templates") / "schedule.json"
@@ -532,7 +535,7 @@ def authorize(cfg: dict) -> None:
     from google_auth_oauthlib.flow import InstalledAppFlow
     if not cfg["client_secrets"].exists():
         raise PublishError(f"OAuth client file not found: {cfg['client_secrets']} (see dashboard/README.md)")
-    flow = InstalledAppFlow.from_client_secrets_file(str(cfg["client_secrets"]), SCOPES)
+    flow = InstalledAppFlow.from_client_secrets_file(str(cfg["client_secrets"]), SIGN_IN_SCOPES)
     creds = flow.run_local_server(port=0, prompt="consent")
     cfg["token"].parent.mkdir(parents=True, exist_ok=True)
     cfg["token"].write_text(creds.to_json(), encoding="utf-8")
