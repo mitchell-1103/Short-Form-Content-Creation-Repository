@@ -44,6 +44,10 @@ REPO = narrate.REPO
 MIN_SECONDS, MAX_SECONDS = narrate.MIN_SECONDS, narrate.MAX_SECONDS
 SECONDS_PER_SYLLABLE = 0.226  # am_michael at speed 1.2, pauses excluded (am_fenrir was 0.211; am_michael reads the same script 7.1% slower, measured 2026-12-15)
 REFERENCE_SPEED = 1.2
+# The locked voice since 2026-12-19 is ElevenLabs George (narrate_elevenlabs.py). At 1.08x it read job-0009
+# (Micron) in 36.0 s where this Kokoro-fitted estimate said 31.3 s (x1.15); at 1.13x that is about x1.10.
+# One script, so re-fit after a few more.
+VOICE_PACE = 1.10
 SYLLABLES_PER_WORD = 1.45     # for the "about N words" hint only
 # Soft target inside the hard 25-45 s rule (Mitch, 2026-12-16; sources put the sweet spot near 20-40 s, third-party
 # and unvalidated until our own Studio numbers say otherwise). Only a warning, never an error.
@@ -170,14 +174,14 @@ def estimate(script: dict, speed: float = narrate.DEFAULT_SPEED, topic: dict | N
         total += secs
     if len(lines) > 1:
         total += narrate.DEFAULT_HOOK_PAUSE + narrate.DEFAULT_SCENE_PAUSE * (len(lines) - 2)
-    total = round(total, 1)
+    total = round(total * VOICE_PACE, 1)
     words = sum(s["words"] for s in scenes)
     style_errors, style_warnings = style_check(lines, (topic or {}).get("ticker"), (topic or {}).get("company"),
                                                   script_rules._topic_move(topic or {}))
     result = {"seconds": total, "words": words, "speed": speed, "scenes": scenes,
               "min_seconds": MIN_SECONDS, "max_seconds": MAX_SECONDS, "ok": True, "message": "",
               "style_errors": style_errors, "style_warnings": style_warnings}
-    per_word = SYLLABLES_PER_WORD * SECONDS_PER_SYLLABLE * REFERENCE_SPEED / speed
+    per_word = SYLLABLES_PER_WORD * SECONDS_PER_SYLLABLE * REFERENCE_SPEED / speed * VOICE_PACE
     if total > MAX_SECONDS:
         over = total - MAX_SECONDS
         result.update(ok=False, message=(

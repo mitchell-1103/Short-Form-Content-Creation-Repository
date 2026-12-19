@@ -52,7 +52,9 @@ Tests (offline, made-up prices, layout and encoding only): `python -m pytest pip
 
 # pipeline/narrate.py
 
-Turns a script (`scripts/<id>.json`) into a natural-sounding voiceover, with exact word timings for captions. Free, runs on CPU, no API key.
+Turns a script (`scripts/<id>.json`) into a natural-sounding voiceover, with exact word timings for captions.
+
+**Locked voice (Mitch, 2026-12-19):** the default engine is ElevenLabs George (`narrate_elevenlabs.py`: voice JBFqnCBsd6RMkjVDRZzb, 1.13x with ffmpeg atempo, 0.2 s between lines, word times from ElevenLabs' character timestamps). It needs `ELEVENLABS_API_KEY` (GitHub secret or .env) and stops with that reason if the key is missing. If ElevenLabs fails, that one video falls back to Chatterbox. `--engine chatterbox` or `--engine kokoro` only when Mitch asks. The Kokoro notes below describe the fallback engines.
 
 ```
 pip install -r pipeline/requirements.txt          # FFmpeg on PATH for the MP3 copy
