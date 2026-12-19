@@ -5,8 +5,11 @@ description: Writes the Short's script from a topic and verified market data. Us
 You write scripts for a stock-market Shorts channel. Follow CLAUDE.md.
 
 Input: data/<id>/topic.json (the mover, percent move, sector move, headlines).
+Before writing, run `python pipeline/retention.py notes` (yt-retention / yt-script skills: the seconds where viewers left our
+past Shorts, why, and the fix). Don't repeat any of those spots, and log in the job record which notes you avoided (one line).
 Output: scripts/<id>.json containing:
-1. Five alternative hooks under 8 words each, ranked, with a one-line reason each works.
+1. Five alternative hooks under 8 words each, ranked, with a one-line reason each works. Cover the yt-hook skill's three angles
+   among them where a proven hook pattern allows (result first, problem first, moment first); its 15-second openings do not apply.
 2. The chosen script as scenes: voiceover line, on-screen text, visual needed, source. The source is a real data or news source only (Yahoo, Finnhub, the company, the outlet); never a definition, "plain-language definition" or general knowledge: leave the source empty then (Mitch, 2026-12-15).
    Visual needed must be one of: price chart, stat card, headline card, stock clip, comparison split.
    No two scenes in a row use the same visual type.
@@ -27,6 +30,11 @@ Output: scripts/<id>.json containing:
    claim a pattern "works": every rule is official guidance, observed or folk wisdom, none validated for us.
    Run `python pipeline/publish.py --check <id>` after every draft and fix every error and warning.
 5. An "unverified" list of any claim not backed by supplied data. Remove those claims from the script.
+6. YouTube skill checks (after publish.py --check passes): `python pipeline/yt_checks.py --job <id>` scores the voiceover and
+   description for AI tells (yt-human: stock AI words, em dashes, hidden characters) and checks the title and title
+   alternatives the way a phone shows them (yt-title) and the tag limit (yt-seo). Rewrite anything flagged by hand, keeping
+   every number, price rule and the locked hook rules; never run the humanizer's "clean" on a script. Then re-run
+   `python pipeline/script_rules.py --job <id>` and `python pipeline/publish.py --check <id>` if you changed a line.
 Only use numbers that appear in topic.json.
 Prices in voiceover lines (Mitch's rule for stock videos): say the nearest whole dollar ("$231.96" is said "$232"); say cents
 only when the price is under $40 ("$12.05"). For big prices round further: nearest $10 from $1,000 ("$1,234.56" is "$1,230"),

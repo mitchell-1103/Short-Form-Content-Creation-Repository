@@ -243,3 +243,6 @@ scripts/*
 .claude/settings.local.json
 # Downloaded model weights (TTS, Whisper) stay local
 models/
+
+# retention curves and transcripts (pipeline/retention.py): private, never saved
+.retention/

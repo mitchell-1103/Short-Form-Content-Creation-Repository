@@ -101,6 +101,15 @@ Spend tokens only where they improve the video; never skip a check or lower qual
 - Do not re-run a check that passed when nothing it reads has changed.
 - The daily run logs its tokens per step (pipeline/claude_usage.py, data/usage/); `python pipeline/claude_usage.py report` gives before/after numbers.
 
+## YouTube agent skills (Mitch, 2026-12-19)
+8 of pedrambuilds/youtube-agent-skill's 12 skills, copied unchanged at a pinned commit (.claude/skills/yt-skills.lock.json;
+tools/check_yt_skills.py and pipeline/tests/test_retention.py fail on any change). In the flow: yt-retention (the weekly
+"Retention notes" workflow and pipeline/retention.py write data/retention/notes.md; script-writer and researcher read it;
+docs/retention.md), yt-hook (among the five hooks), yt-human, yt-title and yt-seo (pipeline/yt_checks.py, warnings only).
+Local only, with Claude in Chrome: yt-stats (read Studio's numbers into formats.json performance.videos for packaging_loop.py),
+yt-reply (drafts replies; posts only after Mitch's yes), yt-ideas (outlier finance Shorts as idea input), yt-retention by hand.
+Skipped: yt-script, yt-thumb, yt-shorts, yt-plan (reasons in the lock file). This file wins wherever a skill says otherwise.
+
 ## Secrets
 Read keys from .env. Never print them, never commit them.
 
