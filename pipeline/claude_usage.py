@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT_EXIT = 75   # EX_TEMPFAIL: Claude's usage limit is used up. Not a pipeline bug; the workflow keeps going without Claude.
-LIMIT_RE = re.compile(r"usage limit|limit reached|hit your (?:\w+ )?limit|out of (?:extra )?usage|rate.?limit|"
+LIMIT_RE = re.compile(r"usage limit|limit reached|hit your [\w-]+(?: \w+)? limit|resets \d{1,2}(?::\d\d)?\s*[ap]m|out of (?:extra )?usage|rate.?limit|"
                       r"credit balance is too low|quota (?:exceeded|exhausted)|too many requests|\b429\b", re.I)
 USAGE_DIR = ROOT / "data" / "usage"
 TOKEN_KEYS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
@@ -103,6 +103,15 @@ def report_limit(label: str, job: str | None) -> None:
         pass
 
 
+def save_last(label: str, job: str | None, rc: int, text: str) -> None:
+    """Keep the tail of claude's output so a failed step can say WHY (failure_reason.py reads it)."""
+    try:
+        USAGE_DIR.mkdir(parents=True, exist_ok=True)
+        (USAGE_DIR / "last_run.txt").write_text(json.dumps({"label": label, "job": job, "rc": rc, "tail": text[-1500:]}) + "\n")
+    except OSError:
+        pass
+
+
 def cmd_run(args) -> int:
     cmd = with_json_output(args.cmd[1:] if args.cmd[:1] == ["--"] else args.cmd)
     proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -112,12 +121,14 @@ def cmd_run(args) -> int:
         result = json.loads(proc.stdout)
     except ValueError:
         sys.stdout.write(proc.stdout)
+        save_last(args.label, args.job, proc.returncode, proc.stdout + (proc.stderr or ""))
         if proc.returncode and is_limit(proc.stdout + (proc.stderr or "")):
             report_limit(args.label, args.job)
             return LIMIT_EXIT                   # not JSON (old CLI, crash): show it as it came
         print(f"[claude usage] {args.label}: no usage data (claude output was not JSON)")
         return proc.returncode
     print(result.get("result") or "", flush=True)
+    save_last(args.label, args.job, proc.returncode, str(result.get("result") or "") + (proc.stderr or ""))
     s = summarize(result)
     if (s["is_error"] or proc.returncode) and is_limit(str(result.get("result") or "") + (proc.stderr or "")):
         report_limit(args.label, args.job)

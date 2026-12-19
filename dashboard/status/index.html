@@ -359,8 +359,8 @@ function threadModel(comments, cur) {
     else if (/^Rejected\./.test(t)) ev = {...M(0, "Rejected", "ended", "Nothing to do."), at};
     else if (/^Claude usage limit reached for/.test(t)) ev = {...M(3, "Paused: Claude limit", "failed", "Claude usage is used up. Tap Restart after it resets.", ["retry", ...STOPA]), at};
     else if (/step failed for/.test(t)) { const pub = /^The publish step/.test(t);
-      ev = {...M(pub ? 5 : 3, pub ? "Upload failed" : "Build failed", "failed", pub ? "Tap Approve to try again." : "Tap Restart.", pub ? ["approve", "reject", ...STOPA] : ["retry", ...STOPA]), at,
-        error: t.match(/Last error: (.+)/)?.[1], runLog: t.match(/Run log: (\S+)/)?.[1]}; }
+      ev = {...M(pub ? 5 : 3, pub ? "Upload failed" : "Build failed", "failed", t.match(/Fix: (.+)/)?.[1] || (pub ? "Tap Approve to try again." : "Tap Restart."), pub ? ["approve", "reject", ...STOPA] : ["retry", ...STOPA]), at,
+        error: t.match(/Why: (.+)/)?.[1] || t.match(/Last error: (.+)/)?.[1], runLog: t.match(/Run log: (\S+)/)?.[1]}; }
   }
   return ev && {...ev, source: "issue", refused: refusal && (!ev.at || new Date(refusal.at) > new Date(ev.at)) ? refusal.text : null};
 }

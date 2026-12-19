@@ -48,15 +48,18 @@ def daily_step(job: dict, now: dt.datetime | None = None, privacy: str | None = 
         return out(0, "Rejected", "ended", "Nothing to do.")
     if status == "failed" and o.get("claude_limit") and stage != "publish":
         # Claude's usage limit, not a bug: grey "Paused" on the page (it keys on the word), one plain line, one fix.
+        says = (o["claude_limit"] or {}).get("says") if isinstance(o["claude_limit"], dict) else None
         if stage == "research":
-            return out(1, "Paused: Claude limit", "failed", "Claude usage is used up. After it resets, tap Restart research. Nothing is lost.", RESEARCH_FIX)
-        return out(3, "Paused: Claude limit", "failed", "Claude usage is used up. Tap Restart after it resets.", ["retry"] + STOP)
+            return out(1, "Paused: Claude limit", "failed", says or "Claude usage is used up. After it resets, tap Restart research. Nothing is lost.", RESEARCH_FIX)
+        return out(3, "Paused: Claude limit", "failed", says or "Claude usage is used up. Tap Restart after it resets.", ["retry"] + STOP)
     if status == "failed":
         if stage == "publish":
-            return out(5, "Upload failed", "failed", "Tap Approve to try again.", ["approve", "reject"] + STOP)
+            f = o.get("failure") or {}
+            return out(5, "Upload failed", "failed", (f"{f['why']} {f['fix']}" if f.get("why") else "Tap Approve to try again."), ["approve", "reject"] + STOP)
         if stage == "research":
             return out(1, "Research failed", "failed", "Tap Restart research to try again.", RESEARCH_FIX)
-        return out(3, f"Build failed ({stage})", "failed", "Tap Restart.", ["retry"] + STOP)
+        f = o.get("failure") or {}
+        return out(3, f"Build failed ({stage})", "failed", (f"{f['why']} {f['fix']}" if f.get("why") else "Tap Restart. The reason is in the run log (link below)."), ["retry"] + STOP)
     if stage == "research" and status in ("queued", "running"):
         return out(1, "Finding stories", "pipeline", "Research usually takes 5 to 10 minutes. Your story list will show up here.")
     if stage == "research" and status == "awaiting":

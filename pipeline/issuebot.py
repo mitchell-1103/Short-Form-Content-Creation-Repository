@@ -645,6 +645,19 @@ def issue_number(root: Path, job_id: str) -> int:
     return int(n)
 
 
+def failure_info(root: Path, job_id: str, errs: list) -> dict:
+    """The real why + exact fix of a failed step (failure_reason.classify), from the last claude output and the record's errors."""
+    import failure_reason
+    text = "\n".join(str(e) for e in errs)
+    try:
+        last = json.loads((root / "data" / "usage" / "last_run.txt").read_text())
+        if last.get("job") in (job_id, None) and last.get("rc"):
+            text = str(last.get("tail") or "") + "\n" + text
+    except (OSError, ValueError):
+        pass
+    return failure_reason.classify(text)
+
+
 def failure_text(root: Path, job_id: str, stage: str) -> str:
     try:
         if (jobrecord.load(root, job_id).get("outputs") or {}).get("claude_limit"):
@@ -662,7 +675,8 @@ def failure_text(root: Path, job_id: str, stage: str) -> str:
     if os.environ.get("GITHUB_SERVER_URL") and os.environ.get("GITHUB_RUN_ID"):
         run = (f"\n\nRun log: {os.environ['GITHUB_SERVER_URL']}/{os.environ.get('GITHUB_REPOSITORY')}"
                f"/actions/runs/{os.environ['GITHUB_RUN_ID']}")
-    last = f"\n\nLast error: {errs[-1]}" if errs else ""
+    r = failure_info(root, job_id, errs)
+    last = f"\n\nWhy: {r['why']}\nFix: {r['fix']}" + (f"\n\nLast error: {errs[-1]}" if errs else "")
     retry = {"build": "Reply `retry` to build it again.",
              "publish": "Reply `approve` again to retry the upload."}.get(stage, "")
     return f"The {stage} step failed for {job_id}.{last}{run}\n\n{retry}".strip()
@@ -723,6 +737,12 @@ def main(argv=None) -> int:
             gh.close(issue_number(root, a.job))
         elif a.command == "failure-comment":
             gh.comment(issue_number(root, a.job), failure_text(root, a.job, a.stage))
+            try:   # the snapshot (flowstep) shows the same why + fix
+                job = jobrecord.load(root, a.job)
+                job.setdefault("outputs", {})["failure"] = failure_info(root, a.job, [l.get("message") for l in job.get("logs") or [] if isinstance(l, dict) and l.get("level") == "error"])
+                jobrecord.save(root, job)
+            except (OSError, ValueError):
+                pass
     except (BotError, KeyError, OSError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
