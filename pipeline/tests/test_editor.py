@@ -531,6 +531,7 @@ def test_photo_holds_the_cutout_spot_until_the_cutout_arrives(tmp_path):
         {"source": "Pexels", "license": "Pexels License", "credit_required": False,
          "file": f"assets/{jid}/photo.jpg", "scene": 3, "role": "backdrop", "type": "photo"}]))
     e = editor_for(tmp_path, jid, edit_style="E01")
+    e.no_anim = True  # this test is about the photo holding the spot; animations hold it the same way
     sc = e.plan()[2]
     spots = [el for el in sc.elements if el.name == "spotlight photo"]
     if sc.overlay_window[0] < 1.0:
@@ -848,5 +849,5 @@ def test_editor_fills_card_scenes_itself_with_analyst_and_price_line_animations(
     names = [[el.name for el in sc.elements] for sc in e.scenes]
     # Mitch 2026-12-19: analyst data exists, so the analyst scene shows even in a scene whose voice never says "analysts"
     ok = ("analyst animation", "consensus_gauge animation")
-    assert any(n in names[0] for n in ok)
-    assert any(n in names[1] for n in ok)  # library picks one, never a repeat of the same kind
+    assert "price line animation" in names[0]            # the voice says no analysts here: the fast glowing price line
+    assert any(n in names[1] for n in ok)                # the voice says 63% of analysts: the analyst scene, number lands with the voice

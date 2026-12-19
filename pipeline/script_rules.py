@@ -274,6 +274,9 @@ def natural_flow(lines: list[str]) -> tuple[list[str], list[str]]:
     return errs, warns
 
 
+HOOK_MAX_WORDS = 12   # Mitch, 2026-12-19: the hook's first sentence lands in about 3 s
+
+
 def check(lines: list[str], ticker: str | None = None, company: str | None = None,
           move_pct: float | None = None) -> tuple[list[str], list[str]]:
     """Return (errors, warnings) for the voiceover lines (scene 1 is the hook)."""
@@ -364,6 +367,11 @@ def check(lines: list[str], ticker: str | None = None, company: str | None = Non
         if len(words) > 0 and not HOOK_HAS_PUNCH.search(hook):
             errors.append("scene 1 (hook): no number, question or contrast; use a proven hook type "
                           "(shocking number, contradiction, direct question, bold claim)")
+        first = re.split(r"(?<=[.!?])\s", hook.strip(), maxsplit=1)[0]
+        if len(first.split()) > HOOK_MAX_WORDS:
+            errors.append(f"scene 1 (hook): the first sentence is {len(first.split())} words; the hook's first sentence must "
+                          f"land in about 3 s, so {HOOK_MAX_WORDS} words at most (job-0012's ran to 5.9 s). Cut it to the number "
+                          f"and what happened.")
         errors += weak_hook(hook)
         errors += hook_standalone(hook, company)
         # filler right after the hook but still inside ~3 s of narration

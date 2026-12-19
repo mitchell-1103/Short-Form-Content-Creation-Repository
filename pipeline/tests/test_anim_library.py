@@ -14,14 +14,14 @@ SHIFT = "14 analysts say strong buy, up from 9"
 TARGET = "Analysts' average price target is $860"
 
 
-def test_analyst_scene_is_eligible_whenever_analyst_data_exists():
-    assert "analyst_say" in lib.eligible("Nvidia rose a lot today.", T, None, False)
+def test_analyst_scene_only_where_the_voice_says_it():
+    assert "analyst_say" not in lib.eligible("Nvidia rose a lot today.", T, None, False)  # only where the voice says it
 
 
 def test_big_move_alternates_analyst_and_fast_price_line():
     big = {**T, "move_percent": 11.7}
     assert lib.choose("It rose.", big, None, True, "analyst_say", "x") == "price_line"
-    assert lib.choose("It rose.", big, None, True, "price_line", "x") in ("analyst_say", "consensus_gauge")
+    assert lib.choose("It rose.", big, None, True, "price_line", "x") == "price_line"   # nothing else is eligible without the voice
 
 
 def test_scene_needs_its_data_and_its_words():
