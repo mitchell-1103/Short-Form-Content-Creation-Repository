@@ -1,0 +1,7 @@
+{"niche":"stocks","note":"Copy this file to niches/<new>.json and change only the words and numbers. Styles and engine stay untouched.",
+ "prop":"line_chart",
+ "series":[803,812,790,760,771,740,730,705,690,672],
+ "value_prefix":"$","value_suffix":"","show_change_chip":true,
+ "title":{"flat_vector":"ANALYST EXPLAINS THE DROP","glow_sketch":"WHY IT FELL"},
+ "sample_tag":"SAMPLE DATA",
+ "duration_s":6.0}
