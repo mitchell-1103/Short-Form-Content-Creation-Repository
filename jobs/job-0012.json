@@ -1,8 +1,8 @@
 {
   "id": "job-0012",
   "topic": "Nike (NKE) -6.65%",
-  "stage": "review",
-  "status": "awaiting",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
     "research_date": "2026-12-18",
     "candidates_file": "data/research/2026-12-18/job-0012.json",
@@ -25,45 +25,8 @@
       "2026-12-20T07:05:24Z",
       "2026-12-20T15:38:49Z"
     ],
-    "restarted_at": "2026-12-20T15:15:43Z",
-    "previous_youtube_video_id": "7iClvQ83S0U",
-    "video": "output/job-0012.mp4",
-    "animations": [
-      "price_line",
-      "consensus_gauge",
-      "price_line"
-    ],
-    "cover": "assets/job-0012/cover.jpg",
-    "claude_usage": [
-      {
-        "label": "build",
-        "job": "job-0012",
-        "at": "2026-12-20T15:38:44Z",
-        "run_id": "50642568402",
-        "input_tokens": 14,
-        "cache_creation_input_tokens": 29341,
-        "cache_read_input_tokens": 253795,
-        "output_tokens": 2212,
-        "total_tokens": 285362,
-        "num_turns": 8,
-        "duration_s": 1192,
-        "cost_usd_equiv": 0.8343,
-        "models": [
-          "claude-sonnet-5-5"
-        ],
-        "is_error": false
-      }
-    ],
-    "build_run_id": "50642568402",
-    "youtube_video_id": "2QbZEXojjss",
-    "youtube_url": "https://www.youtube.com/shorts/2QbZEXojjss",
-    "youtube_studio_url": "https://studio.youtube.com/video/2QbZEXojjss/edit",
-    "youtube_privacy": "private",
-    "youtube_preview": true,
-    "youtube_uploaded_at": "2026-12-20T15:38:49Z",
-    "youtube_cover_set": true,
-    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
-    "youtube_channel": "@stocksimple-n7h"
+    "restarted_at": "2026-12-20T16:46:32Z",
+    "previous_youtube_video_id": "2QbZEXojjss"
   },
   "logs": [
     {
@@ -361,223 +324,24 @@
       "time": "2026-12-20T15:39:21Z",
       "level": "info",
       "message": "Cover set from assets/job-0012/cover.jpg"
+    },
+    {
+      "time": "2026-12-20T16:46:32Z",
+      "level": "info",
+      "message": "Cancelled: cleared the publish time on 2QbZEXojjss; it stays private"
+    },
+    {
+      "time": "2026-12-20T16:46:32Z",
+      "level": "info",
+      "message": "Restarted from the chosen topic by @mitchell-1103 on GitHub issue #171"
     }
   ],
-  "checks": [
-    {
-      "check": "script_length",
-      "ok": true
-    },
-    {
-      "name": "layout: safe zone, caption band, no overlaps",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "6 scenes, 33 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
-    },
-    {
-      "name": "hook (first 3 s)",
-      "stage": "edit",
-      "result": "warn",
-      "detail": "11 words on the hook card (max 10); hook card words not spoken in the hook: after, said"
-    },
-    {
-      "name": "centering",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
-    },
-    {
-      "name": "animations fill the column",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "every animation spans at least 88% of the safe column"
-    },
-    {
-      "name": "even gaps between elements",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "no gap between stacked elements over 170 px"
-    },
-    {
-      "name": "empty space (max empty band)",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "no empty band over 191 px"
-    },
-    {
-      "name": "voice and screen show the same number",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "4 spoken price/percent/amount numbers checked against the screen (±0.3 s)"
-    },
-    {
-      "name": "numbers traced to job data",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "every number on screen and in the voiceover matches the job data"
-    },
-    {
-      "name": "prices match the chart",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "every price with cents matches a chart close"
-    },
-    {
-      "name": "visual change at least every 3 s",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "longest gap 2.5 s, from 32.4 s"
-    },
-    {
-      "name": "edit style E01 (Punchy news)",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "captions word_pop, cuts cut_flash, longest still stretch 2.5 s (target 2.5 s), real visuals: scene 1 backdrop, scene 2 backdrop, scene 4 backdrop, scene 5 backdrop"
-    },
-    {
-      "name": "article screenshots",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "0 (max 2, 3 s each)"
-    },
-    {
-      "name": "length",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "34.9 s"
-    },
-    {
-      "name": "format F01 (Shock number)",
-      "stage": "edit",
-      "result": "warn",
-      "detail": "34.9 s is outside format F01's 27-34 s; the script should be cut to fit"
-    },
-    {
-      "name": "review: 1 hook visible by 1.5s",
-      "stage": "review",
-      "result": "pass",
-      "detail": "-6.65% plus 'after its finance chief said rivals are winning' on frame 0, with the glowing price line next to it"
-    },
-    {
-      "name": "review: 2 safe zone",
-      "stage": "review",
-      "result": "pass",
-      "detail": "editor layout check pass; frames show everything inside the column"
-    },
-    {
-      "name": "review: 3 captions legible",
-      "stage": "review",
-      "result": "pass",
-      "detail": "white/yellow word-pop captions on dimmed backdrop; ghost words behind are dark, no same-colour overlap seen"
-    },
-    {
-      "name": "review: 4 no black/empty frames",
-      "stage": "review",
-      "result": "pass",
-      "detail": "11 frames sampled"
-    },
-    {
-      "name": "review: 5 visual change every 3 s",
-      "stage": "review",
-      "result": "pass",
-      "detail": "longest still 2.5 s"
-    },
-    {
-      "name": "review: 6 length",
-      "stage": "review",
-      "result": "pass",
-      "detail": "33.3 s finished (shorts.py ok)"
-    },
-    {
-      "name": "review: 7 voice over music",
-      "stage": "review",
-      "result": "pass",
-      "detail": "not re-measured; editor default levels (-16 / -28.5 LUFS), master -14.5 LUFS; music check ok (Fantasia, CC BY 4.0)"
-    },
-    {
-      "name": "review: 8 numbers match data",
-      "stage": "review",
-      "result": "fail",
-      "detail": "Chart scenes (3 and 6) header counts through unrelated readouts while the voice talks: +1.9%, +3.8%, +10.5%, +12.8%, +1.6% (whole-window changes from Oct 5) next to a -6.65% one-day story, and the final readout says -6.5% while the story and voice say 6.65%. Should hide or match topic.json move_percent (-6.65). Also scene 3 shows $34.61/$35.25/$37.53/$38.32 while the voice says 34.01. The spoken numbers 34.01 and 31.75 and the -11% and 5 billion cards do match data."
-    },
-    {
-      "name": "review: 9 format F01",
-      "stage": "review",
-      "result": "warn",
-      "detail": "34.9 s unsped is outside F01's 27-34 s (edit warn), finished 33.3 s fits; hook card has 11 words (max 10); hook sub text uses 'after', 'said' not spoken; no overlaps; analyst gauge meets the column minimum"
-    },
-    {
-      "name": "review: 10 publish check",
-      "stage": "review",
-      "result": "pass",
-      "detail": "publish.py --check ok"
-    },
-    {
-      "name": "review: 10a/10a2/10b hook",
-      "stage": "review",
-      "result": "pass",
-      "detail": "'Nike's finance chief admitted rivals are winning. The stock fell 6.65%.' names who, what, which stock; clear cold and strong. Loop seam reads 'Because | Nike's finance chief...' ok"
-    },
-    {
-      "name": "review: 10b/10c content rules",
-      "stage": "review",
-      "result": "pass",
-      "detail": "script_rules.py: content rules ok; analyst 57% hold matches helpful_data (as of 2026-12-01); hold tip fits a drop story; counter lands on 57% as voice says it"
-    },
-    {
-      "name": "review: 10d voice and screen",
-      "stage": "review",
-      "result": "pass",
-      "detail": "edit check pass, but see 8: chart header numbers are not covered by it"
-    },
-    {
-      "name": "review: 10e yt_checks",
-      "stage": "review",
-      "result": "warn",
-      "detail": "yt-human score 82, weakest BURSTINESS, REVIEW; titles fine on phone (title 1 is 47 characters but carries the number in the first 40)"
-    },
-    {
-      "name": "review: 11 cover",
-      "stage": "review",
-      "result": "pass",
-      "detail": "cover.jpg exists, cover_wide.jpg ok 1280x720 107 KB"
-    },
-    {
-      "name": "review: 11b filled screen",
-      "stage": "review",
-      "result": "pass",
-      "detail": "space_check worst scene 14.6% empty, no top blank, gaps under 9%"
-    },
-    {
-      "name": "review: 12 centered",
-      "stage": "review",
-      "result": "pass",
-      "detail": "axis x=535"
-    },
-    {
-      "name": "review: 13 empty space",
-      "stage": "review",
-      "result": "pass",
-      "detail": "no band over 191 px"
-    },
-    {
-      "name": "review: 14 retention",
-      "stage": "review",
-      "result": "pass",
-      "detail": "loop_check ok; comment question 'Will shoppers return?' in payoff"
-    },
-    {
-      "name": "review: voice/audio",
-      "stage": "review",
-      "result": "warn",
-      "detail": "narration.json has no unverified or clipped notes; no listen test done by the reviewer, so cut-off words are not heard-checked"
-    }
-  ],
+  "checks": [],
   "created_at": "2026-12-19T02:35:25Z",
-  "updated_at": "2026-12-20T15:39:21Z",
+  "updated_at": "2026-12-20T16:46:32Z",
   "timestamps": {
     "research_done": "2026-12-19T03:18:05Z",
-    "script_queued": "2026-12-20T15:15:43Z",
+    "script_queued": "2026-12-20T16:46:32Z",
     "build_started": "2026-12-20T15:18:51Z",
     "assets_done": "2026-12-19T03:40:24Z",
     "edit_running": "2026-12-20T15:35:24Z",
