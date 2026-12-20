@@ -20,12 +20,12 @@ def test_analyst_scene_only_where_the_voice_says_it():
 
 def test_big_move_alternates_analyst_and_fast_price_line():
     big = {**T, "move_percent": 11.7}
-    assert lib.choose("It rose.", big, None, True, "analyst_say", "x") == "price_line"
-    assert lib.choose("It rose.", big, None, True, "price_line", "x") == "price_line"   # nothing else is eligible without the voice
+    assert lib.choose("It rose.", big, None, True, "analyst_say", "x", used=["char_chart_flat"]) == "price_line"
+    assert lib.choose("It rose.", big, None, True, "price_line", "x", used=["char_chart_flat"]) == "price_line"   # nothing else is eligible without the voice
 
 
 def test_scene_needs_its_data_and_its_words():
-    assert set(lib.eligible(PCT, T, 720.0, True)) == {"analyst_say", "consensus_gauge", "price_line"}
+    assert set(lib.eligible(PCT, T, 720.0, True)) == {"analyst_say", "consensus_gauge", "price_line", "char_analyst_flat", "char_analyst_glow"}
 
     assert "rating_shift" not in lib.eligible("Analysts like it, 45 percent say buy", T, None, False)  # voice never says the count
     assert "target_gauge" in lib.eligible(TARGET, T, 720.0, True)
@@ -36,15 +36,15 @@ def test_scene_needs_its_data_and_its_words():
 
 
 def test_never_the_same_scene_twice_in_a_row():
-    kinds = ("analyst_say", "consensus_gauge", "price_line")
+    kinds = ("analyst_say", "consensus_gauge", "price_line", "char_analyst_flat", "char_analyst_glow", "char_chart_flat", "char_chart_glow")
     for salt in range(40):
         prev = None
         for i in range(6):
             k = lib.choose(PCT, T, 720.0, True, prev, salt=f"job-{salt}-{i}")
             assert k in kinds and k != prev
             prev = k
-    assert lib.choose(PCT, T, None, False, "analyst_say", "x") == "consensus_gauge"
-    assert lib.choose(PCT, T, None, False, "consensus_gauge", "x") == "analyst_say"
+    assert lib.choose(PCT, T, None, False, "analyst_say", "job-0003-1") == "consensus_gauge"
+    assert lib.choose(PCT, T, None, False, "consensus_gauge", "job-0003-1") == "analyst_say"
 
 
 PAST = "After a drop like this it went up 5 times out of 8 within 5 days"

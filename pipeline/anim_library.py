@@ -39,7 +39,8 @@ import analyst_card  # noqa: E402
 REPO = Path(__file__).resolve().parent.parent
 SIZE = (1200, 800)
 FPS = 30
-KINDS = ("analyst_say", "consensus_gauge", "rating_shift", "target_gauge", "past_moves", "price_line")
+KINDS = ("analyst_say", "consensus_gauge", "rating_shift", "target_gauge", "past_moves", "price_line",
+         "char_analyst_flat", "char_analyst_glow", "char_chart_flat", "char_chart_glow")
 
 # ----------------------------------------------------------------------------- shared page pieces
 
@@ -208,6 +209,9 @@ def build_html(kind: str, data: dict, source: str, fonts: dict) -> str:
 
 def render_frames(kind: str, data: dict, source: str, total_s: float, fonts: dict, fps: int = FPS) -> list[Image.Image]:
     """RGBA frames (1200x800) of one scene. data["reach"] is the second its number lands on the final value."""
+    if kind in CHAR_CHART or kind in CHAR_ANALYST:
+        import char_scene
+        return char_scene.render_frames(kind, data, total_s, fonts, fps)
     from playwright.sync_api import sync_playwright
     import article_shot
     html = build_html(kind, data, source, fonts)
@@ -282,7 +286,32 @@ def past_block(topic: dict | None, voice: str) -> dict | None:
             "up": int(up), "of": int(of), "horizon": word, "lead": lead}
 
 
-ANALYST_KINDS = ("analyst_say", "consensus_gauge", "rating_shift")   # one of these per video (Mitch, 2026-12-19)
+ANALYST_KINDS = ("analyst_say", "consensus_gauge", "rating_shift", "char_analyst_flat", "char_analyst_glow")   # one of these per video (Mitch, 2026-12-19)
+CHAR_ANALYST = ("char_analyst_flat", "char_analyst_glow")
+CHAR_CHART = ("char_chart_flat", "char_chart_glow")
+CLASSIC_ANALYST = ("analyst_say", "consensus_gauge")
+
+
+def is_lib_kind(kind: str | None) -> bool:
+    """A scene the library renders by itself (HTML pages or the character scenes), not a still or the price line."""
+    return bool(kind) and (kind in SCENES or kind in CHAR_CHART or kind in CHAR_ANALYST)
+
+
+def job_number(salt: str) -> int:
+    m = re.search(r"job-(\d+)", salt or "")
+    return int(m.group(1)) if m else int(hashlib.sha256((salt or "").encode()).hexdigest(), 16) % 1000
+
+
+def analyst_variant(salt: str) -> str:
+    """Mitch, 2026-12-20: flat vector and glow sketch are EQUALS. The analyst scene rotates by job number:
+    flat vector, glow sketch, then the classic analyst animation (so the two new looks run 2 of every 3 videos)."""
+    return ("classic", "flat", "glow")[job_number(salt) % 3]
+
+
+def char_look(salt: str, used: list[str] | None = None) -> str:
+    """'flat' or 'glow' for a character chart scene: even rotation over videos and within one video."""
+    n = job_number(salt) + sum(1 for k in (used or []) if k.startswith("char_"))
+    return "flat" if n % 2 == 0 else "glow"
 
 
 def eligible(voice: str, topic: dict | None, price: float | None, have_closes: bool) -> list[str]:
@@ -294,7 +323,7 @@ def eligible(voice: str, topic: dict | None, price: float | None, have_closes: b
     # scene whose voice says "analysts" and the percent. The script-writer must say it whenever analyst data exists
     # (2026-12-19: job-0012 showed a 57% gauge in the hook while the voice said 57% at 23 s).
     if an and talks_analysts and has_pct:
-        out += ["analyst_say", "consensus_gauge"]
+        out += ["analyst_say", "consensus_gauge", *CHAR_ANALYST]
     if an and talks_analysts and shift_block(topic, voice):
         out.append("rating_shift")
     if past_block(topic, voice):
@@ -307,10 +336,25 @@ def eligible(voice: str, topic: dict | None, price: float | None, have_closes: b
 
 
 def choose(voice: str, topic: dict | None, price: float | None, have_closes: bool, prev: str | None,
-           salt: str = "", analyst_used: bool = False) -> str | None:
+           salt: str = "", analyst_used: bool = False, used: list[str] | None = None) -> str | None:
+    k = _choose(voice, topic, price, have_closes, prev, salt, analyst_used)
+    used = used or []
+    # Mitch, 2026-12-20: the character looks run often. A classic analyst scene becomes the flat vector or glow sketch
+    # analyst on its rotation turn, and the first glowing price line of a video becomes the character chart.
+    if k in CLASSIC_ANALYST and any(e in eligible(voice, topic, price, have_closes) for e in CHAR_ANALYST):
+        v = analyst_variant(salt)
+        if v != "classic" and f"char_analyst_{v}" != prev:   # never the same scene twice in a row
+            return f"char_analyst_{v}"
+    if k == "price_line" and have_closes and not any(u in CHAR_CHART for u in used) and (prev or "") not in CHAR_CHART:
+        return f"char_chart_{char_look(salt, used)}"
+    return k
+
+
+def _choose(voice: str, topic: dict | None, price: float | None, have_closes: bool, prev: str | None,
+            salt: str = "", analyst_used: bool = False) -> str | None:
     """The scene to show. Never the one just shown (prev); among the rest the voice decides first (a price target
     line gets the target gauge, "up from" the rating shift), otherwise the job id picks, so videos differ."""
-    ok = eligible(voice, topic, price, have_closes)
+    ok = [k for k in eligible(voice, topic, price, have_closes) if k not in CHAR_ANALYST]   # they only come in by rotation (choose)
     if analyst_used:   # the analyst scene is the best one: once per video, and the rest of the video gets other scenes
         ok = [k for k in ok if k not in ANALYST_KINDS]
     if not ok:
@@ -347,10 +391,22 @@ def previous_video_kind(root: Path, job_id: str) -> str | None:
     return best
 
 
-def scene_data(kind: str, voice_say_s: float | None, topic: dict, voice: str, price: float | None) -> tuple[dict, list[str]]:
+def scene_data(kind: str, voice_say_s: float | None, topic: dict, voice: str, price: float | None,
+               closes: list[float] | None = None) -> tuple[dict, list[str]]:
     """(data for the page, numbers the editor registers as on screen once `reach` is hit)."""
     company = (topic or {}).get("company") or (topic or {}).get("ticker", "")
     reach = 1.4 if voice_say_s is None else voice_say_s
+    if kind in CHAR_CHART:
+        import char_scene
+        mv = (topic or {}).get("move_percent")
+        d = char_scene.chart_data(closes or [], mv if isinstance(mv, (int, float)) else None, source="Yahoo Finance price history")
+        return d, [d["price_text"], *([d["chip"]] if d["chip"] else [])]
+    if kind in CHAR_ANALYST:
+        import char_scene
+        an = analysts_block(topic)
+        rows = analyst_card.shares(an["now"])
+        top = next(r for r in rows if r[3])
+        return (char_scene.analyst_data([(l, p, h) for l, p, c, h in rows], top[1], company, reach, "Yahoo Finance analyst ratings"), [f"{top[1]}%"])
     if kind == "consensus_gauge":
         an = analysts_block(topic)
         rows = analyst_card.shares(an["now"])
