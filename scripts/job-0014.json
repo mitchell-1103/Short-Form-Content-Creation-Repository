@@ -1,0 +1,158 @@
+{
+  "id": "job-0014",
+  "format": "F04-hype-tie-in",
+  "hooks": [
+    {
+      "rank": 1,
+      "text": "Anthropic stock just hit 2 trillion dollars.",
+      "reason": "Number first, huge value, clear who and what cold."
+    },
+    {
+      "rank": 2,
+      "text": "Anthropic, the company behind Claude, is now worth over 2 trillion dollars.",
+      "reason": "Bold claim with a name viewers know; no move size."
+    },
+    {
+      "rank": 3,
+      "text": "Why did Anthropic's stock jump 12.78% in one day?",
+      "reason": "Direct question; payoff stays hidden."
+    },
+    {
+      "rank": 4,
+      "text": "Claude's maker just closed above 2 trillion dollars, a first.",
+      "reason": "Moment first; the company name is indirect."
+    },
+    {
+      "rank": 5,
+      "text": "Anthropic stock hit a record high on Friday.",
+      "reason": "Clear but no number, weakest."
+    }
+  ],
+  "scenes": [
+    {
+      "beat": "hook",
+      "voiceover": "Anthropic stock just hit 2 trillion dollars.",
+      "on_screen_text": "$2 TRILLION",
+      "visual": "stock clip",
+      "source": "CNBC via StockAnalysis",
+      "delivery": "excited",
+      "card": {
+        "kicker": "ANTHROPIC (ANT)",
+        "big": "$2 TRILLION",
+        "sub": "stock +12.78% on Friday"
+      }
+    },
+    {
+      "beat": "context",
+      "voiceover": "Anthropic is the maker of Claude.",
+      "on_screen_text": "ANTHROPIC (ANT)",
+      "visual": "stat card",
+      "source": "",
+      "card": {
+        "kicker": "THE COMPANY",
+        "big": "CLAUDE",
+        "sub": "maker: Anthropic"
+      }
+    },
+    {
+      "beat": "hype_size",
+      "voiceover": "It's the first time it has closed above that mark, and the climb is still fresh, so a lot of people are watching.",
+      "on_screen_text": "$2 TRILLION",
+      "visual": "headline card",
+      "source": "CNBC via StockAnalysis",
+      "card": {
+        "kicker": "AS REPORTED",
+        "title": "$2 TRILLION",
+        "headline": {
+          "text": "Anthropic soars 12% to close above $2 trillion market cap for the first time",
+          "source": "CNBC via StockAnalysis"
+        }
+      }
+    },
+    {
+      "beat": "move",
+      "voiceover": "On Friday, it rose 12.78% to near 155 dollars, its best close yet.",
+      "on_screen_text": "+12.78% / $155.07",
+      "visual": "price chart",
+      "source": "Yahoo Finance (yfinance), Dec 18 close; Crypto Briefing",
+      "chart": {
+        "ticker": "ANT",
+        "start": "2026-12-01",
+        "end": "2026-12-18"
+      }
+    },
+    {
+      "beat": "caveat",
+      "voiceover": "Nobody has confirmed why, though. Outlets point to funds that copy a big stock list, and new ratings from banks.",
+      "on_screen_text": "UNCONFIRMED",
+      "visual": "stat card",
+      "source": "Motley Fool",
+      "card": {
+        "kicker": "THE REASON",
+        "big": "UNCONFIRMED",
+        "sub": "outlets point to index funds and bank ratings"
+      }
+    },
+    {
+      "beat": "payoff",
+      "voiceover": "So watch whether that level holds when trading opens Monday, since gains can fade fast. Will Anthropic keep climbing? So",
+      "on_screen_text": "RECORD: HOLD?",
+      "visual": "price chart",
+      "source": "Yahoo Finance (yfinance)",
+      "chart": {
+        "ticker": "ANT",
+        "start": "2026-12-01",
+        "end": "2026-12-18"
+      }
+    }
+  ],
+  "title": "Anthropic stock hit $2 trillion, up 12.78%",
+  "description": "Anthropic (ANT) stock hit 2 trillion dollars, up 12.78%.\n\nIt ended Dec 18 at 155.07 dollars. Nobody has confirmed the cause; outlets point to the Nasdaq-100 list and new bank ratings.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Anthropic #ANT #stocks #shorts",
+  "hashtags": [
+    "#Anthropic",
+    "#ANT",
+    "#stocks",
+    "#shorts"
+  ],
+  "packaging": {
+    "keyword": "Anthropic stock",
+    "title_pattern": "number_first",
+    "hook_type": "bold claim",
+    "hashtag_set": "mover",
+    "cta_type": "end_question",
+    "cta_text": "Will it keep climbing?",
+    "first_comment": "Will Anthropic's record hold on Monday, or fade?",
+    "comment_type": "prediction_not_advice",
+    "voice": "set at narration time",
+    "series": null,
+    "returning_viewer_angle": "A new stock story every weekday; Monday's follow-up on how the stock traded after the reported Nasdaq-100 entry.",
+    "title_alternatives": [
+      {
+        "title": "Anthropic stock jumped 12.78% in a day",
+        "reason": "Number first."
+      },
+      {
+        "title": "Why did Anthropic stock jump 12.78%?",
+        "reason": "Direct question."
+      }
+    ]
+  },
+  "unverified": [
+    "IPO price of 83 dollars: secondary source only, left out.",
+    "Nasdaq-100 entry date (Dec 21 vs about Dec 22) and that it happens at all: secondary outlets only, no date said; the cause is labelled NOT CONFIRMED.",
+    "Nearly 20 banks started coverage Dec 14: unverified count, said only as 'new ratings from banks'.",
+    "Analyst tip skipped: Yahoo data (89% buy or strong buy, Dec 1) exists, but a buy tip after a +12.78% move is disallowed.",
+    "Past similar moves and valuation: not in helpful_data, left out."
+  ],
+  "advice_risk": [
+    "'Watch whether the record holds' is information only."
+  ],
+  "retention_notes_avoided": "No retention notes exist yet (no posted video has a curve); nothing to avoid.",
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 31.2,
+      "ok": true
+    }
+  ]
+}

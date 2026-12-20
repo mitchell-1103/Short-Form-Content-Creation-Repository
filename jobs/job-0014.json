@@ -1,8 +1,8 @@
 {
   "id": "job-0014",
   "topic": "Anthropic (ANT) +12.78%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-20",
     "candidates_file": "data/research/2026-12-20/candidates.json",
@@ -13,7 +13,48 @@
   "outputs": {
     "candidates": "data/research/2026-12-20/candidates.json",
     "github_issue": 200,
-    "topic": "data/job-0014/topic.json"
+    "topic": "data/job-0014/topic.json",
+    "script": "scripts/job-0014.json",
+    "assets": "assets/job-0014/",
+    "video": "output/job-0014.mp4",
+    "animations": [
+      "price_line",
+      "price_line"
+    ],
+    "cover": "assets/job-0014/cover.jpg",
+    "claude_usage": [
+      {
+        "label": "build",
+        "job": "job-0014",
+        "at": "2026-12-20T16:01:47Z",
+        "run_id": "50642441539",
+        "input_tokens": 24,
+        "cache_creation_input_tokens": 34197,
+        "cache_read_input_tokens": 474134,
+        "output_tokens": 3244,
+        "total_tokens": 511599,
+        "num_turns": 13,
+        "duration_s": 2649,
+        "cost_usd_equiv": 1.3568,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "build_run_id": "50642441539",
+    "youtube_video_id": "aOl32DY1L1Q",
+    "youtube_url": "https://www.youtube.com/shorts/aOl32DY1L1Q",
+    "youtube_studio_url": "https://studio.youtube.com/video/aOl32DY1L1Q/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_uploaded_at": "2026-12-20T16:01:52Z",
+    "youtube_cover_set": true,
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h",
+    "youtube_uploads": [
+      "2026-12-20T16:01:52Z"
+    ]
   },
   "logs": [
     {
@@ -50,13 +91,303 @@
       "time": "2026-12-20T15:14:58Z",
       "level": "info",
       "message": "Script stage queued"
+    },
+    {
+      "time": "2026-12-20T15:19:00Z",
+      "level": "info",
+      "message": "script done. Retention notes avoided: none exist yet (no posted video has a curve). IPO price, Nasdaq-100 date and bank count unverified, left out; analyst tip skipped (+12.78% move)."
+    },
+    {
+      "time": "2026-12-20T15:55:17Z",
+      "level": "info",
+      "message": "assets done: narration (bm_george, 35.1 s, CPU Chatterbox ~25 min), AI chip clip (hook), Anthropic card, green chart clip, music Son of a Rocket; charts made by editor"
+    },
+    {
+      "time": "2026-12-20T15:55:25Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-20T15:55:30Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 5: big number 'NOT CONFIRMED' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-20T15:55:35Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-20T15:56:51Z",
+      "stage": "edit",
+      "message": "rendered output/job-0014.mp4 (35.2 s)"
+    },
+    {
+      "time": "2026-12-20T15:56:55Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-20T15:58:51Z",
+      "stage": "edit",
+      "message": "rendered output/job-0014.mp4 (35.2 s)"
+    },
+    {
+      "time": "2026-12-20T15:58:53Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-20T16:00:54Z",
+      "stage": "edit",
+      "message": "rendered output/job-0014.mp4 (35.2 s); warnings: card_anthropic.png: a cover-crop would have cut 7% off the picture; shown whole instead (730x486 px); card_anthropic.png: a cover-crop would have cut 13% off the picture; shown whole instead (730x486 px); card_anthropic.png: a cover-crop would have cut 16% off the picture; shown whole instead (730x486 px)"
+    },
+    {
+      "time": "2026-12-20T16:00:57Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.25 s (score 0.84, from the hook)"
+    },
+    {
+      "time": "2026-12-20T16:01:35Z",
+      "stage": "review",
+      "message": "review done: 0 fails, 6 warns"
+    },
+    {
+      "time": "2026-12-20T16:01:52Z",
+      "level": "info",
+      "message": "Preview uploaded private as aOl32DY1L1Q to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-20T16:02:25Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0014/cover.jpg"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 31.2,
+      "ok": true
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 38 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "hook card words not spoken in the hook: friday; the hook's first sentence ends at 3.32 s (aim for 3.0 s or less)"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "animations fill the column",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every animation spans at least 88% of the safe column"
+    },
+    {
+      "name": "even gaps between elements",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no gap between stacked elements over 170 px"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no empty band over 191 px"
+    },
+    {
+      "name": "voice and screen show the same number",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "2 spoken price/percent/amount numbers checked against the screen (±0.3 s)"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "prices match the chart",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every price with cents matches a chart close"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest gap 3.8 s, from 31.4 s"
+    },
+    {
+      "name": "edit style E02 (Hype, fast)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest still stretch 3.8 s is over the style's 2.0 s; add a photo or clip behind a card, or split the scene"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "35.2 s"
+    },
+    {
+      "name": "format F04 (Hype tie-in)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "name": "hook visible 0-1.5s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "$2 TRILLION + kicker on screen at 0.0 s over a clip"
+    },
+    {
+      "name": "safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "layout check pass"
+    },
+    {
+      "name": "captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "name": "no black frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "name": "visual change every 3 s",
+      "stage": "review",
+      "result": "warn",
+      "detail": "longest still stretch 3.8 s from 31.4 s (last chart scene); the same chart is shown twice"
+    },
+    {
+      "name": "length",
+      "stage": "review",
+      "result": "pass",
+      "detail": "33.5 s finished (shorts.py ok)"
+    },
+    {
+      "name": "voice above music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "integrated -15.0 LUFS, mix per editor levels"
+    },
+    {
+      "name": "numbers match data",
+      "stage": "review",
+      "result": "pass",
+      "detail": "155.07, 12.78%, $2T trace to topic.json"
+    },
+    {
+      "name": "format F04 / no overlaps / sizes",
+      "stage": "review",
+      "result": "pass",
+      "detail": "edit check pass; no animation scene, still card fills column"
+    },
+    {
+      "name": "publish --check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "ok"
+    },
+    {
+      "name": "hook universal / stranger test",
+      "stage": "review",
+      "result": "pass",
+      "detail": "'Anthropic stock just hit 2 trillion dollars.' who, what, number first; warn: it is market value, not a share price"
+    },
+    {
+      "name": "content rules",
+      "stage": "review",
+      "result": "pass",
+      "detail": "script_rules ok"
+    },
+    {
+      "name": "voice and screen same number",
+      "stage": "review",
+      "result": "warn",
+      "detail": "check passed, but chart readout counts up ($129.22 at 15.0 s) while voice says 155 dollars at 14.86 s; header_final not applied"
+    },
+    {
+      "name": "yt_checks",
+      "stage": "review",
+      "result": "warn",
+      "detail": "description humanizer score 82 (REVIEW: burstiness)"
+    },
+    {
+      "name": "cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "cover.jpg and cover_wide.jpg ok"
+    },
+    {
+      "name": "space_check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "worst 8.8% empty"
+    },
+    {
+      "name": "centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "x=535"
+    },
+    {
+      "name": "loop",
+      "stage": "review",
+      "result": "warn",
+      "detail": "seam reads '...So | Anthropic stock just hit 2 trillion dollars.' ok but trailing 'So' filler"
+    },
+    {
+      "name": "hook length",
+      "stage": "review",
+      "result": "warn",
+      "detail": "hook sentence ends 3.32 s (aim 3.0); 'Friday' in card not spoken"
+    },
+    {
+      "name": "edit style E02",
+      "stage": "review",
+      "result": "warn",
+      "detail": "still stretch 3.8 s over 2.0 s"
+    },
+    {
+      "name": "voice cut-off",
+      "stage": "review",
+      "result": "pass",
+      "detail": "no unverified/clipped notes in narration.json"
+    }
+  ],
   "created_at": "2026-12-20T12:12:36+00:00",
-  "updated_at": "2026-12-20T15:14:58Z",
+  "updated_at": "2026-12-20T16:02:25Z",
   "timestamps": {
     "research_done": "2026-12-20T15:14:58Z",
-    "script_queued": "2026-12-20T15:14:58Z"
+    "script_queued": "2026-12-20T15:14:58Z",
+    "build_started": "2026-12-20T15:17:38Z",
+    "edit_running": "2026-12-20T15:58:53Z",
+    "edit_failed": "2026-12-20T15:55:30Z",
+    "edit_done": "2026-12-20T16:00:54Z"
   }
 }

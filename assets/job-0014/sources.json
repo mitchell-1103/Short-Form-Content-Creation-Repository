@@ -1,0 +1,199 @@
+[
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
+    "source": "https://github.com/resemble-ai/chatterbox",
+    "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "bm_george",
+    "engine": "chatterbox"
+  },
+  {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0014/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Son%20Of%20A%20Rocket.mp3",
+    "title": "Son of a Rocket",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Son of a Rocket\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 35.1 s from 0.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1300045",
+    "feels": [
+      "bouncy",
+      "uplifting",
+      "grooving"
+    ],
+    "collection": "Medium Electronic",
+    "bpm": 110.0,
+    "instruments": "synths, percussion",
+    "mood": "neutral",
+    "track_seconds": 240.0,
+    "seconds": 35.078,
+    "start_in_track": 0.0,
+    "modified": "cut to 35.1 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-20T15:55:05Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "file": "assets/job-0014/t_203987-923133879_medium.mp4",
+    "scene": 1,
+    "role": "main",
+    "source": "Pixabay",
+    "source_url": "https://pixabay.com/videos/id-203987/",
+    "author": "olenchic",
+    "license": "Pixabay Content License",
+    "license_url": "https://pixabay.com/service/license-summary/",
+    "credit_required": false,
+    "credit_line": "Video: olenchic / Pixabay",
+    "modified": "trimmed to 4 s, cropped to 9:16",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-20T15:55:17Z",
+    "description": "AI chip animation"
+  },
+  {
+    "file": "assets/job-0014/t_88697-606080045_medium.mp4",
+    "scene": 3,
+    "role": "backdrop",
+    "source": "Pixabay",
+    "source_url": "https://pixabay.com/videos/id-88697/",
+    "author": "Gam-Ol",
+    "license": "Pixabay Content License",
+    "license_url": "https://pixabay.com/service/license-summary/",
+    "credit_required": false,
+    "credit_line": "Video: Gam-Ol / Pixabay",
+    "modified": "trimmed to 4 s, cropped to 9:16",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-20T15:55:17Z",
+    "description": "green stock chart animation"
+  },
+  {
+    "file": "assets/job-0014/card_anthropic.png",
+    "scene": 2,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Anthropic_logo.svg",
+    "author": "own work; logo by Anthropic",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Anthropic logo.svg), news commentary",
+    "license_url": null,
+    "credit_required": true,
+    "credit_line": "Logo: Anthropic",
+    "modified": "logo recolored white on our own card",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-20T15:55:17Z",
+    "data_source": "topic.json (155.07 close, +12.78%, $2 trillion, Dec 18 2026)"
+  },
+  {
+    "file": "assets/job-0014/t_203987-923133879_medium.mp4",
+    "scene": 5,
+    "role": "backdrop",
+    "source": "Pixabay",
+    "source_url": "https://pixabay.com/videos/id-203987/",
+    "author": "olenchic",
+    "license": "Pixabay Content License",
+    "license_url": "https://pixabay.com/service/license-summary/",
+    "credit_required": false,
+    "credit_line": "Video: olenchic / Pixabay",
+    "modified": "trimmed to 4 s, cropped to 9:16",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-20T15:55:17Z",
+    "description": "AI chip animation"
+  },
+  {
+    "file": "assets/job-0014/card_anthropic.png",
+    "scene": 5,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Anthropic_logo.svg",
+    "author": "own work; logo by Anthropic",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Anthropic logo.svg), news commentary",
+    "license_url": null,
+    "credit_required": true,
+    "credit_line": "Logo: Anthropic",
+    "modified": "logo recolored white on our own card",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-20T15:55:17Z",
+    "data_source": "topic.json (155.07 close, +12.78%, $2 trillion, Dec 18 2026)"
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0014.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 1,
+        "visual": "media",
+        "data_source": "CNBC via StockAnalysis"
+      },
+      {
+        "scene": 2,
+        "visual": "stat",
+        "data_source": ""
+      },
+      {
+        "scene": 3,
+        "visual": "headline",
+        "data_source": "CNBC via StockAnalysis"
+      },
+      {
+        "scene": 5,
+        "visual": "stat",
+        "data_source": "Motley Fool"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 1.825,
+        "sound": "hit"
+      },
+      {
+        "time": 3.54,
+        "sound": "whoosh"
+      },
+      {
+        "time": 6.24,
+        "sound": "whoosh"
+      },
+      {
+        "time": 11.94,
+        "sound": "whoosh"
+      },
+      {
+        "time": 18.429,
+        "sound": "whoosh"
+      },
+      {
+        "time": 25.929,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]

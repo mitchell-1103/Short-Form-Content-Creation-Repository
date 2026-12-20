@@ -82,5 +82,50 @@
   ],
   "job": "job-0014",
   "research_date": "2026-12-20",
-  "picked_from": "data/research/2026-12-20/candidates.json"
+  "picked_from": "data/research/2026-12-20/candidates.json",
+  "helpful_data": {
+    "ticker": "ANT",
+    "fetched": "2026-12-20T15:17Z",
+    "note": "information only, never buy or sell advice; say sources on screen, never aloud",
+    "unverified": [
+      "past similar moves: the move size was not given",
+      "valuation vs history: not fetched; leave it out of the script"
+    ],
+    "analysts": {
+      "now": {
+        "period": "2026-12-01",
+        "strong_buy": 11,
+        "buy": 29,
+        "hold": 4,
+        "sell": 0,
+        "strong_sell": 1,
+        "buy_or_strong_buy": 40,
+        "sell_or_strong_sell": 1,
+        "total": 45,
+        "pct_buy_or_strong_buy": 89,
+        "pct_strong_buy": 24,
+        "pct_hold": 9,
+        "pct_sell_or_strong_sell": 2
+      },
+      "source": "Yahoo Finance analyst ratings",
+      "as_of": "2026-12-01",
+      "before": {
+        "period": "2026-11-01",
+        "strong_buy": 3,
+        "buy": 12,
+        "hold": 3,
+        "sell": 0,
+        "strong_sell": 0,
+        "buy_or_strong_buy": 15,
+        "sell_or_strong_sell": 0,
+        "total": 18,
+        "pct_buy_or_strong_buy": 83,
+        "pct_strong_buy": 17,
+        "pct_hold": 17,
+        "pct_sell_or_strong_sell": 0
+      },
+      "strong_buy_change": 8,
+      "buy_or_strong_buy_change": 25
+    }
+  }
 }
