@@ -220,7 +220,7 @@ const S9: React.FC<SP> = ({ t }) => {
   return (
     <Cam z={1.1} y={1000} t={t} shake={hit > 0 && hit < 0.6 ? 1 : 0}>
       <Deck t={t} />
-      <Person x={lerp(CX, CX - 120, flat)} y={lerp(1250, 1300, flat)} look={LOOKS.boy} t={t} mood={flat > 0.5 ? "dizzy" : "scared"} lie={flat} armR={150} armL={140} />
+      <Person x={lerp(CX, CX + 260, flat)} y={lerp(1250, 1170, flat)} look={LOOKS.boy} t={t} mood={flat > 0.5 ? "dizzy" : "scared"} lie={flat} armR={150} armL={140} />
       <Splash x={CX + 120} y={1120} k={hit} />
     </Cam>
   );
