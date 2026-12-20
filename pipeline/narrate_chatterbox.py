@@ -62,6 +62,11 @@ def tokens(text: str) -> list[str]:
     """Lower-case words with units and punctuation dropped, numbers as plain digits:
     "$441,000" -> "441000", "1.2%" -> "1.2", "dollars" and "percent" are dropped."""
     t = text.lower().replace("$", " ").replace("%", " ")
+    # how narrate.spoken() says a price or decimal ("34 dollars and 1 cent", "1 point oh 5") is how Whisper writes it
+    # ("$34.01", "1.05"): compare them as one number
+    t = re.sub(r"(\d+) dollars? and (\d+) cents?", lambda m: f"{m.group(1)}.{int(m.group(2)):02d}", t)
+    t = re.sub(r"(\d+) point oh (\d)", r"\1.0\2", t)
+    t = re.sub(r"(\d+) point (\d+)", r"\1.\2", t)
     t = re.sub(r"(?<=\d),(?=\d{3})", "", t)
     t = t.replace("'", "").replace("\u2019", "")  # "Nike's" stays one word
     t = re.sub(r"[^a-z0-9. ]", " ", t)

@@ -92,3 +92,18 @@ def test_frames_render(kind, voice, price):
     data, _ = lib.scene_data(kind, 0.6, T, voice, price)
     fr = lib.render_frames(kind, data, "sample", 0.8, editor.pc.ensure_fonts(), fps=5)
     assert len(fr) == 4 and fr[0].size == lib.SIZE and fr[-1].getbbox() is not None
+
+
+def test_price_line_colour_runs_to_the_panel_bottom():
+    """Mitch 2026-12-20 (Nike preview): the area under the animated price line stopped 40 px above the panel bottom,
+    leaving a plain dark band. It must be coloured all the way down, with no gap under the line, in every frame."""
+    import pulse_anim
+    closes = [34.0, 33.0, 35.0, 33.5, 32.0, 33.0, 31.0, 31.75, 31.2, 30.5]
+    for big in (False, True):
+        frames = pulse_anim.render_frames(closes, 900, 700, 3.0, up=False, big=big)
+        for fr in (frames[len(frames) // 2], frames[-1]):
+            px = fr.convert("RGB").load()
+            bg = (15, 19, 40)
+            for x in range(120, 780, 60):
+                got = px[x, 700 - 12]
+                assert max(abs(got[i] - bg[i]) for i in range(3)) >= 8, (big, x, got)

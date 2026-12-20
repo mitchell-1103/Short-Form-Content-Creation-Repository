@@ -18,6 +18,9 @@ FPS = 20
 UP, DOWN, NEUTRAL = (95, 224, 180), (255, 123, 123), (255, 216, 77)
 
 
+FILL_TOP, FILL_BOTTOM = 70, 38  # alpha of the area under the line: soft, never 0 (always coloured to the bottom)
+
+
 def _ease(t: float) -> float:
     t = min(1.0, max(0.0, t))
     return t * t * (3 - 2 * t)
@@ -62,8 +65,19 @@ def render_frames(closes: list[float], w: int, h: int, seconds: float, up: bool 
         for gy in range(1, 5):
             d.line((pad, h * gy / 5, w - pad, h * gy / 5), fill=(255, 255, 255, 18), width=2)
         # area under the line
+        # Mitch, 2026-12-20 (permanent): the colour under the line runs ALL the way to the bottom of the panel and
+        # out to its sides, softening but never stopping (the old polygon ended `pad` above the bottom: a dark band).
+        edge = [(0, seg[0][1])] + seg + ([(w, seg[-1][1])] if draw_t >= 1 else [])
+        mask = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(mask).polygon(edge + [(edge[-1][0], h), (0, h)], fill=255)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), 34, outline=0, width=1)
+        grad = Image.new("RGBA", (w, h), col + (0,))
+        grad.putalpha(Image.linear_gradient("L").rotate(180).resize((w, h)).point(lambda v: FILL_BOTTOM + (FILL_TOP - FILL_BOTTOM) * v // 255))
         area = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        ImageDraw.Draw(area).polygon(seg + [(seg[-1][0], h - pad), (seg[0][0], h - pad)], fill=col + (40,))
+        area.paste(grad, (0, 0), mask)
+        corner = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(corner).rounded_rectangle((0, 0, w - 1, h - 1), 34, fill=255)
+        area.putalpha(Image.composite(area.getchannel("A"), Image.new("L", (w, h), 0), corner))
         base.alpha_composite(area)
         glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         gd = ImageDraw.Draw(glow)

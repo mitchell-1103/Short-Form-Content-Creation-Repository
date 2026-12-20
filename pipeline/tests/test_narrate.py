@@ -440,3 +440,20 @@ def test_dollars_said_once_per_sentence_and_comma_kept():
     assert nr.spoken("At $40, then $50. Later $60.") == "At 40 dollars, then 50. Later 60 dollars."
     assert nr.spoken("up to $3.5B, from $2B") == "up to 3.5 billion dollars, from 2 billion dollars"
     assert nr.spoken("$1,200.00") == "1200 dollars"
+
+
+def test_bare_decimal_prices_are_said_as_dollars_and_cents_never_a_bare_decimal():
+    """Mitch 2026-12-20 (Nike): "from 34.01 to 31.75 dollars" was read "thirty four number O one"."""
+    out = nr.spoken("The shares slid from 34.01 to 31.75 dollars in a single day.")
+    assert out == "The shares slid from 34 dollars and 1 cent to 31 dollars and 75 cents in a single day."
+    assert "34.01" not in out and "31.75" not in out
+    assert nr.spoken("fell from 243.50 to 231.96 dollars") == "fell from 244 to 232 dollars"
+    assert nr.spoken("EPS was 1.05 last year.") == "EPS was 1 point oh 5 last year."
+    assert nr.spoken("Shares fell 6.65%.") == "Shares fell 6.65 percent."
+
+
+def test_the_voice_check_reads_spoken_prices_like_whisper_writes_them():
+    import narrate_chatterbox as cbx
+    spoken = nr.spoken("The shares slid from 34.01 to 31.75 dollars in a single day.")
+    assert cbx.words_match(spoken, "The shares slid from $34.01 to $31.75 in a single day.")[0]
+    assert not cbx.words_match(spoken, "The shares slid from $34.10 to $31.75 in a single day.")[0]

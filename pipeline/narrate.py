@@ -186,7 +186,7 @@ def _money(m: re.Match) -> str:
     if cents and int(cents) != 0 and value < CENTS_BELOW:
         cents = cents.ljust(2, "0")[:2]
         unit = "dollar" if whole == "1" else "dollars"
-        return f"{prefix}{whole} {unit} and {int(cents)} cents"
+        return f"{prefix}{whole} {unit} and {int(cents)} {'cent' if int(cents) == 1 else 'cents'}"
     dollars = spoken_dollars(value) if value >= CENTS_BELOW else int(whole)
     return f"{prefix}{dollars} {'dollar' if dollars == 1 else 'dollars'}"
 
@@ -199,12 +199,17 @@ def _unit_once(m: re.Match) -> str:
             return d.group(1)
         seen[0] = True
         return d.group(0)
-    return re.sub(r"\b(\d[\d.]*) dollars\b", drop, m.group(0))
+    # "31 dollars and 75 cents" keeps its unit: without it "31 and 75 cents" is unclear
+    return re.sub(r"\b(\d[\d.]*) dollars\b(?! and \d+ cents?\b)", drop, m.group(0))
 
 
 def spoken(text: str) -> str:
     """Rewrite symbols and abbreviations so the voice reads them naturally."""
     t = text
+    # Bare prices (Mitch, 2026-12-20, Nike: "from 34.01 to 31.75 dollars" was read "thirty four number O one"): a decimal
+    # next to the word "dollars" is a price whether or not the script wrote the $; it goes through the price rules.
+    t = re.sub(r"(?<![\w.$])(\d[\d,]*\.\d+)(\s+(?:to|and|or|through)\s+)\$?(\d[\d,]*\.\d+)\s+dollars?\b", r"$\1\2$\3", t)
+    t = re.sub(r"(?<![\w.$])(\d[\d,]*\.\d+)\s+dollars?\b", r"$\1", t)
     # $3.5B, $3.5 billion, $210.15, -$4
     # commas only between digits ("$1,200"), so the comma after "$860," stays a pause
     t = re.sub(r"(-)?\$(\d(?:[\d,]*\d)?)(?:\.(\d+))?(?:\s*(billion|million|trillion|thousand|[kmbtKMBT])\b)?",
@@ -218,6 +223,8 @@ def spoken(text: str) -> str:
     t = re.sub(r"(?<![\w.])-(\d[\d.]*)\s*%", r"minus \1 percent", t)
     t = re.sub(r"(?<![\w.])\+(\d[\d.]*)\s*%", r"plus \1 percent", t)
     t = re.sub(r"(\d[\d.]*)\s*%", r"\1 percent", t)
+    # Any other decimal is said as "point": 34.01 is "34 point oh 1", never a bare ".01" the voice mangles
+    t = re.sub(r"(?<![\w.])(\d[\d,]*)\.0(\d)(?![\d.])", r"\1 point oh \2", t)
     # Nov 19 -> November 19th ; December 10 -> December 10th
     def month_day(m: re.Match) -> str:
         month = MONTHS.get(m.group(1).lower().rstrip("."), m.group(1))
