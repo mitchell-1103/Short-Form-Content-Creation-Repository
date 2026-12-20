@@ -428,6 +428,27 @@ function barHtml(cur, m, snap, liveOk) {
   const note = last && !pinned().includes(last.job) && !(pinOnly && !run) ? `<div class="lastnote">Last video: <b>${esc(last.title || last.job)}</b> is public. One thing left for you: pin its first comment in YouTube Studio (the page can't check that). <a href="#" onclick="pinDone('${esc(last.job)}');return false">Done</a>${last.youtube_url ? ` <a href="${esc(last.youtube_url)}" target="_blank" rel="noopener">open it</a>` : ""}</div>` : "";
   return barCore(pinOnly && run ? null : cur, pinOnly && run ? null : m, snap, liveOk, run, kicked) + note;
 }
+// ONE rule for the video panel (Mitch, 2026-12-20, permanent, every workflow and route): the page embeds a video only when it is
+// provably the NEWEST build of the shown video AND the step is one where a preview exists. Otherwise it shows a plain state
+// (building / newest is on YouTube / nothing) - never an old or rejected build, never a blank player.
+function previewPlan(cur, m, row) {
+  const url = row && row.preview_video_url, at = row && row.preview_video_at ? +new Date(row.preview_video_at) : 0;
+  const upAt = cur && cur.uploaded_at ? +new Date(cur.uploaded_at) : 0, readyAt = m && m.step === 4 && m.source === "issue" && m.at ? +new Date(m.at) : 0;
+  const newestAt = Math.max(upAt, readyAt);
+  if (!m || m.who === "ended" || m.step < 3) return {kind: "none"};
+  if (m.step === 3) return {kind: "building"};
+  if (!url || !at) return {kind: "none"};
+  if (newestAt && newestAt > at + 5 * 60000) return {kind: "youtube", newestAt};   // a newer build exists only on YouTube
+  return {kind: "video", url, at, poster: row.preview_poster_url};
+}
+function pvFail(el) { const b = el.closest(".pvbox"); if (b) b.innerHTML = "<small><b>This preview could not load.</b> Use Watch preview for the newest one.</small>"; }
+function pvHtml(cur, m, row, watchUrl) {
+  const pl = previewPlan(cur, m, row);
+  if (pl.kind === "building") return `<div class="pvbox old"><small><b>Building the new video.</b> It shows here when it is ready. Nothing old is shown.</small></div>`;
+  if (pl.kind === "youtube") return `<div class="pvbox old"><small><b>The newest preview (${esc(hhmm(pl.newestAt))}) is on YouTube, private.</b> ${watchUrl ? `<a href="${esc(watchUrl)}" target="_blank" rel="noopener">Watch it</a>` : "Use Watch preview."}</small></div>`;
+  if (pl.kind !== "video") return "";
+  return `<div class="pvbox"><small>Preview of ${esc(cur.job)}, built ${esc(new Date(pl.at).toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"}))} (${esc(ago(pl.at))}). Not uploaded.</small><video controls playsinline preload="metadata" onerror="pvFail(this)" ${pl.poster ? `poster="${esc(pl.poster)}"` : ""} src="${esc(pl.url)}"></video></div>`;
+}
 // Step 4 only: how long ago the preview finished and went up to YouTube (private). Live issue reply time if we have it
 // (posted right after the upload), else the upload time the server saved. Shown only for the shared step value.
 function previewAge(cur, m) {
@@ -459,8 +480,7 @@ function barCore(cur, m, snap, liveOk, run, kicked) {
     }
     if (cur && m && m.who === "ended") {   // rejected or cancelled: say so on its own card, never "No video yet"
       const zr = STEPS.map((n, i) => `<span class="pill"><i>${i + 1}</i><em>${n}</em></span>`).join("");
-      const pvr = (window.__jobs || []).find(j => j.id === cur.job), pur = pvr && pvr.preview_video_url;
-      return `<div class="cur ended"><div class="curtop"><b>${esc(cur.title || cur.job)}</b><small>${esc(cur.job)} · live</small></div><div class="steps">${zr}</div>${progBar(0)}<div class="now"><b>Step 0 of 8: ${esc(m.label || "Rejected")}.</b> <span class="wait">${esc(m.next || "Nothing to do.")}</span></div><div class="next">Nothing was published; its private preview stays private. For a fixed version of the same story, use <b>Reject and rebuild now</b> next time, or start a new video.</div>${pur ? `<div class="pvbox old"><small><b>Rejected build (stays private).</b> Built ${pvr.preview_video_at ? esc(ago(pvr.preview_video_at)) : "earlier"}.</small><video controls playsinline preload="metadata" ${pvr.preview_poster_url ? `poster="${esc(pvr.preview_poster_url)}"` : ""} src="${esc(pur)}"></video></div>` : ""}<div class="row2"><button class="b go" ${ytWhy("start_run") ? `disabled title="${esc(ytWhy("start_run"))}"` : ""} onclick="startRun()">Start research now</button></div></div>`;
+            return `<div class="cur ended"><div class="curtop"><b>${esc(cur.title || cur.job)}</b><small>${esc(cur.job)} · live</small></div><div class="steps">${zr}</div>${progBar(0)}<div class="now"><b>Step 0 of 8: ${esc(m.label || "Rejected")}.</b> <span class="wait">${esc(m.next || "Nothing to do.")}</span></div><div class="next">Nothing was published; its private preview stays private. For a fixed version of the same story, use <b>Reject and rebuild now</b> next time, or start a new video.</div><div class="row2"><button class="b go" ${ytWhy("start_run") ? `disabled title="${esc(ytWhy("start_run"))}"` : ""} onclick="startRun()">Start research now</button></div></div>`;
     }
     const z = STEPS.map((n, i) => `<span class="pill"><i>${i + 1}</i><em>${n}</em></span>`).join("");
     return `<div class="cur idle"><div class="curtop"><b>No video yet</b><small>${ago(snap.generated_at)}</small></div><div class="steps">${z}</div>${progBar(0)}<div class="now"><b>Step 0 of 8: idle.</b></div><div class="next">Next video starts 7 AM. Or start one now.</div><div class="row2"><button class="b go" ${ytWhy("start_run") ? `disabled title="${esc(ytWhy("start_run"))}"` : ""} onclick="startRun()">Start research now</button></div></div>`;
@@ -498,11 +518,7 @@ function barCore(cur, m, snap, liveOk, run, kicked) {
     : `<button class="b" onclick="connectPanel()">Connect to use buttons</button>${cur.issue_url ? ` <a href="${esc(cur.issue_url)}" target="_blank" rel="noopener">or reply on GitHub</a>` : ""}`);
   const src = m.source === "issue" ? `live` : `${ago(snap.generated_at)}`;
   // Make preview (Mitch, 2026-12-19): the no-upload preview plays right here (a GitHub release file, no login, no YouTube quota)
-  const pvRow = (window.__jobs || []).find(j => j.id === cur.job), pvUrl = pvRow && pvRow.preview_video_url;
-  const pvAt = pvRow && pvRow.preview_video_at ? +new Date(pvRow.preview_video_at) : 0, upAt = cur.uploaded_at ? +new Date(cur.uploaded_at) : 0;
-  const pvOld = pvUrl && (m.step < 4 || m.who === "ended" || (upAt && pvAt && upAt > pvAt + 5 * 60000));
-  const pvWhy = !pvUrl ? "" : m.who === "ended" ? "Rejected build (stays private). " : m.step === 3 ? "Old build, being replaced by the one that is building now. " : m.step < 4 ? "Old build. " : pvOld ? `Older than the newest build (uploaded ${new Date(upAt).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"})}); use Watch preview for the newest. ` : "";
-  const pvBox = pvUrl ? `<div class="pvbox${pvOld ? " old" : ""}"><small>${pvOld ? "<b>" + esc(pvWhy) + "</b>" : ""}Preview of ${esc(cur.job)}, built ${pvAt ? esc(new Date(pvAt).toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"})) + " (" + esc(ago(pvRow.preview_video_at)) + ")" : "at an unknown time"}. Not uploaded.</small><video controls playsinline preload="metadata" ${pvRow.preview_poster_url ? `poster="${esc(pvRow.preview_poster_url)}"` : ""} src="${esc(pvUrl)}"></video></div>` : "";
+  const pvRow = (window.__jobs || []).find(j => j.id === cur.job), pvBox = pvHtml(cur, m, pvRow, m.preview || cur.youtube_url);
   return `<div class="cur ${m.who}${isHeld(m) ? " held" : ""} ${cur.mode === "instant" ? "m-live" : "m-daily"}"><div class="curtop"><b>${esc(cur.title || cur.job)}${modeBadge(cur, m)}</b><small>${esc(cur.job)} · ${src}</small></div>
     <div class="steps">${pills}</div>${progBar(m.step, m.who, cur.mode, isHeld(m))}${previewAge(cur, m)}
     <div class="now"><b>Step ${m.step} of 8: ${esc(m.label)}.</b> ${m.pending ? "<span class='wait'>sending…</span>" : m.who === "you" ? "<span class='you'>Your turn</span>" : m.who === "failed" ? (isHeld(m) ? "<span class='bad held'>Paused</span>" : "<span class='bad'>Failed</span>") : "<span class='wait'>working</span>"}${esc(extra)}</div>${err}
