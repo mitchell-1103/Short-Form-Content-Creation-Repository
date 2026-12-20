@@ -1,0 +1,47 @@
+# Bedtime shorts voice (Mitch, 2026-12-20): speaks a story's script with the free Chatterbox voice (MIT, free for
+# commercial use; bm_george reference made with Kokoro, Apache 2.0), checks every sentence with Whisper and commits
+# bedtime/stories/<story>/narration/ (narration.wav + narration.json with exact word times) back to the branch.
+# Runs here because the voice weights download from Hugging Face. No secrets, no upload, nothing published.
+name: Bedtime voice
+on:
+  push:
+    branches: [bedtime-shorts]
+    paths: ["bedtime/stories/*/script.json"]
+  workflow_dispatch:
+    inputs:
+      story: { description: "story folder under bedtime/stories", required: true }
+permissions:
+  contents: write
+concurrency: { group: "bedtime-voice-${{ github.ref }}", cancel-in-progress: false }
+env:
+  TQDM_DISABLE: "1"
+  HF_HUB_DISABLE_PROGRESS_BARS: "1"
+  TRANSFORMERS_VERBOSITY: error
+  SHORTS_REQUIRE_CHATTERBOX: "1"
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - uses: ./.github/actions/setup
+      - name: Which stories
+        id: which
+        run: |
+          if [ -n "${{ inputs.story }}" ]; then s="${{ inputs.story }}";
+          else s=$(git diff --name-only HEAD~1 HEAD -- 'bedtime/stories/*/script.json' | cut -d/ -f3 | sort -u | tr '\n' ' '); fi
+          echo "stories=$s" >> "$GITHUB_OUTPUT"; echo "stories: $s"
+      - name: Speak
+        run: |
+          for s in ${{ steps.which.outputs.stories }}; do
+            python pipeline/narrate.py "bedtime/stories/$s/script.json" --engine chatterbox --voice bm_george \
+              --out "bedtime/stories/$s/narration"
+          done
+      - name: Commit the narration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add bedtime/stories/*/narration
+          git commit -m "Bedtime voice: ${{ steps.which.outputs.stories }}" || exit 0
+          git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}"
