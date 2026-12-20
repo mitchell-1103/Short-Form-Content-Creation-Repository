@@ -1,0 +1,7 @@
+{
+ "about": "Mitch, 2026-12-19: the YouTube upload limit is shown the same on every dashboard. These two files are identical in this repo and mitchell-1103/affiliate-sales-workflow; pipeline/tests/test_youtube_limit.py fails if one changes alone. Change both repos, then update both locks.",
+ "sha256_16": {
+  "pipeline/youtube_limit.py": "64a32060f32b61ce",
+  "dashboard/status/yt-limit.js": "9123eea06e6384af"
+ }
+}

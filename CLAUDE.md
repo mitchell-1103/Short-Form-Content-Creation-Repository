@@ -138,6 +138,9 @@ finished pixels: the tallest empty band inside the safe zone at the middle of ea
 composition.max_empty_band_percent (20) and renders again; the reviewer fails over 30 percent. Clean beats crowded: a
 bigger first element before a second one.
 
+## YouTube upload limit on every dashboard (Mitch, 2026-12-19, permanent)
+Every dashboard that uploads (this status page, the local dashboard, the affiliate repo's page) shows YouTube's upload limit the same way and greys the buttons that would upload once it is hit (pick, Restart from topic, retry, new video, new Daily, Start research; Approve too when YouTube itself said "quota used up" today). One budget for both channels (same Google project): templates/automation.json daily_upload_budget and youtube_quota_shared_with; each status.json carries "youtube_limit" and each page adds the other repo's. Resets at midnight Pacific (3 AM Toronto). pipeline/youtube_limit.py and dashboard/status/yt-limit.js are identical in both repos (templates/youtube-limit.lock.json; test_youtube_limit.py). issuebot.budget_refusal counts the other channel too.
+
 ## Secrets
 Read keys from .env. Never print them, never commit them.
 

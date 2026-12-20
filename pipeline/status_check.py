@@ -23,6 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import flowstep  # noqa: E402
+import youtube_limit  # noqa: E402
 import jobrecord  # noqa: E402
 
 WORKFLOW = "daily-shorts.yml"
@@ -709,6 +710,20 @@ def _limits(root: Path, jobs: list, privacy_of: dict, now) -> dict:
             "upload_budget": int(cfg.get("daily_upload_budget") or 6)}
 
 
+def youtube_limit_part(root: Path, now, checks: list | None = None) -> dict:
+    """status.json "youtube_limit": our uploads today, the builds that will upload soon, and any "quota used up" YouTube
+    gave today (Mitch, 2026-12-19: every uploading dashboard shows the limit and greys the upload buttons at it)."""
+    try:
+        cfg = json.loads((root / "templates" / "automation.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cfg = {}
+    jobs = jobrecord.list_jobs(root)
+    building = [j["id"] for j in jobs if (d := flowstep.daily_step(j, now))["who"] != "ended" and d["step"] == 3]
+    seen = any(c.get("id") == "token" and "quota" in str(c.get("detail", "")).lower() for c in checks or [])
+    return youtube_limit.report("Stock Shorts channel", jobs, int(cfg.get("daily_upload_budget") or 6), building, now,
+                                quota_seen_now=seen, shared_with=cfg.get("youtube_quota_shared_with"))
+
+
 def current_job(jobs: list, rows: list, privacy_of: dict | None = None, now=None, research_running: bool = False):
     return pick_current(jobs, rows, privacy_of, now, research_running)[0]
 
@@ -871,7 +886,8 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
         c["fix"] = guard_fix(c.get("fix"), cur, rtj)
     return {"generated_at": iso(now), "build": {"sha": os.environ.get("GITHUB_SHA", "")[:12]}, "repo": repo, "overall": overall(checks), "checks": checks,
             "current": cur, "last_video": last, "chat": chat,
-            "workflows": (wfs := workflows(live_jobs, rows, privacy_map, now)), "scheduled_daily": scheduled_daily(wfs, now), "limits": _limits(root, live_jobs, privacy_map, now), "runs": runs[:8], "jobs": rows,
+            "workflows": (wfs := workflows(live_jobs, rows, privacy_map, now)), "scheduled_daily": scheduled_daily(wfs, now), "limits": _limits(root, live_jobs, privacy_map, now),
+            "youtube_limit": youtube_limit_part(root, now, checks), "runs": runs[:8], "jobs": rows,
             "todo_done": todo_done(root, repo, token, now, runs, jobs + todo_window_jobs(root, jobs), privacy_map, fetch),
             "research_today": ({"job": rt.get("id"), "created_at": rt.get("created_at")} if (rt := todays_job(jobs, now)) else None),
             "note": "Each light says when it asked and whom. The page marks a snapshot STALE after 45 minutes."}

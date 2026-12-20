@@ -144,3 +144,17 @@ def test_video_range(live):
     code, body, _ = call(base + "/video/job-0001.mp4")
     assert code == 200 and len(body) == 100
     assert call(base + "/video/../../etc/passwd")[0] == 404
+
+
+def test_local_approve_greys_out_at_the_youtube_upload_limit(tmp_path):
+    """Mitch, 2026-12-19: every dashboard that uploads shows the limit and greys what would upload."""
+    import datetime as dt
+    now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rec = job(tmp_path, "job-0001", "review", "awaiting", outputs={"youtube_uploads": [now] * 6})
+    lim = server.upload_limit(tmp_path, sister=None)
+    assert lim["full"] and "6 of 6" in lim["reason"]
+    with pytest.raises(server.ActionError, match="upload limit"):
+        server.approve(tmp_path, "job-0001", sister=None)
+    rec["outputs"]["youtube_preview"] = True                # approving a preview only sets the publish time: allowed
+    write(tmp_path, "jobs/job-0001.json", rec)
+    assert server.approve(tmp_path, "job-0001", sister=None)["status"] == "approved"

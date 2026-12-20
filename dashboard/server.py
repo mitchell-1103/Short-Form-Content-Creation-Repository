@@ -28,6 +28,7 @@ from urllib.parse import parse_qs, urlparse
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "pipeline"))
 import jobrecord  # noqa: E402
+import youtube_limit  # noqa: E402
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 LOCK = threading.Lock()
@@ -120,12 +121,43 @@ def find_candidate(data: dict, rank=None, ticker=None) -> dict:
 # Actions (each one reads the record fresh, checks the state, then writes)
 # --------------------------------------------------------------------------
 
-def approve(root: Path, job_id: str, via: str = "in the dashboard") -> dict:
+_SISTER = {"at": 0.0, "part": None}
+
+
+def upload_limit(root: Path, sister=False) -> dict:
+    """YouTube's daily upload limit, the same numbers the status page shows (pipeline/youtube_limit.py): our uploads
+    today plus the affiliate channel's (same Google project), and whether YouTube itself said no today."""
+    import time
+    try:
+        cfg = jobrecord.read_json(root / "templates" / "automation.json")
+    except (OSError, ValueError):
+        cfg = {}
+    shared = cfg.get("youtube_quota_shared_with")
+    own = youtube_limit.report("Stock Shorts channel", jobrecord.list_jobs(root), int(cfg.get("daily_upload_budget") or 6),
+                               shared_with=shared)
+    if sister is False:   # read the other channel's count at most once a minute
+        if time.time() - _SISTER["at"] > 60:
+            _SISTER.update(at=time.time(), part=youtube_limit.fetch_sister((shared or {}).get("status_url"), timeout=4))
+        sister = _SISTER["part"]
+    return youtube_limit.combine(own, sister)
+
+
+def limit_blocks(job: dict, lim: dict, action: str) -> str | None:
+    """Approve here uploads the video unless it already has its private preview (then it only sets the publish time)."""
+    if action == "approve" and (job.get("outputs") or {}).get("youtube_preview") and not lim["hard"]:
+        return None
+    return f"YouTube's daily upload limit is reached: {lim['reason']}" if lim["full"] else None
+
+
+def approve(root: Path, job_id: str, via: str = "in the dashboard", sister=False) -> dict:
     with LOCK:
         job = jobrecord.load(root, job_id)
         v = view_of(job)
         if not v["can_approve"]:
             raise ActionError(f"{job_id} is {job.get('stage')}/{job.get('status')}; it can't be approved now")
+        why = limit_blocks(job, upload_limit(root, sister), "approve")
+        if why:
+            raise ActionError(why)
         msg = f"Approved again {via} (retry upload)" if v["publish_failed"] else f"Approved {via}"
         jobrecord.set_state(job, job["stage"], "approved", msg)
         jobrecord.save(root, job)
@@ -247,11 +279,13 @@ class Publisher:
 # HTTP
 # --------------------------------------------------------------------------
 
-def summarize(root: Path, job: dict, publisher: Publisher) -> dict:
+def summarize(root: Path, job: dict, publisher: Publisher, lim: dict | None = None) -> dict:
     jid = job.get("id", "")
     video = root / "output" / f"{jid}.mp4"
-    return {**job, "view": view_of(job), "has_video": video.exists(),
-            "uploading": jid in publisher.running}
+    out = {**job, "view": view_of(job), "has_video": video.exists(), "uploading": jid in publisher.running}
+    if lim is not None:
+        out["view"]["limit_blocks_approve"] = limit_blocks(job, lim, "approve")
+    return out
 
 
 def script_info(root: Path, job_id: str) -> dict | None:
@@ -306,11 +340,12 @@ class Handler(BaseHTTPRequestHandler):
                 body = (HERE / "static" / "index.html").read_bytes()
                 return self._send(200, body, "text/html; charset=utf-8")
             if parts == ["api", "jobs"]:
-                jobs = [summarize(self.root, j, self.publisher) for j in jobrecord.list_jobs(self.root)]
-                return self._json(200, {"jobs": jobs})
+                lim = upload_limit(self.root)
+                jobs = [summarize(self.root, j, self.publisher, lim) for j in jobrecord.list_jobs(self.root)]
+                return self._json(200, {"jobs": jobs, "youtube_limit": lim})
             if len(parts) == 3 and parts[:2] == ["api", "jobs"]:
                 job = jobrecord.load(self.root, parts[2])
-                return self._json(200, {**summarize(self.root, job, self.publisher),
+                return self._json(200, {**summarize(self.root, job, self.publisher, upload_limit(self.root)),
                                         "script": script_info(self.root, parts[2])})
             if parts == ["api", "candidates"]:
                 dates = research_dates(self.root)
