@@ -303,9 +303,10 @@ def job_number(salt: str) -> int:
 
 
 def analyst_variant(salt: str) -> str:
-    """Mitch, 2026-12-20: flat vector and glow sketch are EQUALS. The analyst scene rotates by job number:
-    flat vector, glow sketch, then the classic analyst animation (so the two new looks run 2 of every 3 videos)."""
-    return ("classic", "flat", "glow")[job_number(salt) % 3]
+    """Mitch, 2026-12-20: flat vector and glow sketch are EQUALS and the most-used visuals whenever the script allows.
+    The analyst scene is always one of them, flat and glow alternating by job number; the classic analyst animation
+    stays only as the fallback when a character scene cannot render."""
+    return ("flat", "glow")[job_number(salt) % 2]
 
 
 def char_look(salt: str, used: list[str] | None = None) -> str:
@@ -339,13 +340,13 @@ def choose(voice: str, topic: dict | None, price: float | None, have_closes: boo
            salt: str = "", analyst_used: bool = False, used: list[str] | None = None) -> str | None:
     k = _choose(voice, topic, price, have_closes, prev, salt, analyst_used)
     used = used or []
-    # Mitch, 2026-12-20: the character looks run often. A classic analyst scene becomes the flat vector or glow sketch
-    # analyst on its rotation turn, and the first glowing price line of a video becomes the character chart.
+    # Mitch, 2026-12-20: the character looks are the most-used visuals. A classic analyst scene becomes the flat vector or
+    # glow sketch analyst, and every glowing price line becomes the character chart (never the same scene twice in a row).
     if k in CLASSIC_ANALYST and any(e in eligible(voice, topic, price, have_closes) for e in CHAR_ANALYST):
         v = analyst_variant(salt)
-        if v != "classic" and f"char_analyst_{v}" != prev:   # never the same scene twice in a row
+        if f"char_analyst_{v}" != prev:   # never the same scene twice in a row
             return f"char_analyst_{v}"
-    if k == "price_line" and have_closes and not any(u in CHAR_CHART for u in used) and (prev or "") not in CHAR_CHART:
+    if k == "price_line" and have_closes and (prev or "") not in CHAR_CHART:
         return f"char_chart_{char_look(salt, used)}"
     return k
 
