@@ -278,5 +278,29 @@ const SCEN = [
     console.log(ok ? "OK  " : "FAIL", "Approve clicked just after a build started: refused, nothing sent", JSON.stringify({posts: posts.length})); if (!ok) bad++;
     await p.close();
   }
+  // Start status (Mitch, 2026-12-20): a start that cannot run shows a permanent status with reason + fix; it stays until the next start works.
+  for (const sc of [{name: "+ New video refused by GitHub (403): status line on the page with the fix, stays after the toast", fn: "newWorkflow", status: 403, want: /Could not start: \+ New video[\s\S]*GitHub said 403[\s\S]*Actions: Read and write/},
+                    {name: "Start research with no connection: status says so", fn: "startRun", status: 0, want: /Could not start: Start research[\s\S]*no connection/},
+                    {name: "New Daily refused (403): status line", fn: "newDaily", status: 403, want: /Could not start: New Daily video[\s\S]*403/},
+                    {name: "Make preview with a picked story refused (500): status line", fn: "makePreview", status: 500, want: /Could not start: Make preview[\s\S]*500/}]) {
+    const p = await b.newPage({viewport: {width: 1000, height: 900}}); let dispatchStatus = sc.status, posts = 0;
+    FIX.current = {...FIX.current, ...SNAP4, mode: "instant"}; FIX.generated_at = ago(1); FIX.workflows = [FIX.current]; FIX.limits = {max_active: 3, active: 1, upload_budget: 6};
+    await p.addInitScript(() => localStorage.setItem("shorts_gh_token", "t"));
+    await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
+      if (q.method() === "OPTIONS") return r.fulfill({status: 204, headers: cors});
+      if (q.method() === "POST") { posts++; return dispatchStatus === 0 ? r.abort() : r.fulfill({status: dispatchStatus, json: {}, headers: cors}); }
+      if (u.includes("/issues/59/comments")) return r.fulfill({json: [PICK, BUILD, READY], headers: cors});
+      return r.fulfill({json: u.includes("/issues") ? [] : {workflow_runs: []}, headers: cors}); });
+    await p.route("https://www.youtube.com/**", r => r.abort());
+    await p.goto(url); await p.waitForTimeout(1800);
+    const go = async () => { await p.evaluate(f => { window[f](); }, sc.fn); await p.waitForTimeout(500); if (await p.locator("#mok").count()) await p.click("#mok"); await p.waitForTimeout(900); };
+    await go(); await p.waitForTimeout(9500);   // the toast is gone by now, the status must remain
+    const txt = await p.textContent("#startstat"), toastGone = await p.evaluate(() => getComputedStyle(document.getElementById("toast")).display === "none");
+    await p.reload(); await p.waitForTimeout(1800); const afterReload = await p.textContent("#startstat");
+    dispatchStatus = 204; await go(); const cleared = (await p.textContent("#startstat")).trim() === "";
+    const ok = sc.want.test(txt) && toastGone && sc.want.test(afterReload) && cleared && posts >= 2;
+    console.log(ok ? "OK  " : "FAIL", sc.name, JSON.stringify({txt: txt.slice(0, 90), toastGone, kept: sc.want.test(afterReload), cleared, posts})); if (!ok) bad++;
+    await p.close();
+  }
   srv.close(); await b.close(); process.exit(bad ? 1 : 0);
 })();
