@@ -457,3 +457,56 @@ def test_the_voice_check_reads_spoken_prices_like_whisper_writes_them():
     spoken = nr.spoken("The shares slid from 34.01 to 31.75 dollars in a single day.")
     assert cbx.words_match(spoken, "The shares slid from $34.01 to $31.75 in a single day.")[0]
     assert not cbx.words_match(spoken, "The shares slid from $34.10 to $31.75 in a single day.")[0]
+
+
+def _fake_george(monkeypatch, heard_for):
+    """George and Whisper stand-ins: tts returns silence-padded noise bytes via ffmpeg-free monkeypatching."""
+    import numpy as np
+    import narrate_elevenlabs as elv
+    calls = {"n": 0}
+
+    def tts(text, key, tries=3, seed=None):
+        calls["n"] += 1
+        return b"mp3", {}, "fake-model"
+
+    monkeypatch.setattr(elv, "tts", tts)
+    monkeypatch.setattr(elv, "api_key", lambda: "k")
+    monkeypatch.setattr(elv.subprocess, "run", lambda *a, **k: None)
+
+    def fake_read(path, dtype="float32"):
+        t = np.linspace(0, 1, 24000)
+        env = np.sin(np.pi * t) ** 2  # starts and ends in silence
+        return (0.3 * env * np.sin(2 * np.pi * 180 * t)).astype(np.float32), 24000
+    import soundfile as sf
+    monkeypatch.setattr(sf, "read", fake_read)
+
+    class Chk:
+        def listen(self, audio, sr):
+            return heard_for(calls["n"])
+    return elv, calls, Chk()
+
+
+def test_george_wrong_word_is_spoken_again_then_passes(monkeypatch):
+    """Mitch 2026-12-20: "rock fell" for "stock fell" is spoken again, never shipped."""
+    elv, calls, chk = _fake_george(monkeypatch, lambda n: "Rock fell 6.65 percent." if n == 1 else "Stock fell 6.65 percent.")
+    out = elv.synthesize(["Stock fell 6.65 percent."], 24000, checker=chk)
+    assert calls["n"] == 2 and out[0][3]["tries"] == 2 and out[0][3]["unverified"] == []
+
+
+def test_george_word_still_wrong_stops_the_build(monkeypatch):
+    elv, calls, chk = _fake_george(monkeypatch, lambda n: "Rock fell 6.65 percent.")
+    with pytest.raises(elv.VoiceCheckFailed):
+        elv.synthesize(["Stock fell 6.65 percent."], 24000, checker=chk)
+    assert calls["n"] == elv.MAX_TRIES
+
+
+def test_george_is_the_default_engine_and_a_missing_key_stops_with_no_other_voice(monkeypatch, tmp_path, capsys):
+    import narrate_elevenlabs as elv
+    script = tmp_path / "s.json"
+    script.write_text(json.dumps({"scenes": [{"voiceover": "Nike fell 6.65%."}]}))
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    monkeypatch.setattr(elv, "REPO", tmp_path)  # no .env there
+    monkeypatch.setattr(nr, "ensure_models", lambda download: (None, None))
+    with pytest.raises(SystemExit) as e:
+        nr.main([str(script), "--out", str(tmp_path / "out")])
+    assert "ELEVENLABS_API_KEY" in str(e.value) and "No other voice" in str(e.value)
