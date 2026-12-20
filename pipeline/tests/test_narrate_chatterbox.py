@@ -13,11 +13,13 @@ import narrate_chatterbox as cb  # noqa: E402
 import publish  # noqa: E402
 
 
-def test_voices_take_turns_every_day():
+def test_main_voice_is_the_british_male_every_day():
+    """Mitch, 2026-12-20: the main voice is bm_george (ElevenLabs has no key in any workflow); backups are never
+    picked by the day, only by an explicit --voice."""
     d = date(2026, 12, 16)
-    days = [cb.voice_for_day(d + timedelta(days=i)) for i in range(6)]
-    assert all(days[i] != days[i + 1] for i in range(5))
-    assert days[:3] == days[3:] and set(days) == set(cb.VOICES) == set(cb.ROTATION)
+    days = {cb.voice_for_day(d + timedelta(days=i)) for i in range(9)}
+    assert days == {"bm_george"} == set(cb.ROTATION)
+    assert set(cb.BACKUP_VOICES) <= set(cb.VOICES) and "bm_george" not in cb.BACKUP_VOICES
 
 
 def test_check_accepts_the_same_words_and_numbers():
@@ -84,16 +86,18 @@ def test_packaging_record_keeps_the_voice(tmp_path):
     assert rec["voice"] == "chatterbox:af_heart"
 
 
-@pytest.mark.skipif(not (nr.MODEL_DIR / "kokoro-v1.0.onnx").exists(), reason="Kokoro model not downloaded")
-def test_falls_back_to_kokoro_when_chatterbox_cannot_run(tmp_path, monkeypatch):
+def test_no_silent_kokoro_fallback_when_chatterbox_cannot_run(tmp_path, monkeypatch):
+    """Mitch, 2026-12-20 (permanent): only his chosen voices; a broken Chatterbox fails the step, loudly."""
     def boom(*a, **k):
         raise ImportError("no chatterbox here")
     monkeypatch.setattr(nr, "synthesize_chatterbox", boom)
+    monkeypatch.setattr(nr, "ensure_models", lambda *a, **k: (tmp_path / "m", tmp_path / "v"))
+    monkeypatch.delenv("SHORTS_ALLOW_KOKORO_FALLBACK", raising=False)
     script = tmp_path / "s.json"
     script.write_text(json.dumps({"scenes": [{"voiceover": "Take-Two fell 9.4% today."}]}))
-    res = nr.narrate(script, tmp_path / "out", nr.Settings(engine="chatterbox", voice="af_heart"))
-    assert res["engine"] == "kokoro" and res["voice"] == nr.DEFAULT_VOICE
-    assert any("fell back to Kokoro" in w for w in res["warnings"])
+    with pytest.raises(SystemExit) as e:
+        nr.narrate(script, tmp_path / "out", nr.Settings(engine="chatterbox", voice="af_heart"))
+    assert "no fallback voice" in str(e.value)
 
 
 def _fake_engine(monkeypatch, clock):
@@ -149,3 +153,18 @@ def test_soft_onset_is_not_shaved_and_edges_are_checked():
     assert "starts mid-sound" in (cb.edge_clipped(cut_mid) or "")
     ok, _ = cb.check_edges(cut_mid, [{"word": "x", "start": 0.0, "end": 0.2}])
     assert not ok
+
+
+def test_a_single_changed_word_fails_the_check():
+    """Mitch, 2026-12-20 (Nike): the voice said "rock fell" for "stock fell"; one wrong word in a short sentence."""
+    assert not cb.words_match("Stock fell 6.65%.", "Rock fell 6.65%.")[0]
+    assert not cb.words_match("The stock fell sharply on Tuesday after the news.",
+                              "The rock fell sharply on Tuesday after the news.")[0]
+    assert not cb.words_match("The stock fell sharply on Tuesday after the news.",
+                              "The fell sharply on Tuesday after the news.")[0]  # first word lost
+
+
+def test_spelling_variants_still_pass():
+    assert cb.words_match("The stock fell on Nike's news.", "The stock fell on Nike news.")[0]
+    assert cb.words_match("Sales fell 11% last quarter.", "sales fell 11% last quarter")[0]
+    assert cb.words_match("Competitors gained 5 billion dollars.", "Competitor gained 5 billion dollars.")[0]

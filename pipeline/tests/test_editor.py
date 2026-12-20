@@ -1054,3 +1054,35 @@ def test_price_line_uses_the_scripts_chart_when_topic_has_none(tmp_path):
     script["scenes"][1]["chart"] = {"ticker": "TTWO", "start": "2026-10-05", "end": "2026-12-12"}
     s.write_text(json.dumps(script))
     assert editor_for(tmp_path, jid).price_closes()
+
+
+def _nike_like_job(tmp_path):
+    """job-0012 Nike: scene 2 is a "stock clip" (a campus photo) whose voice says "57% of analysts rate Nike a hold"."""
+    from PIL import Image
+    extra = {"company": "Nike", "move_percent": -6.65, "helpful_data": {"analysts": {
+        "source": "Yahoo Finance analyst ratings", "now": {"strong_buy": 2, "buy": 8, "hold": 25, "sell": 6, "strong_sell": 3}}}}
+    scenes = [("Nike admitted defeat. Stock fell 6.65%.", "stat card",
+               {"kicker": "NIKE (NKE)", "big": "-6.65%", "sub": "after its finance chief admitted defeat"}),
+              ("57% of analysts rate Nike a hold.", "stock clip", None),
+              ("The shares slid from 34.01 to 31.75 dollars in a single day.", "price chart", None)]
+    jid = make_job(tmp_path, scenes, topic_extra=extra, seconds_per_word=1.2)
+    assets = tmp_path / "assets" / jid
+    Image.new("RGB", (1080, 1920), (40, 90, 160)).save(assets / "campus.jpg")
+    (assets / "sources.json").write_text(json.dumps([{"file": f"assets/{jid}/campus.jpg", "scene": 2, "role": "main",
+                                                      "source": "Wikimedia Commons", "license": "CC BY 4.0",
+                                                      "credit_required": True, "credit_line": "Photo: test, CC BY 4.0"}]))
+    return jid
+
+
+def test_photo_scene_with_an_analyst_line_runs_the_analyst_animation(tmp_path):
+    """Mitch 2026-12-20 (job-0012 Nike): the analyst line sat on a bare photo scene with a huge empty area and no
+    animation ran anywhere. The photo steps back as the backdrop and the analyst animation takes the spotlight."""
+    jid = _nike_like_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    e.check()
+    sc = e.scenes[1]
+    assert sc.media_role == "backdrop"
+    assert any(isinstance(el, ed.AnimElement) for el in sc.elements)
+    assert any(k in ("analyst_say", "consensus_gauge", "rating_shift") for k in e.anim_kinds), e.anim_kinds
+    assert {c["name"]: c["result"] for c in e.checks}["animations fill the column"] == "pass"

@@ -475,3 +475,20 @@ def test_hook_chart_header_is_final_and_exact_from_the_first_frame():
     ch.header_final = False
     ch.draw_frame(0.05)
     assert (ch.price_text.get_text(), ch.change_text.get_text()) != late   # normal charts still run
+
+
+def test_fill_under_the_line_reaches_the_chart_bottom():
+    """Mitch, 2026-12-20 (permanent): the colour under the line runs all the way to the bottom of the chart,
+    never fading into a dark band above the axis."""
+    import numpy as np
+    for series in (fake_series(step=-0.5), fake_series(), fake_series(step=0)):
+        r = pc.ChartRenderer(series, BRAND)
+        r.draw_progress(1.0)
+        a = np.frombuffer(r.render_rgba(), dtype=np.uint8).reshape(1920, 1080, 4)[..., :3].astype(int)
+        cl, ct, cr, cb = r.chart_box
+        bg = a[int(ct) - 40, int(cl) + 8]
+        bottom = a[int(cb) - 3, int(cl) + 8:int(cr) - 8]  # last pixel rows above the chart bottom, along the line
+        diff = np.abs(bottom - bg).max(axis=1)
+        # most of the bottom row must still be coloured (the old gradient faded to nothing); the part under a
+        # low point near the bottom may be thinner, so require a clear majority
+        assert (diff >= 12).mean() > 0.6, (series.ticker, float((diff >= 12).mean()))

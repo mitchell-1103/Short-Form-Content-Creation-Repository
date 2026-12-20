@@ -1735,7 +1735,25 @@ class Editor:
             credit = None
             if kind == "media":
                 media = self.pick_media(entries, ("main", None))
-                if media:
+                # Mitch, 2026-12-20 (job-0012 Nike): a "stock clip" scene whose voice says "57% of analysts rate Nike a
+                # hold" was a bare photo with two words over a big empty lake, and no animation ran in the whole video.
+                # The voice's analyst line makes it an analyst card scene: the photo steps back as the dimmed
+                # backdrop and the analyst animation takes the spotlight (once per video, like on chart scenes).
+                swap = self.analyst_card_for(sc) if media else None
+                if swap is not None:
+                    sc = {**sc, "card": swap}
+                    scene.data = sc
+                    spec = card_spec(sc)
+                    kind = scene.kind = "stat"
+                    scene.media, scene.media_role = media, "backdrop"
+                    self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {idx}: photo scene turned into the analyst card (photo behind)"]
+                elif media and self.photo_scene_can_animate(sc, idx):
+                    # same rule for any photo beat the library can fill with a data-backed animation
+                    kind = scene.kind = "stat"
+                    spec = card_spec({**sc, "card": sc.get("card") or {"title": (sc.get("on_screen_text") or "").upper()}})
+                    scene.media, scene.media_role = media, "backdrop"
+                    self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {idx}: photo scene got an animation (photo behind)"]
+                elif media:
                     scene.media, scene.media_role = media, "main"
                 else:
                     self.warnings.append(f"scene {idx}: no photo or clip in sources.json; made a stat card")
@@ -2127,6 +2145,18 @@ class Editor:
         if closes is None:
             return None
         return {"file": "", "auto": "pulse", "role": "spotlight", "source": "generated", "license": "own work"}
+
+    def photo_scene_can_animate(self, sc: dict, idx: int) -> bool:
+        """True when the library has a data-backed animation (not just the price line) for this photo scene's voice."""
+        if self.no_anim:
+            return False
+        closes = self.price_closes()
+        try:
+            kind = anim_library.choose(sc.get("voiceover", ""), self.topic, closes[-1] if closes else None, closes is not None,
+                                       self.last_anim(), salt=f"{self.p.job_id}-{idx}", analyst_used=self.analyst_used())
+        except Exception:
+            return False
+        return kind in anim_library.SCENES and kind != "price_line"
 
     def last_anim(self) -> str | None:
         """The animation scene shown last (this video's previous scene, else the previous video's last)."""
