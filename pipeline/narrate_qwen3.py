@@ -25,6 +25,16 @@ class VoiceCheckFailed(RuntimeError):
     pass
 
 
+_DEC = re.compile(r"(?<![\d.])(\d+)\.(\d+)(?![\d.])")
+
+
+def read_decimals(s: str) -> str:
+    """'12.78' -> '12 point 7 8': Qwen3 may read a bare decimal as 'twelve seventy-eight' (Mitch's rule: prices and
+    percents read like a person says them, never a wrong number). Applied to the text spoken AND to what Whisper heard,
+    so the number check compares the same form."""
+    return _DEC.sub(lambda m: f"{m.group(1)} point {' '.join(m.group(2))}", s)
+
+
 def _tok(s: str) -> list[str]:
     return re.findall(r"[a-z0-9]+(?:'[a-z]+)?", s.lower().replace("%", " percent"))
 
@@ -51,7 +61,7 @@ def synthesize(spoken_lines: list[str], sample_rate: int, voice: str = "aiden") 
             why, words_t = "not tried", None
             for attempt in range(MAX_TRIES):
                 torch.manual_seed(1234 + 97 * attempt + i)
-                wavs, sr = model.generate_custom_voice(text=say, language="English", speaker=speaker, instruct=INSTRUCT)
+                wavs, sr = model.generate_custom_voice(text=read_decimals(say), language="English", speaker=speaker, instruct=INSTRUCT)
                 raw, wav = Path(tmp) / f"{i}r.wav", Path(tmp) / f"{i}.wav"
                 sf.write(raw, np.asarray(wavs[0], dtype=np.float32), sr)
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", f"atempo={SPEED}",
@@ -60,8 +70,8 @@ def synthesize(spoken_lines: list[str], sample_rate: int, voice: str = "aiden") 
                 segs, _ = wm.transcribe(str(wav), word_timestamps=True, language="en")
                 ww = [w for s in segs for w in (s.words or [])]
                 heard = " ".join(w.word.strip() for w in ww)
-                ok, why = cb.words_match(say, heard)
-                if ok and len(_tok(heard)) > len(_tok(say)) + (1 if re.search(r"\d", say) else 0):
+                ok, why = cb.words_match(read_decimals(say), read_decimals(heard))
+                if ok and len(_tok(read_decimals(heard))) > len(_tok(read_decimals(say))) + (1 if re.search(r"\d", say) else 0):
                     ok, why = False, f"extra words: {heard!r}"
                 if ok and ww:
                     x, cut = cb.trim(x, sample_rate, first_start=ww[0].start, last_end=ww[-1].end)

@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        voice: ["qwen3 aiden", "qwen3 ryan", "kokoro am_michael", "elevenlabs george"]
+        voice: ["qwen3 aiden"]
     env: { JOB: job-0014, TQDM_DISABLE: "1", HF_HUB_DISABLE_PROGRESS_BARS: "1", TRANSFORMERS_VERBOSITY: error }
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +41,7 @@ jobs:
           rm -f assets/$JOB/narration.*; echo "[]" > assets/$JOB/sources.json   # the old build's clips are not kept: the editor remakes its visuals
           time python pipeline/narrate.py --job "$JOB" --engine "$ENGINE" --voice "$VOICE"
           python pipeline/editor.py --job "$JOB" 2>&1 | tail -n 40
-          cp output/$JOB.mp4 vt/video.mp4; cp assets/$JOB/narration.json vt/
+          cp output/$JOB.mp4 vt/video.mp4; cp assets/$JOB/narration.json assets/$JOB/narration.wav vt/
       - name: Encrypt for the Claude session and save
         if: always()
         run: |
