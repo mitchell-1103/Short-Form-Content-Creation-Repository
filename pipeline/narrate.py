@@ -1155,6 +1155,16 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         spoken_lines = [(a, w, None, None) for a, w, _t, _i in el_lines]
         cb_info = el_lines
         settings = dataclasses.replace(settings, hook_pause=elv.SCENE_PAUSE, scene_pause=elv.SCENE_PAUSE, speed=elv.SPEED)
+    if settings.engine == "qwen3":
+        # Free candidate (Mitch, 2026-12-20): explicit --engine qwen3 only, never a fallback. A wrong word stops the step.
+        import narrate_qwen3 as q3
+        try:
+            el_lines = q3.synthesize([spoken(line) for line in lines], SAMPLE_RATE, settings.voice)
+        except q3.VoiceCheckFailed as e:
+            raise SystemExit(f"Qwen3 voice failed: {e}. No other voice was used.")
+        spoken_lines = [(a, w, None, None) for a, w, _t, _i in el_lines]
+        cb_info = el_lines
+        settings = dataclasses.replace(settings, hook_pause=q3.SCENE_PAUSE, scene_pause=q3.SCENE_PAUSE, speed=q3.SPEED)
     if spoken_lines is None and settings.engine == "chatterbox":
         try:
             cb_lines = synthesize_chatterbox(lines, settings, download)
@@ -1202,7 +1212,9 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         "voice_label": (__import__("narrate_chatterbox").VOICES.get(settings.voice, "")
                         if settings.engine == "chatterbox" else
                         __import__("narrate_elevenlabs").VOICES.get(settings.voice, "")
-                        if settings.engine == "elevenlabs" else "Kokoro voice (explicit backup)"),
+                        if settings.engine == "elevenlabs" else
+                        __import__("narrate_qwen3").VOICES.get(settings.voice, "")
+                        if settings.engine == "qwen3" else "Kokoro voice (explicit backup)"),
         "speed": settings.speed,
         "pauses": {"sentence": settings.sentence_pause, "clause": settings.clause_pause,
                    "beat": settings.beat_pause},
@@ -1219,7 +1231,7 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         "files": {"wav": str(wav), "mp3": str(out_dir / "narration.mp3") if mp3_ok else None},
     }
     warnings = list(notes)
-    if cb_info is not None and settings.engine in ("chatterbox", "elevenlabs"):
+    if cb_info is not None and settings.engine in ("chatterbox", "elevenlabs", "qwen3"):
         for i, (_a, _w, _t, info) in enumerate(cb_info):
             result["scenes"][i]["checks"] = info
             warnings += [f"scene {i + 1} not verified after {info['tries']} tries: {b}" for b in info["unverified"]]
@@ -1232,6 +1244,9 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         note.update({"tool": "ElevenLabs text to speech, premade library voice George (not a real person's clone)",
                      "source": "https://elevenlabs.io", "voice_id": __import__("narrate_elevenlabs").VOICE_ID,
                      "license": "ElevenLabs terms for the account's plan"})
+    elif settings.engine == "qwen3":
+        note.update({"tool": "Qwen3-TTS 1.7B CustomVoice (built-in speaker, not a clone)",
+                     "source": "https://github.com/QwenLM/Qwen3-TTS", "license": "Apache-2.0 (code and weights)"})
     elif settings.engine == "chatterbox":
         note.update({"tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
                      "source": "https://github.com/resemble-ai/chatterbox",
@@ -1246,9 +1261,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("script", nargs="?", help="scripts/<id>.json")
     p.add_argument("--job", help="job id; reads scripts/<id>.json and writes assets/<id>/")
     p.add_argument("--out", help="output folder (default assets/<id>/)")
-    p.add_argument("--engine", choices=["elevenlabs", "chatterbox", "kokoro"], default="elevenlabs",
-                   help="voice engine (default elevenlabs: George, the main voice; chatterbox bm_george is the explicit "
-                        "backup; no engine ever falls back to another by itself)")
+    p.add_argument("--engine", choices=["elevenlabs", "chatterbox", "kokoro", "qwen3"], default="qwen3",
+                   help="voice engine (default qwen3: Aiden, the main voice since Mitch, 2026-12-20, free; elevenlabs "
+                        "George, chatterbox and kokoro only when asked; no engine ever falls back to another by itself)")
     p.add_argument("--voice", default=None,
                    help="chatterbox: af_heart or bm_george (default alternates by day, the A/B test); "
                         f"kokoro: any Kokoro voice (default {DEFAULT_VOICE})")
@@ -1305,6 +1320,11 @@ def main(argv: list[str] | None = None) -> int:
         voice = a.voice or elv.VOICE
         if voice not in elv.VOICES:
             p.error(f"elevenlabs voice must be one of {', '.join(elv.VOICES)}")
+    elif a.engine == "qwen3":
+        import narrate_qwen3 as q3
+        voice = a.voice or "aiden"
+        if voice not in q3.VOICES:
+            p.error(f"qwen3 voice must be one of {', '.join(q3.VOICES)}")
     elif a.engine == "chatterbox":
         import narrate_chatterbox as cbx
         voice = a.voice or cbx.voice_for_day()

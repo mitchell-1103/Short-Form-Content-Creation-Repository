@@ -1,8 +1,8 @@
 # Make preview (Mitch, 2026-12-19, permanent): the dashboard's "Make preview" runs the NEWEST full pipeline on a picked
-# story (George voice, assets, animation library, music, final speed-up (1.13x)) and keeps the mp4 as a workflow artifact.
+# story (Qwen3 Aiden voice, assets, animation library, music, final speed-up (1.13x)) and keeps the mp4 as a workflow artifact.
 # No YouTube upload, no issue comment, no state saved, no publish slot, and it is not the Daily Shorts workflow, so it never
 # shows up as, or disturbs, a video's step on the dashboard. Its own concurrency group per job.
-# It never uses another voice: if ElevenLabs George cannot run, it fails instead of making a bad-voice preview.
+# It never uses another voice: if Qwen3 Aiden cannot make a clean take, it fails instead of making a bad-voice preview.
 # If scripts/<job>.json is missing it is written first; an existing script is not rewritten.
 name: Preview render
 run-name: "Preview · ${{ inputs.job }}"
@@ -28,6 +28,8 @@ env:
   CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
   CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0"
   SHORTS_REQUIRE_CHATTERBOX: "1"
+  BASH_DEFAULT_TIMEOUT_MS: "3600000"
+  BASH_MAX_TIMEOUT_MS: "3600000"
 
 jobs:
   preview:
@@ -49,11 +51,6 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           WIKIMEDIA_USER_AGENT: ${{ secrets.WIKIMEDIA_USER_AGENT }}
       - run: tools/state.sh restore
-      - name: The George voice key must be set
-        env:
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-        run: |
-          [ -n "$ELEVENLABS_API_KEY" ] || { echo "ELEVENLABS_API_KEY is not set in this repo's secrets, so no preview (never another voice)"; exit 1; }
       - name: Fresh helpful data (analyst ratings, similar moves)
         run: python pipeline/helpful_data.py --job "$JOB" || echo "helpful_data skipped"
       - name: Script (only if missing)
@@ -64,7 +61,7 @@ jobs:
               --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
           fi
           test -f "scripts/$JOB.json"
-      - name: Narration (ElevenLabs George, plain step, no tool time limit, never another voice)
+      - name: Narration (Qwen3 Aiden, plain step, no tool time limit, never another voice)
         # Claude's own shell tool cuts a command at 10 minutes, and Chatterbox on this CPU runner can take longer
         # (the first branch test died there), so the narration runs here and the agent only finds the narration ready.
         run: python pipeline/narrate.py --job "$JOB"
@@ -75,13 +72,13 @@ jobs:
           claude -p "You are running unattended in GitHub Actions to make a PREVIEW of $JOB; nobody can answer questions. The script scripts/$JOB.json and the narration assets/$JOB/narration.json already exist: keep both as they are, do not run narrate.py again. Follow CLAUDE.md and the agent files in order: asset-finder (.claude/agents/asset-finder.md) finds the creative, on-topic assets for the existing narration; editor renders output/$JOB.mp4 with pipeline/editor.py (never --no-music). Run everything in the foreground. Never upload, never set approved or rejected, never print secrets." \
             --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent"
           test -f "output/$JOB.mp4"
-      - name: The voice must be George (ElevenLabs)
+      - name: The voice must be Aiden (Qwen3-TTS)
         run: |
           python - <<'PY'
           import json, os, sys
           n = json.load(open(f"assets/{os.environ['JOB']}/narration.json"))
           print("voice engine:", n.get("engine"), n.get("voice"))
-          sys.exit(0 if n.get("engine") == "elevenlabs" else 1)
+          sys.exit(0 if n.get("engine") == "qwen3" else 1)
           PY
       - name: Keep the preview (artifact, 14 days)
         uses: actions/upload-artifact@v4
