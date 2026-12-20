@@ -5,12 +5,12 @@
  "hooks": [
   {
    "rank": 1,
-   "text": "Nike admitted defeat. Stock fell 6.65%.",
-   "reason": "Result first with the actor named; a stranger knows who, what and the number."
+   "text": "Nike's finance chief admitted rivals are winning. The stock fell 6.65%.",
+   "reason": "Result first, names who admitted what and the exact number; clear cold and wording stays inside the quote."
   },
   {
    "rank": 2,
-   "text": "Nike just lost 6.65% in one day, after its own finance chief admitted rivals are winning.",
+   "text": "Nike just lost 6.65% in one day, after its own finance chief said rivals are gaining.",
    "reason": "Format template, number first; longer first sentence."
   },
   {
@@ -32,7 +32,7 @@
  "scenes": [
   {
    "beat": "hook",
-   "voiceover": "Nike admitted defeat. Stock fell 6.65%.",
+   "voiceover": "Nike's finance chief admitted rivals are winning. The stock fell 6.65%.",
    "on_screen_text": "-6.65%",
    "visual": "stat card",
    "source": "Yahoo Finance",
@@ -40,7 +40,7 @@
    "card": {
     "kicker": "NIKE (NKE)",
     "big": "-6.65%",
-    "sub": "after its finance chief admitted defeat"
+    "sub": "after its finance chief said rivals are winning"
    }
   },
   {
@@ -95,7 +95,7 @@
   },
   {
    "beat": "payoff",
-   "voiceover": "Next quarter's sales will show if they do. Will shoppers come back? Because",
+   "voiceover": "Next quarter's report will show if Nike wins them back. Will shoppers return? Because",
    "on_screen_text": "-6.65% / DEC 18",
    "visual": "price chart",
    "source": "Yahoo Finance",
@@ -107,7 +107,7 @@
   }
  ],
  "title": "Nike stock fell 6.65% after its CFO's admission",
- "description": "Nike stock fell 6.65% after its finance chief admitted defeat. \n\nSecond-quarter revenue fell 11%, and rivals picked up 5 billion dollars of business. 57% of analysts on Yahoo Finance rate Nike a hold.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #stockmarket #shorts",
+ "description": "Nike stock fell 6.65% after its finance chief admitted rivals are winning. \n\nSecond-quarter revenue fell 11%, and rivals picked up 5 billion dollars of business. 57% of analysts on Yahoo Finance rate Nike a hold.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #stockmarket #shorts",
  "hashtags": [
   "#Nike",
   "#stockmarket",
@@ -119,7 +119,7 @@
   "hook_type": "shocking number",
   "hashtag_set": "mover",
   "cta_type": "end_question",
-  "cta_text": "Will shoppers come back to Nike?",
+  "cta_text": "Will shoppers return?",
   "first_comment": "Will shoppers come back to Nike, or are rivals too far ahead?",
   "comment_type": "opinion_question",
   "voice": "set at narration time",
@@ -127,7 +127,7 @@
   "returning_viewer_angle": "A new stock story every weekday; Nike's next quarterly report is the natural follow-up.",
   "title_alternatives": [
    {
-    "title": "Nike stock -6.65%: its CFO admitted rivals win",
+    "title": "Nike's CFO said rivals win. Stock fell 6.65%",
     "reason": "Number first, same promise, actor named."
    },
    {
@@ -140,9 +140,17 @@
   "Why shoppers left: not in the data, never inferred.",
   "Past similar moves: move size not given, left out.",
   "Valuation vs history: not fetched, left out.",
-  "Analyst ratings are as of 2026-12-01 and unchanged from 2026-11-01."
+  "Analyst ratings are as of 2026-12-01 and unchanged from 2026-11-01.",
+  "Format beat timing: hook ~1.4 s over its beat; accepted (actor kept in the hook, as job-0010)."
  ],
  "advice_risk": [
   "The hold share is information only, not buy or sell advice."
+ ],
+ "checks": [
+  {
+   "check": "script_length",
+   "seconds": 29.0,
+   "ok": true
+  }
  ]
 }

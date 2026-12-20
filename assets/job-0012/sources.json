@@ -1,25 +1,5 @@
 [
   {
-    "asset": "narration",
-    "type": "voiceover",
-    "tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
-    "source": "https://github.com/resemble-ai/chatterbox",
-    "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0",
-    "commercial_use": true,
-    "credit_required": false,
-    "synthetic_voice": true,
-    "file": "narration.wav",
-    "voice": "af_heart_uk",
-    "engine": "chatterbox"
-  },
-  {
-    "file": "card-analyst-scale.png",
-    "role": "spotlight",
-    "source": "generated",
-    "license": "own work",
-    "data_source": "Yahoo Finance analyst ratings"
-  },
-  {
     "file": "assets/job-0012/chart_NKE_2026-10-05_2026-12-18.mp4",
     "asset": "chart:chart_NKE_2026-10-05_2026-12-18.mp4",
     "type": "price chart",
@@ -29,7 +9,92 @@
     "sample_data": false,
     "license": "own work",
     "credit_required": false,
-    "created_at": "2026-12-20T01:00:37+00:00"
+    "created_at": "2026-12-20T06:44:39+00:00"
+  },
+  {
+    "file": "card-analyst-scale.png",
+    "role": "spotlight",
+    "source": "generated",
+    "license": "own work",
+    "data_source": "Yahoo Finance analyst ratings",
+    "scene": 2
+  },
+  {
+    "file": "assets/job-0012/card-nike-hook.png",
+    "scene": 1,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
+    "author": "own work; logo by Carolyn Davidson, Nike",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Nike",
+    "modified": "themed title card, 1200x800",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-20T06:56:21Z"
+  },
+  {
+    "file": "assets/job-0012/card-nike-losing-ground.png",
+    "scene": 4,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
+    "author": "own work; logo by Carolyn Davidson, Nike",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Nike",
+    "modified": "themed title card, 1200x800",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-20T06:56:21Z"
+  },
+  {
+    "file": "assets/job-0012/card-nike-sales.png",
+    "scene": 5,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
+    "author": "own work; logo by Carolyn Davidson, Nike",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Nike",
+    "modified": "themed title card, 1200x800",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-20T06:56:21Z"
+  },
+  {
+    "file": "assets/job-0012/photo-runner.jpg",
+    "scene": 2,
+    "role": "main",
+    "source": "Pixabay",
+    "source_url": "https://pixabay.com/photos/running-woman-race-athlete-sport-4782722/",
+    "author": "Fotorech",
+    "license": "Pixabay Content License",
+    "license_url": "https://pixabay.com/service/license-summary/",
+    "credit_required": false,
+    "credit_line": "Photo: Fotorech / Pixabay",
+    "modified": "cropped to 9:16, dimmed backdrop",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-20T06:56:21Z"
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
+    "source": "https://github.com/resemble-ai/chatterbox",
+    "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "bm_george",
+    "engine": "chatterbox"
   },
   {
     "asset": "music",
@@ -44,7 +109,7 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "credit_required": true,
-    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 29.5 s from 0.0 s, faded out, level matched)",
+    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 32.7 s from 0.0 s, faded out, level matched)",
     "commercial_use": true,
     "isrc": "USUAN1800006",
     "feels": [
@@ -57,75 +122,11 @@
     "instruments": "synths, drums, guitar",
     "mood": "neutral",
     "track_seconds": 152.0,
-    "seconds": 29.5,
+    "seconds": 32.729,
     "start_in_track": 0.0,
-    "modified": "cut to 29.5 s from 0.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-20T01:01:12Z",
+    "modified": "cut to 32.7 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-20T07:02:31Z",
     "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
-  },
-  {
-    "file": "assets/job-0012/card_nike_hook.png",
-    "scene": 1,
-    "role": "backdrop",
-    "source": "generated",
-    "source_url": null,
-    "author": null,
-    "license": "own work; logo: public domain (Wikimedia Commons File:Logo NIKE.svg), news commentary",
-    "license_url": null,
-    "credit_required": false,
-    "credit_line": "Logo: Nike",
-    "modified": "own card, Nike orange gradient, falling line, public domain logo, Montserrat ExtraBold",
-    "real_person": null,
-    "date_taken": null,
-    "downloaded_at": "2026-12-20T01:01:12Z"
-  },
-  {
-    "file": "assets/job-0012/card_nike_share.png",
-    "scene": 4,
-    "role": "backdrop",
-    "source": "generated",
-    "source_url": null,
-    "author": null,
-    "license": "own work; logo: public domain (Wikimedia Commons File:Logo NIKE.svg), news commentary",
-    "license_url": null,
-    "credit_required": false,
-    "credit_line": "Logo: Nike",
-    "modified": "own card, dark red gradient, public domain logo, Montserrat ExtraBold",
-    "real_person": null,
-    "date_taken": null,
-    "downloaded_at": "2026-12-20T01:01:12Z"
-  },
-  {
-    "file": "assets/job-0012/card_nike_rivals.png",
-    "scene": 5,
-    "role": "backdrop",
-    "source": "generated",
-    "source_url": null,
-    "author": null,
-    "license": "own work; logo: public domain (Wikimedia Commons File:Logo NIKE.svg), news commentary",
-    "license_url": null,
-    "credit_required": false,
-    "credit_line": "Logo: Nike",
-    "modified": "own card, orange gradient, public domain logo, Montserrat ExtraBold",
-    "real_person": null,
-    "date_taken": null,
-    "downloaded_at": "2026-12-20T01:01:12Z"
-  },
-  {
-    "file": "assets/job-0012/nike_campus.jpg",
-    "scene": 2,
-    "role": "main",
-    "source": "Wikimedia Commons",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Nike_Campus,_Beaverton_-_DPLA_-_ffa63f1bbaf5cd21aeada3d3978db2b0.jpg",
-    "author": "Gary Halvorson, Oregon State Archives",
-    "license": "CC BY 4.0",
-    "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "credit_required": true,
-    "credit_line": "Photo: G. Halvorson, CC BY 4.0",
-    "modified": "cropped to 9:16",
-    "real_person": null,
-    "date_taken": "2013-10-28 (older than 3 years)",
-    "downloaded_at": "2026-12-20T01:01:12Z"
   },
   {
     "asset": "editor-cards",
@@ -141,7 +142,7 @@
       },
       {
         "scene": 2,
-        "visual": "media",
+        "visual": "stat",
         "data_source": "Yahoo Finance analyst ratings"
       },
       {
@@ -169,31 +170,31 @@
         "sound": "hit"
       },
       {
-        "time": 2.612,
+        "time": 3.72,
         "sound": "hit"
       },
       {
-        "time": 4.06,
+        "time": 5.78,
         "sound": "whoosh"
       },
       {
-        "time": 7.4,
+        "time": 8.92,
         "sound": "whoosh"
       },
       {
-        "time": 12.42,
+        "time": 15.58,
         "sound": "whoosh"
       },
       {
-        "time": 18.28,
+        "time": 21.36,
         "sound": "whoosh"
       },
       {
-        "time": 18.908,
+        "time": 21.964,
         "sound": "hit"
       },
       {
-        "time": 23.98,
+        "time": 26.849,
         "sound": "whoosh"
       }
     ]

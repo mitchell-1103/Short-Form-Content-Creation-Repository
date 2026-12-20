@@ -2,7 +2,7 @@
   "video": "/home/runner/work/Short-Form-Content-Creation-Repository/Short-Form-Content-Creation-Repository/output/job-0012.mp4",
   "cover": "/home/runner/work/Short-Form-Content-Creation-Repository/Short-Form-Content-Creation-Repository/assets/job-0012/cover.jpg",
   "time_s": 3.0,
-  "score": 0.73,
+  "score": 0.78,
   "picked_from": "hook",
   "wide_cover": "/home/runner/work/Short-Form-Content-Creation-Repository/Short-Form-Content-Creation-Repository/assets/job-0012/cover_wide.jpg",
   "wide_top_px": 249,
@@ -14,16 +14,16 @@
   },
   "runners_up": [
     {
-      "time_s": 2.75,
-      "score": 0.7
-    },
-    {
-      "time_s": 2.5,
-      "score": 0.66
-    },
-    {
       "time_s": 1.0,
-      "score": 0.58
+      "score": 0.64
+    },
+    {
+      "time_s": 1.25,
+      "score": 0.63
+    },
+    {
+      "time_s": 0.75,
+      "score": 0.61
     }
   ]
 }
