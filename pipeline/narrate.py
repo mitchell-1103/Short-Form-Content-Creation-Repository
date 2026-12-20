@@ -1100,6 +1100,9 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
         audio = np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
         out.append((audio, WORD_RE.findall(text), times, {"tries": tries, "unverified": bad, "clipped": edge_fails}))
     all_clipped = [f for _a, _w, _t, i in out for f in i["clipped"]]
+    wrong = [f"{b}" for _a, _w, _t, i in out for b in i["unverified"] if "word differs" in b]
+    if wrong:  # Mitch, 2026-12-20: "rock fell" for "stock fell" must never ship; each sentence was re-rolled first
+        raise SystemExit("narration says a different word than the script after every re-roll: " + "; ".join(wrong))
     if all_clipped:  # fails the build (SystemExit is not caught by narrate()'s Kokoro fallback)
         raise SystemExit("narration has clipped sentence edges (a first or last word is cut): " + "; ".join(all_clipped))
     return out
@@ -1139,8 +1142,12 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
             spoken_lines = [(a, w, None, None) for a, w, _t, _i in cb_lines]
             cb_info = cb_lines
         except Exception as e:  # missing packages, no model download, out of memory: Kokoro still works
-            if os.environ.get("SHORTS_REQUIRE_CHATTERBOX") == "1":  # chat previews: never a Kokoro voice (Mitch, 2026-12-19)
-                raise SystemExit(f"Chatterbox failed ({type(e).__name__}: {e}); SHORTS_REQUIRE_CHATTERBOX=1, so no Kokoro fallback")
+            # Mitch, 2026-12-20 (permanent, every workflow): never a silent voice change. Only the voices he chose
+            # are ever used; if Chatterbox cannot run the build FAILS, loudly. The Kokoro fallback is an explicit
+            # opt-in (SHORTS_ALLOW_KOKORO_FALLBACK=1, for local tests) and is never used by a build.
+            if os.environ.get("SHORTS_ALLOW_KOKORO_FALLBACK") != "1":
+                raise SystemExit(f"Chatterbox failed ({type(e).__name__}: {e}); no fallback voice is used, "
+                                 "the narration step fails instead (Mitch's rule: only his chosen voices)")
             print(f"warning: Chatterbox failed ({type(e).__name__}: {e}); using Kokoro {DEFAULT_VOICE}", file=sys.stderr)
             notes.append(f"Chatterbox failed ({type(e).__name__}); fell back to Kokoro {DEFAULT_VOICE}")
             settings = dataclasses.replace(settings, engine="kokoro", voice=DEFAULT_VOICE)
@@ -1215,7 +1222,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--job", help="job id; reads scripts/<id>.json and writes assets/<id>/")
     p.add_argument("--out", help="output folder (default assets/<id>/)")
     p.add_argument("--engine", choices=["chatterbox", "kokoro"], default="chatterbox",
-                   help="voice engine (default chatterbox; falls back to Kokoro if it cannot run)")
+                   help="voice engine (default chatterbox; fails if it cannot run: no fallback voice)")
     p.add_argument("--voice", default=None,
                    help="chatterbox: af_heart or bm_george (default alternates by day, the A/B test); "
                         f"kokoro: any Kokoro voice (default {DEFAULT_VOICE})")

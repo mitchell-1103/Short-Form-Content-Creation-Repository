@@ -14,7 +14,7 @@ RULES = [
      "YouTube's daily upload limit is used up.", "Tap Approve again after midnight Pacific (3 AM Toronto). Nothing is lost."),
     ("youtube_auth", r"invalid_grant|Token has been expired or revoked|unauthorized_client|invalid_client",
      "The YouTube login token expired or was revoked.", "Make a new token (python pipeline/publish.py --auth) and update the YOUTUBE_TOKEN_JSON secret, then tap Approve again."),
-    ("voice", r"chatterbox|narration step|clipped edge|SHORTS_REQUIRE_CHATTERBOX|narrate\.py",
+    ("voice", r"chatterbox|narration step|clipped edge|different word than the script|no fallback voice|SHORTS_REQUIRE_CHATTERBOX|narrate\.py",
      "The voice step failed (Chatterbox could not make a clean take).", "Tap Restart: the voice is re-rolled. If it fails twice, open the run log and look for the line starting with 'narrate'."),
     ("script_rules", r"script_rules|script_length|loop_check|stranger test|hook (?:fails|rejected)",
      "The script broke a content rule (hook, wording or loop).", "Tap Restart for a new script. The rule that failed is in the run log."),

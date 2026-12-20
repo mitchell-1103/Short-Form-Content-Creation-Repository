@@ -26,7 +26,12 @@ VOICES = {"af_heart": "warm female", "bm_george": "British male",
 # Reference voices made by blending Kokoro style vectors: name -> (base, accent, share of accent).
 # "af_heart_uk" is sample 11 (Mitch picked it 2026-12-16): 70% af_heart + 30% bf_emma.
 BLENDS = {"af_heart_uk": ("af_heart", "bf_emma", 0.3)}
-ROTATION = ["af_heart", "bm_george", "af_heart_uk"]
+# Mitch, 2026-12-20 (permanent): the main voice is the British male (bm_george). ElevenLabs George was his other
+# main choice but its ELEVENLABS_API_KEY is not given to any workflow, so only bm_george works today: it is the one
+# main voice. If ElevenLabs is wired and checked with a preview build, rotate the two evenly. Backups (af_heart, then
+# af_heart_uk) are never picked by the day: only by an explicit --voice.
+ROTATION = ["bm_george"]
+BACKUP_VOICES = ["af_heart", "af_heart_uk"]
 EXAGGERATION = 0.7   # sample 6 settings (Mitch: "6 is pretty great")
 CFG_WEIGHT = 0.3
 MAX_TRIES = 6
@@ -58,6 +63,7 @@ def tokens(text: str) -> list[str]:
     "$441,000" -> "441000", "1.2%" -> "1.2", "dollars" and "percent" are dropped."""
     t = text.lower().replace("$", " ").replace("%", " ")
     t = re.sub(r"(?<=\d),(?=\d{3})", "", t)
+    t = t.replace("'", "").replace("\u2019", "")  # "Nike's" stays one word
     t = re.sub(r"[^a-z0-9. ]", " ", t)
     t = re.sub(r"(?<![0-9])\.|\.(?![0-9])", " ", t)
     # Whisper writes small numbers as digits ("1%"), the script says "one percent": compare as digits
@@ -75,10 +81,35 @@ def words_match(expected: str, heard: str) -> tuple[bool, str]:
     a, b = tokens(expected), tokens(heard)
     if numbers(a) != numbers(b):
         return False, f"numbers differ: {numbers(a)} vs {numbers(b)}"
-    ratio = SequenceMatcher(None, a, b, autojunk=False).ratio()
+    sm = SequenceMatcher(None, a, b, autojunk=False)
+    stems = lambda ws: [w if _NUM.fullmatch(w) else re.sub(r"s$", "", w) for w in ws]  # noqa: E731
+    ratio = SequenceMatcher(None, stems(a), stems(b), autojunk=False).ratio()
     if ratio < 0.85 or abs(len(a) - len(b)) > 2:
         return False, f"words differ ({ratio:.2f}): {heard!r}"
+    # Word by word (Mitch, 2026-12-20, Nike: the voice said "rock fell", the script "stock fell": one wrong word in a
+    # ten-word sentence still scores 0.9). A changed or missing word fails unless it is the same word in another
+    # spelling (plural, possessive, a long name Whisper spells differently).
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == "equal":
+            continue
+        exp, got = a[i1:i2], b[j1:j2]
+        if op == "replace" and len(exp) == len(got) and all(_same_word(x, y) for x, y in zip(exp, got)):
+            continue
+        if op == "insert":  # an extra small word the model added: harmless unless it is a number (checked above)
+            continue
+        return False, f"word differs: script {' '.join(exp) or '-'!r}, heard {' '.join(got) or '-'!r}"
     return True, "ok"
+
+
+def _same_word(x: str, y: str) -> bool:
+    """The same word spelled differently: a plural or possessive, or a long word with one letter off."""
+    from difflib import SequenceMatcher
+    if x == y or _NUM.fullmatch(x) or _NUM.fullmatch(y):
+        return x == y
+    stem = lambda w: re.sub(r"(?:'s|s)$", "", w)  # noqa: E731
+    if stem(x) == stem(y):
+        return True
+    return min(len(x), len(y)) >= 7 and SequenceMatcher(None, x, y).ratio() >= 0.85
 
 
 def question_rises(audio, sr: int = SAMPLE_RATE) -> bool:

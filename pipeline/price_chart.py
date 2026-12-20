@@ -606,6 +606,10 @@ class DateLabel:
     base_alpha: float = 0.6
 
 
+FILL_TOP_ALPHA = 0.42
+FILL_BOTTOM_ALPHA = 0.20  # never 0: the area under the line stays coloured down to the chart bottom
+
+
 class ChartRenderer:
     def __init__(self, series: PriceSeries, brand: dict, demo: bool = False,
                  story: Story | None = None, event: Event | None = None,
@@ -830,7 +834,9 @@ class ChartRenderer:
         rgb = to_rgb(self.trend_color)
         grad = np.zeros((256, 2, 4))
         grad[..., :3] = rgb
-        grad[..., 3] = np.linspace(0.38, 0.0, 256)[:, None]
+        # Mitch, 2026-12-20 (permanent): the colour under the line runs ALL the way down to the bottom of the
+        # chart, never fading out into a dark band above the axis. It only softens (FILL_TOP -> FILL_BOTTOM).
+        grad[..., 3] = np.linspace(FILL_TOP_ALPHA, FILL_BOTTOM_ALPHA, 256)[:, None]
         self.fill_img = ax.imshow(grad, aspect="auto", origin="upper", interpolation="bicubic",
                                   extent=(0, 1, 0, 1), zorder=1)
         self.fill_poly = None
