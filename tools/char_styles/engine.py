@@ -214,12 +214,22 @@ def glow(t):
         d2.ellipse([sx*S,sy*S,(sx+4)*S,(sy+4)*S],fill=(int(120*tw),int(140*tw),int(180*tw)))
     return out.resize((W,H),Image.LANCZOS)
 
+def zoom(im,t):
+    """camera push-in on the chart once it starts drawing (niche-neutral: cx/cy/factor come from the style file)"""
+    z=ST.get("zoom")
+    if not z: return im
+    k=1+(z["factor"]-1)*smoother((t-z["start_s"])/z["in_s"])
+    if k<=1.0001: return im
+    cw,ch=W/k,H/k
+    cx=min(max(z["cx"],cw/2),W-cw/2); cy=min(max(z["cy"],ch/2),H-ch/2)
+    return im.crop((int(cx-cw/2),int(cy-ch/2),int(cx+cw/2),int(cy+ch/2))).resize((W,H),Image.LANCZOS)
+
 if __name__=="__main__":
     style,niche,outdir=sys.argv[1],sys.argv[2],sys.argv[3]
     load(style,niche); fn={"flat":flat,"glow":glow}[ST["kind"]]
     ff=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-c:v","libx264","-pix_fmt","yuv420p","-crf","18",f"{outdir}/{style}__{niche}.mp4"],stdin=subprocess.PIPE)
-    n=int(DUR*FPS)
+    spd=ST.get("speed",1.0); n=int(DUR/spd*FPS)
     for i in range(n):
-        im=fn(i/FPS); ff.stdin.write(im.tobytes())
+        ts=i/FPS*spd; im=zoom(fn(ts),ts); ff.stdin.write(im.tobytes())
         if i in (15,45,75,110,170): im.save(f"/home/user/work/{style}_{i}.png")
     ff.stdin.close(); ff.wait()
