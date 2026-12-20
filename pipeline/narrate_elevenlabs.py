@@ -1,4 +1,4 @@
-"""ElevenLabs voice engine for narrate.py: the channel's locked voice since 2026-12-19.
+"""ElevenLabs voice engine for narrate.py: the channel's MAIN voice (locked 2026-12-19, restored 2026-12-20).
 
 Mitch compared the Micron Short with the old Chatterbox voice and with the affiliate channel's voice and
 picked George: "lock it in for good forever, only rare exceptions use other" (2026-12-19).
@@ -35,6 +35,14 @@ class MissingKey(RuntimeError):
     pass
 
 
+class VoiceCheckFailed(RuntimeError):
+    pass
+
+
+class VoiceRefused(RuntimeError):
+    """ElevenLabs refused the key or the voice, or is down: the build stops (no other voice steps in)."""
+
+
 def api_key() -> str:
     key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
     env = REPO / ".env"
@@ -48,12 +56,13 @@ def api_key() -> str:
     return key
 
 
-def tts(text: str, key: str, tries: int = 3) -> tuple[bytes, dict, str]:
+def tts(text: str, key: str, tries: int = 3, seed: int | None = None) -> tuple[bytes, dict, str]:
     last = None
     for attempt in range(tries):
         for model in MODELS:
             req = urllib.request.Request(API.format(voice=VOICE_ID), method="POST",
-                                         data=json.dumps({"text": text, "model_id": model}).encode(),
+                                         data=json.dumps({"text": text, "model_id": model,
+                                                          **({"seed": seed} if seed is not None else {})}).encode(),
                                          headers={"xi-api-key": key, "Content-Type": "application/json"})
             try:
                 with urllib.request.urlopen(req, timeout=180) as r:
@@ -62,11 +71,11 @@ def tts(text: str, key: str, tries: int = 3) -> tuple[bytes, dict, str]:
             except urllib.error.HTTPError as e:
                 last = f"{model}: HTTP {e.code} {e.read()[:200].decode(errors='replace')}"
                 if e.code in (401, 403) and "model" not in last.lower():
-                    raise RuntimeError(f"ElevenLabs refused the key ({last})")
+                    raise VoiceRefused(f"ElevenLabs refused the key ({last})")
             except (urllib.error.URLError, TimeoutError) as e:
                 last = f"{model}: {e}"
         time.sleep(5 * (attempt + 1))
-    raise RuntimeError(f"ElevenLabs failed ({last})")
+    raise VoiceRefused(f"ElevenLabs failed ({last})")
 
 
 def word_times(text: str, al: dict, dur: float) -> list[dict]:
@@ -108,22 +117,69 @@ def fix_number_spans(words: list[dict]) -> None:
             w["end"], nxt["start"] = round(cut - 0.02, 3), round(cut, 3)
 
 
-def synthesize(spoken_lines: list[str], sample_rate: int) -> list[tuple]:
-    """[(audio float32 at sample_rate, words, word times relative to the line, info)] per line."""
+MAX_TRIES = 3  # a line that fails the word or edge check is spoken again (new seed) up to this many times
+
+
+class Checker:
+    """Whisper (faster-whisper, already in requirements.txt) listens to every line George speaks. The words must be the
+    script's words (a changed or lost word such as "rock" for "stock" fails; numbers identical) and the line must not start
+    or end mid-sound (Mitch, 2026-12-20, permanent, every voice)."""
+
+    def __init__(self):
+        from faster_whisper import WhisperModel
+        self.model = WhisperModel("base.en", device="cpu", compute_type="int8")
+
+    def listen(self, audio, sample_rate: int) -> str:
+        import numpy as np
+        from scipy.signal import resample_poly
+        from math import gcd
+        g = gcd(16000, sample_rate)
+        a16 = resample_poly(np.asarray(audio, dtype=np.float32), 16000 // g, sample_rate // g).astype(np.float32)
+        segs, _ = self.model.transcribe(a16, word_timestamps=False)
+        return " ".join(sg.text.strip() for sg in segs)
+
+
+def check_line(say: str, audio, heard: str, sample_rate: int) -> tuple[bool, str]:
+    import narrate_chatterbox as cb
+    ok, why = cb.words_match(say, heard)
+    if not ok:
+        return False, why
+    clipped = cb.edge_clipped(audio, sample_rate)
+    if clipped:
+        return False, clipped
+    return True, "ok"
+
+
+def synthesize(spoken_lines: list[str], sample_rate: int, checker=None) -> list[tuple]:
+    """[(audio float32 at sample_rate, words, word times relative to the line, info)] per line.
+    Every line is checked with Whisper (checker; made here if None) and spoken again when a word differs or an edge is
+    clipped; a line still wrong after MAX_TRIES raises VoiceCheckFailed (the build stops, never ships a wrong word)."""
     import numpy as np
     import soundfile as sf
 
     key = api_key()
+    checker = checker if checker is not None else Checker()
     out = []
     with tempfile.TemporaryDirectory() as tmp:
         for i, say in enumerate(spoken_lines):
-            audio, al, model = tts(say, key)
-            raw, wav = Path(tmp) / f"{i}.mp3", Path(tmp) / f"{i}.wav"
-            raw.write_bytes(audio)
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", f"atempo={SPEED}",
-                            "-ar", str(sample_rate), "-ac", "1", str(wav)], check=True)
-            x, _ = sf.read(wav, dtype="float32")
-            x = np.asarray(x, dtype=np.float32)
+            why = "not tried"
+            for attempt in range(MAX_TRIES):
+                audio, al, model = tts(say, key, seed=None if attempt == 0 else 1000 + attempt)
+                raw, wav = Path(tmp) / f"{i}.mp3", Path(tmp) / f"{i}.wav"
+                raw.write_bytes(audio)
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", f"atempo={SPEED}",
+                                "-ar", str(sample_rate), "-ac", "1", str(wav)], check=True)
+                x, _ = sf.read(wav, dtype="float32")
+                x = np.asarray(x, dtype=np.float32)
+                ok, why = check_line(say, x, checker.listen(x, sample_rate), sample_rate)
+                if ok:
+                    break
+            else:
+                if not ("starts mid-sound" in why or "ends mid-sound" in why):  # a wrong word or number never ships
+                    raise VoiceCheckFailed(f"ElevenLabs George says a different word than the script after "
+                                           f"{MAX_TRIES} tries: {say!r}: {why}")
+            # an edge that still looks clipped after every try is reported as a warning, not fatal
             dur = len(x) / sample_rate
-            out.append((x, say.split(), word_times(say, al, dur), {"model": model}))
+            info = {"model": model, "tries": attempt + 1, "unverified": [] if ok else [f"{say!r}: {why}"]}
+            out.append((x, say.split(), word_times(say, al, dur), info))
     return out

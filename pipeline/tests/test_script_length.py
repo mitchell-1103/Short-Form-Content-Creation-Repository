@@ -18,7 +18,8 @@ def test_number_syllables(token, syl):
     assert sl.number_syllables(token) == syl
 
 
-def test_example_matches_measured_narration():
+def test_example_matches_measured_narration(monkeypatch):
+    monkeypatch.setattr(sl, "VOICE_PACE", 1.0)  # the Kokoro calibration below; George is VOICE_PACE slower
     # pipeline/examples/script.json (spoken-word version, 2026-12-15) was narrated with
     # am_michael at speed 1.2 measured 38.6 s (am_fenrir 36.4 s); the estimate is deliberately a bit long (43.1 s).
     est = sl.estimate(json.loads(EXAMPLE.read_text()))
@@ -82,6 +83,15 @@ def test_style_errors_reject_and_warnings_print(tmp_path, capsys):
     assert any("ellipses/dashes" in w for w in warns)
 
 
-def test_outside_28_to_38_target_warns_but_still_passes():
+def test_outside_28_to_38_target_warns_but_still_passes(monkeypatch):
+    monkeypatch.setattr(sl, "VOICE_PACE", 1.0)
     est = sl.estimate(json.loads(EXAMPLE.read_text()))  # about 43 s: legal (25-45) but past the soft target
     assert est["ok"] and any("28-38 s target" in w for w in est["style_warnings"])
+
+
+def test_estimate_allows_for_georges_slower_pace(monkeypatch):
+    script = json.loads(EXAMPLE.read_text())
+    monkeypatch.setattr(sl, "VOICE_PACE", 1.0)
+    kokoro = sl.estimate(script)["seconds"]
+    monkeypatch.setattr(sl, "VOICE_PACE", 1.15)
+    assert sl.estimate(script)["seconds"] == pytest.approx(kokoro * 1.15, abs=0.2)

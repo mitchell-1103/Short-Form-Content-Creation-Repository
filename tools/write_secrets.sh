@@ -5,7 +5,7 @@ set -euo pipefail
 umask 077
 : > .env
 for k in FINNHUB_KEY UNSPLASH_ACCESS_KEY PIXABAY_KEY PEXELS_KEY WIKIMEDIA_USER_AGENT \
-         OPENVERSE_CLIENT_ID OPENVERSE_CLIENT_SECRET; do
+         OPENVERSE_CLIENT_ID OPENVERSE_CLIENT_SECRET ELEVENLABS_API_KEY; do
   v="${!k:-}"
   if [ -n "$v" ]; then printf '%s=%s\n' "$k" "$v" >> .env; echo "$k: set"; else echo "$k: not set"; fi
 done
