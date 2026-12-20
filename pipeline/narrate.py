@@ -103,7 +103,7 @@ def _final_speed() -> float:
         return 1.0
 
 
-# The 25-45 s rule is for the finished video, which plays final_speed times faster (Mitch, 2026-12-19: 5 percent).
+# The 25-45 s rule is for the finished video, which plays final_speed times faster (Mitch: 1.13 since 2026-12-20, hard rule).
 MIN_SECONDS, MAX_SECONDS = round(25.0 * _final_speed(), 2), round(45.0 * _final_speed(), 2)
 
 LICENSE_NOTE = {

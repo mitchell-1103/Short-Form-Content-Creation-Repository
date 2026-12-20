@@ -1,5 +1,5 @@
 # Make preview (Mitch, 2026-12-19, permanent): the dashboard's "Make preview" runs the NEWEST full pipeline on a picked
-# story (George voice, assets, animation library, music, 5% faster finish) and keeps the mp4 as a workflow artifact.
+# story (George voice, assets, animation library, music, final speed-up (1.13x)) and keeps the mp4 as a workflow artifact.
 # No YouTube upload, no issue comment, no state saved, no publish slot, and it is not the Daily Shorts workflow, so it never
 # shows up as, or disturbs, a video's step on the dashboard. Its own concurrency group per job.
 # It never uses another voice: if ElevenLabs George cannot run, it fails instead of making a bad-voice preview.

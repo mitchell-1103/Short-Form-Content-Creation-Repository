@@ -64,7 +64,7 @@ MIN_SECONDS, MAX_SECONDS = 25.0, 45.0
 
 
 def final_speed(brand: dict | None = None) -> float:
-    """Playback speed of the finished video (Mitch, 2026-12-19: 5 percent faster; templates/brand.json final_speed)."""
+    """Playback speed of the finished video (Mitch: 5 percent faster 2026-12-19, 1.13 = 7.5 percent more 2026-12-20, hard rule; templates/brand.json final_speed)."""
     try:
         brand = brand if brand is not None else json.loads(BRAND_PATH.read_text())
         v = float((brand.get("final_speed") or {}).get("factor", 1.0))
@@ -2988,7 +2988,7 @@ class Editor:
                 vgraph = "[0:v]null[vcap];"
             vmap = "[vout]"
             sp = getattr(self, "speed", 1.0)
-            # Mitch 2026-12-19: the finished video plays 5 percent faster (picture, voice, music and sounds together;
+            # Mitch 2026-12-19/20 hard rule: the finished video plays final_speed (1.13) times faster (picture, voice, music and sounds together;
             # atempo keeps the pitch). Everything is timed on the normal clock first, so sync checks still hold.
             vgraph += f"[vcap]setpts=PTS/{sp:.4f}[vout];" if sp != 1.0 else "[vcap]null[vout];"
             amix = audio_filter(self.duration, bool(self.music), L["music_lufs"], L["target_lufs"], L["voice_lufs"])

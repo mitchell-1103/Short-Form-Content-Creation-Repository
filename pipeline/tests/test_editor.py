@@ -110,7 +110,7 @@ SCENES = [
 ]
 
 
-def make_job(root: Path, scenes=SCENES, seconds_per_word=0.42, topic_extra=None):
+def make_job(root: Path, scenes=SCENES, seconds_per_word=0.48, topic_extra=None):  # 0.48: the 1.13x finished video stays over 25 s
     import narrate
 
     jid = "job-0099"
@@ -251,13 +251,13 @@ def test_render_end_to_end(tmp_path):
     assert code == 0
     out = tmp_path / "output" / f"{jid}.mp4"
     assert out.exists() and out.stat().st_size > 10_000
-    # Mitch 2026-12-19: the finished video plays 5 percent faster than the narration timeline
+    # Mitch hard rule (2026-12-20): the finished video plays final_speed times faster than the narration timeline
     import subprocess
     probe = subprocess.run([ed.pc.require_ffmpeg(), "-i", str(out)], capture_output=True, text=True).stderr
     h, m_, sec = re.search(r"Duration: (\d+):(\d+):([\d.]+)", probe).groups()
     narr = json.loads((tmp_path / "assets" / jid / "narration.json").read_text())["duration"] + ed.DEFAULT_LAYOUT["tail_s"]
     # within one frame: this test renders at 3 fps, so the length snaps to a 0.33 s grid
-    assert abs(int(h) * 3600 + int(m_) * 60 + float(sec) - narr / 1.05) < 1 / 3 + 0.02
+    assert abs(int(h) * 3600 + int(m_) * 60 + float(sec) - narr / ed.final_speed()) < 1 / 3 + 0.02
     job = json.loads((tmp_path / "jobs" / f"{jid}.json").read_text())
     assert job["stage"] == "edit" and job["status"] == "done"
     assert job["outputs"]["video"] == f"output/{jid}.mp4"

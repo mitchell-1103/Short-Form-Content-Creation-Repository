@@ -40,7 +40,7 @@
     "static_image_zoom": "100% to 108%"
   },
   "final_speed": {
-    "note": "Mitch 2026-12-19: every finished video plays this much faster (1.05 = 5 percent). Applied once at the end of the render to picture, voice and music together (pitch kept, no chipmunk), so captions, visuals and the voice-and-screen number check stay in sync. The 25-45 s rule is measured on the finished video, so the narration may run 26.25-47.25 s before the speed-up. 1.0 turns it off.",
-    "factor": 1.05
+    "note": "HARD RULE (Mitch 2026-12-20, every short-form video, for low attention spans): every finished video plays this much faster. 1.05 since 2026-12-19, then 7.5 percent faster again on 2026-12-20 (1.05 x 1.075 = 1.13). Applied once at the end of the render to picture, voice, music, cuts and animations together (pitch kept, no chipmunk), so captions, visuals and the voice-and-screen number check stay in sync. The 25-45 s rule is measured on the finished video, so the narration may run 28.25-50.85 s before the speed-up. Never lower it; change only on Mitch's ask (pipeline/tests/test_speed_rule.py).",
+    "factor": 1.13
   }
 }
