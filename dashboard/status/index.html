@@ -198,9 +198,11 @@ h1.ok i{background:var(--ok);color:var(--ok)}h1.warn i{background:var(--warn);co
 .ping{display:flex;gap:10px;align-items:center;flex-wrap:nowrap;background:#2a2410;border:1px solid var(--warn);border-left:5px solid var(--wf,var(--warn));border-radius:10px;padding:3px 6px 3px 12px;margin:0 0 6px;font-size:14px}.ping b{color:var(--warn)}.ping .w{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ping .b{padding:4px 14px;font-size:13px}
 .pvbox{margin:10px 0}.pvbox small{display:block;opacity:.7;margin-bottom:4px}.pvbox.old video{opacity:.45}.pvbox.old small{color:#f0a35e;opacity:1}.pvbox video{display:block;width:100%;max-width:300px;aspect-ratio:9/16;background:#000;border-radius:12px;margin:0 auto}
 .ytl{font-size:12.5px;border-radius:20px;padding:4px 12px;background:var(--card);border:1px solid #2a3042;font-variant-numeric:tabular-nums;cursor:help}.ytl.ok{color:#7ee2a8}.ytl.warn{color:#ffb84d;border-color:#7a5a1f}.ytl.bad{color:#fff;background:#5a1d22;border-color:#ff4d4f;font-weight:600}
+.startfail{margin:8px 0;padding:10px 12px;border-radius:10px;background:#3a1f24;border:1px solid #c0485a;color:#ffd9de;font-size:14px}.startfail .sfix{display:block;margin-top:4px;color:#fff}.startfail a{color:#9cc2ff;margin-left:6px}
 </style></head><body>
 <div class="top"><h1 id="h1"><i></i>Shorts status</h1><span class="chips"><span id="keychip" class="chip btnchip" role="button" tabindex="0"></span><span id="ytchip"></span><span id="clock" class="chip">…</span><span id="rate" class="chip" style="display:none"></span></span></div>
 <div id="upd"></div>
+<div id="startstat"></div>
 <div id="pings"></div>
 <div id="wf" class="wf"></div>
 <div id="cur"></div>
@@ -275,6 +277,14 @@ function tile(c) {
 const OWNER = "mitchell-1103", KEY = "shorts_gh_token";
 const tok = () => localStorage.getItem(KEY);
 function toast(msg, ms = 6000) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", ms); }
+// Start status (Mitch, 2026-12-20): when a start (+ New video, New Daily, Start research, Make preview) cannot run, say so ON the page
+// as a status with the reason and the fix, and keep it until the next start works. A toast alone vanishes.
+const SSKEY = "shorts_start_fail";
+function renderStartStat() { const el = $("startstat"); if (!el) return; let f = null; try { f = JSON.parse(localStorage.getItem(SSKEY)); } catch (e) {}
+  el.innerHTML = f ? `<div class="startfail" role="status"><b>Could not start: ${esc(f.what)}.</b> ${esc(f.why)} <span class="sfix">Fix: ${esc(f.fix)}</span> <small>${esc(ago(f.at))}</small> <a href="#" onclick="clearStartFail();return false">Dismiss</a></div>` : ""; }
+window.clearStartFail = () => { localStorage.removeItem(SSKEY); renderStartStat(); };
+const ghFix = st => st >= 500 ? "GitHub had a problem on its side: wait a minute and tap again" : "your token needs Actions: Read and write (tap Buttons, connect a new token)";
+function startFail(what, why, fix, ms) { try { localStorage.setItem(SSKEY, JSON.stringify({what, why, fix, at: new Date().toISOString()})); } catch (e) {} renderStartStat(); toast(`Not started: ${why}`, ms || 6000); }
 function modal(html) { $("modalbox").innerHTML = html; $("modal").classList.add("on"); }
 function closeModal() { $("modal").classList.remove("on"); }
 function ask(title, body, okLabel, cls) {
@@ -631,54 +641,54 @@ window.pickWf = v => {
 };
 window.newWorkflow = async () => {
   if (!tok()) return connectPanel();
-  if (window.__updating) return toast("Dashboard is updating, wait a few minutes.", 5000);
-  if (ytWhy("new_workflow")) return toast(YTL.state().why, 9000);
+  if (window.__updating) return startFail("+ New video", "the dashboard is updating.", "wait 2 to 3 minutes, then tap again", 5000);
+  if (ytWhy("new_workflow")) return startFail("+ New video", YTL.state().why, "wait for the YouTube limit to reset (midnight Pacific)", 9000);
   const lim = (window.__snap && window.__snap.limits) || {};
   const res = (window.__runs || []).find(r => r.status !== "completed" && r.event !== "issue_comment" && !runJob(r));
-  if (res) return toast("Stories are loading for another video. Try again in a few minutes.", 8000);
+  if (res) return startFail("+ New video", "stories are already loading for another video.", "wait for that pick list, then tap again", 8000);
   const ok = await ask("Start a new video?", `Live video: new stories, then you pick, then you approve, then it goes live right away.<br>Your other videos stay as they are.<br><small>${lim.active ?? "?"}/${lim.max_active ?? 3} running · max ${lim.upload_budget ?? 6} uploads a day</small>`, "Start", "go");
   if (!ok) return;
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs: {new_workflow: "yes"}})});
-    if (r.status === 204) { localStorage.setItem(NEWKEY, JSON.stringify({at: Date.now()})); localStorage.setItem(WFKEY, "__new");
+    if (r.status === 204) { clearStartFail(); localStorage.setItem(NEWKEY, JSON.stringify({at: Date.now()})); localStorage.setItem(WFKEY, "__new");
       $("cur").dataset.h = ""; $("needs").dataset.h = ""; toast("Started! Here's your new video.", 5000); afterAction(); refresh(); updateLive(); [3000, 8000, 15000].forEach(t => setTimeout(refresh, t)); scrollTo({top: 0, behavior: "smooth"}); return; }
-    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
-    toast(`Not started: GitHub said ${r.status}. The token needs Actions: Read and write.`, 8000);
-  } catch (e) { toast("Not started: no connection to GitHub.", 6000); }
+    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); { startFail("+ New video", "the token stopped working.", "tap Buttons: off and connect a new token", 8000); return; }; }
+    startFail("+ New video", `GitHub said ${r.status}.`, ghFix(r.status), 8000);
+  } catch (e) { startFail("+ New video", "no connection to GitHub.", "check the internet, then tap again", 6000); }
 };
 // "Make preview": the newest full pipeline on this video's picked story, kept as a GitHub artifact. No YouTube upload, no slot,
 // not the Daily Shorts workflow (so no step on the dashboard changes). Never the Kokoro fallback voice.
 window.makePreview = async () => {
   if (!tok()) return connectPanel();
   const job = window.__cur && window.__cur.job;
-  if (!job || String(job).startsWith("__")) return toast("Pick a story first, then make a preview.", 6000);
+  if (!job || String(job).startsWith("__")) return startFail("Make preview", "no story is picked yet.", "pick a story first, then make a preview", 6000);
   const ok = await ask("Make a preview?", `Builds ${esc(job)} with the newest full pipeline (real voice, animations, music). Nothing is uploaded or scheduled.<br>It takes about 20 to 35 minutes. The video shows up as an artifact on the run.`, "Make preview", "go");
   if (!ok) return;
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/preview-render.yml/dispatches`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs: {job}})});
-    if (r.status === 204) return toast(`Started. Watch it at github.com/${REPO}/actions/workflows/preview-render.yml`, 10000);
-    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
-    toast(`Not started: GitHub said ${r.status}. The token needs Actions: Read and write.`, 8000);
-  } catch (e) { toast("Not started: no connection to GitHub.", 6000); }
+    if (r.status === 204) { clearStartFail(); return toast(`Started. Watch it at github.com/${REPO}/actions/workflows/preview-render.yml`, 10000); }
+    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); { startFail("Make preview", "the token stopped working.", "tap Buttons: off and connect a new token", 8000); return; }; }
+    startFail("Make preview", `GitHub said ${r.status}.`, ghFix(r.status), 8000);
+  } catch (e) { startFail("Make preview", "no connection to GitHub.", "check the internet, then tap again", 6000); }
 };
 // "+ New Daily": the normal research run (story list, pick, build, private preview, public at the next free 15-minute slot, 4 PM first).
 // Its own concurrency group is the daily one, so it never collides with a Live video's research or build.
 window.newDaily = async () => {
   if (!tok()) return connectPanel();
-  if (window.__updating) return toast("Dashboard is updating, wait a few minutes.", 5000);
-  if (((window.__snap && window.__snap.workflows) || []).some(w => w.mode !== "instant")) return toast("A Daily video is already running.", 6000);
-  if (ytWhy("new_daily")) return toast(YTL.state().why, 9000);
+  if (window.__updating) return startFail("New Daily video", "the dashboard is updating.", "wait 2 to 3 minutes, then tap again", 5000);
+  if (((window.__snap && window.__snap.workflows) || []).some(w => w.mode !== "instant")) return startFail("New Daily video", "a Daily video is already running.", "finish or cancel it first (one Daily at a time)", 6000);
+  if (ytWhy("new_daily")) return startFail("New Daily video", YTL.state().why, "wait for the YouTube limit to reset (midnight Pacific)", 9000);
   const ok = await ask("Start a Daily video?", "New stories, then you pick, then you approve. It goes public at the next free slot (4 PM first).<br>Your other videos stay as they are.", "Start", "go");
   if (!ok) return;
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main"})});
-    if (r.status === 204) { toast("Started! Stories show up in a few minutes.", 5000); afterAction(); refresh(); return; }
-    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
-    toast(`Not started: GitHub said ${r.status}. The token needs Actions: Read and write.`, 8000);
-  } catch (e) { toast("Not started: no connection to GitHub.", 6000); }
+    if (r.status === 204) { clearStartFail(); toast("Started! Stories show up in a few minutes.", 5000); afterAction(); refresh(); return; }
+    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); { startFail("New Daily video", "the token stopped working.", "tap Buttons: off and connect a new token", 8000); return; }; }
+    startFail("New Daily video", `GitHub said ${r.status}.`, ghFix(r.status), 8000);
+  } catch (e) { startFail("New Daily video", "no connection to GitHub.", "check the internet, then tap again", 6000); }
 };
 // ---------- Notifications: another video (not the one on screen) needs you: a pick to choose or a preview to approve ----------
 // Source: status.json's workflows, each confirmed against that video's own issue replies (once a minute per video), so a
@@ -745,19 +755,19 @@ async function sendReply(job, text, label) {
 }
 window.startRun = async () => {
   if (!tok()) return connectPanel();
-  if (ytWhy("start_run")) return toast(YTL.state().why, 9000);
-  if (resKick() || (window.__runs || []).some(r => r.status !== "completed" && r.event !== "issue_comment" && !runJob(r))) return toast("Research is already starting or running.", 5000);
-  if (window.__updating) return toast("Dashboard is updating, wait a few minutes.", 5000);
+  if (ytWhy("start_run")) return startFail("Start research", YTL.state().why, "wait for the YouTube limit to reset (midnight Pacific)", 9000);
+  if (resKick() || (window.__runs || []).some(r => r.status !== "completed" && r.event !== "issue_comment" && !runJob(r))) return startFail("Start research", "research is already starting or running.", "wait for the pick list to appear here", 5000);
+  if (window.__updating) return startFail("Start research", "the dashboard is updating.", "wait 2 to 3 minutes, then tap again", 5000);
   const ok = await ask("Start research now?", "Starts a new Daily Shorts research run (finds today's stories). A pick list appears here in a few minutes.", "Start research", "go");
   if (!ok) return;
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main"})});
-    if (r.status === 204) { setResKick(""); toast("Started. The pick list shows up here in a few minutes.", 6000); afterAction(); await updateLive(); setTimeout(updateLive, 5000); return; }
-    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
+    if (r.status === 204) { clearStartFail(); setResKick(""); toast("Started. The pick list shows up here in a few minutes.", 6000); afterAction(); await updateLive(); setTimeout(updateLive, 5000); return; }
+    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); { startFail("Start research", "the token stopped working.", "tap Buttons: off and connect a new token", 8000); return; }; }
     modal(`<h3>Not started: token can't run workflows</h3><p>GitHub said ${r.status}. Your token needs one more permission: <b>Actions: Read and write</b>.<br>Open <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">your tokens</a>, tap "Shorts status page", Permissions, set Actions to Read and write, Update. Then tap Start again. No new token needed.</p><div class="row2"><button class="b" id="mno">OK</button></div>`);
-    $("mno").onclick = closeModal;
-  } catch (e) { toast("Not started: no connection to GitHub.", 6000); }
+    $("mno").onclick = closeModal; startFail("Start research", `GitHub said ${r.status}.`, ghFix(r.status), 4000);
+  } catch (e) { startFail("Start research", "no connection to GitHub.", "check the internet, then tap again", 6000); }
 };
 window.act = async (jid, kind, n) => {
   const job = window.__jobs.find(j => j.id === jid); if (!job) return;
@@ -1081,7 +1091,7 @@ async function refresh() {
   document.title = ((window.__pings || []).length ? `(${window.__pings.length}) ` : "") + (cls === "ok" ? "✓ " : "● ") + head.replace(/:.*/, "") + " · Shorts status";
   $("clock").title = "Server checked = when the 10-minute status job last asked GitHub and YouTube. Browser live checks = questions this page asked itself just now (GitHub runs, YouTube's public page); 'working' means it got an answer.";
 
-  window.__snap = snap; window.__jobs = snap.jobs; keyChip(); await updateLive(); loadTodo();
+  window.__snap = snap; window.__jobs = snap.jobs; renderStartStat(); keyChip(); await updateLive(); loadTodo();
 }
 // Shrink to fit the screen instead of making you scroll (desktop only; phones scroll)
 // ---------- Agent crew: small looping animations for whoever is busy (pure CSS/SVG; any failure hides only this panel) ----------
