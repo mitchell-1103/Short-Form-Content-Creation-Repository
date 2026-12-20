@@ -1,26 +1,27 @@
 {
  "id": "job-0012",
  "format": "F01-shock-number",
+ "retention_notes_avoided": "No retention notes exist yet (no posted video has a curve); nothing to avoid.",
  "hooks": [
   {
    "rank": 1,
-   "text": "Nike admits defeat. Shares fell 6.65%.",
-   "reason": "Names who admitted what plus the exact drop; clear on a cold read."
+   "text": "Nike admitted defeat. Stock fell 6.65%.",
+   "reason": "Result first with the actor named; a stranger knows who, what and the number."
   },
   {
    "rank": 2,
-   "text": "Nike stock fell 6.65% after its own finance chief admitted it's losing ground.",
-   "reason": "Result first with the actor; slightly longer first sentence."
+   "text": "Nike just lost 6.65% in one day, after its own finance chief admitted rivals are winning.",
+   "reason": "Format template, number first; longer first sentence."
   },
   {
    "rank": 3,
    "text": "Nike's revenue fell 11%, and the stock dropped 6.65% the next day.",
-   "reason": "Number first, clear, but no admission or twist."
+   "reason": "Two numbers and a clear cause, but no admission twist."
   },
   {
    "rank": 4,
-   "text": "Only 23% of analysts rate Nike a buy, after its stock fell 6.65%.",
-   "reason": "Analyst-led, useful, but less surprising than the admission."
+   "text": "Only 23% of analysts rate Nike a buy, after the stock fell 6.65%.",
+   "reason": "Analyst-led and useful, but less surprising than the admission."
   },
   {
    "rank": 5,
@@ -31,7 +32,7 @@
  "scenes": [
   {
    "beat": "hook",
-   "voiceover": "Nike admits defeat. Shares fell 6.65%.",
+   "voiceover": "Nike admitted defeat. Stock fell 6.65%.",
    "on_screen_text": "-6.65%",
    "visual": "stat card",
    "source": "Yahoo Finance",
@@ -39,19 +40,23 @@
    "card": {
     "kicker": "NIKE (NKE)",
     "big": "-6.65%",
-    "sub": "after its finance chief said Nike is losing ground"
+    "sub": "after its finance chief admitted defeat"
    }
   },
   {
    "beat": "context",
-   "voiceover": "The quarter was rough: revenue fell 11%.",
+   "voiceover": "57% of analysts rate Nike a hold.",
    "on_screen_text": "NIKE (NKE)",
    "visual": "stock clip",
-   "source": "Yahoo Finance"
+   "source": "Yahoo Finance analyst ratings",
+   "analyst": {
+    "step": "hold",
+    "pct": 57
+   }
   },
   {
    "beat": "chart",
-   "voiceover": "The shares dropped from 34.01 to 31.75 dollars in a single day.",
+   "voiceover": "The shares slid from 34.01 to 31.75 dollars in a single day.",
    "on_screen_text": "$31.75",
    "visual": "price chart",
    "source": "Yahoo Finance (yfinance), Dec 17 and Dec 18 closes",
@@ -63,7 +68,7 @@
   },
   {
    "beat": "cause",
-   "voiceover": "The finance chief told staff that Nike is losing ground to its rivals, plain and simple.",
+   "voiceover": "The finance chief told staff Nike is losing ground to the competition. Those are his words.",
    "on_screen_text": "LOSING GROUND",
    "visual": "headline card",
    "source": "Yahoo Finance",
@@ -78,26 +83,22 @@
   },
   {
    "beat": "scale",
-   "voiceover": "Meanwhile, competitors gained 5 billion dollars of business.",
-   "on_screen_text": "$5 BILLION",
+   "voiceover": "Sales fell 11% last quarter, and competitors gained 5 billion dollars of business.",
+   "on_screen_text": "-11% SALES",
    "visual": "stat card",
    "source": "Yahoo Finance",
    "card": {
-    "kicker": "WHAT COMPETITORS GAINED",
-    "big": "$5 BILLION",
-    "sub": "of business, per Nike's finance chief"
+    "kicker": "SECOND-QUARTER REVENUE",
+    "big": "-11%",
+    "sub": "rivals gained $5 billion of business"
    }
   },
   {
    "beat": "payoff",
-   "voiceover": "57% of analysts rate Nike a hold. Will customers come back? And here's the thing,",
+   "voiceover": "Next quarter's sales will show if they do. Will shoppers come back? Because",
    "on_screen_text": "-6.65% / DEC 18",
    "visual": "price chart",
-   "source": "Yahoo Finance analyst ratings",
-   "analyst": {
-    "step": "hold",
-    "pct": 57
-   },
+   "source": "Yahoo Finance",
    "chart": {
     "ticker": "NKE",
     "start": "2026-10-05",
@@ -105,11 +106,10 @@
    }
   }
  ],
- "title": "Nike stock fell 6.65% as its CFO admitted this",
- "description": "Nike stock fell 6.65% after its finance chief admitted it's losing.\n\nSecond-quarter revenue fell 11%, and competitors gained 5 billion dollars of business. Most analysts rate Nike a hold.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #NKE #stockmarket #shorts",
+ "title": "Nike stock fell 6.65% after its CFO's admission",
+ "description": "Nike stock fell 6.65% after its finance chief admitted defeat. \n\nSecond-quarter revenue fell 11%, and rivals picked up 5 billion dollars of business. 57% of analysts on Yahoo Finance rate Nike a hold.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #stockmarket #shorts",
  "hashtags": [
   "#Nike",
-  "#NKE",
   "#stockmarket",
   "#shorts"
  ],
@@ -119,30 +119,30 @@
   "hook_type": "shocking number",
   "hashtag_set": "mover",
   "cta_type": "end_question",
-  "cta_text": "Will customers come back?",
-  "first_comment": "Will customers come back to Nike, or are rivals too far ahead?",
+  "cta_text": "Will shoppers come back to Nike?",
+  "first_comment": "Will shoppers come back to Nike, or are rivals too far ahead?",
   "comment_type": "opinion_question",
   "voice": "set at narration time",
   "series": null,
   "returning_viewer_angle": "A new stock story every weekday; Nike's next quarterly report is the natural follow-up.",
   "title_alternatives": [
    {
-    "title": "Nike's finance chief admitted it: stock -6.65%",
+    "title": "Nike stock -6.65%: its CFO admitted rivals win",
     "reason": "Number first, same promise, actor named."
    },
    {
-    "title": "Why did Nike stock fall 6.65% today?",
+    "title": "Why did Nike stock fall 6.65%?",
     "reason": "Direct question matching the search keyword."
    }
   ]
  },
  "unverified": [
+  "Why shoppers left: not in the data, never inferred.",
   "Past similar moves: move size not given, left out.",
   "Valuation vs history: not fetched, left out.",
-  "Why customers left: not in the data, never inferred.",
-  "Analyst ratings are as of 2026-12-01 (Yahoo Finance); unchanged from 2026-11-01."
+  "Analyst ratings are as of 2026-12-01 and unchanged from 2026-11-01."
  ],
  "advice_risk": [
-  "The hold share and 'win customers back' question are information and opinion only, not buy or sell advice."
+  "The hold share is information only, not buy or sell advice."
  ]
 }
