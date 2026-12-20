@@ -849,8 +849,9 @@ def test_editor_fills_card_scenes_itself_with_analyst_and_price_line_animations(
     e.check()
     names = [[el.name for el in sc.elements] for sc in e.scenes]
     # Mitch 2026-12-19: analyst data exists, so the analyst scene shows even in a scene whose voice never says "analysts"
-    ok = ("analyst animation", "consensus_gauge animation")
-    assert "price line animation" in names[0]            # the voice says no analysts here: the fast glowing price line
+    ok = ("analyst animation", "consensus_gauge animation", "char_analyst_flat animation", "char_analyst_glow animation")
+    # Mitch 2026-12-20: the first chart-type scene of a video is the flat vector / glow sketch character chart
+    assert any(n in names[0] for n in ("char_chart_flat animation", "char_chart_glow animation", "price line animation"))
     assert any(n in names[1] for n in ok)                # the voice says 63% of analysts: the analyst scene, number lands with the voice
 
 
