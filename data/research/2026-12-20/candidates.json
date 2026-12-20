@@ -1,0 +1,778 @@
+{
+  "sample": false,
+  "generated_as_of_et": "2026-12-20T12:00:00-05:00",
+  "data_note": "Prices and moves are Friday Dec 18 2026 closes (last trading session) from yfinance. News from Finnhub and web search. Market closed Dec 19-20.",
+  "candidates": [
+    {
+      "company": "Anthropic",
+      "ticker": "ANT",
+      "move_percent": 12.78,
+      "price": 155.07,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Closed above a 2 trillion dollar market value for the first time. Likely drivers per secondary outlets: joining the Nasdaq-100 index before the open Monday Dec 21 (funds that track the index must buy) and a run of Buy ratings from banks that began covering it Dec 14. No official single explanation: unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Anthropic soars 12% to close above $2 trillion market cap for the first time (as cited by StockAnalysis)",
+          "outlet": "CNBC via StockAnalysis"
+        },
+        {
+          "headline": "Why Anthropic Stock Was Climbing Again Today",
+          "outlet": "Motley Fool"
+        },
+        {
+          "headline": "Anthropic shares hit a new post-IPO record high",
+          "outlet": "Crypto Briefing"
+        }
+      ],
+      "hook_idea": "Anthropic, the company behind Claude, just passed 2 trillion dollars in value, and a stock market rule kicks in on Monday.",
+      "visual_idea": "Price line from the 83 dollar IPO price to 155 dollars, then a 2 trillion dollar counter; analyst animation if ratings counts are verified.",
+      "scores": {
+        "hook": 22,
+        "recency": 20,
+        "curiosity": 12,
+        "audience": 9,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 2,
+        "followup": 5
+      },
+      "total_score": 88,
+      "score_reasons": {
+        "hook": "Huge number plus a name every 15-30 year old knows (Claude).",
+        "recency": "Record close Friday and index entry Monday; most-discussed name this week.",
+        "curiosity": "Why does joining a list force people to buy?",
+        "audience": "Claude is used by the audience.",
+        "visual": "Clear climb from IPO price to record.",
+        "freshness": "No Anthropic video before.",
+        "competition": "Heavily covered, angle must be the index rule.",
+        "followup": "Monday index entry is a built-in sequel."
+      },
+      "risks": "Cause unconfirmed (label it). Index-entry date differs by source (Dec 21 vs about Dec 22): verify before scripting. We are covering the maker of our own AI tooling: stay neutral, no hype, no advice. Jargon to translate: 'index inclusion', 'market value'.",
+      "story_type": "hype",
+      "facts": [
+        "Closed 155.07 dollars, up 12.78% Friday Dec 18; IPO price 83 dollars (per secondary source, verify)",
+        "Market value above 2 trillion dollars for first time",
+        "Joins Nasdaq-100 on Monday Dec 21 (verify date)",
+        "Nearly 20 banks started coverage Dec 14 (verify)"
+      ],
+      "returning_viewer_angle": "Series fit: follow-up Monday on what happened when it joined the Nasdaq-100.",
+      "search_keyword": "Anthropic stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 1,
+      "format_id": "F04-hype-tie-in",
+      "format_reason": "Hype tie-in fits: 30-40 s window, story type hype, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Darden Restaurants (Olive Garden)",
+      "ticker": "DRI",
+      "move_percent": 5.99,
+      "price": 245.37,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Darden announced Olive Garden will be exclusive to Uber Eats from early 2027 (phased rollout), same day as quarterly results (profit per share 2.21 dollars vs 2.26 expected, sales 3.287 billion beat 3.272 billion, guidance range raised at the low end).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Uber and Darden Restaurants Announce Exclusive Long-Term Partnership; Olive Garden To Launch Exclusively On Uber Eats in Early 2027",
+          "outlet": "Benzinga / press release"
+        },
+        {
+          "headline": "Darden Restaurants stock rises on Uber Eats partnership, Olive Garden rebound",
+          "outlet": "CNBC"
+        },
+        {
+          "headline": "DRI Stock Jumps On Exclusive Uber Eats Deal",
+          "outlet": "Stocktwits"
+        }
+      ],
+      "hook_idea": "Olive Garden is about to be sold only on Uber Eats, and its stock jumped 6% in a day.",
+      "visual_idea": "Olive Garden / Uber Eats cards, one-day jump chart, Uber flat comparison.",
+      "scores": {
+        "hook": 20,
+        "recency": 16,
+        "curiosity": 11,
+        "audience": 9,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "total_score": 80,
+      "score_reasons": {
+        "hook": "Familiar brand, simple surprise.",
+        "recency": "Announced Friday.",
+        "curiosity": "Why would a chain lock itself to one app?",
+        "audience": "Everyone knows Olive Garden and Uber Eats.",
+        "visual": "Brand cards and a clear jump.",
+        "freshness": "New.",
+        "competition": "Moderate.",
+        "followup": "Rollout in early 2027."
+      },
+      "risks": "Source outlets disagree on the size of the move (6% vs 7-8%): use feed number 5.99%. Earnings slightly missed profit forecast, say so honestly. 'Exclusive' means other apps (DoorDash) will not carry it: explain in a few words.",
+      "story_type": "good_news_bad_stock",
+      "facts": [
+        "Closed 245.37, +5.99% Fri Dec 18",
+        "Olive Garden exclusive on Uber Eats, rollout early 2027",
+        "Uber stock about flat that day (Stocktwits)"
+      ],
+      "returning_viewer_angle": "Follow-up: does Uber or DoorDash react.",
+      "search_keyword": "Olive Garden Uber Eats",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 2,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "CrowdStrike (and the cybersecurity rally)",
+      "ticker": "CRWD",
+      "move_percent": 5.82,
+      "price": 255.14,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Money moved out of AI chip stocks (Micron fell about 6-8%) into cybersecurity as breaches mount and an FBI hacking warning came out; Palo Alto hit an all-time high. Benzinga attributes the move to rotation and breaches; no single company event.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "CrowdStrike Shares Rise as Investors Rotate Out of AI Hardware, Cyber Breaches Mount",
+          "outlet": "Benzinga"
+        },
+        {
+          "headline": "Palo Alto Networks Stock Hits Record High As Cybersecurity Rally Accelerates",
+          "outlet": "Benzinga"
+        },
+        {
+          "headline": "Micron Slides 8%, Cyber Stocks Soar as S&P 500 Extends Rebound",
+          "outlet": "Benzinga"
+        }
+      ],
+      "hook_idea": "The same day Micron fell, a stock that fights hackers jumped 6% and hit a year high.",
+      "visual_idea": "Split chart: Micron down vs CrowdStrike up; headline card on the hacking warning.",
+      "scores": {
+        "hook": 19,
+        "recency": 17,
+        "curiosity": 12,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 79,
+      "score_reasons": {
+        "hook": "Contrast of two same-day moves.",
+        "recency": "Friday.",
+        "curiosity": "Why did hackers help one stock and hurt another?",
+        "audience": "Less known brand.",
+        "visual": "Split chart.",
+        "freshness": "No cyber video yet; Micron covered but as a different angle.",
+        "competition": "Some coverage.",
+        "followup": "Does the rotation continue Monday."
+      },
+      "risks": "Cause is a market-wide pattern, mark partly unconfirmed. 'Rotation', 'endpoint security' are jargon: say 'money moved from X to Y'. CrowdStrike up 118% in 2026 (Yahoo headline, verify) can read as hype.",
+      "story_type": "versus",
+      "facts": [
+        "Closed 255.14, +5.82% Fri Dec 18",
+        "Palo Alto record high same day"
+      ],
+      "returning_viewer_angle": "Series: where money moves each day.",
+      "search_keyword": "CrowdStrike stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "inventory": {
+        "comparison_pair": "MU vs CRWD"
+      },
+      "rank": 3,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "IonQ and Rigetti (quantum computing stocks)",
+      "ticker": "IONQ",
+      "move_percent": 11.1,
+      "price": 36.72,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Quantum stocks rebounded together (Rigetti +17.4%, Quantinuum +16.2%, IonQ +11.1%). Outlets cite a broad tech rally and an earlier NSA encryption warning; no company-specific event: unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "IonQ Soars 9%, Quantinuum and Rigetti Up 14% as Quantum Stocks Rally With Tech",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Quantum Stocks' Sharp Rebound Looks Narrow and Speculative",
+          "outlet": "ChartMill"
+        },
+        {
+          "headline": "Quantum Stock Tracker: NSA Encryption Warning Sets Off a Month of Rallies",
+          "outlet": "Benzinga"
+        }
+      ],
+      "hook_idea": "Quantum computer stocks jumped 11 to 17% in one day, and nobody has a single reason why.",
+      "visual_idea": "Three-line group chart, UNCONFIRMED tag.",
+      "scores": {
+        "hook": 17,
+        "recency": 14,
+        "curiosity": 12,
+        "audience": 5,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 2,
+        "followup": 4
+      },
+      "total_score": 72,
+      "score_reasons": {
+        "hook": "Big numbers, open question.",
+        "recency": "Friday.",
+        "curiosity": "No reason given.",
+        "audience": "Niche.",
+        "visual": "Group chart.",
+        "freshness": "New.",
+        "competition": "Crowded.",
+        "followup": "Good."
+      },
+      "risks": "Cause unconfirmed; high-risk small stocks: not a tip. Jargon: quantum, encryption.",
+      "story_type": "unexplained_move",
+      "facts": [
+        "IonQ 36.72 +11.1%; Rigetti 13.21 +17.4% on Dec 18 (yfinance screener)"
+      ],
+      "returning_viewer_angle": "Follow-up if a cause is named.",
+      "search_keyword": "quantum stocks",
+      "rejected": false,
+      "rejected_reason": null,
+      "inventory": {
+        "comparison_pair": "IONQ vs RGTI"
+      },
+      "rank": 4,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "CarMax",
+      "ticker": "KMX",
+      "move_percent": 7.03,
+      "price": 60.25,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Third-quarter earnings and sales beat expectations (Thursday it jumped 13.8%); Friday extra lift from upgrades by UBS (Buy, 71 dollar target) and JPMorgan (Overweight, 70 dollar target).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "UBS Upgrades CarMax to Buy, Announces $71 Price Target",
+          "outlet": "Benzinga"
+        },
+        {
+          "headline": "CarMax Q3: Turnaround Momentum Continues",
+          "outlet": "Seeking Alpha"
+        },
+        {
+          "headline": "CarMax Stock Jumps After Strong Quarterly Beat",
+          "outlet": "Finviz"
+        }
+      ],
+      "hook_idea": "CarMax jumped 14% one day and 7% the next, after months of being left for dead.",
+      "visual_idea": "Two-day staircase chart plus upgrade headline cards.",
+      "scores": {
+        "hook": 16,
+        "recency": 13,
+        "curiosity": 9,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 68,
+      "score_reasons": {
+        "hook": "Two big days in a row.",
+        "recency": "Thursday and Friday.",
+        "curiosity": "Moderate.",
+        "audience": "Car buyers but older.",
+        "visual": "Staircase chart.",
+        "freshness": "New.",
+        "competition": "Fine.",
+        "followup": "Low."
+      },
+      "risks": "Used-car retailer: moderate youth appeal. 'Turnaround', 'market share' are jargon. Two-day total needs to be computed from the feed.",
+      "story_type": "big_move",
+      "facts": [
+        "Closed 60.25, +7.03% Fri Dec 18",
+        "Thursday +13.83% to 56.29 (Yahoo)"
+      ],
+      "returning_viewer_angle": "Later: next earnings.",
+      "search_keyword": "CarMax stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 5,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "AppLovin",
+      "ticker": "APP",
+      "move_percent": 9.25,
+      "price": 491.71,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Part of an AI-stock rebound; AppLovin also made a binding 1.5 billion dollar all-cash bid for ad firm Criteo at 27.50 dollars a share (reported Dec 17-18), and Evercore raised its target to 600 dollars. Which one drove Friday is unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "AppLovin's $1.5 Billion Bet on Criteo Could Reshape Its Advertising Business",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "AppLovin Soars 9%, Trade Desk Up 6%",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Evercore ISI Maintains Outperform on AppLovin, Raises Price Target to $600",
+          "outlet": "Benzinga"
+        }
+      ],
+      "hook_idea": "AppLovin offered 1.5 billion dollars in cash for a company and its stock rose 9%.",
+      "visual_idea": "Deal card and price chart.",
+      "scores": {
+        "hook": 15,
+        "recency": 14,
+        "curiosity": 9,
+        "audience": 5,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 66,
+      "score_reasons": {
+        "hook": "OK number.",
+        "recency": "Friday.",
+        "curiosity": "Low.",
+        "audience": "Low.",
+        "visual": "Plain.",
+        "freshness": "New.",
+        "competition": "Ok.",
+        "followup": "Deal closing."
+      },
+      "risks": "Ad tech is jargon-heavy and little known by 15-30 year olds. Cause mixed.",
+      "story_type": "good_news_bad_stock",
+      "facts": [
+        "491.71, +9.25% Dec 18"
+      ],
+      "returning_viewer_angle": "Deal approval later.",
+      "search_keyword": "AppLovin stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 6,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Carnival",
+      "ticker": "CCL",
+      "move_percent": 6.51,
+      "price": 31.25,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Earnings and a 33% dividend increase with a brighter outlook (Seeking Alpha); also part of the broad Friday rebound.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Carnival: A 33% Dividend Hike And Brighter Outlook, But Optimism Looks Priced In",
+          "outlet": "Seeking Alpha"
+        },
+        {
+          "headline": "Micron, Carnival And 3 Stocks To Watch Heading Into Friday",
+          "outlet": "Benzinga"
+        }
+      ],
+      "hook_idea": "Carnival cruise lines just raised what it pays shareholders by a third.",
+      "visual_idea": "Cruise ship photo, dividend card, chart.",
+      "scores": {
+        "hook": 14,
+        "recency": 11,
+        "curiosity": 8,
+        "audience": 7,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 63,
+      "score_reasons": {
+        "hook": "Moderate.",
+        "recency": "Thursday news.",
+        "curiosity": "Low.",
+        "audience": "Some.",
+        "visual": "Ship photo.",
+        "freshness": "New.",
+        "competition": "Ok.",
+        "followup": "Low."
+      },
+      "risks": "Dividend jargon; report was Thursday so Friday move is partly market-wide.",
+      "story_type": "big_move",
+      "facts": [
+        "31.25, +6.51% Dec 18",
+        "Dividend up 33% (Seeking Alpha, verify)"
+      ],
+      "returning_viewer_angle": "Low.",
+      "search_keyword": "Carnival stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 7,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Cisco",
+      "ticker": "CSCO",
+      "move_percent": 4.59,
+      "price": 130.97,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Rose to the top of the Dow's gainers; outlets credit AI infrastructure demand. Same day Cisco warned of active attacks on a top-severity firewall flaw. Reason for the rise unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Cisco Systems (CSCO) Warns Of Active Exploitation Of A CVSS 10 Firewall Flaw",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Dow Jones Top Gainers in Today's US Session: Cisco Systems Leads",
+          "outlet": "ChartMill"
+        }
+      ],
+      "hook_idea": "Cisco warned customers hackers are attacking its firewalls, and its stock still led the Dow.",
+      "visual_idea": "Warning headline against a rising chart.",
+      "scores": {
+        "hook": 14,
+        "recency": 12,
+        "curiosity": 11,
+        "audience": 4,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 2
+      },
+      "total_score": 62,
+      "score_reasons": {
+        "hook": "Contradiction but niche.",
+        "recency": "Friday.",
+        "curiosity": "Fair.",
+        "audience": "Low.",
+        "visual": "Weak.",
+        "freshness": "New.",
+        "competition": "Ok.",
+        "followup": "Low."
+      },
+      "risks": "Cause of rise unconfirmed; 'CVSS 10', 'firewall' need translating; low youth appeal.",
+      "story_type": "good_news_bad_stock",
+      "facts": [
+        "130.97, +4.59% Dec 18"
+      ],
+      "returning_viewer_angle": "Low.",
+      "search_keyword": "Cisco stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 8,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Micron Technology",
+      "ticker": "MU",
+      "move_percent": -6.22,
+      "price": 806.37,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Fell after a record quarter (earnings beat) as money moved to other stocks.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Micron Slides 8%, Cyber Stocks Soar as S&P 500 Extends Rebound",
+          "outlet": "Benzinga"
+        },
+        {
+          "headline": "Micron slides past upbeat earnings",
+          "outlet": "Investing.com"
+        }
+      ],
+      "hook_idea": "Micron made record profit and its stock still dropped 6%.",
+      "visual_idea": "Chart.",
+      "scores": {
+        "hook": 18,
+        "recency": 10,
+        "curiosity": 10,
+        "audience": 8,
+        "visual": 8,
+        "freshness": 0,
+        "competition": 1,
+        "followup": 4
+      },
+      "total_score": 59,
+      "score_reasons": {
+        "freshness": "Covered in job-0009 within 14 days."
+      },
+      "risks": "Already covered in job-0007 and job-0009 (same story type): freshness 0. Repeating the hook type would hurt the test.",
+      "story_type": "good_news_bad_stock",
+      "facts": [
+        "806.37, -6.22%"
+      ],
+      "returning_viewer_angle": "Already a series.",
+      "search_keyword": "Micron stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 9,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Tesla",
+      "ticker": "TSLA",
+      "move_percent": 4.6,
+      "price": 393.33,
+      "as_of_et": "2026-12-18T16:00:00-05:00",
+      "cause": "Cause not established. Headlines reference an unresolved SpaceX merger question; reports conflict (talks ongoing vs ended).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Prediction: Where SpaceX Stock Goes After the Tesla Merger Decision",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Tesla rose 4.6% while a SpaceX merger question hangs over it.",
+      "visual_idea": "Chart.",
+      "scores": null,
+      "total_score": 0,
+      "score_reasons": {},
+      "risks": "Merger talk is rumor-level with conflicting reports.",
+      "story_type": "unexplained_move",
+      "facts": [],
+      "returning_viewer_angle": null,
+      "search_keyword": null,
+      "rejected": true,
+      "rejected_reason": "Fails filter c (merger rumor with conflicting reports would be presented as the story) and filter a (no reliable source for the cause).",
+      "rank": 10
+    }
+  ]
+}
