@@ -928,7 +928,7 @@ def test_analyst_line_on_a_chart_scene_gets_the_analyst_animation(tmp_path):
     last = e.scenes[-1]
     assert last.kind == "stat"
     assert any(isinstance(el, ed.AnimElement) for el in last.elements)
-    assert e.anim_kinds[-1] in ("analyst_say", "consensus_gauge")
+    assert e.anim_kinds[-1] in ("analyst_say", "consensus_gauge", "char_analyst_flat", "char_analyst_glow")
 
 
 def test_even_gaps_check_exists_and_passes_on_card_scenes(tmp_path):

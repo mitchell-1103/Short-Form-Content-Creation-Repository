@@ -1,0 +1,5 @@
+{"niche":"stocks",
+ "note":"To reuse the character scenes for another niche: copy this file to niches/<niche>.json and change only the words below. Styles (styles/*.json) and pipeline/char_scene.py stay untouched.",
+ "props":{"chart":{"value_prefix":"$","value_suffix":"","max_points":24},
+          "analyst":{"bar_labels":["Strong\nsell","Sell","Hold","Buy","Strong\nbuy"],"line":"of analysts rate {company} a {step}"}},
+ "sample":{"company":"Micron","series":[803,812,790,760,771,740,730,705,690,672],"analyst_rows":[["Strong sell",0,false],["Sell",2,false],["Hold",20,false],["Buy",45,true],["Strong buy",32,false]]}}

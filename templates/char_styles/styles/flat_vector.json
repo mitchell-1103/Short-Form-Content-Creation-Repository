@@ -1,0 +1,4 @@
+{"id":"flat_vector","name":"Flat vector","kind":"flat","supersample":2.0,
+ "palette":{"bg":"#f6efe0","floor":"#e3cfae","blob":"#ffe3a8","shadow":"#cdb48e","board":"#ffffff","board_edge":"#d9c7a3","board_leg":"#7a6a55","grid":"#eee3cf",
+  "ink":"#2b2a33","muted":"#8f7f66","skin":"#f2b48c","shirt":"#3d6bdc","sleeve":"#2f55b3","pants":"#2d2f4a","shoe":"#1d1d2b","hair":"#3a2a22","tie":"#ef4f5f",
+  "up":"#1fae6b","down":"#ef4f5f","chip_up_bg":"#d5f5e6","chip_down_bg":"#ffd9dc","bar":"#d8cdb8","bar_hi":"#1fae6b","pill_bg":"#c9f2dd","pill_fg":"#0b7a4a"}}

@@ -2030,7 +2030,7 @@ class Editor:
             self._last_anim = "price_line"
             self.anim_kinds.append("price_line")
             return self.pulse_element(scene, top, media, bottom, alone)
-        if media is not None and media.get("auto") in anim_library.SCENES:
+        if media is not None and anim_library.is_lib_kind(media.get("auto")):
             return self.library_element(scene, top, media, bottom, alone)
         path = resolve_path(self.p.root, (media or scene.media)["file"])
         if path.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
@@ -2063,8 +2063,9 @@ class Editor:
         if spec is not None and int(w) >= 300 and not self.analyst_used():
             try:
                 el = self.analyst_element(scene, spec, int(w), int(h), g0, g1, float(m.get("spotlight_appear_s", 0.12)))
-                self._last_anim = "analyst_say"
-                self.anim_kinds.append("analyst_say")
+                kind_ = getattr(el, "anim_kind", "analyst_say")
+                self._last_anim = kind_
+                self.anim_kinds.append(kind_)
                 return el
             except Exception as e:  # the animation is a bonus: fall back to the still scale card
                 self.warnings.append(f"scene {scene.index}: analyst animation failed ({type(e).__name__}: {e}); used the still card")
@@ -2103,12 +2104,13 @@ class Editor:
         vo = sc.get("voiceover", "")
         closes = self.price_closes()
         kind = anim_library.choose(vo, self.topic, closes[-1] if closes else None, closes is not None,
-                                   self.last_anim(), salt=f"{self.p.job_id}-{scene.index}", analyst_used=self.analyst_used())
+                                   self.last_anim(), salt=f"{self.p.job_id}-{scene.index}", analyst_used=self.analyst_used(),
+                                   used=list(self.anim_kinds))
         if kind == "price_line" and self.anim_kinds.count("price_line") >= MAX_PRICE_LINES:
             return None  # Mitch, 2026-12-19: no repetition in visuals; the other scenes get cards, photos or other scenes
         if kind == "price_line" and self.anim_kinds.count("price_line") >= MAX_PRICE_LINES:
             return None  # no repetition in visuals: the other scenes get cards, photos or other scenes
-        if kind in anim_library.SCENES:
+        if anim_library.is_lib_kind(kind):
             self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {scene.index}: {kind} animation picked by the editor"]
             return {"file": "", "auto": kind, "role": "spotlight", "source": "generated", "license": "own work"}
         if kind == "analyst_say":
@@ -2182,9 +2184,11 @@ class Editor:
         if say is not None and say - 1.5 > appear:
             appear, reach = say - 1.5, 1.5
         try:
-            data, shown = anim_library.scene_data(kind, reach, self.topic, vo, price)
-            source = {"target_gauge": "Finnhub price target", "past_moves": "Yahoo Finance price history"}.get(kind, "Yahoo Finance analyst ratings")
+            data, shown = anim_library.scene_data(kind, reach, self.topic, vo, price, closes=closes)
+            source = {"target_gauge": "Finnhub price target", "past_moves": "Yahoo Finance price history"}.get(kind, "Yahoo Finance price history" if kind in anim_library.CHAR_CHART else "Yahoo Finance analyst ratings")
             total = min(reach + 1.2, max(1.0, scene.length - appear))
+            if kind in anim_library.CHAR_CHART:   # the character walks up, points, the chart draws: it needs the scene's time
+                total = max(2.4, min(5.0, scene.length - appear))
             key = (kind, json.dumps(data, sort_keys=True, default=str), source, round(total, 3))
             memo = self.__dict__.setdefault("_frame_memo", {})
             if key not in memo:  # the text-size search builds the scene several times; render the pages once
@@ -2199,7 +2203,7 @@ class Editor:
         self.anim_kinds.append(kind)
         return AnimElement(f"{kind} animation", "", frames[0], f.cx - w / 2, g0 + ((g1 - g0) - h) / 2,
                            appear=appear, pop=False, frames=frames, fps=anim_library.FPS,
-                           shown_numbers=[(t, reach) for t in shown])
+                           shown_numbers=[(t, 0.0 if kind in anim_library.CHAR_CHART else reach) for t in shown])
 
     def library_say_time(self, kind: str, scene: Scene, vo: str, price: float | None) -> float | None:
         """Seconds into the scene at which the voice says the number the animation lands on."""
@@ -2309,6 +2313,7 @@ class Editor:
         """The animated analyst, sized to the free stretch. Its counter lands on the percent at the moment the
         voice says it (the sync rule), so it starts about 1.5 s earlier."""
         f = self.frame
+        look = anim_library.analyst_variant(f"{self.p.job_id}-{scene.index}")   # flat vector, glow sketch or classic (equals, Mitch 2026-12-20)
         say = next((t.start - scene.start for t in scene.tokens for n in sync_check.parse(t.text)
                     if n.kind == "pct" and abs(n.value - spec["pct"]) <= 0.5), None)
         reach = 1.4 if say is None else min(3.0, max(0.7, say - appear))
@@ -2316,6 +2321,26 @@ class Editor:
             appear = say - 1.5
             reach = 1.5
         total = min(reach + 1.2, max(1.0, scene.length - appear))
+        if look != "classic":
+            import analyst_card
+            import char_scene
+            kind = f"char_analyst_{look}"
+            rows = analyst_card.shares(spec["now"])
+            m = self.style["media"]
+            aspect = 1.5 / LIB_KEEP_H
+            hh = min(g1 - g0, float(m.get("spotlight_max_px", 620)))
+            ww = min(f.col[1] - f.col[0] - 12, hh * aspect); hh = ww / aspect
+            total = max(2.4, min(5.0, scene.length - appear))
+            key = (kind, json.dumps(spec["now"], sort_keys=True), spec["company"], round(reach, 3), round(total, 3))
+            memo = self.__dict__.setdefault("_frame_memo", {})
+            if key not in memo:
+                data = char_scene.analyst_data([(l, p, h) for l, p, c, h in rows], spec["pct"], spec["company"], reach, spec["source"])
+                memo[key] = char_scene.render_frames(kind, data, total, self.fonts.paths)
+            frames = [fr.crop((0, 0, fr.width, int(fr.height * LIB_KEEP_H))).resize((int(ww), int(hh)), Image.LANCZOS) for fr in memo[key]]
+            el = AnimElement(f"{kind} animation", "", frames[0], f.cx - ww / 2, g0 + ((g1 - g0) - hh) / 2, appear=appear, pop=False,
+                             frames=frames, fps=char_scene.FPS, shown_numbers=[(f"{spec['pct']}%", reach)])
+            el.anim_kind = kind
+            return el
         key = ("analyst", json.dumps(spec["now"], sort_keys=True), spec["company"], round(reach, 3), round(total, 3), spec["source"])
         memo = self.__dict__.setdefault("_frame_memo", {})
         if key not in memo:
