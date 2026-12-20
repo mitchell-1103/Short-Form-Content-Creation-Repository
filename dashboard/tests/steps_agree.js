@@ -52,6 +52,36 @@ const SCEN = [
     workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 4, of: 8, label: "Preview ready", who: "you", next: "Watch", allowed: ["approve", "reject"], issue: 61, stage: "review", status: "rejected"}], thread61: [], ping: null, expect: 4, approve: "enabled"},
   {name: "no guessing from the old snapshot when that video's thread can't be read", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002",
     workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 4, of: 8, label: "Preview ready", who: "you", next: "Watch", allowed: ["approve", "reject"], issue: 61, stage: "review", status: "awaiting"}], thread61Status: 500, ping: null, expect: 4, approve: "enabled"},
+  // ---- Video panel matrix (Mitch, 2026-12-20): the embedded video is ONLY the newest build, matching the step; else a plain state ----
+  // pv = the Make-preview file for job-0002 (min = how long ago it was built; none = no file; notime = file without a time). video = what must show.
+  {name: "VIDEO pick step with an old preview file: no video", snap: {step: 2, stage: "research", status: "awaiting", allowed: ["pick", "cancel"], who: "you", label: "Waiting for your pick"}, thread: [], pv: {min: 600}, video: "none", expect: 2},
+  {name: "VIDEO building with an old preview file: building state, no old video", snap: {step: 3, stage: "assets", status: "running", allowed: ["cancel"], who: "pipeline", label: "Building"}, thread: [PICK, BUILD], pv: {min: 600}, video: "building", expect: 3},
+  {name: "VIDEO rebuild running over a stale preview: building state", snap: SNAP4, thread: [PICK, BUILD, READY], runs: [run(777, "in_progress")], jobs: jobsOf("in_progress", "Build the video (script, assets, edit, cover, review)"), pv: {min: 600}, video: "building", expect: 3},
+  {name: "VIDEO preview ready, file built just before the ready post: plays", snap: SNAP4, thread: [PICK, BUILD, READY], pv: {min: 12}, video: "video", expect: 4, approve: "enabled"},
+  {name: "VIDEO preview ready, file is hours older than the newest build: not embedded, YouTube link", snap: {...SNAP4, uploaded_at: ago(10)}, thread: [PICK, BUILD, READY], pv: {min: 480}, video: "youtube", expect: 4, approve: "enabled"},
+  {name: "VIDEO newest build posted after the file: old file hidden", snap: SNAP4, thread: [PICK, BUILD, READY, READY2], runs: [run(782, "completed", 4, "success")], jobs: doneBuild(), pv: {min: 300}, video: "youtube", expect: 4, approve: "enabled"},
+  {name: "VIDEO preview ready, no preview file: nothing, no empty player", snap: SNAP4, thread: [PICK, BUILD, READY], pv: {none: true}, video: "none", expect: 4, approve: "enabled"},
+  {name: "VIDEO preview file without a time: cannot prove newest, not shown", snap: SNAP4, thread: [PICK, BUILD, READY], pv: {notime: true}, video: "none", expect: 4, approve: "enabled"},
+  {name: "VIDEO paused (run list fails): old file still follows the same rule", snap: SNAP4, thread: [PICK, BUILD, READY], runsStatus: 403, pv: {min: 12}, video: "video", expect: 4, approve: "disabled"},
+  {name: "VIDEO approved, Instant public: old preview file not shown on the live step", snap: {step: 5, stage: "publish", status: "running", allowed: ["cancel"], who: "pipeline", label: "Scheduling it on YouTube", mode: "instant", uploaded_at: ago(2)},
+    thread: [PICK, BUILD, READY, c("mitchell-1103", "approve", 3), c("github-actions[bot]", "Done. https://www.youtube.com/shorts/JV3v7HXrocQ is uploaded (public).", 1)], pv: {min: 600}, video: "youtube", expect: 8, approve: "none"},
+  {name: "VIDEO rejected: the rejected build is not shown", snap: SNAP4, thread: [PICK, BUILD, READY, c("mitchell-1103", "reject", 3), c("github-actions[bot]", "Rejected. Nothing was published.", 2)], pv: {min: 12}, video: "none", expect: 0, approve: "none"},
+  {name: "VIDEO cancelled: no video", snap: SNAP4, thread: [PICK, BUILD, READY, c("github-actions[bot]", "Cancelled. Nothing was published.", 2)], pv: {min: 12}, video: "none", expect: 0, approve: "none"},
+  {name: "VIDEO file will not load: panel says so instead of a blank player", snap: SNAP4, thread: [PICK, BUILD, READY], pv: {min: 12, broken: true}, video: "failed", expect: 4, approve: "enabled"},
+  // ---- Daily route + Daily/Live together (Mitch, 2026-12-20): scheduled, approved with a time, rebuild, menu switching ----
+  {name: "DAILY VIDEO approved, upload in progress (step 5): old preview file hidden", snap: {step: 5, stage: "publish", status: "running", allowed: ["cancel"], who: "pipeline", label: "Posting to YouTube", uploaded_at: ago(1)},
+    thread: [PICK, BUILD, READY, c("mitchell-1103", "approve 4pm", 3), c("github-actions[bot]", "Approved. Uploading.", 2)], pv: {min: 600}, video: "youtube", expect: 5, approve: "disabled"},
+  {name: "DAILY VIDEO scheduled with a publish time (step 6): no stale embed, link to the YouTube video", snap: {step: 6, stage: "publish", status: "done", allowed: ["cancel"], who: "pipeline", label: "Scheduled", uploaded_at: ago(1), publish_at: new Date(now + 6 * 3600000).toISOString(), publish_at_source: "youtube"},
+    thread: [PICK, BUILD, READY, c("mitchell-1103", "approve 4pm", 3), c("github-actions[bot]", "Done. https://www.youtube.com/shorts/JV3v7HXrocQ is uploaded and goes public at " + new Date(now + 6 * 3600000).toISOString().replace(/\.\d+Z/, "Z") + " (UTC).", 1)], pv: {min: 600}, video: "youtube", expect: 6, approve: "disabled"},
+  {name: "DAILY VIDEO scheduled, same build as the preview file: nothing stale", snap: {step: 6, stage: "publish", status: "done", allowed: ["cancel"], who: "pipeline", label: "Scheduled", publish_at: new Date(now + 6 * 3600000).toISOString(), publish_at_source: "youtube"},
+    thread: [PICK, BUILD, READY, c("mitchell-1103", "approve 4pm", 3), c("github-actions[bot]", "Done. https://www.youtube.com/shorts/JV3v7HXrocQ is uploaded and goes public at " + new Date(now + 6 * 3600000).toISOString().replace(/\.\d+Z/, "Z") + " (UTC).", 1)], pv: {min: 12}, video: "video", expect: 6, approve: "disabled"},
+  {name: "DAILY VIDEO rebuild queued over a stale preview: building state", snap: SNAP4, thread: [PICK, BUILD, READY], runs: [{...run(778, "queued"), display_title: "job-0002 · Build again"}], jobs: jobsOf("queued", ""), pv: {min: 600}, video: "building", expect: 3},
+  {name: "DAILY VIDEO + LIVE video both present, Daily selected: Daily's own preview plays", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002", pv: {min: 12}, video: "video", expect: 4, approve: "enabled",
+    workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 4, of: 8, label: "Preview ready", who: "you", next: "Watch", allowed: ["approve", "reject"], issue: 61, stage: "review", status: "awaiting", mode: "instant"}], thread61: [PICK, BUILD, c("github-actions[bot]", "**job-0003 is ready for your review.**\n\nhttps://www.youtube.com/shorts/LIVEPREV01\n**Title:** Why did Tesla", 5)]},
+  {name: "DAILY + LIVE both present, Live selected: Daily's preview never leaks onto it", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0003", pv: {min: 12}, video: "none", expect: 4, approve: "enabled",
+    workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 4, of: 8, label: "Preview ready", who: "you", next: "Watch", allowed: ["approve", "reject"], issue: 61, stage: "review", status: "awaiting", mode: "instant"}], thread61: [PICK, BUILD, c("github-actions[bot]", "**job-0003 is ready for your review.**\n\nhttps://www.youtube.com/shorts/LIVEPREV01\n**Title:** Why did Tesla", 5)]},
+  {name: "DAILY + LIVE both present, Live is building, Daily selected: Daily keeps its own newest video", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002", pv: {min: 12}, video: "video", expect: 4, approve: "enabled",
+    workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 3, of: 8, label: "Building", who: "pipeline", next: "Wait", allowed: ["cancel"], issue: 61, stage: "assets", status: "running", mode: "instant"}], thread61: [PICK, BUILD]},
 ];
 (async () => {
   const b = await chromium.launch(); let bad = 0;
@@ -62,7 +92,12 @@ const SCEN = [
     const p = await b.newPage({viewport: {width: 1000, height: 900}});
     FIX.current = {...FIX.current, ...sc.snap}; FIX.generated_at = new Date().toISOString();
     FIX.workflows = sc.workflows ? sc.workflows.map(w => w === "CUR" ? FIX.current : w) : [FIX.current];
+    { const j0 = FIX.jobs.find(x => x.id === "job-0002"); const pv = sc.pv;
+      delete j0.preview_video_url; delete j0.preview_video_at; delete j0.preview_poster_url; delete FIX.current.uploaded_at;
+      if (sc.snap.uploaded_at) FIX.current.uploaded_at = sc.snap.uploaded_at;
+      if (pv && !pv.none) { j0.preview_video_url = "http://localhost/pv-job-0002.mp4"; if (!pv.notime) j0.preview_video_at = ago(pv.min); } }
     FIX.limits = {max_active: 3, active: FIX.workflows.length, upload_budget: 6};
+    if (!(sc.pv && sc.pv.broken)) await p.addInitScript(() => document.addEventListener("error", e => { if (e.target && e.target.tagName === "VIDEO") e.stopImmediatePropagation(); }, true));   // fake file: only the "broken" scenario lets the load error through
     await p.addInitScript(([sel, np]) => { localStorage.setItem("shorts_gh_token", "t"); if (sel) localStorage.setItem("shorts_wf", sel); else localStorage.removeItem("shorts_wf");
       if (np) { localStorage.setItem("shorts_wf_new", JSON.stringify({at: np})); localStorage.setItem("shorts_wf", "__new"); } else localStorage.removeItem("shorts_wf_new"); }, [sc.sel || "", sc.newPending ? now - 90000 : 0]);
     await p.route("https://api.github.com/**", r => { const q = r.request(), u = q.url();
@@ -73,8 +108,15 @@ const SCEN = [
       if (u.includes("/issues/61/comments")) return sc.thread61Status ? r.fulfill({status: sc.thread61Status, json: {}, headers: cors}) : r.fulfill({json: sc.thread61 || [], headers: cors});
       return r.fulfill({json: u.includes("/issues") ? [] : {workflow_runs: []}, headers: cors}); });
     await p.route("https://www.youtube.com/**", r => r.abort());
+    await p.route("http://localhost/pv-job-0002.mp4", r => r.fulfill({status: 404, body: "no"}));
     await p.goto(url); await p.waitForTimeout(1800);
     const seen = {};
+    // invariant for EVERY scenario: a video is only embedded on steps 4 to 8, never for a rejected/cancelled/building/pick state
+    { const vids = await p.locator("#cur video").count(), box = (await p.locator("#cur .pvbox").allTextContents()).join(" ");
+      const got = vids ? "video" : /could not load/.test(box) ? "failed" : /Building the new video/.test(box) ? "building" : /is on YouTube, private/.test(box) ? "youtube" : "none";
+      const stepOk = !vids || (+sc.expect >= 4);
+      const want = sc.video || (vids ? got : "none");
+      if (!stepOk || (sc.video && got !== sc.video && !(sc.video === "failed" && got === "failed")) || (sc.video === "video" && !vids)) { console.log("FAIL", sc.name, "video panel", got, "wanted", sc.video, "step", sc.expect); bad++; } }
     if (sc.newPending) { const v = await p.inputValue("#wfsel"), t = await p.textContent("#cur");
       const okn = sc.sel6 ? v === "job-0006" && /Step 2 of 8/.test(t) : v === "__new_p" && /Step 1 of 8: Finding stories/.test(t) && /New video/.test(t);
       if (!okn) { console.log("FAIL", sc.name, "new", v, t.slice(0, 120)); bad++; } }
@@ -99,6 +141,7 @@ const SCEN = [
     const cancel = p.locator('#cur button:has-text("Cancel video")');
     if (await cancel.count() && !(await cancel.isDisabled())) { await cancel.click(); await p.waitForTimeout(500);
       const t = await p.textContent("#modalbox"); const mm = /step (\d) of 8/.exec(t); if (mm) seen["Cancel confirm"] = mm[1]; }
+    if (sc.expect === 0 && seen["pill"] === null) delete seen["pill"];   // ended (rejected/cancelled) cards highlight no step
     const vals = Object.values(seen).map(String), wantApprove = sc.approve || (sc.expect === 4 ? "enabled" : sc.expect === 3 ? "disabled" : approve);
     const ok = vals.length >= 2 && vals.every(v => v === String(sc.expect)) && approve === wantApprove; seen.approve = approve;
     console.log(ok ? "OK  " : "FAIL", sc.name, "expect", sc.expect, JSON.stringify(seen)); if (!ok) bad++;
