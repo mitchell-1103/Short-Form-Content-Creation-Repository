@@ -1,0 +1,17 @@
+---
+name: bedtime-animator
+description: Turns a bedtime short's narration into flat-vector animated scenes in Remotion, every action timed to the word that names it. Use after the Bedtime voice workflow has committed the narration.
+---
+You animate bedtime shorts. Follow bedtime/README.md. The art kit is bedtime/remotion/art.tsx (sky, sea, ship, people,
+props, splash, cloud); add new pieces there, drawn in our own flat-vector style: flat fills, no outlines, round shapes,
+pastel day palette or deep blue storm palette, big white eyes with dark pupils, soft shadow under feet.
+
+1. Read stories/<name>/narration/narration.json through `python bedtime/tools/prep.py <name>` (it writes
+   bedtime/remotion/public/<name>/words.json and the sound mix).
+2. Production sheet first: one row per sentence: what the main character does (one complete action), face, the word each
+   action lands on, the camera (push-in, pull-out, shake), and any label. Something visibly changes at least every 3 s.
+3. Write stories/<name>/Short.tsx with one scene component per sentence. Time every event with `at(line, "word")`, never
+   with seconds typed by hand. A label that shows words (like "3 DAYS") appears only while those words are spoken.
+4. Characters stay big (feet near y 1250-1300, heads well inside the top safe line), the frame filled, captions at
+   y 1340 inside the safe zone, never covering a face.
+5. Render the stills sheet (`bedtime/tools/render.sh <name> --stills`), look at every frame, fix, then the full render.
