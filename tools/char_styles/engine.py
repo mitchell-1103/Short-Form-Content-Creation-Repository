@@ -12,47 +12,92 @@ DUR=6.0
 FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 # safe zone: x 65..929, y 250..1382
 def ease(t): t=max(0,min(1,t)); return t*t*(3-2*t)
+def smoother(t): t=max(0,min(1,t)); return t*t*t*(t*(6*t-15)+10)
+def spring(u,w=14.0,z=0.55):
+    """critically-gentle underdamped step: zero start velocity, small overshoot, settles"""
+    if u<=0: return 0.0
+    wd=w*math.sqrt(1-z*z)
+    return 1-math.exp(-z*w*u)*(math.cos(wd*u)+z*w/wd*math.sin(wd*u))
+def ik(a,b,l1,l2,pick):
+    dx,dy=b[0]-a[0],b[1]-a[1]; d=min(math.hypot(dx,dy),l1+l2-1e-3); base=math.atan2(dy,dx)
+    A=math.acos(max(-1,min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))))
+    c=[(a[0]+l1*math.cos(base+sg*A),a[1]+l1*math.sin(base+sg*A)) for sg in (-1,1)]
+    k=max(c,key=pick)
+    # keep the end at the true target distance
+    return k,(a[0]+dx*d/max(1e-6,math.hypot(dx,dy)),a[1]+dy*d/max(1e-6,math.hypot(dx,dy)))
+# gait: feet are PLANTED in the world during stance, swing in an arc; step phase follows distance walked
+T_IDLE,T_WALK,X0,X1,G_END=0.35,2.7,190.0,400.0,2.5
+STEP=(X1-X0)/G_END
+T_END=T_IDLE+T_WALK
+T_POINT=3.35
 def pose(t):
-    """joints in 1080x1920 coords; figure faces right"""
-    walk_end=2.0
-    x0,x1=250,400
-    moving=t<walk_end
-    hx=x0+(x1-x0)*ease(t/walk_end) if moving else x1
-    ph=t*2*math.pi*1.5 if moving else 0
-    gy=1340; L=175  # leg segment
-    bob=abs(math.sin(ph))*10 if moving else 0
-    hip=(hx,gy-2*L+30-bob)
-    def leg(p):
-        a=math.sin(p)*0.55 if moving else 0.0
-        thigh=a; knee=max(0,-math.sin(p+0.8))*0.9 if moving else 0
-        k=(hip[0]+math.sin(thigh)*L, hip[1]+math.cos(thigh)*L)
-        f=(k[0]+math.sin(thigh-knee)*L*0.95, k[1]+math.cos(thigh-knee)*L*0.95)
-        if not moving: f=(hip[0]+(30 if p else -10),gy-4); k=((hip[0]+f[0])/2+10,(hip[1]+f[1])/2)
-        return k,f
-    legs=[leg(ph),leg(ph+math.pi) if moving else leg(1)]
-    sh=(hip[0]+6,hip[1]-230)
-    head=(sh[0]+10,sh[1]-78)
-    # arms
-    point=ease((t-2.3)/0.6)
-    def arm(p,pointing):
-        if pointing:
-            ang=-0.25-0.15*math.sin(t*3)*point  # raised toward chart
-            ang=math.pi/2-0.35
-            ang0=math.sin(p)*0.5
-            a=ang0*(1-point)+ (1.15)*point
-            el=(sh[0]+math.sin(a)*105, sh[1]+math.cos(a)*105)
-            a2=a*(1-0.0)+0.0
-            hand=(el[0]+math.sin(a+ (0.25 if point>0.5 else 0.3)*point)*110, el[1]+math.cos(a+0.25*point)*110-point*60)
-            return el,hand
-        a=math.sin(p)*0.5
-        el=(sh[0]+math.sin(a)*100, sh[1]+math.cos(a)*100)
-        return el,(el[0]+math.sin(a+0.3)*100, el[1]+math.cos(a+0.3)*100)
-    arms=[arm(ph+math.pi if moving else 0,False), arm(ph,True)]
-    return dict(hip=hip,sh=sh,head=head,legs=legs,arms=arms,gy=gy,point=point)
+    gy=1340; L1,L2=178,172
+    u=(t-T_IDLE)/T_WALK
+    dist_f=smoother(u); g=G_END*dist_f
+    hx=X0+(X1-X0)*dist_f
+    dt=1/60; sp=(smoother((t+dt-T_IDLE)/T_WALK)-smoother((t-dt-T_IDLE)/T_WALK))/(2*dt)*(X1-X0)/T_WALK
+    spn=min(1.0,abs(sp)/((X1-X0)/T_WALK*1.875))
+    tw=max(0.0,t-T_END)
+    breathe=math.sin(2*math.pi*t/3.4)
+    sway=math.sin(math.pi*g)                      # one full sway per two steps
+    hip_y=gy-343-9*spn*math.cos(2*math.pi*(g-0.5))-1.5*breathe*(1-spn)
+    hip=(hx+7*sway*spn,hip_y)
+    # settle after stopping (damped, with follow-through lag up the body)
+    def settle(lag,amp): 
+        v=max(0.0,tw-lag); return amp*math.exp(-3.6*v)*math.sin(10*v)
+    feet=[]
+    for off in (0,1):
+        gf=g+off; k=math.floor(gf/2); c=gf/2-k
+        Pk=X0+STEP*(0.5-off+2*k)
+        if c<0.5: x,y=Pk,gy
+        else:
+            sw=(c-0.5)/0.5; e=(1-math.cos(math.pi*sw))/2
+            x=Pk+2*STEP*e; y=gy-40*math.sin(math.pi*sw)
+        if off==1 and t>=T_END:                    # the swinging foot finishes by planting beside the other
+            if not hasattr(pose,'_f1'):
+                gf=G_END+1; kk=math.floor(gf/2); cc=gf/2-kk; Pk=X0+STEP*(0.5-1+2*kk)
+                sw=(cc-0.5)/0.5; ee=(1-math.cos(math.pi*sw))/2
+                pose._f1=(Pk+2*STEP*ee,gy-40*math.sin(math.pi*sw))
+            q=smoother(tw/0.45); x=pose._f1[0]+((X1-48)-pose._f1[0])*q; y=pose._f1[1]+(gy-pose._f1[1])*q
+        feet.append((x,y))
+    if t<T_IDLE:  # standing before the walk: feet on the ground either side of the hip
+        feet=[(X0+STEP*0.5,gy),(X0-STEP*0.5,gy)]
+    legs=[]
+    for f in feet:
+        k,ff=ik(hip,(f[0],f[1]),L1,L2,lambda p:p[0]-hip[0])      # knee points forward
+        legs.append((k,(f[0],f[1])))
+    # torso: slight forward lean while moving, breathing, settle with follow-through
+    lean=7*spn+settle(0,8)
+    sh=(hip[0]+lean-6*0+6,hip[1]-232-2.2*breathe)
+    head=(sh[0]+10+0.8*lean*0+settle(0.09,9)+6*ease((t-T_POINT+0.5)/0.6),sh[1]-78+1.2*breathe+0.8*math.sin(1.3*t))
+    nod=spring(t-(T_POINT+0.9)) if t>T_POINT+0.9 else 0
+    head=(head[0],head[1]+2.5*math.sin(2*math.pi*(t-T_POINT)/2.2)*ease((t-T_POINT-0.8)/0.4))
+    blink=(t%3.1)<0.14 or (t%4.7)<0.13
+    # arms: swing opposite to the legs (damped, never robotic), then the near arm gestures at the chart
+    def swing(foot):
+        a=-(foot[0]-hip[0])/335.0*0.95
+        return a
+    arm_len=(112,116)
+    def hand_walk(a,extra=0.0):
+        a+=0.06*math.sin(1.1*t+extra)*(1-spn)+0.15*extra*0
+        el=(sh[0]+math.sin(a)*arm_len[0],sh[1]+math.cos(a)*arm_len[0])
+        return (sh[0]+math.sin(a+0.12)*(arm_len[0]+arm_len[1]-8),sh[1]+math.cos(a+0.12)*(arm_len[0]+arm_len[1]-8))
+    pick_arm=lambda p:p[1]+0.55*(p[0]-sh[0])
+    far=hand_walk(swing(feet[0]),1.7)
+    k1,_=ik(sh,far,*arm_len,pick_arm); arm_far=(k1,far)
+    near_rest=hand_walk(swing(feet[1]),0.3)
+    tt=t-T_POINT
+    ant=-0.20*math.sin(math.pi*max(0,min(1,(tt+0.28)/0.28))) if -0.28<tt<0 else 0   # small wind-up before the gesture
+    raise_k=spring(tt-0.0) if tt>0 else 0
+    tgt=(CH[0]+6+4*math.sin(2*math.pi*tt/1.9)*ease(tt-0.5),CH[1]+215-9*math.sin(2*math.pi*tt/2.3)*ease(tt-0.7))
+    arc=-55*math.sin(math.pi*min(1,max(0,raise_k)))      # hand travels on an arc, not a straight line
+    hand=(near_rest[0]+(tgt[0]-near_rest[0])*raise_k+ant*60,near_rest[1]+(tgt[1]-near_rest[1])*raise_k+arc+ant*-40)
+    k2,_=ik(sh,hand,*arm_len,pick_arm); arm_near=(k2,hand)
+    return dict(hip=hip,sh=sh,head=head,legs=legs,arms=[arm_far,arm_near],gy=gy,point=raise_k,blink=blink)
 
 CH=(560,520,925,1090)  # chart board box
 PRICE=[]
-def chart_progress(t): return ease((t-2.8)/2.6)
+def chart_progress(t): return ease((t-3.75)/2.1)
 def chart_pts(p):
     x0,y0,x1,y1=CH; n=len(PRICE)
     mn,mx=min(PRICE),max(PRICE)
@@ -116,7 +161,7 @@ def flat(t):
     d.rectangle([(hx-16)*S,(hy+40)*S,(hx+16)*S,(hy+72)*S],fill=skin)
     d.ellipse([(hx-62)*S,(hy-62)*S,(hx+62)*S,(hy+62)*S],fill=skin)
     d.pieslice([(hx-66)*S,(hy-70)*S,(hx+62)*S,(hy+50)*S],170,360,fill=hair)
-    d.ellipse([(hx+22)*S,(hy-8)*S,(hx+36)*S,(hy+6)*S],fill=ST["palette"]["ink"])  # eye
+    d.ellipse([(hx+22)*S,(hy-8)*S,(hx+36)*S,(hy+6)*S],fill=ST["palette"]["ink"]) if not p["blink"] else d.line([(hx+20)*S,(hy)*S,(hx+38)*S,(hy)*S],fill=ST["palette"]["ink"],width=4*S)  # eye
     d.arc([(hx+14)*S,(hy+10)*S,(hx+52)*S,(hy+38)*S],20,150,fill="#8b4a3a",width=4*S)
     # headline
     center_text(d,NI["title"]["flat_vector"],(65+929)/2,300,40,ST["palette"]["ink"])
@@ -154,7 +199,7 @@ def glow(t):
     for (e,h) in p['arms']: J([p['sh'],e,h],white,8)
     hx,hy=p['head']
     d.ellipse([(hx-58)*S,(hy-58)*S,(hx+58)*S,(hy+58)*S],outline=white,width=8*S)
-    d.ellipse([(hx+24)*S,(hy-10)*S,(hx+36)*S,(hy+2)*S],fill=white)
+    (d.ellipse([(hx+24)*S,(hy-10)*S,(hx+36)*S,(hy+2)*S],fill=white) if not p['blink'] else d.line([(hx+22)*S,hy*S,(hx+38)*S,hy*S],fill=white,width=4*S))
     # glow = blurred copies added
     g1=line.filter(ImageFilter.GaussianBlur(ST["glow"]["blur_small"]*S)); g2=line.filter(ImageFilter.GaussianBlur(ST["glow"]["blur_big"]*S))
     out=ImageChops.add(base,ImageChops.add(g2,ImageChops.add(g1,line)))
