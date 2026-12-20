@@ -12,13 +12,6 @@
     "created_at": "2026-12-20T15:22:29Z"
   },
   {
-    "file": "card-analyst-scale.png",
-    "role": "spotlight",
-    "source": "generated",
-    "license": "own work",
-    "data_source": "Yahoo Finance analyst ratings"
-  },
-  {
     "file": "assets/job-0012/card-nike-hook.png",
     "scene": 1,
     "role": "backdrop",
@@ -197,5 +190,24 @@
         "sound": "whoosh"
       }
     ]
+  },
+  {
+    "file": "card-analyst-scale.png",
+    "role": "spotlight",
+    "source": "generated",
+    "license": "own work",
+    "data_source": "Yahoo Finance analyst ratings"
+  },
+  {
+    "file": "assets/job-0012/chart_NKE_2026-12-01_2026-12-18.mp4",
+    "asset": "chart:chart_NKE_2026-12-01_2026-12-18.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_NKE_2026-12-01_2026-12-18.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2026-12-20T16:50:59+00:00"
   }
 ]

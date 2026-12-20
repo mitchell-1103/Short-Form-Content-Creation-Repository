@@ -1,156 +1,153 @@
 {
- "id": "job-0012",
- "format": "F01-shock-number",
- "retention_notes_avoided": "No retention notes exist yet (no posted video has a curve); nothing to avoid.",
- "hooks": [
-  {
-   "rank": 1,
-   "text": "Nike's finance chief admitted rivals are winning. The stock fell 6.65%.",
-   "reason": "Result first, names who admitted what and the exact number; clear cold and wording stays inside the quote."
-  },
-  {
-   "rank": 2,
-   "text": "Nike just lost 6.65% in one day, after its own finance chief said rivals are gaining.",
-   "reason": "Format template, number first; longer first sentence."
-  },
-  {
-   "rank": 3,
-   "text": "Nike's revenue fell 11%, and the stock dropped 6.65% the next day.",
-   "reason": "Two numbers and a clear cause, but no admission twist."
-  },
-  {
-   "rank": 4,
-   "text": "Only 23% of analysts rate Nike a buy, after the stock fell 6.65%.",
-   "reason": "Analyst-led and useful, but less surprising than the admission."
-  },
-  {
-   "rank": 5,
-   "text": "Why did Nike stock just fall 6.65%?",
-   "reason": "Direct question, but the payoff is hidden."
-  }
- ],
- "scenes": [
-  {
-   "beat": "hook",
-   "voiceover": "Nike's finance chief admitted rivals are winning. The stock fell 6.65%.",
-   "on_screen_text": "-6.65%",
-   "visual": "stat card",
-   "source": "Yahoo Finance",
-   "delivery": "excited",
-   "card": {
-    "kicker": "NIKE (NKE)",
-    "big": "-6.65%",
-    "sub": "after its finance chief said rivals are winning"
-   }
-  },
-  {
-   "beat": "context",
-   "voiceover": "57% of analysts rate Nike a hold.",
-   "on_screen_text": "NIKE (NKE)",
-   "visual": "stock clip",
-   "source": "Yahoo Finance analyst ratings",
-   "analyst": {
-    "step": "hold",
-    "pct": 57
-   }
-  },
-  {
-   "beat": "chart",
-   "voiceover": "The shares slid from 34.01 to 31.75 dollars, all in a single day.",
-   "on_screen_text": "$31.75",
-   "visual": "price chart",
-   "source": "Yahoo Finance (yfinance), Dec 17 and Dec 18 closes",
-   "chart": {
-    "ticker": "NKE",
-    "start": "2026-10-05",
-    "end": "2026-12-18"
-   }
-  },
-  {
-   "beat": "cause",
-   "voiceover": "The finance chief told staff Nike is losing ground to the competition. Those are his words.",
-   "on_screen_text": "LOSING GROUND",
-   "visual": "headline card",
-   "source": "Yahoo Finance",
-   "card": {
-    "kicker": "AS REPORTED",
-    "title": "LOSING GROUND",
-    "headline": {
-     "text": "\"We're Losing Market Share,\" Admits Nike's CFO",
-     "source": "Yahoo Finance"
+  "id": "job-0012",
+  "format": "F01-shock-number",
+  "hooks": [
+    {
+      "rank": 1,
+      "text": "Nike admitted slipping, stock fell 6.65%.",
+      "reason": "Contradiction plus number: a famous brand admits a weakness, who and what clear cold."
+    },
+    {
+      "rank": 2,
+      "text": "Nike just lost 6.65% in one day.",
+      "reason": "Format's shock number; clear but gives no reason."
+    },
+    {
+      "rank": 3,
+      "text": "Nike's own finance chief just said rivals are winning. Did the stock notice?",
+      "reason": "Question after a bold claim; payoff partly hidden."
+    },
+    {
+      "rank": 4,
+      "text": "Only 23% of analysts rate Nike a buy, and the stock just fell 6.65%.",
+      "reason": "Analyst-led, problem first; weaker story pull."
+    },
+    {
+      "rank": 5,
+      "text": "Nike's sales fell 11% last quarter.",
+      "reason": "Result first, but no stock move in the hook."
     }
-   }
+  ],
+  "scenes": [
+    {
+      "beat": "hook",
+      "voiceover": "Nike admitted slipping, stock fell 6.65%.",
+      "on_screen_text": "-6.65%",
+      "visual": "stat card",
+      "source": "Yahoo Finance",
+      "delivery": "excited",
+      "card": {
+        "kicker": "NIKE (NKE)",
+        "big": "-6.65%",
+        "sub": "stock fell Dec 18"
+      }
+    },
+    {
+      "beat": "context",
+      "voiceover": "57% of analysts rate Nike a hold.",
+      "on_screen_text": "57% HOLD",
+      "visual": "stock clip",
+      "source": "Yahoo Finance analyst ratings",
+      "card": {
+        "kicker": "NIKE (NKE)",
+        "big": "57% HOLD",
+        "sub": "analyst ratings"
+      }
+    },
+    {
+      "beat": "chart",
+      "voiceover": "The stock slid from 34.01 to 31.75 dollars.",
+      "on_screen_text": "$31.75",
+      "visual": "price chart",
+      "source": "Yahoo Finance (yfinance), Dec 17 and Dec 18 close",
+      "chart": {
+        "ticker": "NKE",
+        "start": "2026-12-01",
+        "end": "2026-12-18"
+      }
+    },
+    {
+      "beat": "cause",
+      "voiceover": "Sales fell 11% last quarter, and he told staff the brand is losing out to rivals.",
+      "on_screen_text": "SALES -11%",
+      "visual": "headline card",
+      "source": "Yahoo Finance",
+      "card": {
+        "kicker": "AS REPORTED",
+        "title": "SALES -11%",
+        "headline": {
+          "text": "\"We're Losing Market Share,\" Admits Nike's CFO",
+          "source": "Yahoo Finance"
+        }
+      }
+    },
+    {
+      "beat": "scale",
+      "voiceover": "Rivals picked up 5 billion dollars of that business, he said, and that's a lot.",
+      "on_screen_text": "$5 BILLION",
+      "visual": "stat card",
+      "source": "Yahoo Finance",
+      "card": {
+        "kicker": "WENT TO RIVALS",
+        "big": "$5 BILLION",
+        "sub": "of business, per the CFO"
+      }
+    },
+    {
+      "beat": "payoff",
+      "voiceover": "The next earnings report will show if that gap is closing. Will Nike win it back? Because",
+      "on_screen_text": "-6.65% / DEC 18",
+      "visual": "price chart",
+      "source": "Yahoo Finance (yfinance)",
+      "chart": {
+        "ticker": "NKE",
+        "start": "2026-12-01",
+        "end": "2026-12-18"
+      }
+    }
+  ],
+  "title": "Nike stock fell 6.65% after a CFO admission",
+  "description": "Nike (NKE) fell 6.65% on Dec 18. Its finance chief admitted the company is losing ground.\n\nSecond-quarter sales fell 11%, and 57% of analysts rate the stock a hold.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #NKE #stockmarket #shorts",
+  "hashtags": [
+    "#Nike",
+    "#NKE",
+    "#stockmarket",
+    "#shorts"
+  ],
+  "packaging": {
+    "keyword": "Nike stock",
+    "title_pattern": "number_first",
+    "hook_type": "shocking number",
+    "hashtag_set": "mover",
+    "cta_type": "end_question",
+    "cta_text": "Will Nike win it back?",
+    "first_comment": "Will Nike win back its customers by next quarter, or keep losing ground?",
+    "comment_type": "prediction_not_advice",
+    "voice": "set at narration time",
+    "series": null,
+    "returning_viewer_angle": "A new stock story every weekday; follow-up after Nike's next earnings report.",
+    "title_alternatives": [
+      {
+        "title": "Nike stock fell 6.65%: its finance chief admits why",
+        "reason": "Keyword and number first."
+      },
+      {
+        "title": "Why did Nike stock drop 6.65% in a day?",
+        "reason": "Direct question, same promise."
+      }
+    ]
   },
-  {
-   "beat": "scale",
-   "voiceover": "Sales fell 11% last quarter, and competitors gained 5 billion dollars of business.",
-   "on_screen_text": "-11% SALES",
-   "visual": "stat card",
-   "source": "Yahoo Finance",
-   "card": {
-    "kicker": "SECOND-QUARTER REVENUE",
-    "big": "-11%",
-    "sub": "rivals gained $5 billion of business"
-   }
-  },
-  {
-   "beat": "payoff",
-   "voiceover": "Next quarter's report will show if Nike wins them back. Will shoppers return? Because",
-   "on_screen_text": "-6.65% / DEC 18",
-   "visual": "price chart",
-   "source": "Yahoo Finance",
-   "chart": {
-    "ticker": "NKE",
-    "start": "2026-10-05",
-    "end": "2026-12-18"
-   }
-  }
- ],
- "title": "Nike stock fell 6.65% after its CFO's admission",
- "description": "Nike stock fell 6.65% after its finance chief admitted rivals are winning. \n\nSecond-quarter revenue fell 11%, and rivals picked up 5 billion dollars of business. 57% of analysts on Yahoo Finance rate Nike a hold.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #stockmarket #shorts",
- "hashtags": [
-  "#Nike",
-  "#stockmarket",
-  "#shorts"
- ],
- "packaging": {
-  "keyword": "Nike stock",
-  "title_pattern": "number_first",
-  "hook_type": "shocking number",
-  "hashtag_set": "mover",
-  "cta_type": "end_question",
-  "cta_text": "Will shoppers return?",
-  "first_comment": "Will shoppers come back to Nike, or are rivals too far ahead?",
-  "comment_type": "opinion_question",
-  "voice": "set at narration time",
-  "series": null,
-  "returning_viewer_angle": "A new stock story every weekday; Nike's next quarterly report is the natural follow-up.",
-  "title_alternatives": [
-   {
-    "title": "Nike's CFO said rivals win. Stock fell 6.65%",
-    "reason": "Number first, same promise, actor named."
-   },
-   {
-    "title": "Why did Nike stock fall 6.65%?",
-    "reason": "Direct question matching the search keyword."
-   }
+  "unverified": [
+    "Next earnings report will show if the gap is closing: general knowledge about the schedule, no date said.",
+    "Past similar moves and valuation vs history: not in helpful_data, left out.",
+    "Analyst ratings are as of Dec 1 and unchanged from Nov 1; no change is claimed."
+  ],
+  "advice_risk": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 32.3,
+      "ok": true
+    }
   ]
- },
- "unverified": [
-  "Why shoppers left: not in the data, never inferred.",
-  "Past similar moves: move size not given, left out.",
-  "Valuation vs history: not fetched, left out.",
-  "Analyst ratings are as of 2026-12-01 and unchanged from 2026-11-01.",
-  "Format beat timing: hook ~1.4 s over its beat; accepted (actor kept in the hook, as job-0010)."
- ],
- "advice_risk": [
-  "The hold share is information only, not buy or sell advice."
- ],
- "checks": [
-  {
-   "check": "script_length",
-   "seconds": 29.0,
-   "ok": true
-  }
- ]
 }
