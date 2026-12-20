@@ -39,7 +39,6 @@ jobs:
           if [ "$ENGINE" = qwen3 ]; then pip install -q qwen-tts 2>&1 | tail -n 3; fi
           python pipeline/helpful_data.py --job "$JOB" || echo "helpful_data skipped"
           rm -f assets/$JOB/narration.*; echo "[]" > assets/$JOB/sources.json   # the old build's clips are not kept: the editor remakes its visuals
-          if [ -f tools/voice-test/line_only ]; then python tools/voice-test/line_test.py; exit 0; fi
           time python pipeline/narrate.py --job "$JOB" --engine "$ENGINE" --voice "$VOICE"
           python pipeline/editor.py --job "$JOB" 2>&1 | tail -n 40
           cp output/$JOB.mp4 vt/video.mp4; cp assets/$JOB/narration.json assets/$JOB/narration.wav vt/

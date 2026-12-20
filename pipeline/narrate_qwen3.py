@@ -92,7 +92,7 @@ def synthesize(spoken_lines: list[str], sample_rate: int, voice: str = "aiden") 
                 x, _ = sf.read(wav, dtype="float32")
                 segs, _ = wm.transcribe(str(wav), word_timestamps=True, language="en")
                 ww = [w for s in segs for w in (s.words or [])]
-                heard = " ".join(w.word.strip() for w in ww)
+                heard = "".join(w.word for w in ww).strip()  # words carry their own spaces: "12." + "78" stays "12.78"
                 ok, why = check_words(say, heard)
                 if ok and ww:
                     x, cut = cb.trim(x, sample_rate, first_start=ww[0].start, last_end=ww[-1].end)
@@ -103,7 +103,7 @@ def synthesize(spoken_lines: list[str], sample_rate: int, voice: str = "aiden") 
                 if ok:
                     break
             else:
-                raise VoiceCheckFailed(f"Qwen3 {voice} still wrong after {MAX_TRIES} tries: {say!r}: {why}")
+                raise VoiceCheckFailed(f"Qwen3 {voice} still wrong after {MAX_TRIES} tries: {say!r}: {why} (last take heard: {heard!r})")
             want, dur = say.split(), len(x) / sample_rate
             if words_t and len(words_t) == len(want):
                 times = [{"word": w, "start": round(max(0, s), 3), "end": round(min(dur, e), 3)} for w, (s, e) in zip(want, words_t)]
