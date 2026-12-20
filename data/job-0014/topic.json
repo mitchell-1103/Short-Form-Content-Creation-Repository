@@ -1,0 +1,86 @@
+{
+  "company": "Anthropic",
+  "ticker": "ANT",
+  "move_percent": 12.78,
+  "price": 155.07,
+  "as_of_et": "2026-12-18T16:00:00-05:00",
+  "cause": "Closed above a 2 trillion dollar market value for the first time. Likely drivers per secondary outlets: joining the Nasdaq-100 index before the open Monday Dec 21 (funds that track the index must buy) and a run of Buy ratings from banks that began covering it Dec 14. No official single explanation: unconfirmed.",
+  "cause_confirmed": false,
+  "sources": [
+    {
+      "headline": "Anthropic soars 12% to close above $2 trillion market cap for the first time (as cited by StockAnalysis)",
+      "outlet": "CNBC via StockAnalysis"
+    },
+    {
+      "headline": "Why Anthropic Stock Was Climbing Again Today",
+      "outlet": "Motley Fool"
+    },
+    {
+      "headline": "Anthropic shares hit a new post-IPO record high",
+      "outlet": "Crypto Briefing"
+    }
+  ],
+  "hook_idea": "Anthropic, the company behind Claude, just passed 2 trillion dollars in value, and a stock market rule kicks in on Monday.",
+  "visual_idea": "Price line from the 83 dollar IPO price to 155 dollars, then a 2 trillion dollar counter; analyst animation if ratings counts are verified.",
+  "scores": {
+    "hook": 22,
+    "recency": 20,
+    "curiosity": 12,
+    "audience": 9,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 2,
+    "followup": 5
+  },
+  "total_score": 88,
+  "score_reasons": {
+    "hook": "Huge number plus a name every 15-30 year old knows (Claude).",
+    "recency": "Record close Friday and index entry Monday; most-discussed name this week.",
+    "curiosity": "Why does joining a list force people to buy?",
+    "audience": "Claude is used by the audience.",
+    "visual": "Clear climb from IPO price to record.",
+    "freshness": "No Anthropic video before.",
+    "competition": "Heavily covered, angle must be the index rule.",
+    "followup": "Monday index entry is a built-in sequel."
+  },
+  "risks": "Cause unconfirmed (label it). Index-entry date differs by source (Dec 21 vs about Dec 22): verify before scripting. We are covering the maker of our own AI tooling: stay neutral, no hype, no advice. Jargon to translate: 'index inclusion', 'market value'.",
+  "story_type": "hype",
+  "facts": [
+    "Closed 155.07 dollars, up 12.78% Friday Dec 18; IPO price 83 dollars (per secondary source, verify)",
+    "Market value above 2 trillion dollars for first time",
+    "Joins Nasdaq-100 on Monday Dec 21 (verify date)",
+    "Nearly 20 banks started coverage Dec 14 (verify)"
+  ],
+  "returning_viewer_angle": "Series fit: follow-up Monday on what happened when it joined the Nasdaq-100.",
+  "search_keyword": "Anthropic stock",
+  "format_id": "F04-hype-tie-in",
+  "format_reason": "Hype tie-in fits: 30-40 s window, story type hype, 6 beats covered by the candidate's data",
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 35
+  },
+  "alternatives": [
+    {
+      "format_id": "F08-myth-buster",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F01-shock-number",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F09-what-if-you-held",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "job": "job-0014",
+  "research_date": "2026-12-20",
+  "picked_from": "data/research/2026-12-20/candidates.json"
+}

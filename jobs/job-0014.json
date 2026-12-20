@@ -1,14 +1,19 @@
 {
   "id": "job-0014",
-  "topic": "Research 2026-12-20",
-  "stage": "research",
-  "status": "awaiting",
+  "topic": "Anthropic (ANT) +12.78%",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
-    "research_date": "2026-12-20"
+    "research_date": "2026-12-20",
+    "candidates_file": "data/research/2026-12-20/candidates.json",
+    "picked_rank": 1,
+    "ticker": "ANT",
+    "move_percent": 12.78
   },
   "outputs": {
     "candidates": "data/research/2026-12-20/candidates.json",
-    "github_issue": 200
+    "github_issue": 200,
+    "topic": "data/job-0014/topic.json"
   },
   "logs": [
     {
@@ -35,9 +40,23 @@
       "time": "2026-12-20T12:14:37Z",
       "level": "info",
       "message": "Pick requested on GitHub issue #200"
+    },
+    {
+      "time": "2026-12-20T15:14:58Z",
+      "level": "info",
+      "message": "Picked #1 ANT by @mitchell-1103 on GitHub issue #200"
+    },
+    {
+      "time": "2026-12-20T15:14:58Z",
+      "level": "info",
+      "message": "Script stage queued"
     }
   ],
   "checks": [],
   "created_at": "2026-12-20T12:12:36+00:00",
-  "updated_at": "2026-12-20T12:14:37Z"
+  "updated_at": "2026-12-20T15:14:58Z",
+  "timestamps": {
+    "research_done": "2026-12-20T15:14:58Z",
+    "script_queued": "2026-12-20T15:14:58Z"
+  }
 }
