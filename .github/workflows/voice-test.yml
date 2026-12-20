@@ -1,0 +1,55 @@
+# One-off (Mitch, 2026-12-20): find a FREE voice for this channel that sounds human and is never choppy. Renders the
+# latest real story (job-0014) with the newest editor once per voice, same story, same script, so only the voice differs.
+# Runs only on pushes to this Claude branch; changes no default voice, uploads nothing, saves no state. The finished
+# videos are encrypted for the Claude session (this repo is public) and shown to Mitch in the project thread.
+name: Voice test (free voices)
+on:
+  push:
+    branches: [claude/project-thread-yr7bgp]
+    paths: [tools/voice-test/run.txt]
+permissions: { contents: write }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        voice: ["qwen3 aiden", "qwen3 ryan", "kokoro am_michael", "elevenlabs george"]
+    env: { JOB: job-0014, TQDM_DISABLE: "1", HF_HUB_DISABLE_PROGRESS_BARS: "1", TRANSFORMERS_VERBOSITY: error }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Secrets (prints only set / not set)
+        run: tools/write_secrets.sh
+        env:
+          FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
+          PEXELS_KEY: ${{ secrets.PEXELS_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          WIKIMEDIA_USER_AGENT: ${{ secrets.WIKIMEDIA_USER_AGENT }}
+      - run: tools/state.sh restore
+      - name: Render with ${{ matrix.voice }}
+        env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}" }
+        run: |
+          mkdir -p vt; exec > >(tee -a vt/log.txt) 2>&1
+          set -eo pipefail
+          read ENGINE VOICE <<< "${{ matrix.voice }}"
+          if [ "$ENGINE" = qwen3 ]; then pip install -q qwen-tts 2>&1 | tail -n 3; fi
+          python pipeline/helpful_data.py --job "$JOB" || echo "helpful_data skipped"
+          rm -f assets/$JOB/narration.*; echo "[]" > assets/$JOB/sources.json   # the old build's clips are not kept: the editor remakes its visuals
+          time python pipeline/narrate.py --job "$JOB" --engine "$ENGINE" --voice "$VOICE"
+          python pipeline/editor.py --job "$JOB" 2>&1 | tail -n 40
+          cp output/$JOB.mp4 vt/video.mp4; cp assets/$JOB/narration.json vt/
+      - name: Encrypt for the Claude session and save
+        if: always()
+        run: |
+          N=$(echo "${{ matrix.voice }}" | tr ' ' '-'); O=voice-test-out/$GITHUB_SHA/$N; mkdir -p vt $O
+          tar czf /tmp/o.tgz -C vt .
+          K=$(openssl rand -hex 32)
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass "pass:$K" -in /tmp/o.tgz -out $O/out.tgz.enc
+          printf %s "$K" | openssl pkeyutl -encrypt -pubin -inkey tools/voice-test/claude-session-pub.pem -out $O/key.bin
+          git config user.name "github-actions[bot]"; git config user.email "41898732+github-actions[bot]@users.noreply.github.com"
+          git add voice-test-out; git commit -qm "Voice test output: $N (encrypted) [skip ci]"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && break; sleep $((i*7)); done
