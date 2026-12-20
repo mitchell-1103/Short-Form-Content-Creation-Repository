@@ -21,6 +21,8 @@ def test_finished_video_speed_is_the_hard_rule():
 def test_voice_is_not_sped_up_twice():
     import narrate_elevenlabs
     assert narrate_elevenlabs.SPEED == 1.08        # the video speed-up carries the rest
+    import narrate_qwen3
+    assert narrate_qwen3.SPEED == 1.08             # the main voice (Qwen3 Aiden) too
 
 
 def test_length_window_follows_the_speed():

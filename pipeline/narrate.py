@@ -1261,9 +1261,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("script", nargs="?", help="scripts/<id>.json")
     p.add_argument("--job", help="job id; reads scripts/<id>.json and writes assets/<id>/")
     p.add_argument("--out", help="output folder (default assets/<id>/)")
-    p.add_argument("--engine", choices=["elevenlabs", "chatterbox", "kokoro", "qwen3"], default="elevenlabs",
-                   help="voice engine (default elevenlabs: George, the main voice; chatterbox bm_george is the explicit "
-                        "backup; no engine ever falls back to another by itself)")
+    p.add_argument("--engine", choices=["elevenlabs", "chatterbox", "kokoro", "qwen3"], default="qwen3",
+                   help="voice engine (default qwen3: Aiden, the main voice since Mitch, 2026-12-20, free; elevenlabs "
+                        "George, chatterbox and kokoro only when asked; no engine ever falls back to another by itself)")
     p.add_argument("--voice", default=None,
                    help="chatterbox: af_heart or bm_george (default alternates by day, the A/B test); "
                         f"kokoro: any Kokoro voice (default {DEFAULT_VOICE})")

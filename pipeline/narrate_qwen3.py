@@ -1,6 +1,6 @@
-"""Qwen3-TTS voice engine for narrate.py: a FREE candidate for the channel's voice (Mitch, 2026-12-20: "a good voice we
-could always use for free ... real and human ... never choppy"). Explicit only (--engine qwen3); never picked by a build
-and never a fallback. Apache-2.0 code and weights (https://github.com/QwenLM/Qwen3-TTS), runs on GitHub's free CPU runner
+"""Qwen3-TTS voice engine for narrate.py: the channel's MAIN voice, Aiden (Mitch, 2026-12-20, "lock it in": George best
+but paid, Aiden second best and free; he wants "a good voice we could always use for free ... real and human ... never
+choppy"). The default of narrate.py; never a fallback for another engine, and no other engine falls back to it. Apache-2.0 code and weights (https://github.com/QwenLM/Qwen3-TTS), runs on GitHub's free CPU runner
 (about 20-40 s a line). Voices are Qwen's built-in speakers (not clones of anyone).
 
 Never choppy: every line is made whole in one pass (no splicing inside a sentence), only silence beyond a grace is trimmed
@@ -25,18 +25,41 @@ class VoiceCheckFailed(RuntimeError):
     pass
 
 
-_DEC = re.compile(r"(?<![\d.])(\d+)\.(\d+)(?![\d.])")
+_DEC = re.compile(r"(?<![\d.,])(\d{1,3})\.(\d+)(?![\d.])")
+_ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen " \
+        "eighteen nineteen".split()
+_TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def _int_words(n: int) -> str:
+    if n < 20:
+        return _ONES[n]
+    if n < 100:
+        return _TENS[n // 10] + ("-" + _ONES[n % 10] if n % 10 else "")
+    return _ONES[n // 100] + " hundred" + (" " + _int_words(n % 100) if n % 100 else "")
 
 
 def read_decimals(s: str) -> str:
-    """'12.78' -> '12 point 7 8': Qwen3 may read a bare decimal as 'twelve seventy-eight' (Mitch's rule: prices and
-    percents read like a person says them, never a wrong number). Applied to the text spoken AND to what Whisper heard,
-    so the number check compares the same form."""
-    return _DEC.sub(lambda m: f"{m.group(1)} point {' '.join(m.group(2))}", s)
+    """Text for the voice only: '12.78' -> 'twelve point seven eight'. Qwen3 read the bare decimal as 'twelve
+    seventy-eight' in the first test (a wrong number never ships; Mitch's rule: numbers read like a person says them).
+    The Whisper check still compares the script's own text, so '12.78' heard as '12.78' passes."""
+    return _DEC.sub(lambda m: f"{_int_words(int(m.group(1)))} point {' '.join(_ONES[int(d)] for d in m.group(2))}", s)
 
 
 def _tok(s: str) -> list[str]:
     return re.findall(r"[a-z0-9]+(?:'[a-z]+)?", s.lower().replace("%", " percent"))
+
+
+def check_words(say: str, heard: str) -> tuple[bool, str]:
+    """Whisper must hear the script's words: none changed or missing (numbers identical) and, stricter than the George
+    check, no extra word either (Qwen3 Ryan once added "Heh"); one extra token is allowed only where a number can be
+    split differently."""
+    import narrate_chatterbox as cb
+    a, b = say, heard
+    ok, why = cb.words_match(a, b)
+    if ok and len(_tok(b)) > len(_tok(a)) + (1 if re.search(r"\d", say) else 0):
+        return False, f"extra words: {heard!r}"
+    return ok, why
 
 
 def synthesize(spoken_lines: list[str], sample_rate: int, voice: str = "aiden") -> list[tuple]:
@@ -70,9 +93,7 @@ def synthesize(spoken_lines: list[str], sample_rate: int, voice: str = "aiden") 
                 segs, _ = wm.transcribe(str(wav), word_timestamps=True, language="en")
                 ww = [w for s in segs for w in (s.words or [])]
                 heard = " ".join(w.word.strip() for w in ww)
-                ok, why = cb.words_match(read_decimals(say), read_decimals(heard))
-                if ok and len(_tok(read_decimals(heard))) > len(_tok(read_decimals(say))) + (1 if re.search(r"\d", say) else 0):
-                    ok, why = False, f"extra words: {heard!r}"
+                ok, why = check_words(say, heard)
                 if ok and ww:
                     x, cut = cb.trim(x, sample_rate, first_start=ww[0].start, last_end=ww[-1].end)
                     clipped = cb.edge_clipped(x, sample_rate)
