@@ -56,7 +56,7 @@
   },
   {
    "beat": "chart",
-   "voiceover": "The shares slid from 34.01 to 31.75 dollars in a single day.",
+   "voiceover": "The shares slid from 34.01 to 31.75 dollars, all in a single day.",
    "on_screen_text": "$31.75",
    "visual": "price chart",
    "source": "Yahoo Finance (yfinance), Dec 17 and Dec 18 closes",

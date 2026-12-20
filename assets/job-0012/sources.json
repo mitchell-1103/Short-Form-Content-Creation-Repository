@@ -9,15 +9,14 @@
     "sample_data": false,
     "license": "own work",
     "credit_required": false,
-    "created_at": "2026-12-20T06:44:39+00:00"
+    "created_at": "2026-12-20T15:22:29Z"
   },
   {
     "file": "card-analyst-scale.png",
     "role": "spotlight",
     "source": "generated",
     "license": "own work",
-    "data_source": "Yahoo Finance analyst ratings",
-    "scene": 2
+    "data_source": "Yahoo Finance analyst ratings"
   },
   {
     "file": "assets/job-0012/card-nike-hook.png",
@@ -33,7 +32,7 @@
     "modified": "themed title card, 1200x800",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-20T06:56:21Z"
+    "downloaded_at": "2026-12-20T15:22:29Z"
   },
   {
     "file": "assets/job-0012/card-nike-losing-ground.png",
@@ -49,7 +48,7 @@
     "modified": "themed title card, 1200x800",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-20T06:56:21Z"
+    "downloaded_at": "2026-12-20T15:22:29Z"
   },
   {
     "file": "assets/job-0012/card-nike-sales.png",
@@ -65,7 +64,7 @@
     "modified": "themed title card, 1200x800",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-20T06:56:21Z"
+    "downloaded_at": "2026-12-20T15:22:29Z"
   },
   {
     "file": "assets/job-0012/photo-runner.jpg",
@@ -78,10 +77,10 @@
     "license_url": "https://pixabay.com/service/license-summary/",
     "credit_required": false,
     "credit_line": "Photo: Fotorech / Pixabay",
-    "modified": "cropped to 9:16, dimmed backdrop",
+    "modified": "cropped to 9:16, backdrop",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-20T06:56:21Z"
+    "downloaded_at": "2026-12-20T15:22:29Z"
   },
   {
     "asset": "narration",
@@ -109,7 +108,7 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "credit_required": true,
-    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 32.7 s from 0.0 s, faded out, level matched)",
+    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 34.8 s from 0.0 s, faded out, level matched)",
     "commercial_use": true,
     "isrc": "USUAN1800006",
     "feels": [
@@ -122,10 +121,10 @@
     "instruments": "synths, drums, guitar",
     "mood": "neutral",
     "track_seconds": 152.0,
-    "seconds": 32.729,
+    "seconds": 34.797,
     "start_in_track": 0.0,
-    "modified": "cut to 32.7 s from 0.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-20T07:02:31Z",
+    "modified": "cut to 34.8 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-20T15:35:12Z",
     "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
   },
   {
@@ -170,31 +169,31 @@
         "sound": "hit"
       },
       {
-        "time": 3.72,
+        "time": 3.74,
         "sound": "hit"
       },
       {
-        "time": 5.78,
+        "time": 6.06,
         "sound": "whoosh"
       },
       {
-        "time": 8.92,
+        "time": 9.192,
         "sound": "whoosh"
       },
       {
-        "time": 15.58,
+        "time": 16.892,
         "sound": "whoosh"
       },
       {
-        "time": 21.36,
+        "time": 23.232,
         "sound": "whoosh"
       },
       {
-        "time": 21.964,
+        "time": 23.854,
         "sound": "hit"
       },
       {
-        "time": 26.849,
+        "time": 28.876,
         "sound": "whoosh"
       }
     ]
