@@ -512,6 +512,7 @@ def test_qwen3_aiden_is_the_default_engine_and_a_failed_line_stops_with_no_other
         raise q3.VoiceCheckFailed("still wrong")
     monkeypatch.setattr(q3, "synthesize", fail)
     monkeypatch.setattr(nr, "ensure_models", lambda download: (None, None))
+    monkeypatch.setenv("SHORTS_NO_VOICE_BACKUP", "1")
     with pytest.raises(SystemExit) as e:
         nr.main([str(script), "--out", str(tmp_path / "out")])
     assert seen["voice"] == "aiden"
@@ -527,3 +528,50 @@ def test_qwen3_reads_decimals_out_and_rejects_changed_missing_or_extra_words():
     assert not q3.check_words(say, "On Friday, it rose 12 78 percent to near 155 dollars.")[0]      # misread number
     assert not q3.check_words(say, "On Friday, it 12.78 percent to near 155 dollars.")[0]          # lost word
     assert not q3.check_words("Could you tell it was AI?", "Heh, could you tell it was AI? Heh.")[0]  # extra words
+
+
+def _backup_setup(monkeypatch, tmp_path, heard_for):
+    import narrate_qwen3 as q3
+    import narrate_elevenlabs as elv
+    import numpy as np
+    script = tmp_path / "s.json"
+    script.write_text(json.dumps({"scenes": [{"voiceover": "Nike fell 6.65%."}]}))
+
+    def fail(lines, sr, voice):
+        raise q3.VoiceCheckFailed("still wrong")
+    monkeypatch.setattr(q3, "synthesize", fail)
+    monkeypatch.setattr(nr, "ensure_models", lambda download: (None, None))
+    tried = []
+
+    def fake_synth(lines, st, mp, vp, deliveries):
+        tried.append(st.voice)
+        return [(np.zeros(2400, dtype="float32"), [], None, None) for _ in lines]
+    monkeypatch.setattr(nr, "synthesize", fake_synth)
+
+    class Chk:
+        def listen(self, audio, sr):
+            return heard_for(tried[-1])
+    monkeypatch.setattr(elv, "Checker", Chk)
+    return script, tried
+
+
+def test_aiden_failure_uses_the_british_male_next_and_says_so(monkeypatch, tmp_path):
+    monkeypatch.delenv("SHORTS_NO_VOICE_BACKUP", raising=False)
+    script, tried = _backup_setup(monkeypatch, tmp_path, lambda v: "Nike fell 6.65%.")
+    lines = ["Nike fell 6.65%."]
+    notes = ["VOICE BACKUP USED: Aiden (Qwen3) failed"]
+    st = nr.Settings() if hasattr(nr, "Settings") else None
+    out, used = nr._backup_voices(lines, st, None, None, None, notes)
+    assert tried == ["bm_george"] and used.voice == "bm_george" and used.engine == "kokoro"
+    assert any("bm_george" in n and n.startswith("VOICE BACKUP USED") for n in notes)
+
+
+def test_backup_goes_to_am_michael_then_stops_when_all_fail(monkeypatch, tmp_path):
+    script, tried = _backup_setup(monkeypatch, tmp_path, lambda v: "Nike fell 6.65%." if v == "am_michael" else "Rock fell 6.65%.")
+    st = nr.Settings()
+    out, used = nr._backup_voices(["Nike fell 6.65%."], st, None, None, None, [])
+    assert tried == ["bm_george", "am_michael"] and used.voice == "am_michael"
+    script, tried = _backup_setup(monkeypatch, tmp_path, lambda v: "Rock fell 6.65%.")
+    with pytest.raises(SystemExit) as e:
+        nr._backup_voices(["Nike fell 6.65%."], st, None, None, None, [])
+    assert "no voice could make a clean take" in str(e.value)

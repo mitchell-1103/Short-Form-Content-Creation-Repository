@@ -15,7 +15,7 @@ RULES = [
     ("youtube_auth", r"invalid_grant|Token has been expired or revoked|unauthorized_client|invalid_client",
      "The YouTube login token expired or was revoked.", "Make a new token (python pipeline/publish.py --auth) and update the YOUTUBE_TOKEN_JSON secret, then tap Approve again."),
     ("voice", r"Qwen3|qwen_tts|ElevenLabs|ELEVENLABS|chatterbox|narration step|clipped edge|different word than the script|no fallback voice|SHORTS_REQUIRE_CHATTERBOX|narrate\.py",
-     "The voice step failed (Qwen3 Aiden could not make a clean take: a word stayed wrong or an edge stayed clipped after 4 tries). No other voice was used.", "Tap Restart: every line is spoken again with new takes. Still failing: open the run log and look for the line starting with 'Qwen3 voice failed', which quotes the line; a rare word or number in it may need rewording in the script."),
+     "The voice step failed (Qwen3 Aiden could not make a clean take: a word stayed wrong or an edge stayed clipped after 4 tries). Aiden and both backup voices (the British male, then Michael) failed their word check.", "Tap Restart: every line is spoken again with new takes. Still failing: open the run log and look for the line starting with 'Qwen3 voice failed', which quotes the line; a rare word or number in it may need rewording in the script."),
     ("script_rules", r"script_rules|script_length|loop_check|stranger test|hook (?:fails|rejected)",
      "The script broke a content rule (hook, wording or loop).", "Tap Restart for a new script. The rule that failed is in the run log."),
     ("music", r"music\.py --check|no licensed music|music check",
