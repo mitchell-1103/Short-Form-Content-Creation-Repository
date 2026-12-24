@@ -17,14 +17,14 @@ runs:
       run: |
         if [ "${{ inputs.full }}" = "true" ]; then
           pip install -q -r pipeline/requirements.txt
-          pip install -q -r pipeline/requirements-voice.txt || echo "Chatterbox not installed: narration falls back to Kokoro"
+          pip install -q -r pipeline/requirements-voice.txt   # Qwen3-TTS, the main voice: a failed install fails the build
         fi
         pip install -q -r pipeline/requirements-publish.txt
     - name: ffmpeg, Chromium, Claude Code
       if: inputs.full == 'true'
       shell: bash
       run: |
-        sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fontconfig >/dev/null
+        sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fontconfig sox >/dev/null
         ffmpeg -hide_banner -filters | grep -qw ass || { echo 'ffmpeg has no libass'; exit 1; }
         python -m playwright install --with-deps chromium >/dev/null
         npm install -g -s @anthropic-ai/claude-code
@@ -34,12 +34,12 @@ runs:
       with:
         path: models
         key: kokoro-model-files-v1.1
-    - name: Chatterbox weights cache
+    - name: Voice weights cache (Qwen3-TTS Aiden, about 4 GB)
       if: inputs.full == 'true'
       uses: actions/cache@v4
       with:
         path: ~/.cache/huggingface
-        key: chatterbox-weights-v1
+        key: qwen3-tts-1.7b-customvoice-v1
     - name: Voice model
       if: inputs.full == 'true'
       shell: bash

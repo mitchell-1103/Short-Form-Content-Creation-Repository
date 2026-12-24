@@ -500,13 +500,30 @@ def test_george_word_still_wrong_stops_the_build(monkeypatch):
     assert calls["n"] == elv.MAX_TRIES
 
 
-def test_george_is_the_default_engine_and_a_missing_key_stops_with_no_other_voice(monkeypatch, tmp_path, capsys):
-    import narrate_elevenlabs as elv
+def test_qwen3_aiden_is_the_default_engine_and_a_failed_line_stops_with_no_other_voice(monkeypatch, tmp_path):
+    """Mitch, 2026-12-20: "lock it in": Qwen3 Aiden (free) is the main voice; a line that stays wrong stops the step."""
+    import narrate_qwen3 as q3
     script = tmp_path / "s.json"
     script.write_text(json.dumps({"scenes": [{"voiceover": "Nike fell 6.65%."}]}))
-    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
-    monkeypatch.setattr(elv, "REPO", tmp_path)  # no .env there
+    seen = {}
+
+    def fail(lines, sr, voice):
+        seen["voice"] = voice
+        raise q3.VoiceCheckFailed("still wrong")
+    monkeypatch.setattr(q3, "synthesize", fail)
     monkeypatch.setattr(nr, "ensure_models", lambda download: (None, None))
     with pytest.raises(SystemExit) as e:
         nr.main([str(script), "--out", str(tmp_path / "out")])
-    assert "ELEVENLABS_API_KEY" in str(e.value) and "No other voice" in str(e.value)
+    assert seen["voice"] == "aiden"
+    assert "Qwen3 voice failed" in str(e.value) and "No other voice" in str(e.value)
+
+
+def test_qwen3_reads_decimals_out_and_rejects_changed_missing_or_extra_words():
+    import narrate_qwen3 as q3
+    assert q3.read_decimals("rose 12.78 percent, 0.5 and 155") == "rose twelve point seven eight percent, zero point five and 155"
+    say = "On Friday, it rose 12.78 percent to near 155 dollars."
+    assert q3.check_words(say, "On Friday, it rose 12.78 percent to near 155 dollars.")[0]
+    assert q3.check_words(say, "On Friday, it rose 12 point 78 percent to near $155.")[0]
+    assert not q3.check_words(say, "On Friday, it rose 12 78 percent to near 155 dollars.")[0]      # misread number
+    assert not q3.check_words(say, "On Friday, it 12.78 percent to near 155 dollars.")[0]          # lost word
+    assert not q3.check_words("Could you tell it was AI?", "Heh, could you tell it was AI? Heh.")[0]  # extra words

@@ -44,10 +44,10 @@ REPO = narrate.REPO
 MIN_SECONDS, MAX_SECONDS = narrate.MIN_SECONDS, narrate.MAX_SECONDS
 SECONDS_PER_SYLLABLE = 0.226  # am_michael at speed 1.2, pauses excluded (am_fenrir was 0.211; am_michael reads the same script 7.1% slower, measured 2026-12-15)
 REFERENCE_SPEED = 1.2
-# The main voice is ElevenLabs George at 1.08x (narrate_elevenlabs.py). It read job-0009 (Micron) in 36.0 s where this
-# Kokoro-fitted estimate said 31.3 s (x1.15). This is the narration's own clock; the finished video's speed-up (final_speed 1.13) is
-# already in narrate.MIN_SECONDS/MAX_SECONDS. One script: re-fit later.
-VOICE_PACE = 1.15
+# The main voice is Qwen3-TTS Aiden at 1.08x (narrate_qwen3.py, Mitch 2026-12-20). It read job-0014 (Anthropic) in 31.4 s
+# where Kokoro am_michael read it in 29.2 s (x1.08). This is the narration's own clock; the finished video's speed-up
+# (final_speed 1.13) is already in narrate.MIN_SECONDS/MAX_SECONDS. One script: re-fit later. (George was x1.15.)
+VOICE_PACE = 1.08
 SYLLABLES_PER_WORD = 1.45     # for the "about N words" hint only
 # Soft target inside the hard 25-45 s rule (Mitch, 2026-12-16; sources put the sweet spot near 20-40 s, third-party
 # and unvalidated until our own Studio numbers say otherwise). Only a warning, never an error.
