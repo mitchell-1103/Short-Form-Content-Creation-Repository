@@ -1,8 +1,8 @@
 {
   "id": "job-0012",
   "topic": "Nike (NKE) -6.65%",
-  "stage": "assets",
-  "status": "failed",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
     "research_date": "2026-12-18",
     "candidates_file": "data/research/2026-12-18/job-0012.json",
@@ -25,32 +25,7 @@
       "2026-12-20T07:05:24Z",
       "2026-12-20T15:38:49Z"
     ],
-    "restarted_at": "2026-12-24T17:10:52Z",
-    "claude_usage": [
-      {
-        "label": "build",
-        "job": "job-0012",
-        "at": "2026-12-24T17:28:43Z",
-        "run_id": "51631753094",
-        "input_tokens": 12,
-        "cache_creation_input_tokens": 47066,
-        "cache_read_input_tokens": 215256,
-        "output_tokens": 1510,
-        "total_tokens": 263844,
-        "num_turns": 6,
-        "duration_s": 923,
-        "cost_usd_equiv": 0.8785,
-        "models": [
-          "claude-sonnet-5-5"
-        ],
-        "is_error": false
-      }
-    ],
-    "failure": {
-      "kind": "voice",
-      "why": "The voice step failed (Qwen3 Aiden could not make a clean take: a word stayed wrong or an edge stayed clipped after 4 tries). Aiden and both backup voices (the British male, then Michael) failed their word check.",
-      "fix": "Tap Restart: every line is spoken again with new takes. Still failing: open the run log and look for the line starting with 'Qwen3 voice failed', which quotes the line; a rare word or number in it may need rewording in the script."
-    }
+    "restarted_at": "2026-12-24T18:27:18Z"
   },
   "logs": [
     {
@@ -383,14 +358,19 @@
       "time": "2026-12-24T17:28:34.696273Z",
       "stage": "assets",
       "message": "Narration failed: no voice could make a clean take. Aiden: line 6 \"buy\" heard \"by\", \"Nike\" heard \"Mikey\"; bm_george and am_michael heard \"Nike\" as \"Mike\"."
+    },
+    {
+      "time": "2026-12-24T18:27:18Z",
+      "level": "info",
+      "message": "Restarted from the chosen topic by @mitchell-1103 on GitHub issue #171"
     }
   ],
   "checks": [],
   "created_at": "2026-12-19T02:35:25Z",
-  "updated_at": "2026-12-24T17:28:45Z",
+  "updated_at": "2026-12-24T18:27:18Z",
   "timestamps": {
     "research_done": "2026-12-19T03:18:05Z",
-    "script_queued": "2026-12-24T17:10:52Z",
+    "script_queued": "2026-12-24T18:27:18Z",
     "build_started": "2026-12-24T17:13:18Z",
     "assets_done": "2026-12-19T03:40:24Z",
     "edit_running": "2026-12-20T15:35:24Z",
