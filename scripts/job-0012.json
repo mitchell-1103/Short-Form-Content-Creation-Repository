@@ -4,23 +4,23 @@
   "hooks": [
     {
       "rank": 1,
-      "text": "Nike admitted slipping, stock fell 6.65%.",
-      "reason": "Contradiction plus number: a famous brand admits a weakness, who and what clear cold."
+      "text": "Nike's stock fell 6.65% after its CFO's admission.",
+      "reason": "Result plus who did what: a famous brand's own CFO admits weakness and the exact drop, clear on a cold read."
     },
     {
       "rank": 2,
       "text": "Nike just lost 6.65% in one day.",
-      "reason": "Format's shock number; clear but gives no reason."
+      "reason": "Result first, the format's shock number; clear but gives no reason."
     },
     {
       "rank": 3,
       "text": "Nike's own finance chief just said rivals are winning. Did the stock notice?",
-      "reason": "Question after a bold claim; payoff partly hidden."
+      "reason": "Moment first: bold claim then a question; payoff partly hidden."
     },
     {
       "rank": 4,
       "text": "Only 23% of analysts rate Nike a buy, and the stock just fell 6.65%.",
-      "reason": "Analyst-led, problem first; weaker story pull."
+      "reason": "Problem first, analyst-led; weaker story pull."
     },
     {
       "rank": 5,
@@ -31,7 +31,7 @@
   "scenes": [
     {
       "beat": "hook",
-      "voiceover": "Nike admitted slipping, stock fell 6.65%.",
+      "voiceover": "Nike's stock fell 6.65% after its CFO's admission.",
       "on_screen_text": "-6.65%",
       "visual": "stat card",
       "source": "Yahoo Finance",
@@ -44,19 +44,19 @@
     },
     {
       "beat": "context",
-      "voiceover": "57% of analysts rate Nike a hold.",
-      "on_screen_text": "57% HOLD",
+      "voiceover": "Right now, 55% of Wall Street analysts say hold.",
+      "on_screen_text": "55% HOLD",
       "visual": "stock clip",
       "source": "Yahoo Finance analyst ratings",
       "card": {
         "kicker": "NIKE (NKE)",
-        "big": "57% HOLD",
+        "big": "55% HOLD",
         "sub": "analyst ratings"
       }
     },
     {
       "beat": "chart",
-      "voiceover": "The stock slid from 34.01 to 31.75 dollars.",
+      "voiceover": "That pushed it, in one day, from 34.01 to 31.75 dollars.",
       "on_screen_text": "$31.75",
       "visual": "price chart",
       "source": "Yahoo Finance (yfinance), Dec 17 and Dec 18 close",
@@ -68,7 +68,7 @@
     },
     {
       "beat": "cause",
-      "voiceover": "Sales fell 11% last quarter, and he told staff the brand is losing out to rivals.",
+      "voiceover": "Second-quarter sales fell 11%, and he told staff the brand is losing ground to rivals.",
       "on_screen_text": "SALES -11%",
       "visual": "headline card",
       "source": "Yahoo Finance",
@@ -83,7 +83,7 @@
     },
     {
       "beat": "scale",
-      "voiceover": "Rivals picked up 5 billion dollars of that business, he said, and that's a lot.",
+      "voiceover": "Those rivals picked up 5 billion dollars of business, the CFO said, and that's the gap Nike has to close.",
       "on_screen_text": "$5 BILLION",
       "visual": "stat card",
       "source": "Yahoo Finance",
@@ -95,7 +95,7 @@
     },
     {
       "beat": "payoff",
-      "voiceover": "The next earnings report will show if that gap is closing. Will Nike win it back? Because",
+      "voiceover": "Analysts' buy ratings were unchanged from November to December. Will Nike win it back? Because",
       "on_screen_text": "-6.65% / DEC 18",
       "visual": "price chart",
       "source": "Yahoo Finance (yfinance)",
@@ -106,8 +106,8 @@
       }
     }
   ],
-  "title": "Nike stock fell 6.65% after a CFO admission",
-  "description": "Nike (NKE) fell 6.65% on Dec 18. Its finance chief admitted the company is losing ground.\n\nSecond-quarter sales fell 11%, and 57% of analysts rate the stock a hold.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #NKE #stockmarket #shorts",
+  "title": "Nike stock fell 6.65% after its CFO's admission",
+  "description": "Nike (NKE) fell 6.65% on Dec 18. Its finance chief admitted the company is losing ground to rivals.\n\nSecond-quarter sales fell 11%, and 55% of analysts rate the stock a hold.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #NKE #stockmarket #shorts",
   "hashtags": [
     "#Nike",
     "#NKE",
@@ -138,15 +138,15 @@
     ]
   },
   "unverified": [
-    "Next earnings report will show if the gap is closing: general knowledge about the schedule, no date said.",
     "Past similar moves and valuation vs history: not in helpful_data, left out.",
-    "Analyst ratings are as of Dec 1 and unchanged from Nov 1; no change is claimed."
+    "Analyst ratings are as of Dec 1 (hold 55%); buy count unchanged from Nov 1, no other change claimed.",
+    "Retention notes: none exist yet, so no spots were avoided."
   ],
   "advice_risk": [],
   "checks": [
     {
       "check": "script_length",
-      "seconds": 32.3,
+      "seconds": 35.2,
       "ok": true
     }
   ]
