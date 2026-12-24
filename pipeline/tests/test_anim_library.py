@@ -22,7 +22,7 @@ def test_big_move_alternates_analyst_and_fast_price_line():
     big = {**T, "move_percent": 11.7}
     # Mitch 2026-12-20: a price line is the character chart (flat vector / glow sketch) unless one just ran
     assert lib.choose("It rose.", big, None, True, "analyst_say", "x") in lib.CHAR_CHART
-    assert lib.choose("It rose.", big, None, True, "char_chart_flat", "x") == "price_line"   # nothing else is eligible without the voice
+    assert lib.choose("It rose.", big, None, True, "char_chart_flat", "x", used=["char_chart_flat"]) == "price_line"   # a different chart, never the same one twice
 
 
 def test_scene_needs_its_data_and_its_words():

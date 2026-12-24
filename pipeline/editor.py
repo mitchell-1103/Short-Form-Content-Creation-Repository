@@ -416,7 +416,8 @@ def _has_libass() -> bool:
 ANIM_TEXT_SCALES = (1.25, 1.1, 1.0, 0.85, 0.75, 0.65, 0.55)   # card text sizes tried, largest first, until the main visual spans the column
 TEXT_DELAY_MAX_S = 0.6   # card words without a number are on screen this soon after the cut at the latest
 MAX_PRICE_LINES = 2   # the glowing price line may appear at most this often in one video (no repetition, Mitch 2026-12-19)
-MAX_GAP_PX = 170   # widest allowed gap between two stacked elements of a card scene (Mitch, 2026-12-19)
+UNEVEN_GAP_PX = 30   # stacked gaps may differ by at most this much (Mitch, 2026-12-24: use blank space evenly)
+MAX_GAP_PX = 140   # widest allowed gap between two stacked elements of a card scene (Mitch, 2026-12-19)
 LIB_KEEP_H = 0.93   # share of an animation-library page kept (its bottom source strip is cropped off)
 STILL_MIN_COLUMN = 0.8   # a still card (paper border and shadow included in its width) at least this share of the column
 ANIM_MIN_COLUMN = 0.88   # an animation must be at least this share of the safe column's width (Mitch, 2026-12-19)
@@ -1874,6 +1875,7 @@ class Editor:
             if scene.media_role != "main":
                 self.grow_text(scene, make)
             self.balance_stack(scene)
+            self.even_gaps(scene)
             scenes.append(scene)
         if self.chart is None:  # the hook chart is the only chart
             self.chart = next((s.chart_r for s in scenes if s.chart_r is not None), None)
@@ -1909,6 +1911,32 @@ class Editor:
         if shift > 24:
             for e in els:
                 e.y += shift
+
+    def even_gaps(self, sc: Scene) -> None:
+        """Blank space is shared evenly (Mitch, 2026-12-24, permanent): the gaps between the stacked elements of a card
+        scene (text, main visual, cutout) are made equal, keeping the stack's top and bottom where they are, then the
+        stack is centred in its area. A gap only ever grows to the average, never below the smallest existing one, so
+        no overlap is created and nothing leaves the safe zone."""
+        if sc.kind == "chart" or sc.media_role == "main" or sc.overlay is not None or not sc.elements:
+            return
+        els = [e for e in sc.elements if not e.name.startswith(("spacer", "divider", "source", "credit")) and e.until is None]
+        if len(els) < 3:
+            return
+        els.sort(key=lambda e: e.box[1])
+        tops = [e.box[1] for e in els]; bots = [e.box[3] for e in els]
+        gaps = [tops[i + 1] - bots[i] for i in range(len(els) - 1)]
+        if min(gaps) < 0 or max(gaps) - min(gaps) <= UNEVEN_GAP_PX:
+            return
+        avg = sum(gaps) / len(gaps)
+        y = tops[0]
+        new = []
+        for i, e in enumerate(els):
+            new.append(y - tops[i]); y += (bots[i] - tops[i]) + avg
+        for e, dy in zip(els, new):
+            e.y += dy
+        if not self.fits_safe(sc.elements):   # never trade evenness for an overlap or a safe-zone break
+            for e, dy in zip(els, new):
+                e.y -= dy
 
     def analyst_used(self) -> bool:
         """An analyst scene already runs in this video (the best animation: once per video, no repetition)."""
@@ -2144,8 +2172,8 @@ class Editor:
                 return {"file": str(out.relative_to(self.p.root)), "role": "spotlight", "source": "generated", "license": "own work"}
             except Exception as e:
                 self.warnings.append(f"scene {scene.index}: automatic analyst card failed ({type(e).__name__}: {e})")
-        if closes is None:
-            return None
+        if closes is None or "price_line" in self.anim_kinds:
+            return None   # the glowing price line never runs twice in a video (Mitch, 2026-12-24)
         return {"file": "", "auto": "pulse", "role": "spotlight", "source": "generated", "license": "own work"}
 
     def photo_scene_can_animate(self, sc: dict, idx: int) -> bool:
@@ -2226,6 +2254,8 @@ class Editor:
             frames = memo[key]
         except Exception as e:  # a bonus: the editor falls back to the price line
             self.warnings.append(f"scene {scene.index}: {kind} animation failed ({type(e).__name__}: {e}); used the price line")
+            if "price_line" in self.anim_kinds:
+                return None   # no chart animation twice in a video
             self._last_anim = "price_line"
             return self.pulse_element(scene, top, {"auto": "pulse"}, bottom, alone) if closes else None
         frames = [fr.crop((0, 0, fr.width, int(fr.height * LIB_KEEP_H))).resize((int(w), int(h)), Image.LANCZOS) for fr in frames]
@@ -2615,6 +2645,9 @@ class Editor:
             for (a0, a1), (b0, b1) in zip(spans, spans[1:]):
                 if b0 - a1 > MAX_GAP_PX:
                     gaps.append(f"scene {sc.index}: {b0 - a1:.0f} px gap between stacked elements (limit {MAX_GAP_PX} px)")
+            sizes = [b0 - a1 for (a0, a1), (b0, b1) in zip(spans, spans[1:]) if b0 >= a1]
+            if len(sizes) >= 2 and max(sizes) - min(sizes) > UNEVEN_GAP_PX * 2:
+                gaps.append(f"scene {sc.index}: uneven gaps ({min(sizes):.0f} to {max(sizes):.0f} px) between stacked elements")
         self._check("even gaps between elements", "warn" if gaps else "pass",
                     "; ".join(gaps) if gaps else f"no gap between stacked elements over {MAX_GAP_PX} px")
         self._check("empty space (max empty band)", "warn" if over else "pass",
