@@ -2343,7 +2343,7 @@ class Editor:
         """The animated analyst, sized to the free stretch. Its counter lands on the percent at the moment the
         voice says it (the sync rule), so it starts about 1.5 s earlier."""
         f = self.frame
-        look = anim_library.analyst_variant(f"{self.p.job_id}-{scene.index}")   # flat vector, glow sketch or classic (equals, Mitch 2026-12-20)
+        look = anim_library.analyst_variant(f"{self.p.job_id}-{scene.index}")   # flat vector or glow sketch (equals, Mitch 2026-12-20)
         say = next((t.start - scene.start for t in scene.tokens for n in sync_check.parse(t.text)
                     if n.kind == "pct" and abs(n.value - spec["pct"]) <= 0.5), None)
         reach = 1.4 if say is None else min(3.0, max(0.7, say - appear))

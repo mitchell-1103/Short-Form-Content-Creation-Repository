@@ -68,17 +68,19 @@ def test_walk_starts_and_stops_softly():
 def test_flat_vector_and_glow_sketch_are_equals_in_rotation():
     looks = {A.char_look(f"job-{n:04d}-1") for n in range(10)}
     assert looks == {"flat", "glow"}
-    assert {A.analyst_variant(f"job-{n:04d}-1") for n in range(3)} == {"classic", "flat", "glow"}
+    assert {A.analyst_variant(f"job-{n:04d}-1") for n in range(4)} == {"flat", "glow"}
     flat = sum(A.char_look(f"job-{n:04d}-1") == "flat" for n in range(100))
     assert flat == 50
 
 
-def test_chart_scene_replaces_the_first_price_line_then_alternates():
+def test_every_price_line_becomes_a_character_chart_but_never_twice_in_a_row():
     topic = {"move_percent": -4.3}
     k1 = A.choose("It fell to 672 dollars", topic, 672.0, True, None, salt="job-0013-1", used=[])
     assert k1 in A.CHAR_CHART
     k2 = A.choose("It fell to 672 dollars", topic, 672.0, True, k1, salt="job-0013-2", used=[k1])
-    assert k2 == "price_line"                                     # no repetition: the existing chart animation is the other option
+    assert k2 == "price_line"                  # not twice in a row: the glowing price line fills in between
+    k3 = A.choose("It fell to 672 dollars", topic, 672.0, True, "price_line", salt="job-0013-3", used=[k1])
+    assert k3 in A.CHAR_CHART and k3 != k1     # then the look alternates
 
 
 def test_one_analyst_scene_picks_one_style_by_rotation():

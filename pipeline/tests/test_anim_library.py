@@ -20,8 +20,9 @@ def test_analyst_scene_only_where_the_voice_says_it():
 
 def test_big_move_alternates_analyst_and_fast_price_line():
     big = {**T, "move_percent": 11.7}
-    assert lib.choose("It rose.", big, None, True, "analyst_say", "x", used=["char_chart_flat"]) == "price_line"
-    assert lib.choose("It rose.", big, None, True, "price_line", "x", used=["char_chart_flat"]) == "price_line"   # nothing else is eligible without the voice
+    # Mitch 2026-12-20: a price line is the character chart (flat vector / glow sketch) unless one just ran
+    assert lib.choose("It rose.", big, None, True, "analyst_say", "x") in lib.CHAR_CHART
+    assert lib.choose("It rose.", big, None, True, "char_chart_flat", "x") == "price_line"   # nothing else is eligible without the voice
 
 
 def test_scene_needs_its_data_and_its_words():
@@ -43,8 +44,9 @@ def test_never_the_same_scene_twice_in_a_row():
             k = lib.choose(PCT, T, 720.0, True, prev, salt=f"job-{salt}-{i}")
             assert k in kinds and k != prev
             prev = k
-    assert lib.choose(PCT, T, None, False, "analyst_say", "job-0003-1") == "consensus_gauge"
-    assert lib.choose(PCT, T, None, False, "consensus_gauge", "job-0003-1") == "analyst_say"
+    # job-0003 rotates to the glow sketch analyst; right after it the classic scenes alternate
+    assert lib.choose(PCT, T, None, False, "char_analyst_glow", "job-0003-1") in lib.CLASSIC_ANALYST
+    assert lib.choose(PCT, T, None, False, "analyst_say", "job-0003-1") == "char_analyst_glow"
 
 
 PAST = "After a drop like this it went up 5 times out of 8 within 5 days"
