@@ -1085,5 +1085,6 @@ def test_photo_scene_with_an_analyst_line_runs_the_analyst_animation(tmp_path):
     sc = e.scenes[1]
     assert sc.media_role == "backdrop"
     assert any(isinstance(el, ed.AnimElement) for el in sc.elements)
-    assert any(k in ("analyst_say", "consensus_gauge", "rating_shift") for k in e.anim_kinds), e.anim_kinds
+    anim_library_kinds = ("analyst_say", "consensus_gauge", "rating_shift", "char_analyst_flat", "char_analyst_glow")   # Mitch 2026-12-20: the character looks lead
+    assert any(k in anim_library_kinds for k in e.anim_kinds), e.anim_kinds
     assert {c["name"]: c["result"] for c in e.checks}["animations fill the column"] == "pass"
