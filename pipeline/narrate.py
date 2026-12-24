@@ -49,6 +49,7 @@ MODEL_FILES = {
     ),
 }
 
+BACKUP_VOICES = ["bm_george", "am_michael"]  # Mitch, 2026-12-20: Aiden first, then the British male, then am_michael (Kokoro, free)
 DEFAULT_VOICE = "am_michael"  # LOCKED (Mitch, 2026-12-15): am_michael best, am_eric second best, am_fenrir before
 DEFAULT_SPEED = 1.2          # Shorts pacing: a little faster than audiobook speed
 # Human pauses at punctuation (seconds of silence after the mark, at any speed).
@@ -1134,6 +1135,36 @@ def merge_sources(path: Path, entry: dict) -> None:
     path.write_text(json.dumps(data, indent=2) + "\n")
 
 
+def _backup_voices(lines, settings, model_path, voices_path, deliveries, notes):
+    """The backup voices in Mitch's order (BACKUP_VOICES): each is spoken, then heard by Whisper; the first whose every
+    line has the script's words (a changed or missing word fails, as for Aiden) is used and written down in `notes`.
+    All failing stops the step: no voice could make a clean take."""
+    import narrate_chatterbox as cbx
+    why_all = []
+    checker = None
+    for voice in BACKUP_VOICES:
+        st = dataclasses.replace(settings, engine="kokoro", voice=voice)
+        try:
+            out = synthesize(lines, st, model_path, voices_path, deliveries)
+            if checker is None:
+                import narrate_elevenlabs as elv
+                checker = elv.Checker()
+            bad = []
+            for line, (audio, _w, _p, _t) in zip(lines, out):
+                ok, why = cbx.words_match(spoken(line), checker.listen(audio, SAMPLE_RATE))
+                if not ok:
+                    bad.append(f"{line!r}: {why}")
+            if bad:
+                raise ValueError("; ".join(bad[:2]))
+        except Exception as e:
+            why_all.append(f"{voice}: {type(e).__name__}: {str(e)[:160]}")
+            notes.append(f"backup voice {voice} also failed ({type(e).__name__})")
+            continue
+        notes.append(f"VOICE BACKUP USED: {voice} (Kokoro), in Mitch's order after Aiden")
+        return out, st
+    raise SystemExit("no voice could make a clean take: Aiden, then " + "; ".join(why_all))
+
+
 def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool = False) -> dict:
     import soundfile as sf
 
@@ -1160,11 +1191,18 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         import narrate_qwen3 as q3
         try:
             el_lines = q3.synthesize([spoken(line) for line in lines], SAMPLE_RATE, settings.voice)
-        except q3.VoiceCheckFailed as e:
-            raise SystemExit(f"Qwen3 voice failed: {e}. No other voice was used.")
-        spoken_lines = [(a, w, None, None) for a, w, _t, _i in el_lines]
-        cb_info = el_lines
-        settings = dataclasses.replace(settings, hook_pause=q3.SCENE_PAUSE, scene_pause=q3.SCENE_PAUSE, speed=q3.SPEED)
+            spoken_lines = [(a, w, None, None) for a, w, _t, _i in el_lines]
+            cb_info = el_lines
+            settings = dataclasses.replace(settings, hook_pause=q3.SCENE_PAUSE, scene_pause=q3.SCENE_PAUSE, speed=q3.SPEED)
+        except Exception as e:
+            # Mitch, 2026-12-20 ("lock those 3 voices in our order"): Aiden first, then the British male, then am_michael.
+            # A backup is never silent: it is printed, written into narration.json (voice_backup, warnings) and shown
+            # by the reviewer; only if all three fail does the step stop ("no voice could make a clean take").
+            if os.environ.get("SHORTS_NO_VOICE_BACKUP") == "1":
+                raise SystemExit(f"Qwen3 voice failed: {e}. No other voice was used.")
+            notes.append(f"VOICE BACKUP USED: Aiden (Qwen3) failed ({type(e).__name__}: {str(e)[:200]})")
+            print(f"warning: Aiden failed ({type(e).__name__}: {e}); trying the backup voices in order", file=sys.stderr)
+            settings = dataclasses.replace(settings, engine="kokoro", voice=BACKUP_VOICES[0])
     if spoken_lines is None and settings.engine == "chatterbox":
         try:
             cb_lines = synthesize_chatterbox(lines, settings, download)
@@ -1180,6 +1218,8 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
             print(f"warning: Chatterbox failed ({type(e).__name__}: {e}); using Kokoro {DEFAULT_VOICE}", file=sys.stderr)
             notes.append(f"Chatterbox failed ({type(e).__name__}); fell back to Kokoro {DEFAULT_VOICE}")
             settings = dataclasses.replace(settings, engine="kokoro", voice=DEFAULT_VOICE)
+    if spoken_lines is None and notes and any(n.startswith("VOICE BACKUP USED") for n in notes):
+        spoken_lines, settings = _backup_voices(lines, settings, model_path, voices_path, deliveries, notes)
     if spoken_lines is None:
         spoken_lines = synthesize(lines, settings, model_path, voices_path, deliveries)
     track, spans = build_track([c[0] for c in spoken_lines], settings, tone=settings.engine == "kokoro")
@@ -1209,6 +1249,7 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         "sample_rate": SAMPLE_RATE,
         "engine": settings.engine,
         "voice": settings.voice,
+        "voice_backup": any(n.startswith("VOICE BACKUP USED") for n in notes),
         "voice_label": (__import__("narrate_chatterbox").VOICES.get(settings.voice, "")
                         if settings.engine == "chatterbox" else
                         __import__("narrate_elevenlabs").VOICES.get(settings.voice, "")
