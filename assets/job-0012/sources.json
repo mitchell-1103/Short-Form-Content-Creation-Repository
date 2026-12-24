@@ -1,17 +1,5 @@
 [
   {
-    "file": "assets/job-0012/chart_NKE_2026-10-05_2026-12-18.mp4",
-    "asset": "chart:chart_NKE_2026-10-05_2026-12-18.mp4",
-    "type": "price chart",
-    "source": "generated",
-    "data_source": "Yahoo Finance via yfinance",
-    "data_file": "chart_NKE_2026-10-05_2026-12-18.prices.csv",
-    "sample_data": false,
-    "license": "own work",
-    "credit_required": false,
-    "created_at": "2026-12-20T15:22:29Z"
-  },
-  {
     "file": "assets/job-0012/card-nike-hook.png",
     "scene": 1,
     "role": "backdrop",
@@ -25,7 +13,7 @@
     "modified": "themed title card, 1200x800",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-20T15:22:29Z"
+    "downloaded_at": "2026-12-24T18:37:53Z"
   },
   {
     "file": "assets/job-0012/card-nike-losing-ground.png",
@@ -41,7 +29,7 @@
     "modified": "themed title card, 1200x800",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-20T15:22:29Z"
+    "downloaded_at": "2026-12-24T18:37:53Z"
   },
   {
     "file": "assets/job-0012/card-nike-sales.png",
@@ -57,36 +45,56 @@
     "modified": "themed title card, 1200x800",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-20T15:22:29Z"
+    "downloaded_at": "2026-12-24T18:37:53Z"
   },
   {
-    "file": "assets/job-0012/photo-runner.jpg",
+    "file": "assets/job-0012/photo-shoes.jpg",
     "scene": 2,
-    "role": "main",
+    "role": "backdrop",
     "source": "Pixabay",
-    "source_url": "https://pixabay.com/photos/running-woman-race-athlete-sport-4782722/",
-    "author": "Fotorech",
+    "source_url": "https://pixabay.com/photos/yellow-sport-running-shoes-foot-4973974/",
+    "author": "Engin_Akyurt",
     "license": "Pixabay Content License",
     "license_url": "https://pixabay.com/service/license-summary/",
     "credit_required": false,
-    "credit_line": "Photo: Fotorech / Pixabay",
-    "modified": "cropped to 9:16, backdrop",
+    "credit_line": "Photo: Engin_Akyurt / Pixabay",
+    "modified": "cropped to 9:16, dimmed backdrop",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-20T15:22:29Z"
+    "downloaded_at": "2026-12-24T18:37:53Z"
+  },
+  {
+    "file": "assets/job-0012/chart_NKE_2026-10-05_2026-12-18.mp4",
+    "asset": "chart:chart_NKE_2026-10-05_2026-12-18.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_NKE_2026-10-05_2026-12-18.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2026-12-24T18:37:53Z"
+  },
+  {
+    "file": "card-analyst-scale.png",
+    "role": "spotlight",
+    "source": "generated",
+    "license": "own work",
+    "data_source": "Yahoo Finance analyst ratings",
+    "scene": 2
   },
   {
     "asset": "narration",
     "type": "voiceover",
-    "tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
-    "source": "https://github.com/resemble-ai/chatterbox",
-    "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0",
+    "tool": "Qwen3-TTS 1.7B CustomVoice (built-in speaker, not a clone)",
+    "source": "https://github.com/QwenLM/Qwen3-TTS",
+    "license": "Apache-2.0 (code and weights)",
     "commercial_use": true,
     "credit_required": false,
     "synthetic_voice": true,
     "file": "narration.wav",
-    "voice": "bm_george",
-    "engine": "chatterbox"
+    "voice": "aiden",
+    "engine": "qwen3"
   },
   {
     "asset": "music",
@@ -101,7 +109,7 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "credit_required": true,
-    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 34.8 s from 0.0 s, faded out, level matched)",
+    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 33.1 s from 0.0 s, faded out, level matched)",
     "commercial_use": true,
     "isrc": "USUAN1800006",
     "feels": [
@@ -114,10 +122,10 @@
     "instruments": "synths, drums, guitar",
     "mood": "neutral",
     "track_seconds": 152.0,
-    "seconds": 34.797,
+    "seconds": 33.088,
     "start_in_track": 0.0,
-    "modified": "cut to 34.8 s from 0.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-20T15:35:12Z",
+    "modified": "cut to 33.1 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-24T18:55:45Z",
     "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
   },
   {
@@ -162,52 +170,33 @@
         "sound": "hit"
       },
       {
-        "time": 3.74,
+        "time": 4.5,
         "sound": "hit"
       },
       {
-        "time": 6.06,
+        "time": 6.498,
         "sound": "whoosh"
       },
       {
-        "time": 9.192,
+        "time": 11.345,
         "sound": "whoosh"
       },
       {
-        "time": 16.892,
+        "time": 17.839,
         "sound": "whoosh"
       },
       {
-        "time": 23.232,
+        "time": 22.851,
         "sound": "whoosh"
       },
       {
-        "time": 23.854,
+        "time": 24.403,
         "sound": "hit"
       },
       {
-        "time": 28.876,
+        "time": 28.197,
         "sound": "whoosh"
       }
     ]
-  },
-  {
-    "file": "card-analyst-scale.png",
-    "role": "spotlight",
-    "source": "generated",
-    "license": "own work",
-    "data_source": "Yahoo Finance analyst ratings"
-  },
-  {
-    "file": "assets/job-0012/chart_NKE_2026-12-01_2026-12-18.mp4",
-    "asset": "chart:chart_NKE_2026-12-01_2026-12-18.mp4",
-    "type": "price chart",
-    "source": "generated",
-    "data_source": "Yahoo Finance via yfinance",
-    "data_file": "chart_NKE_2026-12-01_2026-12-18.prices.csv",
-    "sample_data": false,
-    "license": "own work",
-    "credit_required": false,
-    "created_at": "2026-12-20T16:50:59+00:00"
   }
 ]
