@@ -375,6 +375,22 @@ def test_approve_with_time_saves_it_and_bad_time_approves_nothing(tmp_path):
     assert res["action"] == "publish" and j["status"] == "approved" and j["inputs"]["publish_time"] == "18:00"
 
 
+def test_plain_approve_clears_an_older_chosen_time(tmp_path):
+    """`approve 6pm`, then a retry with plain `approve`: the old 6 PM must not stick (it would hold an Instant video back)."""
+    setup(tmp_path)
+    job = jobrecord.load(tmp_path, "job-0005")
+    jobrecord.set_state(job, "review", "awaiting")
+    jobrecord.save(tmp_path, job)
+    issuebot.handle_comment(tmp_path, event("approve 6pm"), FakeGH(), "mitchell-1103")
+    assert jobrecord.load(tmp_path, "job-0005")["inputs"]["publish_time"] == "18:00"
+    job = jobrecord.load(tmp_path, "job-0005")
+    jobrecord.set_state(job, "publish", "failed", "x")
+    jobrecord.save(tmp_path, job)
+    res = issuebot.handle_comment(tmp_path, event("approve"), FakeGH(), "mitchell-1103")
+    assert res["action"] == "publish"
+    assert "publish_time" not in jobrecord.load(tmp_path, "job-0005")["inputs"]
+
+
 def test_late_cron_after_todays_pick_is_not_an_error(tmp_path, monkeypatch):
     """A research run that comes after today's job was already picked and built opens no issue and does not fail."""
     from datetime import datetime
