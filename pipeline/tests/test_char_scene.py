@@ -73,14 +73,25 @@ def test_flat_vector_and_glow_sketch_are_equals_in_rotation():
     assert flat == 50
 
 
-def test_every_price_line_becomes_a_character_chart_but_never_twice_in_a_row():
+def test_no_chart_animation_twice_in_a_video():
+    """Mitch 2026-12-24: three chart animations (flat vector, glow sketch, the original price line); a video never repeats one."""
     topic = {"move_percent": -4.3}
-    k1 = A.choose("It fell to 672 dollars", topic, 672.0, True, None, salt="job-0013-1", used=[])
-    assert k1 in A.CHAR_CHART
-    k2 = A.choose("It fell to 672 dollars", topic, 672.0, True, k1, salt="job-0013-2", used=[k1])
-    assert k2 == "price_line"                  # not twice in a row: the glowing price line fills in between
-    k3 = A.choose("It fell to 672 dollars", topic, 672.0, True, "price_line", salt="job-0013-3", used=[k1])
-    assert k3 in A.CHAR_CHART and k3 != k1     # then the look alternates
+    used, seen = [], []
+    for i in range(1, 4):
+        k = A.choose("It fell to 672 dollars", topic, 672.0, True, seen[-1] if seen else None, salt=f"job-0013-{i}", used=used)
+        assert k is not None and k not in used
+        used.append(k); seen.append(k)
+    assert seen[0] in A.CHAR_CHART                 # the character chart leads
+    assert seen[1] == "price_line"                 # two charts = two different families
+    assert len(set(seen)) == 3
+    assert A.choose("It fell to 672 dollars", topic, 672.0, True, seen[-1], salt="job-0013-4", used=used) is None
+
+
+def test_other_library_scenes_also_run_once_per_video():
+    topic = {"move_percent": 2.0}
+    k = A.choose("It rose.", topic, None, True, None, salt="job-0021-1", used=[])
+    assert k in A.CHAR_CHART
+    assert A.choose("It rose.", topic, None, True, k, salt="job-0021-2", used=[k]) == "price_line"
 
 
 def test_one_analyst_scene_picks_one_style_by_rotation():

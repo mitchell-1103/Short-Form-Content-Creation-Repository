@@ -88,3 +88,5 @@ Rules:
 - templates/brand.json safe_zone (top 13, bottom 28, left 6, right 14 percent) is the middle of the YouTube Shorts, Instagram Reels and TikTok overlay areas. No text, number, credit or key picture may leave it; the render fails if one does. Do not widen it.
 - When a format is used, keep its layout boxes (templates/formats.json layouts.boxes) and beats faithfully. Centering, the empty-space limit and the safe zone fit inside the boxes. The chart header shrinks (layout chart_header_scale) before any box moves.
 - Never describe a format as proven or winning: all formats are "unvalidated" until our own YouTube Studio numbers say otherwise.
+
+- Even space and variety (Mitch, 2026-12-24, permanent): the editor equalizes the gaps between stacked elements (`even_gaps`) and never repeats an animation in a video; the three chart animations rotate (`anim_library.chart_pick`). See CLAUDE.md "Even blank space; variety of animations".

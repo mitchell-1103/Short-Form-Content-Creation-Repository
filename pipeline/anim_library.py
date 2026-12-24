@@ -336,26 +336,40 @@ def eligible(voice: str, topic: dict | None, price: float | None, have_closes: b
     return out
 
 
+def chart_pick(salt: str, prev: str | None, used: list[str]) -> str | None:
+    """Mitch, 2026-12-24, permanent: no chart animation twice in a video. The three chart animations are the flat vector
+    chart, the glow sketch chart and the original glowing price line. The first chart of a video is a character chart
+    (they lead); the next one is the other family so a video with two charts shows two different ones; a third takes the
+    one still unused. None when all three ran (the scene gets a card or photo instead)."""
+    ran = [u for u in used if u in CHAR_CHART or u == "price_line"]
+    look = char_look(salt, used)
+    flat_glow = [f"char_chart_{look}", f"char_chart_{'glow' if look == 'flat' else 'flat'}"]
+    last = ran[-1] if ran else None
+    order = ["price_line", *flat_glow] if last in CHAR_CHART else [*flat_glow, "price_line"]
+    return next((c for c in order if c not in ran and c != prev), None)
+
+
 def choose(voice: str, topic: dict | None, price: float | None, have_closes: bool, prev: str | None,
            salt: str = "", analyst_used: bool = False, used: list[str] | None = None) -> str | None:
-    k = _choose(voice, topic, price, have_closes, prev, salt, analyst_used)
-    used = used or []
+    used = list(used or [])
+    k = _choose(voice, topic, price, have_closes, prev, salt, analyst_used, used)
     # Mitch, 2026-12-20: the character looks are the most-used visuals. A classic analyst scene becomes the flat vector or
-    # glow sketch analyst, and every glowing price line becomes the character chart (never the same scene twice in a row).
+    # glow sketch analyst; chart scenes rotate through the three chart animations (variety, 2026-12-24).
     if k in CLASSIC_ANALYST and any(e in eligible(voice, topic, price, have_closes) for e in CHAR_ANALYST):
-        v = analyst_variant(salt)
-        if f"char_analyst_{v}" != prev:   # never the same scene twice in a row
-            return f"char_analyst_{v}"
-    if k == "price_line" and have_closes and (prev or "") not in CHAR_CHART:
-        return f"char_chart_{char_look(salt, used)}"
+        cand = f"char_analyst_{analyst_variant(salt)}"
+        if cand != prev and cand not in used:
+            return cand
+    if k == "price_line":
+        return chart_pick(salt, prev, used) if have_closes else None
     return k
 
 
 def _choose(voice: str, topic: dict | None, price: float | None, have_closes: bool, prev: str | None,
-            salt: str = "", analyst_used: bool = False) -> str | None:
+            salt: str = "", analyst_used: bool = False, used: list[str] | None = None) -> str | None:
     """The scene to show. Never the one just shown (prev); among the rest the voice decides first (a price target
     line gets the target gauge, "up from" the rating shift), otherwise the job id picks, so videos differ."""
     ok = [k for k in eligible(voice, topic, price, have_closes) if k not in CHAR_ANALYST]   # they only come in by rotation (choose)
+    ok = [k for k in ok if k not in (used or []) or k == "price_line"]   # no animation twice in a video (Mitch, 2026-12-24); chart_pick rules the chart family
     if analyst_used:   # the analyst scene is the best one: once per video, and the rest of the video gets other scenes
         ok = [k for k in ok if k not in ANALYST_KINDS]
     if not ok:

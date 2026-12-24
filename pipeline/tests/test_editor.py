@@ -1088,3 +1088,25 @@ def test_photo_scene_with_an_analyst_line_runs_the_analyst_animation(tmp_path):
     anim_library_kinds = ("analyst_say", "consensus_gauge", "rating_shift", "char_analyst_flat", "char_analyst_glow")   # Mitch 2026-12-20: the character looks lead
     assert any(k in anim_library_kinds for k in e.anim_kinds), e.anim_kinds
     assert {c["name"]: c["result"] for c in e.checks}["animations fill the column"] == "pass"
+
+
+def test_blank_space_is_shared_evenly_between_stacked_elements(tmp_path):
+    """Mitch 2026-12-24 (permanent): gaps between stacked elements of a card scene are even, never one big hole."""
+    jid = _novo_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    for sc in e.scenes:
+        if sc.kind == "chart" or sc.media_role == "main" or sc.overlay is not None:
+            continue
+        spans = sorted(e.occupied(sc, None, max(0.0, sc.length - 0.2)))
+        sizes = [b0 - a1 for (a0, a1), (b0, b1) in zip(spans, spans[1:])]
+        if len(sizes) >= 2:
+            assert max(sizes) - min(sizes) <= 2 * ed.UNEVEN_GAP_PX, (sc.index, sizes)
+
+
+def test_no_chart_animation_repeats_in_a_video(tmp_path):
+    jid = _novo_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    charts = [k for k in e.anim_kinds if k.startswith("char_chart") or k == "price_line"]
+    assert len(charts) == len(set(charts)), e.anim_kinds
