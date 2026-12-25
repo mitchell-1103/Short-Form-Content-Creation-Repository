@@ -1,9 +1,9 @@
 {
-  "duration": 74.629,
+  "duration": 67.293,
   "sample_rate": 24000,
   "engine": "chatterbox",
-  "voice": "bm_george",
-  "voice_label": "British male",
+  "voice": "default",
+  "voice_label": "Chatterbox's own built-in voice (no reference clip; bedtime shorts only, by explicit --voice)",
   "speed": 1.2,
   "pauses": {
     "sentence": 0.24,
@@ -39,76 +39,76 @@
       "spoken": "He poured the cook's last barrel of oil into a storm to save the ship.",
       "delivery": "excited",
       "start": 0.0,
-      "end": 3.4,
+      "end": 3.32,
       "words": [
         {
           "word": "He",
           "start": 0.0,
-          "end": 0.16
+          "end": 0.18
         },
         {
           "word": "poured",
-          "start": 0.16,
-          "end": 0.34
+          "start": 0.18,
+          "end": 0.36
         },
         {
           "word": "the",
-          "start": 0.34,
-          "end": 0.52
+          "start": 0.36,
+          "end": 0.54
         },
         {
           "word": "cook's",
-          "start": 0.52,
-          "end": 0.86
+          "start": 0.54,
+          "end": 0.84
         },
         {
           "word": "last",
-          "start": 0.86,
+          "start": 0.84,
           "end": 0.98
         },
         {
           "word": "barrel",
           "start": 0.98,
-          "end": 1.3
+          "end": 1.26
         },
         {
           "word": "of",
-          "start": 1.3,
-          "end": 1.44
+          "start": 1.26,
+          "end": 1.46
         },
         {
           "word": "oil",
-          "start": 1.44,
-          "end": 1.6
+          "start": 1.46,
+          "end": 1.64
         },
         {
           "word": "into",
-          "start": 1.6,
-          "end": 1.86
+          "start": 1.64,
+          "end": 1.92
         },
         {
           "word": "a",
-          "start": 1.86,
-          "end": 1.96
+          "start": 1.92,
+          "end": 2.04
         },
         {
           "word": "storm",
-          "start": 1.96,
-          "end": 2.2
+          "start": 2.04,
+          "end": 2.26
         },
         {
           "word": "to",
-          "start": 2.2,
-          "end": 2.44
+          "start": 2.26,
+          "end": 2.5
         },
         {
           "word": "save",
-          "start": 2.44,
-          "end": 2.62
+          "start": 2.5,
+          "end": 2.64
         },
         {
           "word": "the",
-          "start": 2.62,
+          "start": 2.64,
           "end": 2.84
         },
         {
@@ -125,166 +125,161 @@
     },
     {
       "scene": 2,
-      "text": "You see, the little ship is three days from land, and every wave is taller than her mast.",
-      "spoken": "You see, the little ship is three days from land, and every wave is taller than her mast.",
+      "text": "You see, the ship is three days from land, and every wave is taller than her mast.",
+      "spoken": "You see, the ship is three days from land, and every wave is taller than her mast.",
       "delivery": "excited",
-      "start": 3.7,
-      "end": 8.54,
+      "start": 3.62,
+      "end": 8.3,
       "words": [
         {
           "word": "You",
-          "start": 3.7,
-          "end": 3.9
+          "start": 3.62,
+          "end": 3.76
         },
         {
           "word": "see,",
-          "start": 3.9,
-          "end": 4.08
+          "start": 3.76,
+          "end": 3.92
         },
         {
           "word": "the",
-          "start": 4.32,
-          "end": 4.52
-        },
-        {
-          "word": "little",
-          "start": 4.52,
-          "end": 4.64
+          "start": 4.26,
+          "end": 4.46
         },
         {
           "word": "ship",
-          "start": 4.64,
-          "end": 4.9
+          "start": 4.46,
+          "end": 4.58
         },
         {
           "word": "is",
-          "start": 4.9,
-          "end": 5.08
+          "start": 4.58,
+          "end": 4.78
         },
         {
           "word": "three",
-          "start": 5.08,
-          "end": 5.32
+          "start": 4.78,
+          "end": 5.0
         },
         {
           "word": "days",
-          "start": 5.32,
-          "end": 5.54
+          "start": 5.0,
+          "end": 5.2
         },
         {
           "word": "from",
-          "start": 5.54,
-          "end": 5.8
+          "start": 5.2,
+          "end": 5.42
         },
         {
           "word": "land,",
-          "start": 5.8,
-          "end": 5.96
+          "start": 5.42,
+          "end": 5.62
         },
         {
           "word": "and",
-          "start": 5.96,
-          "end": 6.5
+          "start": 6.12,
+          "end": 6.18
         },
         {
           "word": "every",
-          "start": 6.5,
-          "end": 6.74
+          "start": 6.18,
+          "end": 6.4
         },
         {
           "word": "wave",
-          "start": 6.74,
-          "end": 7.0
+          "start": 6.4,
+          "end": 6.76
         },
         {
           "word": "is",
-          "start": 7.0,
-          "end": 7.22
+          "start": 6.76,
+          "end": 6.92
         },
         {
           "word": "taller",
-          "start": 7.22,
-          "end": 7.44
+          "start": 6.92,
+          "end": 7.16
         },
         {
           "word": "than",
-          "start": 7.44,
-          "end": 7.78
+          "start": 7.16,
+          "end": 7.48
         },
         {
           "word": "her",
-          "start": 7.78,
-          "end": 7.92
+          "start": 7.48,
+          "end": 7.58
         },
         {
           "word": "mast.",
-          "start": 7.92,
-          "end": 8.16
+          "start": 7.58,
+          "end": 7.78
         }
       ],
       "checks": {
-        "tries": 2,
+        "tries": 1,
         "unverified": [],
         "clipped": []
       }
     },
     {
       "scene": 3,
-      "text": "The captain grabs an axe to cut down the mast.",
-      "spoken": "The captain grabs an axe to cut down the mast.",
+      "text": "The captain grabs an axe to chop down the mast.",
+      "spoken": "The captain grabs an axe to chop down the mast.",
       "delivery": "excited",
-      "start": 8.72,
-      "end": 11.68,
+      "start": 8.48,
+      "end": 11.0,
       "words": [
         {
           "word": "The",
-          "start": 8.72,
-          "end": 9.1
+          "start": 8.48,
+          "end": 8.66
         },
         {
           "word": "captain",
-          "start": 9.1,
-          "end": 9.32
+          "start": 8.66,
+          "end": 8.92
         },
         {
           "word": "grabs",
-          "start": 9.32,
-          "end": 9.78
+          "start": 8.92,
+          "end": 9.24
         },
         {
           "word": "an",
-          "start": 9.78,
-          "end": 10.0
+          "start": 9.24,
+          "end": 9.42
         },
         {
           "word": "axe",
-          "start": 10.0,
-          "end": 10.14
+          "start": 9.42,
+          "end": 9.62
         },
         {
           "word": "to",
-          "start": 10.14,
-          "end": 10.36
+          "start": 9.62,
+          "end": 9.86
         },
         {
-          "word": "cut",
-          "start": 10.36,
-          "end": 10.52
+          "word": "chop",
+          "start": 9.86,
+          "end": 10.0
         },
         {
           "word": "down",
-          "start": 10.52,
-          "end": 10.86
+          "start": 10.0,
+          "end": 10.22
         },
         {
           "word": "the",
-          "start": 10.86,
-          "end": 10.98
+          "start": 10.22,
+          "end": 10.36
         },
         {
           "word": "mast.",
-          "start": 10.98,
-          "end": 11.24
+          "start": 10.36,
+          "end": 10.54
         }
       ],
       "checks": {
@@ -295,51 +290,46 @@
     },
     {
       "scene": 4,
-      "text": "But the cabin boy has a different plan.",
-      "spoken": "But the cabin boy has a different plan.",
+      "text": "But the cabin boy has another plan.",
+      "spoken": "But the cabin boy has another plan.",
       "delivery": "excited",
-      "start": 11.86,
-      "end": 13.9,
+      "start": 11.18,
+      "end": 12.9,
       "words": [
         {
           "word": "But",
-          "start": 11.86,
-          "end": 12.02
+          "start": 11.18,
+          "end": 11.38
         },
         {
           "word": "the",
-          "start": 12.02,
-          "end": 12.12
+          "start": 11.38,
+          "end": 11.5
         },
         {
           "word": "cabin",
-          "start": 12.12,
-          "end": 12.3
+          "start": 11.5,
+          "end": 11.66
         },
         {
           "word": "boy",
-          "start": 12.3,
-          "end": 12.6
+          "start": 11.66,
+          "end": 11.94
         },
         {
           "word": "has",
-          "start": 12.6,
-          "end": 12.8
+          "start": 11.94,
+          "end": 12.08
         },
         {
-          "word": "a",
-          "start": 12.8,
-          "end": 12.92
-        },
-        {
-          "word": "different",
-          "start": 12.92,
-          "end": 13.08
+          "word": "another",
+          "start": 12.08,
+          "end": 12.3
         },
         {
           "word": "plan.",
-          "start": 13.08,
-          "end": 13.5
+          "start": 12.3,
+          "end": 12.6
         }
       ],
       "checks": {
@@ -350,151 +340,161 @@
     },
     {
       "scene": 5,
-      "text": "He rolls the barrel to the edge, and the first mate laughs so hard his hat flies overboard.",
-      "spoken": "He rolls the barrel to the edge, and the first mate laughs so hard his hat flies overboard.",
+      "text": "He rolls the barrel to the edge, and the first mate laughs so hard his hat blows overboard.",
+      "spoken": "He rolls the barrel to the edge, and the first mate laughs so hard his hat blows overboard.",
       "delivery": "excited",
-      "start": 14.08,
-      "end": 19.24,
+      "start": 13.08,
+      "end": 17.6,
       "words": [
         {
           "word": "He",
-          "start": 14.08,
-          "end": 14.36
+          "start": 13.08,
+          "end": 13.28
         },
         {
           "word": "rolls",
-          "start": 14.36,
-          "end": 14.58
+          "start": 13.28,
+          "end": 13.44
         },
         {
           "word": "the",
-          "start": 14.58,
-          "end": 14.84
+          "start": 13.44,
+          "end": 13.64
         },
         {
           "word": "barrel",
-          "start": 14.84,
-          "end": 15.04
+          "start": 13.64,
+          "end": 13.82
         },
         {
           "word": "to",
-          "start": 15.04,
-          "end": 15.28
+          "start": 13.82,
+          "end": 14.04
         },
         {
           "word": "the",
-          "start": 15.28,
-          "end": 15.36
+          "start": 14.04,
+          "end": 14.14
         },
         {
           "word": "edge,",
-          "start": 15.36,
-          "end": 15.58
+          "start": 14.14,
+          "end": 14.44
         },
         {
           "word": "and",
-          "start": 15.58,
-          "end": 15.94
+          "start": 14.72,
+          "end": 14.8
         },
         {
           "word": "the",
-          "start": 15.94,
-          "end": 16.04
+          "start": 14.8,
+          "end": 14.9
         },
         {
           "word": "first",
-          "start": 16.04,
-          "end": 16.24
+          "start": 14.9,
+          "end": 15.08
         },
         {
           "word": "mate",
-          "start": 16.24,
-          "end": 16.46
+          "start": 15.08,
+          "end": 15.34
         },
         {
           "word": "laughs",
-          "start": 16.46,
-          "end": 16.68
+          "start": 15.34,
+          "end": 15.56
         },
         {
           "word": "so",
-          "start": 16.68,
-          "end": 17.06
+          "start": 15.56,
+          "end": 15.88
         },
         {
           "word": "hard",
-          "start": 17.06,
-          "end": 17.32
+          "start": 15.88,
+          "end": 16.14
         },
         {
           "word": "his",
-          "start": 17.32,
-          "end": 17.68
+          "start": 16.14,
+          "end": 16.32
         },
         {
           "word": "hat",
-          "start": 17.68,
-          "end": 17.92
+          "start": 16.32,
+          "end": 16.54
         },
         {
-          "word": "flies",
-          "start": 17.92,
-          "end": 18.16
+          "word": "blows",
+          "start": 16.54,
+          "end": 16.74
         },
         {
           "word": "overboard.",
-          "start": 18.16,
-          "end": 18.6
+          "start": 16.74,
+          "end": 17.08
         }
       ],
       "checks": {
-        "tries": 2,
+        "tries": 1,
         "unverified": [],
         "clipped": []
       }
     },
     {
       "scene": 6,
-      "text": "\"Feeding the sea won't calm it, boy!\"",
-      "spoken": "\"Feeding the sea won't calm it, boy!\"",
+      "text": "\"You can't calm the sea by feeding it, boy!\"",
+      "spoken": "\"You can't calm the sea by feeding it, boy!\"",
       "delivery": "excited",
-      "start": 19.42,
-      "end": 21.54,
+      "start": 17.78,
+      "end": 20.02,
       "words": [
         {
-          "word": "\"Feeding",
-          "start": 19.42,
-          "end": 19.84
+          "word": "\"You",
+          "start": 17.78,
+          "end": 17.92
         },
         {
-          "word": "the",
-          "start": 19.84,
-          "end": 19.96
-        },
-        {
-          "word": "sea",
-          "start": 19.96,
-          "end": 20.16
-        },
-        {
-          "word": "won't",
-          "start": 20.16,
-          "end": 20.58
+          "word": "can't",
+          "start": 17.92,
+          "end": 18.26
         },
         {
           "word": "calm",
-          "start": 20.58,
-          "end": 20.78
+          "start": 18.26,
+          "end": 18.4
+        },
+        {
+          "word": "the",
+          "start": 18.4,
+          "end": 18.62
+        },
+        {
+          "word": "sea",
+          "start": 18.62,
+          "end": 18.76
+        },
+        {
+          "word": "by",
+          "start": 18.76,
+          "end": 18.94
+        },
+        {
+          "word": "feeding",
+          "start": 18.94,
+          "end": 19.22
         },
         {
           "word": "it,",
-          "start": 20.78,
-          "end": 20.96
+          "start": 19.22,
+          "end": 19.42
         },
         {
           "word": "boy!\"",
-          "start": 20.96,
-          "end": 21.14
+          "start": 19.54,
+          "end": 19.62
         }
       ],
       "checks": {
@@ -505,36 +505,41 @@
     },
     {
       "scene": 7,
-      "text": "The boy tips it anyway.",
-      "spoken": "The boy tips it anyway.",
+      "text": "The boy tips it over anyway.",
+      "spoken": "The boy tips it over anyway.",
       "delivery": "excited",
-      "start": 21.72,
-      "end": 23.36,
+      "start": 20.2,
+      "end": 21.8,
       "words": [
         {
           "word": "The",
-          "start": 21.72,
-          "end": 21.9
+          "start": 20.2,
+          "end": 20.34
         },
         {
           "word": "boy",
-          "start": 21.9,
-          "end": 22.04
+          "start": 20.34,
+          "end": 20.5
         },
         {
           "word": "tips",
-          "start": 22.04,
-          "end": 22.28
+          "start": 20.5,
+          "end": 20.68
         },
         {
           "word": "it",
-          "start": 22.28,
-          "end": 22.52
+          "start": 20.68,
+          "end": 20.86
+        },
+        {
+          "word": "over",
+          "start": 20.86,
+          "end": 21.04
         },
         {
           "word": "anyway.",
-          "start": 22.52,
-          "end": 22.76
+          "start": 21.04,
+          "end": 21.38
         }
       ],
       "checks": {
@@ -548,53 +553,53 @@
       "text": "A thin golden ribbon slides onto the black water.",
       "spoken": "A thin golden ribbon slides onto the black water.",
       "delivery": "excited",
-      "start": 23.54,
-      "end": 26.548,
+      "start": 21.98,
+      "end": 24.5,
       "words": [
         {
           "word": "A",
-          "start": 23.54,
-          "end": 23.72
+          "start": 21.98,
+          "end": 22.1
         },
         {
           "word": "thin",
-          "start": 23.72,
-          "end": 23.92
+          "start": 22.1,
+          "end": 22.3
         },
         {
           "word": "golden",
-          "start": 23.92,
-          "end": 24.34
+          "start": 22.3,
+          "end": 22.6
         },
         {
           "word": "ribbon",
-          "start": 24.34,
-          "end": 24.66
+          "start": 22.6,
+          "end": 22.88
         },
         {
           "word": "slides",
-          "start": 24.66,
-          "end": 25.04
+          "start": 22.88,
+          "end": 23.22
         },
         {
           "word": "onto",
-          "start": 25.04,
-          "end": 25.38
+          "start": 23.22,
+          "end": 23.58
         },
         {
           "word": "the",
-          "start": 25.38,
-          "end": 25.58
+          "start": 23.58,
+          "end": 23.74
         },
         {
           "word": "black",
-          "start": 25.58,
-          "end": 25.74
+          "start": 23.74,
+          "end": 23.92
         },
         {
           "word": "water.",
-          "start": 25.74,
-          "end": 26.04
+          "start": 23.92,
+          "end": 24.18
         }
       ],
       "checks": {
@@ -608,23 +613,23 @@
       "text": "And nothing happens.",
       "spoken": "And nothing happens.",
       "delivery": "excited",
-      "start": 26.728,
-      "end": 28.088,
+      "start": 24.68,
+      "end": 26.04,
       "words": [
         {
           "word": "And",
-          "start": 26.728,
-          "end": 26.908
+          "start": 24.68,
+          "end": 24.94
         },
         {
           "word": "nothing",
-          "start": 26.908,
-          "end": 27.128
+          "start": 24.94,
+          "end": 25.2
         },
         {
           "word": "happens.",
-          "start": 27.128,
-          "end": 27.608
+          "start": 25.2,
+          "end": 25.58
         }
       ],
       "checks": {
@@ -635,61 +640,61 @@
     },
     {
       "scene": 10,
-      "text": "A wave smashes over the side and knocks him flat.",
-      "spoken": "A wave smashes over the side and knocks him flat.",
+      "text": "A wave crashes over the side and knocks him flat.",
+      "spoken": "A wave crashes over the side and knocks him flat.",
       "delivery": "excited",
-      "start": 28.268,
-      "end": 30.948,
+      "start": 26.22,
+      "end": 28.98,
       "words": [
         {
           "word": "A",
-          "start": 28.268,
-          "end": 28.428
+          "start": 26.22,
+          "end": 26.4
         },
         {
           "word": "wave",
-          "start": 28.428,
-          "end": 28.648
+          "start": 26.4,
+          "end": 26.62
         },
         {
-          "word": "smashes",
-          "start": 28.648,
-          "end": 29.068
+          "word": "crashes",
+          "start": 26.62,
+          "end": 26.84
         },
         {
           "word": "over",
-          "start": 29.068,
-          "end": 29.348
+          "start": 26.84,
+          "end": 27.18
         },
         {
           "word": "the",
-          "start": 29.348,
-          "end": 29.488
+          "start": 27.18,
+          "end": 27.32
         },
         {
           "word": "side",
-          "start": 29.488,
-          "end": 29.748
+          "start": 27.32,
+          "end": 27.64
         },
         {
           "word": "and",
-          "start": 29.748,
-          "end": 29.928
+          "start": 27.64,
+          "end": 27.92
         },
         {
           "word": "knocks",
-          "start": 29.928,
-          "end": 30.148
+          "start": 27.92,
+          "end": 28.08
         },
         {
           "word": "him",
-          "start": 30.148,
-          "end": 30.368
+          "start": 28.08,
+          "end": 28.28
         },
         {
           "word": "flat.",
-          "start": 30.368,
-          "end": 30.648
+          "start": 28.28,
+          "end": 28.56
         }
       ],
       "checks": {
@@ -703,43 +708,43 @@
       "text": "The crew turns back to their axes.",
       "spoken": "The crew turns back to their axes.",
       "delivery": "excited",
-      "start": 31.128,
-      "end": 33.01,
+      "start": 29.16,
+      "end": 31.12,
       "words": [
         {
           "word": "The",
-          "start": 31.128,
-          "end": 31.308
+          "start": 29.16,
+          "end": 29.36
         },
         {
           "word": "crew",
-          "start": 31.308,
-          "end": 31.468
+          "start": 29.36,
+          "end": 29.5
         },
         {
           "word": "turns",
-          "start": 31.468,
-          "end": 31.788
+          "start": 29.5,
+          "end": 29.76
         },
         {
           "word": "back",
-          "start": 31.788,
-          "end": 32.008
+          "start": 29.76,
+          "end": 29.98
         },
         {
           "word": "to",
-          "start": 32.008,
-          "end": 32.208
+          "start": 29.98,
+          "end": 30.14
         },
         {
           "word": "their",
-          "start": 32.208,
-          "end": 32.328
+          "start": 30.14,
+          "end": 30.24
         },
         {
           "word": "axes.",
-          "start": 32.328,
-          "end": 32.608
+          "start": 30.24,
+          "end": 30.56
         }
       ],
       "checks": {
@@ -750,31 +755,36 @@
     },
     {
       "scene": 12,
-      "text": "Then the hissing stops.",
-      "spoken": "Then the hissing stops.",
+      "text": "Seconds later, the hissing stops.",
+      "spoken": "Seconds later, the hissing stops.",
       "delivery": "excited",
-      "start": 33.19,
-      "end": 34.79,
+      "start": 31.3,
+      "end": 33.18,
       "words": [
         {
-          "word": "Then",
-          "start": 33.19,
-          "end": 33.45
+          "word": "Seconds",
+          "start": 31.3,
+          "end": 31.58
+        },
+        {
+          "word": "later,",
+          "start": 31.58,
+          "end": 31.9
         },
         {
           "word": "the",
-          "start": 33.45,
-          "end": 33.57
+          "start": 32.18,
+          "end": 32.22
         },
         {
           "word": "hissing",
-          "start": 33.57,
-          "end": 33.91
+          "start": 32.22,
+          "end": 32.48
         },
         {
           "word": "stops.",
-          "start": 33.91,
-          "end": 34.23
+          "start": 32.48,
+          "end": 32.78
         }
       ],
       "checks": {
@@ -785,81 +795,71 @@
     },
     {
       "scene": 13,
-      "text": "Then the white foam around the ship goes smooth, like a sheet being ironed.",
-      "spoken": "Then the white foam around the ship goes smooth, like a sheet being ironed.",
+      "text": "Around the ship, the foam smooths out like a sheet being ironed.",
+      "spoken": "Around the ship, the foam smooths out like a sheet being ironed.",
       "delivery": "excited",
-      "start": 34.97,
-      "end": 38.81,
+      "start": 33.36,
+      "end": 36.12,
       "words": [
         {
-          "word": "Then",
-          "start": 34.97,
-          "end": 35.17
+          "word": "Around",
+          "start": 33.36,
+          "end": 33.58
         },
         {
           "word": "the",
-          "start": 35.17,
-          "end": 35.27
+          "start": 33.58,
+          "end": 33.76
         },
         {
-          "word": "white",
-          "start": 35.27,
-          "end": 35.45
+          "word": "ship,",
+          "start": 33.76,
+          "end": 33.96
+        },
+        {
+          "word": "the",
+          "start": 34.12,
+          "end": 34.14
         },
         {
           "word": "foam",
-          "start": 35.45,
-          "end": 35.73
+          "start": 34.14,
+          "end": 34.28
         },
         {
-          "word": "around",
-          "start": 35.73,
-          "end": 35.99
+          "word": "smooths",
+          "start": 34.28,
+          "end": 34.76
         },
         {
-          "word": "the",
-          "start": 35.99,
-          "end": 36.13
-        },
-        {
-          "word": "ship",
-          "start": 36.13,
-          "end": 36.35
-        },
-        {
-          "word": "goes",
-          "start": 36.35,
-          "end": 36.57
-        },
-        {
-          "word": "smooth,",
-          "start": 36.57,
-          "end": 36.87
+          "word": "out",
+          "start": 34.76,
+          "end": 34.86
         },
         {
           "word": "like",
-          "start": 37.27,
-          "end": 37.45
+          "start": 34.86,
+          "end": 35.04
         },
         {
           "word": "a",
-          "start": 37.45,
-          "end": 37.55
+          "start": 35.04,
+          "end": 35.1
         },
         {
           "word": "sheet",
-          "start": 37.55,
-          "end": 37.75
+          "start": 35.1,
+          "end": 35.26
         },
         {
           "word": "being",
-          "start": 37.75,
-          "end": 38.07
+          "start": 35.26,
+          "end": 35.46
         },
         {
           "word": "ironed.",
-          "start": 38.07,
-          "end": 38.59
+          "start": 35.46,
+          "end": 35.94
         }
       ],
       "checks": {
@@ -870,111 +870,101 @@
     },
     {
       "scene": 14,
-      "text": "Then the biggest wave of the night rises, three times taller than the mast, and rolls under them without breaking.",
-      "spoken": "Then the biggest wave of the night rises, three times taller than the mast, and rolls under them without breaking.",
+      "text": "When the biggest wave yet rises, three times taller than the mast, it rolls under them without breaking.",
+      "spoken": "When the biggest wave yet rises, three times taller than the mast, it rolls under them without breaking.",
       "delivery": "excited",
-      "start": 38.99,
-      "end": 45.15,
+      "start": 36.3,
+      "end": 41.5,
       "words": [
         {
-          "word": "Then",
-          "start": 38.99,
-          "end": 39.19
+          "word": "When",
+          "start": 36.3,
+          "end": 36.539
         },
         {
           "word": "the",
-          "start": 39.19,
-          "end": 39.29
+          "start": 36.539,
+          "end": 36.718
         },
         {
           "word": "biggest",
-          "start": 39.29,
-          "end": 39.55
+          "start": 36.718,
+          "end": 37.137
         },
         {
           "word": "wave",
-          "start": 39.55,
-          "end": 39.87
+          "start": 37.137,
+          "end": 37.376
         },
         {
-          "word": "of",
-          "start": 39.87,
-          "end": 40.13
-        },
-        {
-          "word": "the",
-          "start": 40.13,
-          "end": 40.25
-        },
-        {
-          "word": "night",
-          "start": 40.25,
-          "end": 40.39
+          "word": "yet",
+          "start": 37.376,
+          "end": 37.555
         },
         {
           "word": "rises,",
-          "start": 40.39,
-          "end": 40.91
+          "start": 37.555,
+          "end": 37.944
         },
         {
           "word": "three",
-          "start": 40.91,
-          "end": 41.45
+          "start": 37.944,
+          "end": 38.243
         },
         {
           "word": "times",
-          "start": 41.45,
-          "end": 41.81
+          "start": 38.243,
+          "end": 38.541
         },
         {
           "word": "taller",
-          "start": 41.81,
-          "end": 42.13
+          "start": 38.541,
+          "end": 38.9
         },
         {
           "word": "than",
-          "start": 42.13,
-          "end": 42.43
+          "start": 38.9,
+          "end": 39.139
         },
         {
           "word": "the",
-          "start": 42.43,
-          "end": 42.51
+          "start": 39.139,
+          "end": 39.318
         },
         {
           "word": "mast,",
-          "start": 42.51,
-          "end": 42.77
+          "start": 39.318,
+          "end": 39.647
         },
         {
-          "word": "and",
-          "start": 42.77,
-          "end": 43.25
+          "word": "it",
+          "start": 39.647,
+          "end": 39.767
         },
         {
           "word": "rolls",
-          "start": 43.25,
-          "end": 43.47
+          "start": 39.767,
+          "end": 40.066
         },
         {
           "word": "under",
-          "start": 43.47,
-          "end": 43.85
+          "start": 40.066,
+          "end": 40.364
         },
         {
           "word": "them",
-          "start": 43.85,
-          "end": 44.09
+          "start": 40.364,
+          "end": 40.603
         },
         {
           "word": "without",
-          "start": 44.09,
-          "end": 44.27
+          "start": 40.603,
+          "end": 41.022
         },
         {
           "word": "breaking.",
-          "start": 44.27,
-          "end": 44.81
+          "start": 41.022,
+          "end": 41.5
         }
       ],
       "checks": {
@@ -985,93 +975,106 @@
     },
     {
       "scene": 15,
-      "text": "But how can oil stop the ocean?",
-      "spoken": "But how can oil stop the ocean?",
+      "text": "So how can a bit of oil beat the ocean?",
+      "spoken": "So how can a bit of oil beat the ocean?",
       "delivery": "excited",
-      "start": 45.33,
-      "end": 47.65,
+      "start": 41.68,
+      "end": 43.76,
       "words": [
         {
-          "word": "But",
-          "start": 45.33,
-          "end": 45.63
+          "word": "So",
+          "start": 41.68,
+          "end": 41.86
         },
         {
           "word": "how",
-          "start": 45.63,
-          "end": 45.87
+          "start": 41.86,
+          "end": 42.04
         },
         {
           "word": "can",
-          "start": 45.87,
-          "end": 46.09
+          "start": 42.04,
+          "end": 42.2
+        },
+        {
+          "word": "a",
+          "start": 42.2,
+          "end": 42.28
+        },
+        {
+          "word": "bit",
+          "start": 42.28,
+          "end": 42.4
+        },
+        {
+          "word": "of",
+          "start": 42.4,
+          "end": 42.52
         },
         {
           "word": "oil",
-          "start": 46.09,
-          "end": 46.31
+          "start": 42.52,
+          "end": 42.72
         },
         {
-          "word": "stop",
-          "start": 46.31,
-          "end": 46.65
+          "word": "beat",
+          "start": 42.72,
+          "end": 42.94
         },
         {
           "word": "the",
-          "start": 46.65,
-          "end": 46.87
+          "start": 42.94,
+          "end": 43.1
         },
         {
           "word": "ocean?",
-          "start": 46.87,
-          "end": 47.11
+          "start": 43.1,
+          "end": 43.34
         }
       ],
       "checks": {
-        "tries": 6,
-        "unverified": [
-          "'But how can oil stop the ocean?': the question does not rise"
-        ],
+        "tries": 1,
+        "unverified": [],
         "clipped": []
       }
     },
     {
       "scene": 16,
-      "text": "Well, wind cannot push smooth water.",
-      "spoken": "Well, wind cannot push smooth water.",
+      "text": "Well, wind can't push smooth water.",
+      "spoken": "Well, wind can't push smooth water.",
       "delivery": "excited",
-      "start": 47.83,
-      "end": 50.034,
+      "start": 43.94,
+      "end": 46.02,
       "words": [
         {
           "word": "Well,",
-          "start": 47.83,
-          "end": 48.05
+          "start": 43.94,
+          "end": 44.24
         },
         {
           "word": "wind",
-          "start": 48.05,
-          "end": 48.35
+          "start": 44.46,
+          "end": 44.56
         },
         {
-          "word": "cannot",
-          "start": 48.35,
-          "end": 48.69
+          "word": "can't",
+          "start": 44.56,
+          "end": 44.92
         },
         {
           "word": "push",
-          "start": 48.69,
-          "end": 48.99
+          "start": 44.92,
+          "end": 45.1
         },
         {
           "word": "smooth",
-          "start": 48.99,
-          "end": 49.35
+          "start": 45.1,
+          "end": 45.38
         },
         {
           "word": "water.",
-          "start": 49.35,
-          "end": 49.67
+          "start": 45.38,
+          "end": 45.72
         }
       ],
       "checks": {
@@ -1085,88 +1088,88 @@
       "text": "It grabs the tiny ripples on top and drags them into bigger waves until they break.",
       "spoken": "It grabs the tiny ripples on top and drags them into bigger waves until they break.",
       "delivery": "excited",
-      "start": 50.214,
-      "end": 55.014,
+      "start": 46.2,
+      "end": 50.88,
       "words": [
         {
           "word": "It",
-          "start": 50.214,
-          "end": 50.414
+          "start": 46.2,
+          "end": 46.32
         },
         {
           "word": "grabs",
-          "start": 50.414,
-          "end": 50.674
+          "start": 46.32,
+          "end": 46.54
         },
         {
           "word": "the",
-          "start": 50.674,
-          "end": 50.934
+          "start": 46.54,
+          "end": 46.8
         },
         {
           "word": "tiny",
-          "start": 50.934,
-          "end": 51.154
+          "start": 46.8,
+          "end": 47.04
         },
         {
           "word": "ripples",
-          "start": 51.154,
-          "end": 51.554
+          "start": 47.04,
+          "end": 47.4
         },
         {
           "word": "on",
-          "start": 51.554,
-          "end": 51.814
+          "start": 47.4,
+          "end": 47.64
         },
         {
           "word": "top",
-          "start": 51.814,
-          "end": 52.054
+          "start": 47.64,
+          "end": 47.92
         },
         {
           "word": "and",
-          "start": 52.054,
-          "end": 52.514
+          "start": 47.92,
+          "end": 48.22
         },
         {
           "word": "drags",
-          "start": 52.514,
-          "end": 52.894
+          "start": 48.22,
+          "end": 48.58
         },
         {
           "word": "them",
-          "start": 52.894,
-          "end": 53.054
+          "start": 48.58,
+          "end": 48.84
         },
         {
           "word": "into",
-          "start": 53.054,
-          "end": 53.214
+          "start": 48.84,
+          "end": 49.04
         },
         {
           "word": "bigger",
-          "start": 53.214,
-          "end": 53.494
+          "start": 49.04,
+          "end": 49.3
         },
         {
           "word": "waves",
-          "start": 53.494,
-          "end": 53.814
+          "start": 49.3,
+          "end": 49.58
         },
         {
           "word": "until",
-          "start": 53.814,
-          "end": 54.194
+          "start": 49.58,
+          "end": 50.08
         },
         {
           "word": "they",
-          "start": 54.194,
-          "end": 54.394
+          "start": 50.08,
+          "end": 50.28
         },
         {
           "word": "break.",
-          "start": 54.394,
-          "end": 54.634
+          "start": 50.28,
+          "end": 50.5
         }
       ],
       "checks": {
@@ -1177,86 +1180,81 @@
     },
     {
       "scene": 18,
-      "text": "The oil spreads into a skin thinner than a soap bubble and flattens those ripples.",
-      "spoken": "The oil spreads into a skin thinner than a soap bubble and flattens those ripples.",
+      "text": "Oil spreads into a skin thinner than a soap bubble and flattens those ripples.",
+      "spoken": "Oil spreads into a skin thinner than a soap bubble and flattens those ripples.",
       "delivery": "excited",
-      "start": 55.194,
-      "end": 59.969,
+      "start": 51.06,
+      "end": 55.02,
       "words": [
         {
-          "word": "The",
-          "start": 55.194,
-          "end": 55.374
-        },
-        {
-          "word": "oil",
-          "start": 55.374,
-          "end": 55.554
+          "word": "Oil",
+          "start": 51.06,
+          "end": 51.32
         },
         {
           "word": "spreads",
-          "start": 55.554,
-          "end": 55.894
+          "start": 51.32,
+          "end": 51.68
         },
         {
           "word": "into",
-          "start": 55.894,
-          "end": 56.254
+          "start": 51.68,
+          "end": 51.98
         },
         {
           "word": "a",
-          "start": 56.254,
-          "end": 56.334
+          "start": 51.98,
+          "end": 52.12
         },
         {
           "word": "skin",
-          "start": 56.334,
-          "end": 56.574
+          "start": 52.12,
+          "end": 52.32
         },
         {
           "word": "thinner",
-          "start": 56.574,
-          "end": 56.914
+          "start": 52.32,
+          "end": 52.62
         },
         {
           "word": "than",
-          "start": 56.914,
-          "end": 57.194
+          "start": 52.62,
+          "end": 52.88
         },
         {
           "word": "a",
-          "start": 57.194,
-          "end": 57.274
+          "start": 52.88,
+          "end": 52.96
         },
         {
           "word": "soap",
-          "start": 57.274,
-          "end": 57.474
+          "start": 52.96,
+          "end": 53.12
         },
         {
           "word": "bubble",
-          "start": 57.474,
-          "end": 57.814
+          "start": 53.12,
+          "end": 53.4
         },
         {
           "word": "and",
-          "start": 57.814,
-          "end": 58.274
+          "start": 53.4,
+          "end": 53.68
         },
         {
           "word": "flattens",
-          "start": 58.274,
-          "end": 58.814
+          "start": 53.68,
+          "end": 54.12
         },
         {
           "word": "those",
-          "start": 58.814,
-          "end": 58.994
+          "start": 54.12,
+          "end": 54.24
         },
         {
           "word": "ripples.",
-          "start": 58.994,
-          "end": 59.434
+          "start": 54.24,
+          "end": 54.56
         }
       ],
       "checks": {
@@ -1267,101 +1265,91 @@
     },
     {
       "scene": 19,
-      "text": "With nothing to grab, the wind slides off, and the waves roll past like hills instead of cliffs.",
-      "spoken": "With nothing to grab, the wind slides off, and the waves roll past like hills instead of cliffs.",
+      "text": "With nothing to grab, the wind slides off, and waves roll by like hills, not cliffs.",
+      "spoken": "With nothing to grab, the wind slides off, and waves roll by like hills, not cliffs.",
       "delivery": "excited",
-      "start": 60.149,
-      "end": 65.589,
+      "start": 55.2,
+      "end": 59.693,
       "words": [
         {
           "word": "With",
-          "start": 60.149,
-          "end": 60.349
+          "start": 55.2,
+          "end": 55.4
         },
         {
           "word": "nothing",
-          "start": 60.349,
-          "end": 60.629
+          "start": 55.4,
+          "end": 55.58
         },
         {
           "word": "to",
-          "start": 60.629,
-          "end": 60.829
+          "start": 55.58,
+          "end": 55.78
         },
         {
           "word": "grab,",
-          "start": 60.829,
-          "end": 61.069
+          "start": 55.78,
+          "end": 55.98
         },
         {
           "word": "the",
-          "start": 61.409,
-          "end": 61.509
+          "start": 56.3,
+          "end": 56.32
         },
         {
           "word": "wind",
-          "start": 61.509,
-          "end": 61.649
+          "start": 56.32,
+          "end": 56.44
         },
         {
           "word": "slides",
-          "start": 61.649,
-          "end": 61.949
+          "start": 56.44,
+          "end": 56.66
         },
         {
           "word": "off,",
-          "start": 61.949,
-          "end": 62.349
+          "start": 56.66,
+          "end": 57.06
         },
         {
           "word": "and",
-          "start": 62.349,
-          "end": 62.729
-        },
-        {
-          "word": "the",
-          "start": 62.729,
-          "end": 62.849
+          "start": 57.06,
+          "end": 57.32
         },
         {
           "word": "waves",
-          "start": 62.849,
-          "end": 63.029
+          "start": 57.32,
+          "end": 57.52
         },
         {
           "word": "roll",
-          "start": 63.029,
-          "end": 63.349
+          "start": 57.52,
+          "end": 57.8
         },
         {
-          "word": "past",
-          "start": 63.349,
-          "end": 63.729
+          "word": "by",
+          "start": 57.8,
+          "end": 58.04
         },
         {
           "word": "like",
-          "start": 63.729,
-          "end": 64.049
+          "start": 58.04,
+          "end": 58.26
         },
         {
-          "word": "hills",
-          "start": 64.049,
-          "end": 64.309
+          "word": "hills,",
+          "start": 58.26,
+          "end": 58.5
         },
         {
-          "word": "instead",
-          "start": 64.309,
-          "end": 64.709
-        },
-        {
-          "word": "of",
-          "start": 64.709,
-          "end": 64.829
+          "word": "not",
+          "start": 58.84,
+          "end": 58.94
         },
         {
           "word": "cliffs.",
-          "start": 64.829,
-          "end": 65.009
+          "start": 58.94,
+          "end": 59.2
         }
       ],
       "checks": {
@@ -1375,93 +1363,93 @@
       "text": "By sunrise the sea is calm, the mast still stands, and the captain puts his axe away.",
       "spoken": "By sunrise the sea is calm, the mast still stands, and the captain puts his axe away.",
       "delivery": "excited",
-      "start": 65.769,
-      "end": 71.289,
+      "start": 59.873,
+      "end": 64.433,
       "words": [
         {
           "word": "By",
-          "start": 65.769,
-          "end": 66.009
+          "start": 59.873,
+          "end": 60.233
         },
         {
           "word": "sunrise",
-          "start": 66.009,
-          "end": 66.229
+          "start": 60.233,
+          "end": 60.453
         },
         {
           "word": "the",
-          "start": 66.229,
-          "end": 66.709
+          "start": 60.453,
+          "end": 60.913
         },
         {
           "word": "sea",
-          "start": 66.709,
-          "end": 66.889
+          "start": 60.913,
+          "end": 61.033
         },
         {
           "word": "is",
-          "start": 66.889,
-          "end": 67.089
+          "start": 61.033,
+          "end": 61.173
         },
         {
           "word": "calm,",
-          "start": 67.089,
-          "end": 67.289
+          "start": 61.173,
+          "end": 61.393
         },
         {
           "word": "the",
-          "start": 67.969,
-          "end": 67.989
+          "start": 61.733,
+          "end": 61.793
         },
         {
           "word": "mast",
-          "start": 67.989,
-          "end": 68.129
+          "start": 61.793,
+          "end": 61.973
         },
         {
           "word": "still",
-          "start": 68.129,
-          "end": 68.529
+          "start": 61.973,
+          "end": 62.373
         },
         {
           "word": "stands,",
-          "start": 68.529,
-          "end": 68.909
+          "start": 62.373,
+          "end": 62.713
         },
         {
           "word": "and",
-          "start": 68.909,
-          "end": 69.349
+          "start": 62.713,
+          "end": 63.033
         },
         {
           "word": "the",
-          "start": 69.349,
-          "end": 69.449
+          "start": 63.033,
+          "end": 63.133
         },
         {
           "word": "captain",
-          "start": 69.449,
-          "end": 69.669
+          "start": 63.133,
+          "end": 63.373
         },
         {
           "word": "puts",
-          "start": 69.669,
-          "end": 70.029
+          "start": 63.373,
+          "end": 63.613
         },
         {
           "word": "his",
-          "start": 70.029,
-          "end": 70.189
+          "start": 63.613,
+          "end": 63.773
         },
         {
           "word": "axe",
-          "start": 70.189,
-          "end": 70.349
+          "start": 63.773,
+          "end": 63.913
         },
         {
           "word": "away.",
-          "start": 70.349,
-          "end": 70.789
+          "start": 63.913,
+          "end": 64.173
         }
       ],
       "checks": {
@@ -1475,68 +1463,68 @@
       "text": "And the first mate has a new hat: the empty oil barrel.",
       "spoken": "And the first mate has a new hat: the empty oil barrel.",
       "delivery": "excited",
-      "start": 71.469,
-      "end": 74.629,
+      "start": 64.613,
+      "end": 67.293,
       "words": [
         {
           "word": "And",
-          "start": 71.469,
-          "end": 71.669
+          "start": 64.613,
+          "end": 64.753
         },
         {
           "word": "the",
-          "start": 71.669,
-          "end": 71.769
+          "start": 64.753,
+          "end": 64.833
         },
         {
           "word": "first",
-          "start": 71.769,
-          "end": 72.009
+          "start": 64.833,
+          "end": 64.973
         },
         {
           "word": "mate",
-          "start": 72.009,
-          "end": 72.229
+          "start": 64.973,
+          "end": 65.193
         },
         {
           "word": "has",
-          "start": 72.229,
-          "end": 72.449
+          "start": 65.193,
+          "end": 65.413
         },
         {
           "word": "a",
-          "start": 72.449,
-          "end": 72.569
+          "start": 65.413,
+          "end": 65.513
         },
         {
           "word": "new",
-          "start": 72.569,
-          "end": 72.749
+          "start": 65.513,
+          "end": 65.633
         },
         {
           "word": "hat:",
-          "start": 72.749,
-          "end": 72.989
+          "start": 65.633,
+          "end": 65.873
         },
         {
           "word": "the",
-          "start": 73.369,
-          "end": 73.449
+          "start": 66.193,
+          "end": 66.253
         },
         {
           "word": "empty",
-          "start": 73.449,
-          "end": 73.689
+          "start": 66.253,
+          "end": 66.453
         },
         {
           "word": "oil",
-          "start": 73.689,
-          "end": 73.989
+          "start": 66.453,
+          "end": 66.673
         },
         {
           "word": "barrel.",
-          "start": 73.989,
-          "end": 74.289
+          "start": 66.673,
+          "end": 66.873
         }
       ],
       "checks": {
@@ -1551,7 +1539,6 @@
     "mp3": "bedtime/stories/barrel/narration/narration.mp3"
   },
   "warnings": [
-    "scene 15 not verified after 6 tries: 'But how can oil stop the ocean?': the question does not rise",
-    "narration is 74.6 s; videos must be 28-51 s"
+    "narration is 67.3 s; videos must be 28-51 s"
   ]
 }

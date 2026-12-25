@@ -9,7 +9,7 @@
     "credit_required": false,
     "synthetic_voice": true,
     "file": "narration.wav",
-    "voice": "bm_george",
+    "voice": "default",
     "engine": "chatterbox"
   }
 ]
