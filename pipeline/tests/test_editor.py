@@ -1110,3 +1110,23 @@ def test_no_chart_animation_repeats_in_a_video(tmp_path):
     e.plan()
     charts = [k for k in e.anim_kinds if k.startswith("char_chart") or k == "price_line"]
     assert len(charts) == len(set(charts)), e.anim_kinds
+
+
+def test_hook_card_with_too_many_or_unspoken_words_fails_not_warns(tmp_path):
+    """Nike job-0012 (2026-12-25): an 11-word hook card with words the voice never says shipped because the check only
+    warned. Same words on screen and spoken, at most hook_max_words, is a hard rule (CLAUDE.md hook section)."""
+    scenes = [("Nike fell 6.65% after the finance chief admitted losing customers.", "price chart", None),
+              ("It makes the sneakers and sportswear most people know and wear every single day.", "stat card", {"title": "NIKE"}),
+              ("It closed lower on the day, so the real question is what comes next for the company.", "stat card", {"title": "NIKE"})]
+    jid = make_job(tmp_path, scenes, seconds_per_word=0.95)
+    sp = tmp_path / "scripts" / f"{jid}.json"
+    script = json.loads(sp.read_text())
+    script["format"] = "F02-why-did-it-move"
+    script["scenes"][0]["on_screen_text"] = "Nike finance chief admitted losing ground after the earnings report today"
+    sp.write_text(json.dumps(script))
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    e.check_hook()   # the full check() also stops an over-long card at the layout gate; this is the hook rule alone
+    hook = next(c for c in e.checks if c["name"] == "hook (first 3 s)")
+    assert hook["result"] == "fail", hook["detail"]
+    assert "words on the hook card" in hook["detail"] and "not spoken" in hook["detail"]
