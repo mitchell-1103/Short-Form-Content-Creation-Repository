@@ -11,6 +11,8 @@ if [ "${1:-}" = "--stills" ]; then
   ffmpeg -loglevel error -y -pattern_type glob -i "out/$id/stills/f*.png" -vf "scale=216:384,tile=7x3" -frames:v 1 "out/$id/sheet.png"
   echo "out/$id/sheet.png"; exit 0
 fi
+# automatic visual checks and framing fixes first: the render is refused if any error remains
+node tools/validate.mjs "$id"
 factor=$(python3 -c "import json;print(json.load(open('../templates/brand.json'))['final_speed']['factor'])")
 browser=(); [ -x /usr/bin/google-chrome ] && browser=(--browser-executable=/usr/bin/google-chrome)
 npx remotion render remotion/index.ts "$id" "out/$id/raw.mp4" --public-dir=remotion/public --concurrency=4 \

@@ -12,6 +12,10 @@ You review bedtime shorts against bedtime/README.md. FAIL on any of:
   voice (prep.py's stem loudness: voice -16, music about -29, effects about -32, rain about -38 LUFS);
 - any misaligned part, still or moving: a beard or hat edge off the face, a gap at the neck or shoulder, a shoe off its
   leg, hands floating away from what they hold (open frame strips at 0.2 s around every action);
+- `node bedtime/tools/validate.mjs <name>` reports any error (read out/<name>/validate.json), or a drawing was fixed by
+  nudging its own numbers where a shared rule in rig.ts, geom.ts or validate.mjs was the real cause;
+- a beard that does not follow the whole lower face outline up to beneath the ears, or a shot with wasted space, a cut-off
+  key visual or unbalanced spacing that the validator's warnings point to;
 - two sentences in a row starting with the same word, or a crutch word repeated;
 - the 1.13x speed-up missing or applied twice;
 - anything that copies an existing character, show or film.

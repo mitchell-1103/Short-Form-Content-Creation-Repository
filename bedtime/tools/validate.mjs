@@ -1,0 +1,186 @@
+// bedtime/tools/validate.mjs <story>
+// Automatic visual checks on every sampled frame (every 8th frame = 0.27 s), measured on what is really drawn: each person,
+// face, prop and caption registers its world-space outline, joints and rig self-checks while validation is on.
+//   errors (fail the render): a rig part off its anchor or outline (beard, ear, hat, neck, shoulders, hips), a joint that
+//     drifts (bone length changes between frames), a face cut off by the frame or outside the safe zone, a caption over a face
+//   warnings: a prop or person partly cut off by the frame, two faces overlapping, a shot that leaves the safe area mostly
+//     empty
+// Auto-correction: for every camera scene it fits the shot (zoom about the subjects, then the smallest pan) so faces sit
+// inside the safe zone and clear of the captions, nothing is cut off, and the subjects fill the safe area. The correction
+// is written to stories/<story>/framing.json, the frames are measured again, and the render is refused if errors remain.
+import fs from "fs";
+import { collectFrames } from "./collect.mjs";
+
+const id = process.argv[2];
+if (!id) { console.error("usage: node tools/validate.mjs <story>"); process.exit(2); }
+const W = 1080, H = 1920;
+const SAFE = { left: 65, top: 250, right: 1080 - 151, bottom: 1920 - 538 };
+const EVERY = Number(process.env.EVERY || 8);
+const ZOOM = [0.85, 1.3];           // total correction allowed (backdrops bleed 420 px, so 0.85 never shows an edge)
+const FILL = { h: 0.62, w: 0.72 };   // subjects should span 62 % of the safe height or 72 % of its width
+const BAND = 0.3;                    // most of a shot may not leave an empty band over 30 % of the safe height
+const framingPath = `stories/${id}/framing.json`;
+
+const B = {
+  union: (bs) => bs.length ? bs.reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) })) : null,
+  overlap: (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)),
+  area: (b) => Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0),
+  w: (b) => b.x1 - b.x0, h: (b) => b.y1 - b.y0,
+};
+const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
+  m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+const fmt = (b) => `${Math.round(b.x0)},${Math.round(b.y0)} to ${Math.round(b.x1)},${Math.round(b.y1)}`;
+
+function measure(frames, fps) {
+  const errors = [], warnings = [];
+  const say = (list, scene, frame, msg) => list.push({ scene, t: +(frame / fps).toFixed(2), msg });
+  const bones = new Map();
+  const scenes = new Map();
+  const BONES = [["shoulderL", "handL"], ["shoulderR", "handR"], ["hipL", "ankleL"], ["hipR", "ankleR"], ["neckBot", "headCentre"],
+    ["shoulderL", "shoulderR"], ["shoulderR", "headCentre"]];
+  for (const { frame, scene, recs } of frames) {
+    const s = scenes.get(scene) ?? { cam: false, fill: FILL.h, subjects: [], wide: [], faces: [], uppers: [], caps: [], bands: [] };
+    scenes.set(scene, s);
+    const faces = recs.filter((r) => r.kind === "face" && r.box);
+    const uppers = recs.filter((r) => r.kind === "upper" && r.box);
+    const caps = recs.filter((r) => r.kind === "caption" && r.box);
+    const cam = recs.find((r) => r.kind === "check" && r.id === "cam");
+    if (cam) { s.cam = true; if (cam.meta?.fill) { s.fill = cam.meta.fill; s.fillHeight = true; } }
+    for (const r of recs) {
+      if (r.kind === "actor") {
+        for (const c of r.checks ?? []) if (!c.ok) say(errors, scene, frame, `${r.id}: ${c.name} failed (${c.detail})`);
+        const k = r.meta?.scale || 1;
+        for (const [a, b] of BONES) {
+          const p = r.anchors?.[a], q = r.anchors?.[b];
+          if (!p || !q) continue;
+          const len = Math.hypot(p[0] - q[0], p[1] - q[1]) / k, key = `${scene}|${r.id}|${a}-${b}`;
+          const first = bones.get(key);
+          if (first === undefined) bones.set(key, len);
+          else if (Math.abs(first - len) > 1) say(errors, scene, frame, `${r.id}: ${a} to ${b} drifted ${(len - first).toFixed(1)} px`);
+        }
+      }
+      if ((r.kind === "actor" || r.kind === "prop") && r.box) {
+        // "bleed" subjects (a water surface, a horizon) run past the frame on purpose: they count for height only
+        if (r.meta?.bleed) { s.wide.push(r.box); continue; }
+        s.subjects.push(r.box);
+        const vis = B.overlap(r.box, { x0: 0, y0: 0, x1: W, y1: H }) / Math.max(1, B.area(r.box));
+        if (vis < 0.8 && vis > 0) say(warnings, scene, frame, `${r.id} is ${Math.round((1 - vis) * 100)}% outside the frame`);
+      }
+    }
+    for (const f of faces) {
+      s.faces.push(f.box);
+      const b = f.box;
+      if (b.x0 < 0 || b.y0 < 0 || b.x1 > W || b.y1 > H) say(errors, scene, frame, `${f.id} cut off by the frame (${fmt(b)})`);
+      else if (b.x0 < SAFE.left - 4 || b.y0 < SAFE.top - 4 || b.x1 > SAFE.right + 4 || b.y1 > SAFE.bottom + 4)
+        say(errors, scene, frame, `${f.id} outside the safe zone (${fmt(b)})`);
+      for (const c of caps) if (B.overlap(b, c.box) > 0) say(errors, scene, frame, `caption covers ${f.id}`);
+    }
+    for (const u of uppers) {
+      s.uppers.push(u.box);
+      for (const c of caps) if (B.overlap(u.box, c.box) > 0.04 * B.area(c.box)) say(errors, scene, frame, `caption covers ${u.id}`);
+    }
+    for (let i = 0; i < faces.length; i++) for (let j = i + 1; j < faces.length; j++) {
+      const o = B.overlap(faces[i].box, faces[j].box), small = Math.min(B.area(faces[i].box), B.area(faces[j].box));
+      if (o > 0.25 * small) say(warnings, scene, frame, `${faces[i].id} and ${faces[j].id} overlap`);
+    }
+    for (const c of caps) s.caps.push(c.box);
+    // the tallest empty horizontal band of the safe area (nothing registered in it), from the safe top to the captions
+    const capTop = Math.min(...caps.map((c) => c.box.y0), SAFE.bottom);
+    const spans = recs.filter((r) => (r.kind === "actor" || r.kind === "prop") && r.box).map((r) => [Math.max(SAFE.top, r.box.y0), Math.min(capTop, r.box.y1)])
+      .filter(([a, b]) => b > a).sort((a, b) => a[0] - b[0]);
+    if (spans.length) {
+      let y = SAFE.top, gap = 0;
+      for (const [a, b] of spans) { gap = Math.max(gap, a - y); y = Math.max(y, b); }
+      gap = Math.max(gap, capTop - y);
+      s.bands.push({ frame, gap: gap / (capTop - SAFE.top) });
+    }
+  }
+  for (const [scene, s] of scenes) {
+    const U = B.union([...s.subjects, ...s.wide]);
+    if (!U || !s.cam) continue;
+    const capTop = Math.min(...s.caps.map((c) => c.y0), SAFE.bottom);
+    const Uy = { ...U, ...(s.subjects.length ? { x0: B.union(s.subjects).x0, x1: B.union(s.subjects).x1 } : {}) };
+    if (B.h(Uy) < s.fill * (capTop - SAFE.top) * 0.95 && B.w(Uy) < FILL.w * (SAFE.right - SAFE.left))
+      say(warnings, scene, 0, `subjects fill only ${fmt(Uy)} of the safe area`);
+    const mid = s.bands.slice().sort((a, b) => a.gap - b.gap)[Math.floor(s.bands.length / 2)];
+    s.band = mid?.gap ?? 0;
+    if (mid && mid.gap > BAND) say(warnings, scene, mid.frame, `an empty band ${Math.round(mid.gap * 100)}% of the safe height for most of the shot`);
+  }
+  return { errors, warnings, scenes };
+}
+
+/** The framing fix for one camera scene, as a matrix applied on top of its current framing (screen space). */
+function fit(s, cur = [1, 0, 0, 1, 0, 0]) {
+  const all = B.union([...s.subjects, ...s.wide]), F = B.union(s.faces), Up = B.union(s.uppers);
+  if (!all) return null;
+  const core = B.union(s.subjects) ?? all;       // horizontal extent ignores bleed subjects
+  const U = { x0: core.x0, x1: core.x1, y0: all.y0, y1: all.y1 };
+  const capTop = Math.min(...s.caps.map((c) => c.y0), SAFE.bottom);
+  const box = { x0: SAFE.left + 8, y0: SAFE.top + 10, x1: SAFE.right - 8, y1: capTop - 14 };
+  let k = 1;
+  // fill: zoom in when the subjects leave most of the safe area empty
+  // people: fill either way is enough; a scene that asks for a fill (a diagram) wants that share of the height
+  const hK = (s.fill * (box.y1 - box.y0)) / B.h(U), wK = (FILL.w * (box.x1 - box.x0)) / B.w(U);
+  const fillK = s.fillHeight ? hK : Math.min(hK, wK);
+  if (fillK > 1) k = fillK;
+  if (s.band > BAND) k = Math.max(k, (1 - BAND + 0.02) / (1 - s.band));   // close most of the empty band
+  k = Math.min(k, ZOOM[1] / cur[0]);                                       // the total zoom stays inside its limits
+  // never zoom so far that faces or subjects can no longer fit
+  if (F) k = Math.min(k, (box.y1 - box.y0) / B.h(F), (box.x1 - box.x0) / B.w(F));
+  if (Up) k = Math.min(k, (box.y1 - box.y0) / B.h(Up));
+  k = Math.min(k, (W - 16) / B.w(U));
+  k = Math.max(k, ZOOM[0] / cur[0]);
+  const c = [(U.x0 + U.x1) / 2, F ? (F.y0 + F.y1) / 2 : (U.y0 + U.y1) / 2];
+  const S = (b) => ({ x0: c[0] + (b.x0 - c[0]) * k, x1: c[0] + (b.x1 - c[0]) * k, y0: c[1] + (b.y0 - c[1]) * k, y1: c[1] + (b.y1 - c[1]) * k });
+  const u = S(U), f = F ? S(F) : null, up = Up ? S(Up) : null;
+  // smallest pan that brings the faces inside the box and the subjects inside the frame
+  const shift = (lo, hi, a0, a1) => (a1 - a0 > hi - lo ? (lo + hi) / 2 - (a0 + a1) / 2 : a0 < lo ? lo - a0 : a1 > hi ? hi - a1 : 0);
+  let dx = F ? shift(8, W - 8, u.x0, u.x1) : shift(box.x0, box.x1, u.x0, u.x1), dy = 0;
+  if (f) {
+    dx += shift(box.x0, box.x1, f.x0 + dx, f.x1 + dx);
+    dy = shift(box.y0, box.y1, f.y0, f.y1);
+    if (up && up.y1 + dy > box.y1) dy = Math.max(box.y0 - f.y0, box.y1 - up.y1);   // heads and bodies stay above the captions
+  } else {
+    dy = shift(box.y0, box.y1, u.y0, u.y1);   // key visuals inside the safe zone and above the captions
+  }
+  if (Math.abs(k - 1) < 0.01 && Math.abs(dx) < 2 && Math.abs(dy) < 2) return null;
+  // D = T(c + d) S(k) T(-c)
+  return [k, 0, 0, k, c[0] + dx - k * c[0], c[1] + dy - k * c[1]];
+}
+
+const framing = fs.existsSync(framingPath) ? JSON.parse(fs.readFileSync(framingPath, "utf8")) : {};
+let result, first;
+for (let pass = 1; pass <= 3; pass++) {
+  const { fps, frames } = await collectFrames(id, { every: EVERY });
+  result = measure(frames, fps);
+  first ??= result;
+  let changed = 0;
+  if (pass < 3) for (const [scene, s] of result.scenes) {
+    if (!s.cam) continue;
+    const cur = framing[scene] ?? [1, 0, 0, 1, 0, 0];
+    const d = fit(s, cur);
+    if (!d) continue;
+    let next = mul(d, cur);
+    const z = Math.min(ZOOM[1], Math.max(ZOOM[0], next[0]));
+    if (z !== next[0]) next = [z, 0, 0, z, next[4] * (z / next[0]) + (W / 2) * (1 - z / next[0]), next[5] * (z / next[0]) + (H / 2) * (1 - z / next[0])];
+    framing[scene] = next.map((v) => +v.toFixed(4));
+    changed++;
+  }
+  console.log(`pass ${pass}: ${frames.length} frames, ${result.errors.length} errors, ${result.warnings.length} warnings, ${changed} shots reframed`);
+  if (!changed) break;
+  fs.writeFileSync(framingPath, JSON.stringify(framing, null, 1) + "\n");
+}
+
+const group = (list) => {
+  const m = new Map();
+  for (const e of list) { const k = `scene ${e.scene}: ${e.msg.replace(/\(.*\)/, "").replace(/-?\d+(\.\d+)? px/, "N px").replace(/\d+%/, "N%")}`; if (!m.has(k)) m.set(k, e); }
+  return [...m.values()];
+};
+if (first !== result) for (const e of group(first.errors)) console.log(`fixed   scene ${e.scene} at ${e.t}s: ${e.msg}`);
+const errs = group(result.errors), warns = group(result.warnings);
+fs.mkdirSync(`out/${id}`, { recursive: true });
+fs.writeFileSync(`out/${id}/validate.json`, JSON.stringify({ errors: result.errors, warnings: result.warnings, framing }, null, 1));
+for (const e of errs) console.log(`ERROR   scene ${e.scene} at ${e.t}s: ${e.msg}`);
+for (const w of warns) console.log(`warning scene ${w.scene} at ${w.t}s: ${w.msg}`);
+console.log(errs.length ? `validate: ${errs.length} kinds of error, render refused` : `validate: passed (${warns.length} warnings)`);
+process.exit(errs.length ? 1 : 0);

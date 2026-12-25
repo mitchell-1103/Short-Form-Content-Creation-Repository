@@ -39,9 +39,25 @@ Its 3D look is replaced by flat 2D vector art (drawn in SVG and rendered by Remo
    the voice, ducked only a little), one-shot effects 16 LU under the voice, rain and sea beds 22 LU under. `prep.py`
    prints every stem's loudness; check it. Music is our own score on real recorded CC0 instruments (`tools/score.py`,
    `stories/<name>/music.json`: moods that change on the story's turning words).
-9. **Clean art, also in motion** (Mitch, 2026-12-25): no part may look misaligned: beards, hair and hat edges are clipped to
-   the face outline, the upper body moves as one piece, shoes turn with legs, hands touch what they hold or push. Check
-   frame strips at 0.2 s around every action, not only stills.
+9. **Geometry is fixed at the foundation, never per drawing** (Mitch, 2026-12-25, permanent, every illustration and
+   animation). One shared system that every current and future scene uses:
+   - `remotion/geom.ts`: matrices, ellipse outlines, arcs, capsules, boxes. `remotion/stage.tsx`: `Group` (every transform is
+     a matrix in one parent-to-child hierarchy, so anything can know where it really is) and the registry the checks read.
+   - `remotion/rig.ts`: every person is built by `rigPerson` from shared anchors. Shoulders come from the torso's width, the
+     neck joins torso and head, the ear sits on the face outline, the beard's outer edge IS the lower face outline from
+     sideburn to sideburn (under the ears, 5 px past the silhouette), hair and hats are fitted to the head's real width
+     at the height they sit, shoes are drawn in their leg's frame, the upper body leans about the hips with the feet
+     planted, held things hang from the hand's frame. The rig checks itself every frame.
+   - Placement from anchors, never guessed offsets: `personAnchor` (where a joint or hat spot is in the scene) and
+     `reach` (pose an arm so the hand lands on a point, then place the person). Backdrops run `BLEED` px past the frame.
+   - Every scene sits under `Cam`; things that matter register their outline (`Reg`, or automatically for people, faces,
+     props and captions).
+   - `tools/validate.mjs` runs before every render: it samples every 8th frame and fails the render on a rig part off its
+     anchor, a joint that drifts, a face cut off or outside the safe zone, or a caption over a head or body. It warns on
+     props cut off, faces overlapping and empty bands over 30 percent, and it fixes framing by itself (zoom about the
+     subjects, then the smallest pan), saved to `stories/<name>/framing.json`. Diagram scenes ask for more fill with
+     `<Cam fill={0.8}>`. Keep its art style, story format and animation timing; also look at 0.2 s frame strips
+     around every action.
 10. **No repeated wording**: no two sentences in a row start with the same word, no word used as a crutch ("Then...
    Then... Then..."); write it the way a great human storyteller would say it out loud.
 11. **Originality**: every character, set and story is our own. Never copy another channel's characters, frames, scripts or
@@ -55,5 +71,6 @@ Its 3D look is replaced by flat 2D vector art (drawn in SVG and rendered by Remo
 4. `python bedtime/tools/prep.py <name>` writes the word times, the score (`tools/score.py`, needs a clone of
    github.com/lemomo-ai/lemo-opuscar for its MIT sampler, with `sh tools/fetch.sh instruments vsco2ce` and `vcsl` run
    there once) and the sound mix; `bedtime/tools/render.sh <name>` renders,
+   runs the automatic checks and framing (`tools/validate.mjs`, refuses to render on errors), renders,
    speeds up 1.13x and writes `out/<name>.mp4`.
 5. `bedtime-reviewer` agent checks the stills and the finished video before Mitch sees it.

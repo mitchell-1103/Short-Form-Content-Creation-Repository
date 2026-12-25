@@ -14,4 +14,8 @@ pastel day palette or deep blue storm palette, big white eyes with dark pupils, 
    with seconds typed by hand. A label that shows words (like "3 DAYS") appears only while those words are spoken.
 4. Characters stay big (feet near y 1250-1300, heads well inside the top safe line), the frame filled, captions at
    y 1340 inside the safe zone, never covering a face.
-5. Render the stills sheet (`bedtime/tools/render.sh <name> --stills`), look at every frame, fix, then the full render.
+5. Geometry (README rule 9): build people only with `Person` (the rig), put things that touch on anchors (`personAnchor`,
+   `reach`, a held prop in `holdR`), wrap every scene in `Cam`, use `X`/`Group` instead of string transforms around
+   anything registered, and register new key visuals with `Reg` (`meta={{ bleed: true }}` for things that run past the
+   frame on purpose). Fix a shared rule in rig.ts, geom.ts or validate.mjs rather than nudging one drawing.
+6. Render the stills sheet (`bedtime/tools/render.sh <name> --stills`), look at every frame, fix, then the full render.
