@@ -15,7 +15,21 @@ import re
 MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
 VOICES = {"aiden": "Qwen3-TTS Aiden (built-in speaker, free, Apache-2.0)",
           "ryan": "Qwen3-TTS Ryan (built-in speaker, free, Apache-2.0)"}
-INSTRUCT = "Confident, warm male narrator for a short news video. Natural, conversational, upbeat pace, clear words."
+# Mitch, 2026-12-25 (Nike preview): Aiden sounded a bit bored. Slightly more enthusiastic and expressive, most of all in the
+# hook, as a permanent setting for every workflow. Enthusiasm yes, screaming no (Mitch, 2026-12-16): never shouting.
+INSTRUCT = ("Confident, warm male narrator for a short news video. Natural, conversational and upbeat, with lively "
+            "expression and a little smile in the voice, clear words. Never bored or flat, never shouting.")
+INSTRUCT_HOOK = ("Excited, energetic male narrator opening a short news video with a surprising fact. Punchy and engaged, "
+                 "strong lively emphasis on the key number and company, a hint of urgency and curiosity. Enthusiastic but "
+                 "controlled, never shouting, clear words.")
+INSTRUCT_QUESTION = INSTRUCT + " This line is a question: curious, rising tone."
+
+
+def instruct_for(i: int, say: str) -> str:
+    """The delivery note for line i: the first line (the hook) is the most enthusiastic, questions rise, the rest stay lively."""
+    if i == 0:
+        return INSTRUCT_HOOK
+    return INSTRUCT_QUESTION if say.rstrip().endswith("?") else INSTRUCT
 SPEED = 1.08        # same as George's line speed; the editor's final_speed then speeds the whole video once
 SCENE_PAUSE = 0.2
 MAX_TRIES = 4
@@ -84,7 +98,7 @@ def synthesize(spoken_lines: list[str], sample_rate: int, voice: str = "aiden") 
             why, words_t = "not tried", None
             for attempt in range(MAX_TRIES):
                 torch.manual_seed(1234 + 97 * attempt + i)
-                wavs, sr = model.generate_custom_voice(text=read_decimals(say), language="English", speaker=speaker, instruct=INSTRUCT)
+                wavs, sr = model.generate_custom_voice(text=read_decimals(say), language="English", speaker=speaker, instruct=instruct_for(i, say))
                 raw, wav = Path(tmp) / f"{i}r.wav", Path(tmp) / f"{i}.wav"
                 sf.write(raw, np.asarray(wavs[0], dtype=np.float32), sr)
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", f"atempo={SPEED}",
