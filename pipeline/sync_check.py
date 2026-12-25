@@ -19,8 +19,11 @@ from dataclasses import dataclass
 
 TOL_S = 0.3  # how far the number may be off the spoken word, in seconds
 UNIT = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6, "b": 1e9, "billion": 1e9, "t": 1e12, "trillion": 1e12}
-NUM = re.compile(r"(?P<usd>\$)?\s?(?P<num>\d[\d,]*(?:\.\d+)?)\s?(?P<unit>%|percent|thousand|million|billion|trillion|[KMBT]\b)?",
-                 re.I)
+# The voice says a price as "31.75 dollars" or "5 billion dollars" (no "$": narrate.spoken puts "dollars" after it), so a
+# number followed by "dollar(s)" or "bucks" is a price too. Before this a spoken price was invisible to the check and to the
+# chart's header_final, and job-0012 (Nike) showed $36.27 while the voice said 31.75 dollars (2026-12-25).
+NUM = re.compile(r"(?P<usd>\$)?\s?(?P<num>\d[\d,]*(?:\.\d+)?)\s?(?P<unit>%|percent|thousand|million|billion|trillion|[KMBT]\b)?"
+                 r"(?:\s?(?P<cur>dollars?|bucks)\b)?", re.I)
 MONTH = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*$", re.I)
 
 
@@ -55,7 +58,7 @@ def parse(text: str, limit: int | None = None) -> list[Num]:
         except ValueError:
             continue
         unit = (m.group("unit") or "").lower()
-        kind = "usd" if m.group("usd") else ("pct" if unit in ("%", "percent") else "plain")
+        kind = "usd" if (m.group("usd") or m.group("cur")) else ("pct" if unit in ("%", "percent") else "plain")
         if unit in UNIT:
             v *= UNIT[unit]
         dec = len(raw.split(".")[1]) if "." in raw else 0
