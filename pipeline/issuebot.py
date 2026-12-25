@@ -573,10 +573,15 @@ def handle_comment(root: Path, event: dict, gh: GitHub, approver: str) -> dict:
                 return {"action": "none", "job": job_id, "reply": "Can't read that time, so nothing was approved. "
                         "Reply `approve` for the usual slot, or `approve 6pm` / `approve 18:00` (New York time)."}
             server.approve(root, job_id, via=via)
+            job = jobrecord.load(root, job_id)
             if cmd[1]:
-                job = jobrecord.load(root, job_id)
                 job.setdefault("inputs", {})["publish_time"] = cmd[1]
                 jobrecord.log(job, f"Publish time {cmd[1]} chosen in the approve reply")
+                jobrecord.save(root, job)
+            elif (job.get("inputs") or {}).pop("publish_time", None):
+                # A plain `approve` after an earlier `approve 6pm` means the usual way again: an old time must not stick
+                # (it would keep an Instant video from going public right away, or hold a Daily one off its slot).
+                jobrecord.log(job, "Plain approve: the earlier chosen publish time is cleared")
                 jobrecord.save(root, job)
             note_streak(root, "approve", True)
             return {"action": "publish", "job": job_id,
