@@ -21,7 +21,7 @@ import soundfile as sf
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "pipeline"))
-SR = 44100
+SR = 48000
 TAIL = 0.35  # the video cuts dead this long after the last word (kit: 0.10-0.45 s)
 
 
@@ -155,6 +155,19 @@ def place(track: np.ndarray, sig: np.ndarray, start: float, gain_db: float) -> N
     track[a: a + len(s)] += s
 
 
+BEDS = {"storm", "calm_sea"}
+# Integrated loudness of each stem before the final -14 LUFS master. Voice on top; music 13 LU under it (quiet but heard);
+# one-shot effects 16 LU under; rain and sea beds 22 LU under.
+LEVELS = {"voice": -16.0, "music": -29.0, "shots": -32.0, "beds": -38.0}
+
+
+def lufs(path: Path) -> float:
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    vals = [l for l in r.stderr.splitlines() if l.strip().startswith("I:")]
+    return float(vals[-1].split()[1]) if vals else float("nan")
+
+
 def ff(*args):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *args], check=True)
 
@@ -167,26 +180,42 @@ def main(name: str) -> None:
     dur = data["duration"]
     n = int(dur * SR)
 
-    sfx = np.zeros(n)
+    # Sound effects in two stems: beds (rain and wind, calm sea) and one-shots (thunder, splash, whoosh...).
+    beds, shots = np.zeros(n), np.zeros(n)
     cues = json.loads((story / "sound.json").read_text()) if (story / "sound.json").exists() else []
     for c in cues:
         a = at(data, c["at"])
         b = at(data, c["to"]) if "to" in c else a + c.get("seconds", 1.5)
-        place(sfx, fx(c["kind"], max(0.2, b - a)), a, c.get("db", -6))
-    peak = np.max(np.abs(sfx)) or 1
-    sf.write(out / "sfx.wav", (sfx / peak * 0.9).astype(np.float32), SR)
+        place(beds if c["kind"] in BEDS else shots, fx(c["kind"], max(0.2, b - a)), a, c.get("db", -6))
+    for arr, f in ((beds, "beds.wav"), (shots, "shots.wav")):
+        peak = np.max(np.abs(arr)) or 1
+        sf.write(out / f, (arr / peak * 0.9).astype(np.float32), SR)
 
-    bed = fable_bed(dur + 1)
-    sf.write(out / "music.wav", bed[: n].astype(np.float32), SR)
+    # Our own score on real CC0 instruments (bedtime/tools/score.py); the old synth bed only if the samples are missing.
+    try:
+        subprocess.run([sys.executable, str(Path(__file__).with_name("score.py")), name], check=True)
+    except subprocess.CalledProcessError:
+        print("warning: score.py failed (no instrument samples?); using the simple generated bed")
+        sf.write(out / "music.wav", fable_bed(dur + 1)[:n].astype(np.float32), SR)
 
+    # The mix (Mitch, 2026-12-25: effects were louder than the voice and the music could not be heard).
+    # The voice is compressed and always on top; the music sits LEVELS["music"] LU under it, ducked only a little while
+    # someone speaks, so it stays audible but quiet; one-shot effects sit well under the voice; rain and sea beds lower still.
     voice = story / "narration" / "narration.wav"
-    ff("-i", str(voice), "-af", "aresample=44100,loudnorm=I=-16:TP=-1.5:LRA=11", "-ac", "2", str(out / "voice_n.wav"))
-    ff("-i", str(out / "music.wav"), "-af", "loudnorm=I=-28.5:TP=-3", str(out / "music_n.wav"))
-    ff("-i", str(out / "sfx.wav"), "-af", "aresample=44100,loudnorm=I=-24:TP=-2", "-ac", "2", str(out / "sfx_n.wav"))
-    ff("-i", str(out / "voice_n.wav"), "-i", str(out / "music_n.wav"), "-i", str(out / "sfx_n.wav"), "-filter_complex",
-       "[0:a]asplit=2[v][sc];[1:a][sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[m];"
-       "[v][m][2:a]amix=inputs=3:normalize=0,loudnorm=I=-14:TP=-1.0,atrim=0:%.3f" % dur, str(out / "mix.wav"))
-    for f in ("voice_n.wav", "music_n.wav", "sfx_n.wav", "sfx.wav", "music.wav"):
+    L = LEVELS
+    ff("-i", str(voice), "-af", "aresample=48000,acompressor=threshold=-20dB:ratio=3:attack=5:release=120,"
+       f"loudnorm=I={L['voice']}:TP=-1.5:LRA=7", "-ac", "2", str(out / "voice_n.wav"))
+    ff("-i", str(out / "music.wav"), "-af", f"aresample=48000,loudnorm=I={L['music']}:TP=-6:LRA=12", "-ac", "2", str(out / "music_n.wav"))
+    ff("-i", str(out / "shots.wav"), "-af", f"aresample=48000,loudnorm=I={L['shots']}:TP=-8", "-ac", "2", str(out / "shots_n.wav"))
+    ff("-i", str(out / "beds.wav"), "-af", f"aresample=48000,loudnorm=I={L['beds']}:TP=-9", "-ac", "2", str(out / "beds_n.wav"))
+    ff("-i", str(out / "voice_n.wav"), "-i", str(out / "music_n.wav"), "-i", str(out / "shots_n.wav"), "-i", str(out / "beds_n.wav"),
+       "-filter_complex",
+       "[0:a]asplit=2[v][sc];[1:a][sc]sidechaincompress=threshold=0.06:ratio=1.6:attack=60:release=600:makeup=1[m];"
+       "[v][m][2:a][3:a]amix=inputs=4:normalize=0,loudnorm=I=-14:TP=-1.0:LRA=9,atrim=0:%.3f" % dur, str(out / "mix.wav"))
+    stems = {k: lufs(out / f) for k, f in (("voice", "voice_n.wav"), ("music", "music_n.wav"), ("effects", "shots_n.wav"),
+                                           ("rain/sea", "beds_n.wav"), ("final mix", "mix.wav"))}
+    print("loudness (LUFS): " + ", ".join(f"{k} {v:.1f}" for k, v in stems.items()))
+    for f in ("voice_n.wav", "music_n.wav", "shots_n.wav", "beds_n.wav", "shots.wav", "beds.wav", "music.wav"):
         (out / f).unlink(missing_ok=True)
     print(f"{name}: {len(data['lines'])} sentences, {dur:.2f} s before the speed-up, voice {data['engine']} {data['voice']}")
 

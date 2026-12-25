@@ -1,0 +1,18 @@
+{
+  "note": "Music follows the dopamine loop: storm under the hook and stakes, near silence on the head fake, a climb for the rehook, a light curious bed for the explanation, warm major for the payoff.",
+  "sections": [
+    {"mood": "storm", "at": 0},
+    {"mood": "hush", "at": [8, "And"]},
+    {"mood": "storm", "at": [9, "A"]},
+    {"mood": "rise", "at": [11, "Seconds"]},
+    {"mood": "curious", "at": [14, "So"]},
+    {"mood": "warm", "at": [19, "By"]}
+  ],
+  "hits": [
+    {"kind": "timpani", "at": [0, "storm"]},
+    {"kind": "timpani", "at": [9, "crashes"]},
+    {"kind": "timpani", "at": [13, "rises"]},
+    {"kind": "bell", "at": [3, "plan"]},
+    {"kind": "bell", "at": [20, "hat:"]}
+  ]
+}

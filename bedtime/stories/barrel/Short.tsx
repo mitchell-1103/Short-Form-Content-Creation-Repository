@@ -112,7 +112,7 @@ const S1: React.FC<SP> = ({ t }) => {
 // 2  The captain grabs an axe to cut down the mast.
 const S2: React.FC<SP> = ({ t }) => {
   const grab = step(t, at(2, "grabs"), 0.4);
-  const raise = step(t, at(2, "cut"), 0.4);
+  const raise = step(t, at(2, "chop"), 0.4);
   const wob = Math.sin(t * 7) * 2.5 * step(t, at(2, "mast"), 0.3);
   return (
     <Cam z={1.12} y={1000} t={t}>
@@ -121,9 +121,9 @@ const S2: React.FC<SP> = ({ t }) => {
         <rect x={740} y={300} width={44} height={940} rx={16} fill={PAL.wood2} />
         <path d="M 780 360 Q 1010 640 780 980 Z" fill={PAL.sail} />
       </g>
-      <Person x={400} y={1260} look={LOOKS.captain} t={t} mood="angry" armR={lerp(10, lerp(60, 160, raise), grab)}
-        holdR={grab > 0.5 ? <Axe x={0} y={0} rot={-90} s={1.1} /> : undefined} />
-      {grab < 0.5 && <Axe x={620} y={1250} rot={-70} />}
+      {/* the axe never leaves his hand: "grabs" lifts it, "chop" raises it high */}
+      <Person x={400} y={1260} look={LOOKS.captain} t={t} mood="angry" armR={lerp(4, lerp(60, 160, raise), grab)}
+        holdR={<Axe x={0} y={0} rot={lerp(-170, -90, grab)} s={1.1} />} />
     </Cam>
   );
 };
@@ -144,14 +144,14 @@ const S3: React.FC<SP> = ({ t }) => {
 const S4: React.FC<SP> = ({ t }) => {
   const roll = step(t, at(4, "rolls"), (at(4, "edge", 0, "end") - at(4, "rolls")) || 1);
   const laugh = t > at(4, "laughs");
-  const fly = clamp((t - at(4, "flies")) / 1.1);
-  const bx = lerp(260, 700, roll);
+  const fly = clamp((t - at(4, "blows")) / 1.1);
+  const bx = lerp(250, 620, roll);
   return (
     <Cam z={1.0} y={1000} t={t}>
       <Deck t={t} />
-      <Person x={bx - 190} y={1260} look={LOOKS.boy} t={t} armR={70} armL={60} lean={12} legs={roll < 1 ? 1 : 0} />
+      <Person x={bx - 190} y={1260} look={LOOKS.boy} t={t} armR={25} armL={20} lean={28} legs={roll < 1 ? 1 : 0} />
       <Barrel x={bx} y={1200} s={0.75} rot={roll * 540} />
-      <Person x={850} y={1270} look={LOOKS.mate} t={t} face={-1} mood={laugh ? "laugh" : "calm"} hatOff={fly > 0} armR={laugh ? 120 : 10} armL={laugh ? 40 : 10} />
+      <Person x={900} y={1270} look={LOOKS.mate} t={t} face={-1} mood={laugh ? "laugh" : "calm"} hatOff={fly > 0} armR={laugh ? 120 : 10} armL={laugh ? 40 : 10} />
       {fly > 0 && fly < 1 && <FlyingHat x={lerp(860, 1180, fly)} y={lerp(830, 520, Math.sin(fly * Math.PI) ) + fly * 300} rot={fly * 720} color={LOOKS.mate.hatColor!} />}
     </Cam>
   );
@@ -215,7 +215,7 @@ const S8: React.FC<SP> = ({ t }) => {
 
 // 9  A wave smashes over the side and knocks him flat.
 const S9: React.FC<SP> = ({ t }) => {
-  const hit = clamp((t - at(9, "smashes")) / 1.0);
+  const hit = clamp((t - at(9, "crashes")) / 1.0);
   const flat = step(t, at(9, "knocks"), 0.35);
   return (
     <Cam z={1.1} y={1000} t={t} shake={hit > 0 && hit < 0.6 ? 1 : 0}>
@@ -254,7 +254,7 @@ const S11: React.FC<SP> = ({ t }) => {
 
 // 12  Then the white foam around the ship goes smooth, like a sheet being ironed.
 const S12: React.FC<SP> = ({ t }) => {
-  const sm = step(t, at(12, "smooth") - 0.2, 0.8);
+  const sm = step(t, at(12, "smooths") - 0.2, 0.8);
   const iron = clamp((t - at(12, "ironed") + 0.5) / 1.1);
   return (
     <g>
@@ -399,7 +399,8 @@ const S20: React.FC<SP> = ({ t }) => {
       {[-20, 160, 340, 520, 700, 880, 1060].map((px) => <rect key={px} x={px} y={1080} width={26} height={150} fill={PAL.wood2} />)}
       <rect x={-60} y={1220} width={W + 120} height={800} fill={PAL.wood} />
       <Person x={CX + 60} y={1270} look={hat > 0.5 ? { ...LOOKS.mate, hat: "barrel" } : LOOKS.mate} t={t} mood="angry" hatOff={hat <= 0.5} />
-      {hat <= 0.5 && <Barrel x={CX + 60} y={lerp(300, 520, hat * 2)} s={0.8} />}
+      {/* falls at exactly the size and spot it has as his hat, so it lands without a jump */}
+      {hat <= 0.5 && <Barrel x={CX + 54} y={lerp(120, 472, Math.min(1, hat * 2))} s={0.85 * (LOOKS.mate.size ?? 1)} />}
       <Person x={200} y={1280} look={LOOKS.boy} t={t} mood="laugh" scale={0.85} />
     </Cam>
   );

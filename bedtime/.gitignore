@@ -1,3 +1,4 @@
 node_modules/
 out/
 remotion/public/*/mix.wav
+remotion/public/*/music.wav

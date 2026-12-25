@@ -174,77 +174,108 @@ export const LOOKS: Record<string, Look> = {
   mate: { skin: "#c98d64", shirt: "#4f9a7a", pants: "#6b4a2f", hat: "cap", hatColor: "#e3a33b", beard: "#3a2a1c", size: 1.42, belly: 1 },
 };
 
-/** A flat vector person. Pose angles in degrees: arm 0 = hanging, 90 = straight forward. mouth 0..1 open. */
+/** A flat vector person. Pose angles in degrees: arm 0 = hanging, 90 = straight forward. mouth 0..1 open.
+ *  Rig rules (Mitch, 2026-12-25: nothing may look misaligned, even in motion):
+ *  - the whole upper body (torso, neck, head, both arms) moves as ONE group, so joints never drift apart while breathing
+ *    or shaking with laughter;
+ *  - each shoe sits inside its leg's group, so it turns with the leg;
+ *  - beard, hair and the lower edge of every hat are clipped to the face outline, so their edges follow the face exactly;
+ *  - arms hang from the shoulder line of the torso (its own width), with the sleeve tucked into the torso. */
 export const Person: React.FC<{
   x: number; y: number; look: Look; t: number; face?: 1 | -1; armL?: number; armR?: number; mouth?: number;
   mood?: "calm" | "scared" | "laugh" | "angry" | "proud" | "dizzy"; lean?: number; lie?: number; hatOff?: boolean; legs?: number; scale?: number;
   holdR?: React.ReactNode;
 }> = ({ x, y, look, t, face = 1, armL = 10, armR = 10, mouth = 0, mood = "calm", lean = 0, lie = 0, hatOff = false, legs = 0, scale = 1, holdR }) => {
+  const id = React.useId().replace(/:/g, "");
   const s = (look.size ?? 1) * scale;
   const breathe = Math.sin(t * 2.2) * 3;
-  const blink = (t % 3.7) < 0.12 ? 0.15 : 1;
+  const blink = (t % 3.7) < 0.12 ? 0.12 : 1;
   const bw = 120 + (look.belly ? 40 : 0);
   const mouthOpen = mood === "laugh" ? 0.8 + Math.abs(Math.sin(t * 18)) * 0.2 : mood === "scared" ? 0.7 : mouth;
   const shake = mood === "laugh" ? Math.sin(t * 30) * 4 : 0;
   const legSw = Math.sin(t * 12) * legs * 28;
+  const shoulderX = bw / 2 - 18;
+  const skin2 = look.skin2 ?? PAL.skin2;
+  const RX = 76, RY = 82; // face outline
+  const Leg: React.FC<{ hx: number; a: number }> = ({ hx, a }) => (
+    <g transform={`translate(${hx} -150) rotate(${a})`}>
+      <rect x={-17} y={-6} width={34} height={156} rx={16} fill={look.pants} />
+      <path d="M -20 136 Q -20 118 0 118 L 22 118 Q 46 120 46 140 L 46 150 L -20 150 Z" fill="#3b2a20" />
+    </g>
+  );
+  const Arm: React.FC<{ sx: number; a: number; hold?: React.ReactNode }> = ({ sx, a, hold }) => (
+    <g transform={`translate(${sx} -300) rotate(${-a})`}>
+      <rect x={-17} y={-17} width={34} height={157} rx={17} fill={look.shirt} />
+      <circle cx={0} cy={140} r={19} fill={look.skin} />
+      {hold && <g transform="translate(0 140)">{hold}</g>}
+    </g>
+  );
   return (
     <g transform={`translate(${x} ${y}) rotate(${lie * -90}) scale(${face * s} ${s})`}>
+      <defs>
+        <clipPath id={`f${id}`}><ellipse cx={0} cy={0} rx={RX} ry={RY} /></clipPath>
+        <clipPath id={`h${id}`}><ellipse cx={0} cy={0} rx={RX + 4} ry={RY + 5} /></clipPath>
+        <clipPath id={`b${id}`}><rect x={-bw / 2} y={-330} width={bw} height={200} rx={50} /></clipPath>
+      </defs>
       <g transform={`rotate(${lean})`}>
-        <ellipse cx={0} cy={6} rx={90} ry={16} fill="#000" opacity={0.15 * (1 - lie)} />
-        {/* legs */}
-        <rect x={-38} y={-150} width={34} height={150} rx={16} fill={look.pants} transform={`rotate(${legSw} -21 -150)`} />
-        <rect x={6} y={-150} width={34} height={150} rx={16} fill={look.pants} transform={`rotate(${-legSw} 23 -150)`} />
-        <ellipse cx={-26 + legSw * 0.8} cy={-4} rx={30} ry={14} fill="#3b2a20" />
-        <ellipse cx={30 - legSw * 0.8} cy={-4} rx={30} ry={14} fill="#3b2a20" />
-        {/* back arm */}
-        <g transform={`translate(-50 ${-300 + breathe}) rotate(${-armL})`}>
-          <rect x={-17} y={0} width={34} height={140} rx={17} fill={look.shirt} />
-          <circle cx={0} cy={140} r={19} fill={look.skin} />
-        </g>
-        {/* body */}
+        <ellipse cx={8} cy={4} rx={90} ry={16} fill="#000" opacity={0.15 * (1 - lie)} />
+        <Leg hx={-21} a={legSw} />
+        <Leg hx={23} a={-legSw} />
+        {/* upper body: one group, one offset */}
         <g transform={`translate(0 ${breathe + shake})`}>
+          <Arm sx={-shoulderX} a={armL} />
+          <rect x={-20} y={-352} width={40} height={40} fill={skin2} />
           <rect x={-bw / 2} y={-330} width={bw} height={200} rx={50} fill={look.shirt} />
-          {look.shirt2 && [0, 1, 2].map((i) => <rect key={i} x={-bw / 2 + 6} y={-300 + i * 50} width={bw - 12} height={18} rx={9} fill={look.shirt2} />)}
-          {look.hat === "captain" && <g>{[0, 1, 2].map((i) => <circle key={i} cx={14} cy={-300 + i * 45} r={7} fill="#f2c14e" />)}</g>}
+          {look.shirt2 && <g clipPath={`url(#b${id})`}>{[0, 1, 2].map((i) => <rect key={i} x={-bw / 2} y={-300 + i * 50} width={bw} height={18} fill={look.shirt2} />)}</g>}
+          {look.hat === "captain" && [0, 1, 2].map((i) => <circle key={i} cx={14} cy={-300 + i * 45} r={7} fill="#f2c14e" />)}
           <rect x={-bw / 2} y={-160} width={bw} height={26} rx={10} fill="#3b2a20" />
-        </g>
-        {/* head */}
-        <g transform={`translate(4 ${-400 + breathe * 1.3 + shake})`}>
-          <rect x={-20} y={40} width={40} height={40} fill={look.skin2 ?? look.skin} />
-          <ellipse cx={0} cy={0} rx={76} ry={82} fill={look.skin} />
-          {look.hair && <path d="M -76 -6 Q -70 -86 0 -84 Q 70 -86 76 -6 Q 40 -50 0 -46 Q -40 -50 -76 -6 Z" fill={look.hair} />}
-          <ellipse cx={74} cy={8} rx={14} ry={20} fill={look.skin2 ?? PAL.skin2} />
-          {/* eyes */}
-          {mood === "dizzy" ? (
-            <g stroke={PAL.ink} strokeWidth={6} strokeLinecap="round">
-              <path d="M 8 -22 l 22 22 M 30 -22 l -22 22" /><path d="M -40 -22 l 22 22 M -18 -22 l -22 22" />
+          <g transform="translate(4 -400)">
+            <ellipse cx={RX - 4} cy={8} rx={14} ry={20} fill={skin2} />
+            <ellipse cx={0} cy={0} rx={RX} ry={RY} fill={look.skin} />
+            <g clipPath={`url(#f${id})`}>
+              {look.hair && <path d="M -90 -4 Q -60 -48 0 -46 Q 60 -48 90 -4 L 90 -100 L -90 -100 Z" fill={look.hair} />}
+              {look.beard && <path d="M -90 2 Q -60 52 0 50 Q 64 52 90 2 L 90 100 L -90 100 Z" fill={look.beard} />}
             </g>
-          ) : (
-            <g>
-              <ellipse cx={22} cy={-12} rx={20} ry={24 * blink * (mood === "scared" ? 1.15 : 1)} fill="#fff" />
-              <ellipse cx={-26} cy={-12} rx={18} ry={22 * blink * (mood === "scared" ? 1.15 : 1)} fill="#fff" />
-              <circle cx={28} cy={-10} r={10 * blink} fill={PAL.ink} />
-              <circle cx={-20} cy={-10} r={9 * blink} fill={PAL.ink} />
-              {mood === "laugh" && <path d="M 2 -14 Q 22 -34 42 -14 M -44 -14 Q -26 -32 -8 -14" stroke={PAL.ink} strokeWidth={7} fill={look.skin} strokeLinecap="round" />}
-              {mood === "angry" && <path d="M 0 -44 L 42 -34 M -46 -34 L -8 -44" stroke={PAL.ink} strokeWidth={8} strokeLinecap="round" />}
-              {mood !== "angry" && mood !== "laugh" && <path d={`M 4 ${-46 - (mood === "scared" ? 8 : 0)} Q 22 -56 42 -46 M -44 -46 Q -26 -54 -8 -46`} stroke={PAL.ink} strokeWidth={6} fill="none" strokeLinecap="round" />}
-            </g>
-          )}
-          {look.beard && <path d="M -60 10 Q -60 90 0 96 Q 62 90 66 10 Q 40 50 0 48 Q -36 50 -60 10 Z" fill={look.beard} />}
-          {/* mouth */}
-          <ellipse cx={8} cy={38} rx={mood === "proud" ? 26 : 18 + mouthOpen * 6} ry={mood === "proud" ? 6 : 4 + mouthOpen * 20} fill={mouthOpen > 0.1 ? "#7a2a2a" : PAL.ink} />
-          {mouthOpen > 0.3 && <ellipse cx={8} cy={30 - mouthOpen * 4} rx={14} ry={5} fill="#fff" />}
-          {/* hats */}
-          {!hatOff && look.hat === "bandana" && <g><path d="M -78 -20 Q -70 -96 4 -92 Q 76 -92 78 -24 Z" fill={look.hatColor} /><path d="M -74 -30 L -120 -10 L -110 -44 Z" fill={look.hatColor} /></g>}
-          {!hatOff && look.hat === "cap" && <g><path d="M -74 -30 Q -70 -100 4 -100 Q 76 -100 78 -30 Z" fill={look.hatColor} /><rect x={20} y={-40} width={90} height={18} rx={9} fill={look.hatColor} /></g>}
-          {!hatOff && look.hat === "captain" && <g><rect x={-84} y={-70} width={168} height={40} rx={14} fill="#f4f1ea" /><path d="M -70 -70 Q 0 -150 70 -70 Z" fill={look.hatColor} /><rect x={-90} y={-46} width={190} height={16} rx={8} fill={PAL.ink} /><circle cx={0} cy={-86} r={14} fill="#f2c14e" /></g>}
-          {look.hat === "barrel" && <g transform="translate(0 -110) scale(0.85)"><Barrel x={0} y={0} /></g>}
-        </g>
-        {/* front arm */}
-        <g transform={`translate(52 ${-300 + breathe}) rotate(${-armR})`}>
-          <rect x={-17} y={0} width={34} height={140} rx={17} fill={look.shirt} />
-          <circle cx={0} cy={140} r={19} fill={look.skin} />
-          {holdR && <g transform="translate(0 140)">{holdR}</g>}
+            {mood === "dizzy" ? (
+              <g stroke={PAL.ink} strokeWidth={6} strokeLinecap="round">
+                <path d="M 8 -22 l 22 22 M 30 -22 l -22 22" /><path d="M -40 -22 l 22 22 M -18 -22 l -22 22" />
+              </g>
+            ) : (
+              <g>
+                <ellipse cx={22} cy={-12} rx={20} ry={24 * blink * (mood === "scared" ? 1.15 : 1)} fill="#fff" />
+                <ellipse cx={-26} cy={-12} rx={18} ry={22 * blink * (mood === "scared" ? 1.15 : 1)} fill="#fff" />
+                <circle cx={28} cy={-10} r={10 * blink} fill={PAL.ink} />
+                <circle cx={-20} cy={-10} r={9 * blink} fill={PAL.ink} />
+                {mood === "laugh" && <path d="M 2 -14 Q 22 -34 42 -14 M -44 -14 Q -26 -32 -8 -14" stroke={PAL.ink} strokeWidth={7} fill={look.skin} strokeLinecap="round" />}
+                {mood === "angry" && <path d="M 0 -44 L 42 -34 M -46 -34 L -8 -44" stroke={PAL.ink} strokeWidth={8} strokeLinecap="round" />}
+                {mood !== "angry" && mood !== "laugh" && <path d={`M 4 ${-46 - (mood === "scared" ? 8 : 0)} Q 22 -56 42 -46 M -44 -46 Q -26 -54 -8 -46`} stroke={look.hair ?? PAL.ink} strokeWidth={6} fill="none" strokeLinecap="round" />}
+              </g>
+            )}
+            <ellipse cx={8} cy={36} rx={mood === "proud" ? 24 : 16 + mouthOpen * 6} ry={mood === "proud" ? 6 : 4 + mouthOpen * 18} fill={mouthOpen > 0.1 ? "#7a2a2a" : PAL.ink} />
+            {mouthOpen > 0.3 && <ellipse cx={8} cy={28 - mouthOpen * 3} rx={12} ry={4} fill="#fff" />}
+            {!hatOff && look.hat === "bandana" && (
+              <g>
+                <path d="M -78 -40 L -122 -20 L -112 -60 Z" fill={look.hatColor} />
+                <g clipPath={`url(#h${id})`}><path d="M -90 -24 Q 0 -44 90 -24 L 90 -100 L -90 -100 Z" fill={look.hatColor} /></g>
+              </g>
+            )}
+            {!hatOff && look.hat === "cap" && (
+              <g>
+                <g clipPath={`url(#h${id})`}><path d="M -90 -30 Q 0 -46 90 -30 L 90 -100 L -90 -100 Z" fill={look.hatColor} /></g>
+                <path d={`M ${RX - 14} -38 Q ${RX + 50} -40 ${RX + 52} -26 Q ${RX + 20} -22 ${RX - 14} -24 Z`} fill={look.hatColor} />
+              </g>
+            )}
+            {!hatOff && look.hat === "captain" && (
+              <g>
+                <path d="M -70 -62 Q 0 -150 70 -62 Z" fill={look.hatColor} />
+                <rect x={-84} y={-66} width={168} height={34} rx={14} fill="#f4f1ea" />
+                <rect x={-90} y={-40} width={180} height={14} rx={7} fill={PAL.ink} />
+                <circle cx={0} cy={-84} r={14} fill="#f2c14e" />
+              </g>
+            )}
+            {look.hat === "barrel" && <g transform={`translate(0 ${-RY - 80}) scale(0.85)`}><Barrel x={0} y={0} /></g>}
+          </g>
+          <Arm sx={shoulderX} a={armR} hold={holdR} />
         </g>
       </g>
     </g>

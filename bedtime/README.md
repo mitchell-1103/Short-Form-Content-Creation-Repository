@@ -35,7 +35,16 @@ Its 3D look is replaced by flat 2D vector art (drawn in SVG and rendered by Remo
 7. **Voice**: Chatterbox's own built-in voice (MIT, free for commercial use; no cloned reference, default expressiveness 0.5 and pacing 0.5, chosen 2026-12-25 for a realistic storyteller),
    every sentence checked by Whisper word by word, no clipped first or last sound. Never a paid voice, never a silent
    switch to another voice.
-8. **Originality**: every character, set and story is our own. Never copy another channel's characters, frames, scripts or
+8. **Sound balance** (Mitch, 2026-12-25): the voice is always clearly on top. Music is quiet but must be heard (13 LU under
+   the voice, ducked only a little), one-shot effects 16 LU under the voice, rain and sea beds 22 LU under. `prep.py`
+   prints every stem's loudness; check it. Music is our own score on real recorded CC0 instruments (`tools/score.py`,
+   `stories/<name>/music.json`: moods that change on the story's turning words).
+9. **Clean art, also in motion** (Mitch, 2026-12-25): no part may look misaligned: beards, hair and hat edges are clipped to
+   the face outline, the upper body moves as one piece, shoes turn with legs, hands touch what they hold or push. Check
+   frame strips at 0.2 s around every action, not only stills.
+10. **No repeated wording**: no two sentences in a row start with the same word, no word used as a crutch ("Then...
+   Then... Then..."); write it the way a great human storyteller would say it out loud.
+11. **Originality**: every character, set and story is our own. Never copy another channel's characters, frames, scripts or
    a famous character's look (no recreations of film heroes).
 
 ## How a short is made
@@ -43,6 +52,8 @@ Its 3D look is replaced by flat 2D vector art (drawn in SVG and rendered by Remo
 2. Push the script to the `bedtime-shorts` branch: the **Bedtime voice** workflow speaks it and commits
    `stories/<name>/narration/` (narration.wav and narration.json with exact word times).
 3. `bedtime-animator` agent: `stories/<name>/Short.tsx`, one scene per sentence, every action keyed to a word with `at()`.
-4. `python bedtime/tools/prep.py <name>` writes the word times and the sound mix; `bedtime/tools/render.sh <name>` renders,
+4. `python bedtime/tools/prep.py <name>` writes the word times, the score (`tools/score.py`, needs a clone of
+   github.com/lemomo-ai/lemo-opuscar for its MIT sampler, with `sh tools/fetch.sh instruments vsco2ce` and `vcsl` run
+   there once) and the sound mix; `bedtime/tools/render.sh <name>` renders,
    speeds up 1.13x and writes `out/<name>.mp4`.
 5. `bedtime-reviewer` agent checks the stills and the finished video before Mitch sees it.
