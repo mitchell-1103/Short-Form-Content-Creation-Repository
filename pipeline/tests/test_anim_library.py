@@ -109,3 +109,28 @@ def test_price_line_colour_runs_to_the_panel_bottom():
             for x in range(120, 780, 60):
                 got = px[x, 700 - 12]
                 assert max(abs(got[i] - bg[i]) for i in range(3)) >= 8, (big, x, got)
+
+
+# ---- Mitch, 2026-12-25: words never touch; charts are capped so the script leads --------------------------------------
+def test_html_scenes_fail_when_two_texts_touch():
+    far = [[0, 0, 100, 30, "a"], [0, 60, 100, 90, "b"]]
+    lib.check_text_no_touch(far, "x")
+    lib.check_text_no_touch([[0, 0, 200, 100, "pill"], [20, 20, 150, 60, "its words"]], "x")     # a label inside its pill is fine
+    with pytest.raises(lib.OverlapError):
+        lib.check_text_no_touch([[0, 0, 100, 30, "a"], [0, 29, 100, 60, "b"]], "x")
+
+
+def test_chart_pictures_are_capped_and_counted_with_the_scripts_own_chart_scenes():
+    import types
+    import editor
+    ed = types.SimpleNamespace(scenes_in=[{"visual": "chart"}, {"visual": "card"}], anim_kinds=[])
+    room = lambda: editor.Editor.chart_room(ed)
+    assert room()                                   # 1 scripted chart + 0 animations
+    ed.anim_kinds = ["char_chart_flat"]
+    assert room()                                   # 2
+    ed.anim_kinds = ["char_chart_flat", "price_line"]
+    assert not room()                               # 3 = the cap: no further chart is added just to fill a scene
+    ed.scenes_in = [{"visual": "card"}]
+    assert room()                                   # a script without chart scenes has room for two animations
+    ed.anim_kinds = ["analyst_say", "consensus_gauge"]
+    assert room()                                   # other animations do not count

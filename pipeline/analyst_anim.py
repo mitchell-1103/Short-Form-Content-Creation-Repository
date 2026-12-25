@@ -145,6 +145,9 @@ def render_frames(now: dict, company: str, reach_s: float, total_s: float, fonts
             page.wait_for_timeout(300)
             for i in range(n):
                 page.evaluate(f"setT({i / fps})")
+                if i in (round(total_s * fps * 0.5), round(reach_s * fps) + 2, int(total_s * fps) - 1):
+                    from anim_library import TEXT_BOXES_JS, check_text_no_touch     # Mitch, 2026-12-25: words never touch
+                    check_text_no_touch(page.evaluate(TEXT_BOXES_JS), f"analyst_say at {i / fps:.2f}s")
                 out.append(Image.open(io.BytesIO(page.screenshot(omit_background=True))).convert("RGBA"))
         browser.close()
     return out

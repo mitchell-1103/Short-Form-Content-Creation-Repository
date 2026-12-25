@@ -206,3 +206,5 @@ The analyst clip-art animation is the best visual we have, so give it the best p
 
 ## Popular words only, never repeat a key word (Mitch, 2026-12-19, permanent)
 Write like a popular, real, modern social-media news page: only things viewers already know, in the words they use. Never an unexplained insider phrase ("Lilly's lead", "weight-loss drugs race", pipeline, market share). Say who is ahead of whom and in what, plainly. Do not repeat a key word more than twice in the whole script (vary: drug, medicine, treatment, shot, pill; the company's own name may repeat). `script_rules.py` rejects both. Keep full name first then short form, no sources aloud, no tickers.
+
+Script leads, visuals follow (Mitch, 2026-12-25, permanent): write the story first; use a chart scene only where the voice talks about a price move that a chart shows. Never add one to use an animation: at most 3 chart pictures per video (chart scenes plus the editor's chart animations), and the editor picks every other visual from what the voice says at that moment.
