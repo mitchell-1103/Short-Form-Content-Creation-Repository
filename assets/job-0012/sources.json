@@ -73,10 +73,10 @@
     "sample_data": false,
     "license": "own work",
     "credit_required": false,
-    "created_at": "2026-12-24T18:37:53Z"
+    "created_at": "2026-12-25T14:15:45+00:00"
   },
   {
-    "file": "card-analyst-scale.png",
+    "file": "assets/job-0012/card-analyst-scale.png",
     "role": "spotlight",
     "source": "generated",
     "license": "own work",
@@ -92,9 +92,10 @@
     "commercial_use": true,
     "credit_required": false,
     "synthetic_voice": true,
-    "file": "narration.wav",
+    "file": "assets/job-0012/narration.wav",
     "voice": "aiden",
-    "engine": "qwen3"
+    "voice_backup": false,
+    "scene": null
   },
   {
     "asset": "music",
@@ -109,7 +110,7 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "credit_required": true,
-    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 33.1 s from 0.0 s, faded out, level matched)",
+    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 31.4 s from 0.0 s, faded out, level matched)",
     "commercial_use": true,
     "isrc": "USUAN1800006",
     "feels": [
@@ -122,10 +123,10 @@
     "instruments": "synths, drums, guitar",
     "mood": "neutral",
     "track_seconds": 152.0,
-    "seconds": 33.088,
+    "seconds": 31.401,
     "start_in_track": 0.0,
-    "modified": "cut to 33.1 s from 0.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-24T18:55:45Z",
+    "modified": "cut to 31.4 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-25T14:16:23Z",
     "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
   },
   {
@@ -170,31 +171,31 @@
         "sound": "hit"
       },
       {
-        "time": 4.5,
+        "time": 3.78,
         "sound": "hit"
       },
       {
-        "time": 6.498,
+        "time": 5.911,
         "sound": "whoosh"
       },
       {
-        "time": 11.345,
+        "time": 9.944,
         "sound": "whoosh"
       },
       {
-        "time": 17.839,
+        "time": 16.152,
         "sound": "whoosh"
       },
       {
-        "time": 22.851,
+        "time": 21.164,
         "sound": "whoosh"
       },
       {
-        "time": 24.403,
+        "time": 22.716,
         "sound": "hit"
       },
       {
-        "time": 28.197,
+        "time": 26.51,
         "sound": "whoosh"
       }
     ]

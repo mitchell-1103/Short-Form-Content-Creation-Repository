@@ -32,7 +32,7 @@
   "scenes": [
     {
       "beat": "hook",
-      "voiceover": "Nike's finance chief admitted the brand is losing customers. Stock fell 6.65%.",
+      "voiceover": "Nike's finance chief admitted it's losing customers. Stock fell 6.65%.",
       "on_screen_text": "-6.65%",
       "visual": "stat card",
       "source": "Yahoo Finance",
@@ -45,7 +45,7 @@
     },
     {
       "beat": "context",
-      "voiceover": "Right now, 55% of the analysts who follow Nike rate it a hold.",
+      "voiceover": "Meanwhile, 55% of analysts rate Nike a hold.",
       "on_screen_text": "55% HOLD",
       "visual": "stock clip",
       "source": "Yahoo Finance analyst ratings",
@@ -56,7 +56,7 @@
     },
     {
       "beat": "chart",
-      "voiceover": "In a single day, Nike's shares slid from 34 dollars to 31.75, right after the report.",
+      "voiceover": "In one day, Nike's shares fell to 31.75 dollars, right after the report.",
       "on_screen_text": "$31.75",
       "visual": "price chart",
       "source": "Yahoo Finance (yfinance), Dec 17 and Dec 18 closes",

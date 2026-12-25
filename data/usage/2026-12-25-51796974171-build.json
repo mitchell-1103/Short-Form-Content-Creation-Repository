@@ -1,0 +1,18 @@
+{
+  "label": "build",
+  "job": "job-0012",
+  "at": "2026-12-25T14:19:24Z",
+  "run_id": "51796974171",
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 48935,
+  "cache_read_input_tokens": 262435,
+  "output_tokens": 2337,
+  "total_tokens": 313721,
+  "num_turns": 8,
+  "duration_s": 628,
+  "cost_usd_equiv": 1.0041,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "is_error": false
+}
