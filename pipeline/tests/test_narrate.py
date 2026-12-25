@@ -575,3 +575,14 @@ def test_backup_goes_to_am_michael_then_stops_when_all_fail(monkeypatch, tmp_pat
     with pytest.raises(SystemExit) as e:
         nr._backup_voices(["Nike fell 6.65%."], st, None, None, None, [])
     assert "no voice could make a clean take" in str(e.value)
+
+
+def test_aiden_hook_is_more_enthusiastic_but_never_shouting():
+    """Mitch, 2026-12-25: Aiden sounded bored; the hook gets the most energy, every line stays lively, nobody shouts."""
+    import narrate_qwen3 as q3
+    assert q3.instruct_for(0, "Nike fell 6.65%.") == q3.INSTRUCT_HOOK
+    assert q3.instruct_for(1, "Why did it fall?") == q3.INSTRUCT_QUESTION
+    assert q3.instruct_for(2, "It closed lower.") == q3.INSTRUCT
+    for text in (q3.INSTRUCT, q3.INSTRUCT_HOOK):
+        assert "never shouting" in text and "bored" not in text.replace("Never bored", "")
+    assert "xcited" in q3.INSTRUCT_HOOK and "lively" in q3.INSTRUCT
