@@ -71,3 +71,27 @@ def test_unit_in_the_next_word_counts_and_other_sized_prices_are_no_clash():
     spoken = [(sc.Num(17e9, "usd", 0, "$17 billion"), 1.0, 1.4, 1)]
     shown = [sc.Shown(sc.Num(125.57, "usd", 2, "$125.57"), 0.0, 3.0, "chart", 1)]
     assert sc.compare(spoken, shown) == []
+
+
+def test_a_price_said_as_dollars_is_a_price_the_check_and_the_chart_can_see():
+    """Nike job-0012 (2026-12-25): the voice says "31.75 dollars" (no "$"), the check never saw it and the chart header
+    counted through $36.27 / +6.8% before reaching it. A number followed by "dollars" is a price."""
+    from types import SimpleNamespace
+
+    import editor
+    got = sc.parse_words(["fell", "to", "31.75", "dollars,", "right"])
+    assert [(i, n.kind, n.value) for i, n in got] == [(2, "usd", 31.75)]
+    assert [n.kind for n in sc.parse("it cost 3 dollars")] == ["usd"]
+    chart = SimpleNamespace(s=SimpleNamespace(closes=[34.0, 36.27, 31.75]), event=None)
+    me = SimpleNamespace(chart_final=editor.Editor.chart_final)
+    words = ["In", "one", "day,", "Nike's", "shares", "fell", "to", "31.75", "dollars,", "right", "after"]
+    scene = SimpleNamespace(tokens=[SimpleNamespace(text=w) for w in words])
+    assert editor.Editor.says_final_readout(me, scene, chart) is True      # header shows 31.75 from frame 1
+    other = SimpleNamespace(tokens=[SimpleNamespace(text=w) for w in ["it", "hit", "36.27", "dollars"]])
+    assert editor.Editor.says_final_readout(me, other, chart) is False
+    # the check now sees the spoken price and fails when the screen shows it only at another time
+    spoken_p = [(n, 11.0, 11.6, 2) for _, n in sc.parse_words(["to", "31.75", "dollars"])]
+    late = [sc.Shown(sc.Num(31.75, "usd", 2, "$31.75"), 14.0, 18.0, "card", 2)]
+    assert [i.level for i in sc.compare(spoken_p, late)] == ["fail"]
+    chart_late = [sc.Shown(sc.Num(31.75, "usd", 2, "$31.75"), 14.0, 18.0, "chart", 2)]
+    assert [i.level for i in sc.compare(spoken_p, chart_late)] == ["warn"]   # no longer a silent pass

@@ -2672,6 +2672,7 @@ class Editor:
         hook = self.scenes[0]
         first = self.narration["scenes"][0]["words"]
         bad = []
+        hard = []   # a FAIL, not a warn: the CLAUDE.md hook rule (same words on screen and spoken, short enough to read at a glance)
         if hook.kind == "chart" and not hook.elements:
             bad.append("the hook is a chart with no hook text over it; give the scene on_screen_text (F02: WHY -3.56%?)")
         elif not hook.elements or not any(el.appear == 0 for el in hook.elements):
@@ -2681,12 +2682,12 @@ class Editor:
         shown = " ".join(el.text for el in hook.elements if el.name not in ("source", "credit"))
         n_words = len(shown.split())
         if n_words > L["hook_max_words"]:
-            bad.append(f"{n_words} words on the hook card (max {L['hook_max_words']})")
+            hard.append(f"{n_words} words on the hook card (max {L['hook_max_words']})")
         said = re.sub(r"[^a-z0-9.%$ ]", " ", (hook.data.get("voiceover") or "").lower())
         missing = [w for w in re.sub(r"[^a-z0-9.%$ ]", " ", shown.lower()).split()
                    if len(w) > 3 and w.strip(".") not in said and not re.search(r"\d", w)]
         if missing:
-            bad.append("hook card words not spoken in the hook: " + ", ".join(missing[:5]))
+            hard.append("hook card words not spoken in the hook: " + ", ".join(missing[:5]))
         big = next((el for el in hook.elements if el.name == "big number"), None)
         if big and not any(abs(a - b) < 1e-9 for a, _ in number_values(big.text)
                            for b, _ in number_values(hook.data.get("voiceover") or "")):
@@ -2694,8 +2695,9 @@ class Editor:
         end1 = next((w["end"] for w in first if re.search(r"[.!?]$", w["word"])), first[-1]["end"] if first else 0)
         if end1 > L["hook_max_s"] + 0.05:
             bad.append(f"the hook's first sentence ends at {end1:.2f} s (aim for {L['hook_max_s']:.1f} s or less)")
-        self._check("hook (first 3 s)", "warn" if bad else "pass",
-                    "; ".join(bad) if bad else "text and number on frame 1 (number lands exact, no count-up), "
+        # Nike job-0012 (2026-12-25): an 11-word hook card with "after" and "ground" never spoken only warned, so it shipped.
+        self._check("hook (first 3 s)", "fail" if hard else ("warn" if bad else "pass"),
+                    "; ".join(hard + bad) if (hard or bad) else "text and number on frame 1 (number lands exact, no count-up), "
                     "voice at 0.0 s, same words on screen and spoken")
 
     def _panel_box(self, sc):
@@ -2728,11 +2730,11 @@ class Editor:
         if chart is None or not scene.tokens:
             return False
         price, chg = self.chart_final(chart)
-        for t in scene.tokens:
-            for n in sync_check.parse(t.text):
-                if (n.kind == "usd" and sync_check.same(n, sync_check.Num(price, "usd", 2, ""))) or \
-                        (n.kind == "pct" and sync_check.same(n, sync_check.Num(abs(chg), "pct", 1, ""))):
-                    return True
+        # Word by word, so "31.75" + "dollars" is read as a price (a lone token has no unit: job-0012, 2026-12-25).
+        for _, n in sync_check.parse_words([t.text for t in scene.tokens]):
+            if (n.kind == "usd" and sync_check.same(n, sync_check.Num(price, "usd", 2, ""))) or \
+                    (n.kind == "pct" and sync_check.same(n, sync_check.Num(abs(chg), "pct", 1, ""))):
+                return True
         return False
 
     def says_other_percent(self, scene: Scene, chart) -> bool:
