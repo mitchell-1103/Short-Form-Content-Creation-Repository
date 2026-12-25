@@ -32,7 +32,7 @@ Its 3D look is replaced by flat 2D vector art (drawn in SVG and rendered by Remo
    Characters and props big, the screen filled, no text on same-coloured text.
 6. **Speed**: the finished video plays 1.13x (templates/brand.json `final_speed.factor`), applied once at the very end
    (picture and sound together, pitch kept), so everything stays in sync.
-7. **Voice**: Chatterbox `bm_george` (MIT, free for commercial use; its reference voice is made with Kokoro, Apache 2.0),
+7. **Voice**: Chatterbox's own built-in voice (MIT, free for commercial use; no cloned reference, default expressiveness 0.5 and pacing 0.5, chosen 2026-12-25 for a realistic storyteller),
    every sentence checked by Whisper word by word, no clipped first or last sound. Never a paid voice, never a silent
    switch to another voice.
 8. **Originality**: every character, set and story is our own. Never copy another channel's characters, frames, scripts or

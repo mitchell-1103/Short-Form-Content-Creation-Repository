@@ -22,7 +22,8 @@ from pathlib import Path
 
 SAMPLE_RATE = 24000
 VOICES = {"af_heart": "warm female", "bm_george": "British male",
-          "af_heart_uk": "warm female, slightly British"}
+          "af_heart_uk": "warm female, slightly British",
+          "default": "Chatterbox's own built-in voice (no reference clip; bedtime shorts only, by explicit --voice)"}
 # Reference voices made by blending Kokoro style vectors: name -> (base, accent, share of accent).
 # "af_heart_uk" is sample 11 (Mitch picked it 2026-12-16): 70% af_heart + 30% bf_emma.
 BLENDS = {"af_heart_uk": ("af_heart", "bf_emma", 0.3)}
@@ -34,6 +35,10 @@ ROTATION = ["bm_george"]
 BACKUP_VOICES = ["af_heart", "af_heart_uk"]
 EXAGGERATION = 0.7   # sample 6 settings (Mitch: "6 is pretty great")
 CFG_WEIGHT = 0.3
+# The bedtime shorts (bedtime/README.md) set these per run; unset, the stock channel's settings above stay.
+import os as _os
+EXAGGERATION = float(_os.environ.get("CHATTERBOX_EXAGGERATION", EXAGGERATION))
+CFG_WEIGHT = float(_os.environ.get("CHATTERBOX_CFG_WEIGHT", CFG_WEIGHT))
 MAX_TRIES = 6
 SEED_BASE = 100
 MAX_PEAK_TO_MEAN = 2.2  # sample 6 measured ~1.5; the shouting Dia sample was far higher
@@ -172,9 +177,11 @@ def check_edges(raw_audio, heard_words: list[dict], sr: int = SAMPLE_RATE) -> tu
 # The engine
 # ---------------------------------------------------------------------------
 
-def make_reference(voice: str, model_dir: Path, kokoro_files: tuple[Path, Path]) -> Path:
+def make_reference(voice: str, model_dir: Path, kokoro_files: tuple[Path, Path]) -> Path | None:
     """The reference clip for a voice, made once with Kokoro and cached next to the models."""
     import soundfile as sf
+    if voice == "default":  # Chatterbox's own voice: no reference clip at all
+        return None
     out = model_dir / f"ref_{voice}_{REF_VERSION}.wav"
     if out.exists():
         return out
@@ -203,7 +210,7 @@ class Engine:
         if self.model.sr != SAMPLE_RATE:
             raise RuntimeError(f"Chatterbox sample rate {self.model.sr}, expected {SAMPLE_RATE}")
         self.whisper = WhisperModel("base.en", device="cpu", compute_type="int8")
-        self.voice, self.reference = voice, str(reference)
+        self.voice, self.reference = voice, (str(reference) if reference else None)
 
     def transcribe(self, audio) -> tuple[str, list[dict]]:
         import numpy as np
@@ -220,8 +227,8 @@ class Engine:
     def say(self, text: str, seed: int):
         import numpy as np
         self.torch.manual_seed(seed)
-        w = self.model.generate(text, audio_prompt_path=self.reference,
-                                exaggeration=EXAGGERATION, cfg_weight=CFG_WEIGHT)
+        kw = {"audio_prompt_path": self.reference} if self.reference else {}
+        w = self.model.generate(text, exaggeration=EXAGGERATION, cfg_weight=CFG_WEIGHT, **kw)
         return w.squeeze(0).numpy().astype(np.float32)
 
     def speak_checked(self, text: str, tries: int = MAX_TRIES) -> dict:

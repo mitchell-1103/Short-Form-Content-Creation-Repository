@@ -1,5 +1,6 @@
-# Bedtime shorts voice (Mitch, 2026-12-20): speaks a story's script with the free Chatterbox voice (MIT, free for
-# commercial use; bm_george reference made with Kokoro, Apache 2.0), checks every sentence with Whisper and commits
+# Bedtime shorts voice (Mitch, 2026-12-20/25): speaks a story's script with the free Chatterbox voice (MIT, free for
+# commercial use), using Chatterbox's own built-in voice at its default expressiveness (Mitch asked for a realistic voice
+# like the best models; a clone of a Kokoro clip sounded synthetic), checks every sentence with Whisper and commits
 # bedtime/stories/<story>/narration/ (narration.wav + narration.json with exact word times) back to the branch.
 # Runs here because the voice weights download from Hugging Face. No secrets, no upload, nothing published.
 name: Bedtime voice
@@ -18,6 +19,8 @@ env:
   HF_HUB_DISABLE_PROGRESS_BARS: "1"
   TRANSFORMERS_VERBOSITY: error
   SHORTS_REQUIRE_CHATTERBOX: "1"
+  CHATTERBOX_EXAGGERATION: "0.5"
+  CHATTERBOX_CFG_WEIGHT: "0.5"
 jobs:
   voice:
     runs-on: ubuntu-latest
@@ -35,7 +38,7 @@ jobs:
       - name: Speak
         run: |
           for s in ${{ steps.which.outputs.stories }}; do
-            python pipeline/narrate.py "bedtime/stories/$s/script.json" --engine chatterbox --voice bm_george \
+            python pipeline/narrate.py "bedtime/stories/$s/script.json" --engine chatterbox --voice default \
               --out "bedtime/stories/$s/narration"
           done
       - name: Commit the narration
