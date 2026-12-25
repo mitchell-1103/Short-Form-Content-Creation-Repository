@@ -1,0 +1,800 @@
+{
+  "sample": false,
+  "generated_as_of_et": "2026-12-25T07:15:00-05:00",
+  "data_note": "Latest session is Thursday Dec 24 (early close 1:00 pm ET); US markets closed Dec 25 for Christmas, so all prices are Dec 24 closes from Yahoo Finance (yfinance). News from Finnhub (general and company news) and Yahoo Finance headlines via Finnhub. Percent moves are close-to-close; 5-day and year-to-date figures computed from the same feed (year base: Dec 31 2025 close). Quiet holiday session, so the biggest one-day mover was +7.3%.",
+  "candidates": [
+    {
+      "company": "Xerox",
+      "ticker": "XRX",
+      "move_percent": 12.0,
+      "price": 1.31,
+      "move_note": "+12.0% on Dec 24; closed 0.55 on Dec 16 and 1.31 on Dec 24 (+138% in 6 trading days); Kodak (KODK) also up, 8.87 to 11.16 (+26%)",
+      "cause": "Retail traders are piling into Xerox and Kodak on a theory that AI-powered hacking will push companies back to paper records. Xerox itself has confirmed no such demand (per Yahoo Finance). The theory is the market's explanation, not a confirmed cause: unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Xerox Stock Is Up 127% in 4 Days as AI Hackers Make Paper Cool Again",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Why investors are suddenly obsessed with 2 century-old analog brands",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "These 2 analog stocks are finishing the year on a hot streak, thanks to AI fears",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Xerox, the copier company, more than doubled in 6 trading days, and the company says the reason people give is not even happening.",
+      "visual_idea": "Glowing price line 0.55 to 1.31 with a +138% counter; headline card with the 'no such demand' line; Kodak comparison bar.",
+      "scores": {
+        "hook": 23,
+        "recency": 19,
+        "curiosity": 14,
+        "audience": 7,
+        "visual": 9,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "score_reasons": {
+        "hook": "Doubling in days for a 100-year-old copier brand plus 'the company denies the reason' is a real contradiction.",
+        "recency": "Run is happening this week, widely discussed as the year-end meme-style stock.",
+        "curiosity": "Why would AI hackers make people buy Xerox, and why does Xerox say it is not true?",
+        "audience": "Most 15-30 year olds know the name Xerox but not the company; penny-stock hype is familiar.",
+        "visual": "Clear vertical price line, doubling counter, Kodak side bar.",
+        "freshness": "No Xerox or Kodak video before.",
+        "competition": "Covered by Yahoo and finance blogs, but angle (company denies the reason) is distinct.",
+        "followup": "Sequel when the run reverses or holds; 'what happened to the paper stocks'."
+      },
+      "risks": "Cause unconfirmed, label it. Low-priced, heavily shorted stock (Yahoo says nearly half the float is sold short: unverified by us, leave out unless verified). Easy to read as a hot tip: information only, no buy or sell wording. Jargon to translate: 'short interest', 'float' (leave out).",
+      "story_type": "hype",
+      "facts": [
+        "Xerox closed 1.31 dollars on Dec 24, up 12.0% on the day (Yahoo Finance data feed)",
+        "It closed 0.55 on Dec 16, so it rose about 138% in 6 trading days",
+        "Kodak closed 11.16 on Dec 24, up from 8.87 on Dec 16 (+26%)",
+        "Traders say AI-powered cyberattacks could bring back paper records and backups (Yahoo Finance)",
+        "Xerox has confirmed no such demand (Yahoo Finance headline summary; verify before scripting)",
+        "Unknown to most viewers: 'short interest', 'float', 'meme stock' (explain or drop)"
+      ],
+      "returning_viewer_angle": "Series 'stock of the week' hype names; follow-up: did the paper stocks hold the gains after the holiday?",
+      "search_keyword": "Xerox stock",
+      "helpful_data": {
+        "analyst_ratings": "unverified (Finnhub returned none checked for XRX)",
+        "note": "Similar past moves and what followed (1/5/20 days): unverified, to be gathered if picked.",
+        "price_history_source": "Yahoo Finance via yfinance, 2026-12-25"
+      },
+      "as_of_et": "2026-12-24T13:00:00-05:00",
+      "total_score": 89,
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "rank": 1,
+      "format_id": "F04-hype-tie-in",
+      "format_reason": "Hype tie-in fits: 30-40 s window, story type hype, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Meta Platforms",
+      "ticker": "META",
+      "move_percent": 0.91,
+      "price": 736.89,
+      "move_note": "+0.91% on Dec 24; +4.70% over 5 sessions; +11.6% this year",
+      "cause": "An Amsterdam court ordered Meta to stop selling its smart glasses in the Netherlands over privacy rules (covert filming), with a possible penalty of about $10.7 million (per Investing.com via Yahoo). Preliminary ruling. Stock rose anyway; analyst Gene Munster sees 'little to no impact'.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Dutch court bans Meta smart glasses sales over privacy and AI data concerns",
+          "outlet": "Investing.com via Yahoo Finance"
+        },
+        {
+          "headline": "Meta Ordered To Halt Smart Glasses Sales In Netherlands, Gene Munster Sees 'Little To No Impact'",
+          "outlet": "Benzinga via Yahoo Finance"
+        },
+        {
+          "headline": "Christmas Eve rally lifts our stocks, and why we're not sweating Meta's glasses setback",
+          "outlet": "CNBC"
+        }
+      ],
+      "hook_idea": "A court just banned Meta's smart glasses in the Netherlands, and Meta's stock went up.",
+      "visual_idea": "Photo of the glasses (official press kit) with a headline card, then flat-to-up price line with +0.91% and the ban date.",
+      "scores": {
+        "hook": 20,
+        "recency": 18,
+        "curiosity": 12,
+        "audience": 9,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 4
+      },
+      "score_reasons": {
+        "hook": "Ban plus a rising stock is a clean contradiction about a product young people know (Ray-Ban Meta).",
+        "recency": "Ruling is from Dec 24, in the day's news and on CNBC.",
+        "curiosity": "Why did the stock not care?",
+        "audience": "Smart glasses and privacy are relatable; Meta is known to all.",
+        "visual": "Chart is flat, so the visual depends on a product photo and headline card.",
+        "freshness": "No Meta video before.",
+        "competition": "Several outlets cover it, but few frame the stock reaction.",
+        "followup": "Sequel if the ruling is appealed or other countries follow."
+      },
+      "risks": "Preliminary ruling, appeal possible: say so. Penalty figure given in dollars by one outlet only (verify). Chart move is small, so rely on the ban for the hook. Jargon to translate: 'preliminary ruling', 'data-protection law'.",
+      "story_type": "good_news_bad_stock",
+      "facts": [
+        "Amsterdam District Court ordered Meta to halt sales of its smart glasses in the Netherlands (Investing.com via Yahoo, Dec 24)",
+        "Reason: devices allow unnoticed recording; court says safeguards for others' privacy were not effective",
+        "Penalty risk about $10.7 million (Yahoo headline; verify)",
+        "Meta stock closed 736.89, +0.91% on Dec 24 (data feed)",
+        "Analyst Gene Munster sees little to no impact (Benzinga)"
+      ],
+      "returning_viewer_angle": "Series 'the stock that did not care'; follow-up on appeal or other EU countries.",
+      "search_keyword": "Meta smart glasses ban",
+      "helpful_data": {
+        "analyst_ratings": "Finnhub trends: Dec 1 2026: 20 strong buy, 40 buy, 7 hold, 1 sell, 0 strong sell; Nov 1 2026: 20 strong buy, 41 buy, 7 hold, 1 sell (unchanged)",
+        "price_target": "Yahoo Finance (2026-12-25): average 840.88, low 685, high 1050, 59 analysts, vs price 736.89",
+        "valuation": "Forward P/E 20.7 (Yahoo); own-history comparison unverified",
+        "note": "Similar past moves and what followed (1/5/20 days): unverified, to be gathered if picked."
+      },
+      "as_of_et": "2026-12-24T13:00:00-05:00",
+      "total_score": 83,
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "rank": 2,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "GameStop",
+      "ticker": "GME",
+      "move_percent": 3.83,
+      "price": 22.22,
+      "move_note": "+3.83% on Dec 24; +4.66% over 5 sessions; eBay (EBAY) 98.54, +0.24%",
+      "cause": "GameStop built a 9.9% stake in eBay after eBay's board rejected GameStop's $55.5 billion takeover proposal, and Yahoo says the roughly $4.4 billion stake is now below what it cost. A planned GameStop share sale raises dilution worries (Yahoo Finance, Benzinga). Details of the cost basis are one outlet's reading: unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "GameStop's $4.4 Billion eBay Bet Is Underwater as eBay Stock Hits an 8-Month Low",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "eBay's Board Saw GameStop's Offer as 'Neither Credible Nor Attractive,' Says Its CEO",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "GameStop Stock Is Trending: What's Going On?",
+          "outlet": "Benzinga"
+        }
+      ],
+      "hook_idea": "GameStop tried to buy eBay for 55 billion dollars, got rejected, and now holds a stake worth less than it paid.",
+      "visual_idea": "Versus card GameStop vs eBay with the 55.5B offer number, then eBay price line.",
+      "scores": {
+        "hook": 19,
+        "recency": 17,
+        "curiosity": 12,
+        "audience": 6,
+        "visual": 6,
+        "freshness": 4,
+        "competition": 4,
+        "followup": 5
+      },
+      "score_reasons": {
+        "hook": "A video-game retailer bidding for eBay is a strong, clear surprise.",
+        "recency": "Fresh Dec 22-24 coverage, share-sale plan.",
+        "curiosity": "What does Ryan Cohen do now?",
+        "audience": "GameStop and eBay are known; takeover math is less relatable.",
+        "visual": "Two logos plus a number; GME chart is modest.",
+        "freshness": "GameStop was covered Dec 15 (10 days ago), so lower.",
+        "competition": "Moderate.",
+        "followup": "Share sale outcome or new bid."
+      },
+      "risks": "'8-month low' claim for eBay not matched by our feed (eBay 98.54 vs 1-year range 79.41-125.15): verify or leave out. Stake cost and offer size are from one outlet: unverified. GME covered Dec 15. Jargon: 'stake', 'dilution', 'takeover proposal'.",
+      "story_type": "versus",
+      "facts": [
+        "eBay board rejected GameStop's $55.5 billion proposal (Yahoo Finance, Dec 22; verify)",
+        "GameStop owns about 9.9% of eBay (Yahoo)",
+        "GME closed 22.22, +3.83% on Dec 24; eBay closed 98.54 (data feed)",
+        "Unknown to most viewers: 'stake', 'dilution', 'takeover'"
+      ],
+      "returning_viewer_angle": "Series follow-up to the Dec 15 GameStop video.",
+      "search_keyword": "GameStop eBay",
+      "helpful_data": {
+        "analyst_ratings": "Finnhub: Dec 1 2026: 1 strong buy, 4 buy, 1 hold (6 analysts); Jan 1 2026: 0 buy, 2 hold, 4 sell, 2 strong sell",
+        "price_target": "Yahoo: 35.00 (2 analysts) vs price 22.22",
+        "note": "Similar past moves and what followed (1/5/20 days): unverified, to be gathered if picked."
+      },
+      "as_of_et": "2026-12-24T13:00:00-05:00",
+      "total_score": 73,
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "rank": 3,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Netflix",
+      "ticker": "NFLX",
+      "move_percent": 1.3,
+      "price": 65.59,
+      "move_note": "+1.30% on Dec 24; +8.45% over 5 sessions; about -30.0% this year; about 39% below its 1-year high of 107.79 (prices reflect Netflix's stock split)",
+      "cause": "Netflix stock is down about 30% in 2026 even though earnings rose (Yahoo Finance, Dec 22). This week Netflix also locked exclusive US streaming rights to the 2030 and 2034 men's World Cups, and lawmakers are pushing back on a 'paywall'. Which of these moves the stock is not stated: unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Netflix Earns More, So Why Did Its Stock Fall?",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Netflix World Cup deal sparks 'paywall' backlash in Washington",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Everything that's gone wrong for Netflix this year",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Netflix makes more money than a year ago, so why is its stock down 30%?",
+      "visual_idea": "Price line from January to now with the 107.79 high marked, then World Cup trophy-style headline card.",
+      "scores": {
+        "hook": 16,
+        "recency": 12,
+        "curiosity": 11,
+        "audience": 10,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "score_reasons": {
+        "hook": "Profit up, stock down is a direct contradiction about an app everyone uses.",
+        "recency": "Backlash story is Dec 24, but the main move is a year-long decline.",
+        "curiosity": "Why does a bigger profit not help?",
+        "audience": "Netflix and the World Cup are known to all.",
+        "visual": "Year chart with a drop from the high.",
+        "freshness": "No Netflix video before.",
+        "competition": "Many 'year in review' pieces.",
+        "followup": "Sequel on the World Cup rights."
+      },
+      "risks": "No single day's move to explain, so the story is a year review; cause unconfirmed. Stock-split price comparisons must stay inside our own feed. Jargon: 'streaming rights', 'paywall'.",
+      "story_type": "good_news_bad_stock",
+      "facts": [
+        "Netflix closed 65.59 on Dec 24, about -30.0% this year (data feed, Dec 31 2025 close as base)",
+        "1-year high 107.79; about 39% below it",
+        "Netflix holds exclusive US rights to the 2030 and 2034 men's World Cups (Yahoo)",
+        "Unknown to most viewers: 'streaming rights'"
+      ],
+      "returning_viewer_angle": "Series 'good news, bad stock'.",
+      "search_keyword": "Netflix stock",
+      "helpful_data": {
+        "analyst_ratings": "Finnhub: Dec 1 2026: 13 strong buy, 26 buy, 15 hold, 2 sell; Nov 1 2026: identical",
+        "price_target": "Yahoo: average 83.24, low 57, high 126, 44 analysts vs price 65.59",
+        "valuation": "Forward P/E 17.5 (Yahoo)",
+        "note": "Similar past moves and what followed (1/5/20 days): unverified, to be gathered if picked."
+      },
+      "as_of_et": "2026-12-24T13:00:00-05:00",
+      "total_score": 73,
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "rank": 4,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Apple",
+      "ticker": "AAPL",
+      "move_percent": 0.95,
+      "price": 345.67,
+      "move_note": "+0.95% on Dec 24; +5.15% over 5 sessions; +27.2% this year",
+      "cause": "Apple reclaimed the title of world's most valuable company as its market value nears 5 trillion dollars (Yahoo Finance, Dec 24).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Apple reclaims title as most valuable company, re-approaches $5T",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "5 Most Valuable Companies in the World Right Now",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Apple just took back the title of the most valuable company on Earth, nearly 5 trillion dollars.",
+      "visual_idea": "Ranking bar of top companies (only with market values pulled from the feed) and a one-year price line.",
+      "scores": {
+        "hook": 15,
+        "recency": 15,
+        "curiosity": 7,
+        "audience": 10,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 2,
+        "followup": 3
+      },
+      "score_reasons": {
+        "hook": "Big number, universally known company, but little tension.",
+        "recency": "Dec 24 headline.",
+        "curiosity": "Who did it overtake?",
+        "audience": "Everyone uses an iPhone.",
+        "visual": "Ranking bars.",
+        "freshness": "No Apple video before.",
+        "competition": "Very crowded.",
+        "followup": "Race with the next biggest company."
+      },
+      "risks": "Market values of rivals must come from the feed (not yet pulled). The 5 trillion figure is from Yahoo, not our feed: verify. Little surprise.",
+      "story_type": "big_move",
+      "facts": [
+        "AAPL 345.67, +27.2% in 2026 (data feed)",
+        "Yahoo says market value nears 5 trillion dollars",
+        "Unknown to most viewers: 'market value'"
+      ],
+      "returning_viewer_angle": "Series 'who is the biggest company this week'.",
+      "search_keyword": "Apple most valuable company",
+      "helpful_data": {
+        "analyst_ratings": "Finnhub: Dec 1 2026: 12 strong buy, 21 buy, 13 hold, 3 sell, 2 strong sell; Nov 1 2026: 11, 19, 15, 3, 1",
+        "price_target": "Yahoo: average 350.33, low 250, high 425, 38 analysts vs price 345.67",
+        "valuation": "Forward P/E 32.7 (Yahoo)",
+        "note": "Similar past moves and what followed (1/5/20 days): unverified, to be gathered if picked."
+      },
+      "as_of_et": "2026-12-24T13:00:00-05:00",
+      "total_score": 69,
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "rank": 5,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Reddit",
+      "ticker": "RDDT",
+      "move_percent": -0.16,
+      "price": 115.27,
+      "move_note": "-0.16% on Dec 24, +14.66% over 5 sessions (Yahoo says about 18% in a week), still about -49.9% this year",
+      "cause": "Reddit said talks to renew its data-licensing deal with Google are ongoing, which drove the week's biggest gain (Yahoo Finance). Jim Cramer warns traffic from Google has plunged.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Reddit Just Gained 18% in a Week, but Jim Cramer Warns 'Traffic's Plunged'",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Reddit Plays the Scrooge",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Reddit jumped 15% in a week because Google might keep paying it for your posts.",
+      "visual_idea": "Weekly price line, headline card on the Google deal.",
+      "scores": {
+        "hook": 14,
+        "recency": 14,
+        "curiosity": 9,
+        "audience": 8,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "score_reasons": {
+        "hook": "'Google pays for your posts' is a good angle, but weekly move, not today's.",
+        "recency": "Week's story.",
+        "curiosity": "Is your data being sold?",
+        "audience": "Reddit users.",
+        "visual": "Weekly line.",
+        "freshness": "Fresh.",
+        "competition": "Low.",
+        "followup": "Deal renewal outcome."
+      },
+      "risks": "Day's move is flat; relies on weekly figure. 'Under 2% of revenue' claim is Yahoo's: verify. Jargon: 'data-licensing deal'.",
+      "story_type": "explainer",
+      "facts": [
+        "RDDT 115.27 on Dec 24, +14.66% in 5 sessions (data feed)",
+        "Reddit said talks with Google to renew a data deal are ongoing (Yahoo)"
+      ],
+      "returning_viewer_angle": "Follow-up when the deal is announced.",
+      "search_keyword": "Reddit stock Google deal",
+      "helpful_data": {
+        "analyst_ratings": "unverified (not pulled)",
+        "note": "Similar past moves and what followed (1/5/20 days): unverified, to be gathered if picked."
+      },
+      "as_of_et": "2026-12-24T13:00:00-05:00",
+      "total_score": 69,
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "rank": 6,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Strategy (MicroStrategy)",
+      "ticker": "MSTR",
+      "move_percent": 7.31,
+      "price": 65.9,
+      "move_note": "+7.31% on Dec 24, +12.07% over 5 sessions, about -56.6% this year",
+      "cause": "Bitcoin rebounded above $49,000 before the holiday and lifted crypto stocks; Yahoo notes no company news behind the move. Thin holiday trading is a possible factor: unconfirmed.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Strategy Soars 8% as Bitcoin Rebound Lifts Crypto Stocks",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Bitcoin rally lifts Coinbase, Strategy and Robinhood shares",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "The company that buys Bitcoin jumped 7% in one day, with no company news at all.",
+      "visual_idea": "MSTR vs Bitcoin line; bar of 'every 1,000 dollars Bitcoin moves, 855 million dollars'.",
+      "scores": {
+        "hook": 17,
+        "recency": 17,
+        "curiosity": 8,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 3,
+        "competition": 3,
+        "followup": 3
+      },
+      "score_reasons": {
+        "hook": "Largest one-day mover, but known story.",
+        "recency": "Dec 24.",
+        "curiosity": "Moves with bitcoin, little twist.",
+        "audience": "Crypto interest high.",
+        "visual": "Chart clear.",
+        "freshness": "MSTR was covered in job-0004 (Dec 16).",
+        "competition": "Crowded.",
+        "followup": "Bitcoin direction."
+      },
+      "risks": "Covered Dec 16. Jargon: 'Bitcoin treasury'. Bitcoin price from Yahoo, not our feed: verify.",
+      "story_type": "big_move",
+      "facts": [
+        "MSTR 65.90, +7.31% on Dec 24 (data feed)",
+        "Yahoo: Bitcoin rebounded above $49,000"
+      ],
+      "returning_viewer_angle": "Follow-up to the Dec 16 Strategy video.",
+      "search_keyword": "MicroStrategy stock Bitcoin",
+      "helpful_data": {
+        "analyst_ratings": "Finnhub: Dec 1 2026: 7 strong buy, 16 buy, 2 hold, 0 sell, 1 strong sell; Nov 1: 7, 16, 3, 0, 0",
+        "price_target": "Yahoo: average 204.67, low 75, high 435, 15 analysts vs price 65.90",
+        "note": "Similar past moves and what followed (1/5/20 days): unverified, to be gathered if picked."
+      },
+      "as_of_et": "2026-12-24T13:00:00-05:00",
+      "total_score": 65,
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "rank": 7,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Micron Technology",
+      "ticker": "MU",
+      "move_percent": -1.41,
+      "price": 760.19,
+      "move_note": "-1.41% on Dec 24, -11.59% over 5 sessions, still +166.4% this year",
+      "cause": "Micron said the AI memory shortage could last longer than expected (Yahoo Finance), yet the stock fell about 12% in a week; a shrinking price-to-earnings is flagged by one analyst. Link between the two is not stated: unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Micron Just Revealed Why the AI Memory Shortage Could Last Longer Than Expected",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Falling P/Es Mean Stocks 'Tend to Miss or Disappoint'... Micron's Shrinking Multiple Is a Warning",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Micron says the memory shortage will last longer, and its stock still fell 12% this week.",
+      "visual_idea": "Weekly line from the high to now.",
+      "scores": {
+        "hook": 14,
+        "recency": 13,
+        "curiosity": 11,
+        "audience": 7,
+        "visual": 7,
+        "freshness": 0,
+        "competition": 3,
+        "followup": 3
+      },
+      "score_reasons": {
+        "hook": "Good news, stock falls.",
+        "recency": "This week.",
+        "curiosity": "Why fall?",
+        "audience": "Chips and RAM prices matter to gamers.",
+        "visual": "Clear drop.",
+        "freshness": "Micron covered three times in 10 days.",
+        "competition": "Moderate.",
+        "followup": "Next earnings."
+      },
+      "risks": "Channel has covered Micron three times; viewers may be tired of it. Jargon: 'price-to-earnings', 'memory shortage'.",
+      "story_type": "good_news_bad_stock",
+      "facts": [
+        "MU 760.19, -11.59% in 5 sessions, +166.4% YTD (data feed)"
+      ],
+      "returning_viewer_angle": "Repeat-company risk: avoid.",
+      "search_keyword": "Micron stock",
+      "helpful_data": {
+        "analyst_ratings": "unverified (not pulled)",
+        "note": "Similar past moves and what followed (1/5/20 days): unverified, to be gathered if picked."
+      },
+      "as_of_et": "2026-12-24T13:00:00-05:00",
+      "total_score": 58,
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "rank": 8,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "ServiceNow",
+      "ticker": "NOW",
+      "move_percent": 2.79,
+      "price": 80.26,
+      "move_note": "+2.79% on Dec 24, about -47.6% this year (stock split-adjusted prices)",
+      "cause": "Down about 47% this year while revenue grew about 20% (Yahoo Finance); a securities class action over AI subscription disclosures was filed Dec 22.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "ServiceNow Is Down 46.5% in 2026 While Revenue Grew 20.5%",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "ServiceNow (NOW) Draws Securities Class Action Over AI Subscription Disclosures",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "n/a (rejected)",
+      "visual_idea": "n/a",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "risks": "Needs jargon (AI subscription tier, renewals, gross margin) most viewers lack; cannot be explained in 25-45 s without it.",
+      "story_type": "explainer",
+      "rejected": true,
+      "rejected_reason": "Fails filter d: needs enterprise-software jargon and a lawsuit backstory that cannot be explained plainly in 25-45 seconds; low audience relevance for ages 15-30.",
+      "as_of_et": "2026-12-24T13:00:00-05:00",
+      "total_score": 0,
+      "est_spoken_s": 32,
+      "rank": 9
+    },
+    {
+      "company": "Paramount (PARA)",
+      "ticker": "PARA",
+      "move_percent": -4.89,
+      "price": 2.14,
+      "move_note": "-4.89% on Dec 24 but +28.1% over 5 sessions; volume 70,000 vs 1.3M average",
+      "cause": "No reliable source found. The PARA symbol shows tiny volume and a $2 price, which looks like a stale or reused ticker, not today's Paramount stock.",
+      "cause_confirmed": false,
+      "sources": [],
+      "hook_idea": "n/a (rejected)",
+      "visual_idea": "n/a",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "risks": "Data may belong to a different security.",
+      "story_type": "breaking",
+      "rejected": true,
+      "rejected_reason": "Fails filter a: the feed data looks unreliable (stale ticker, 70k volume) and no reliable source explains the cause.",
+      "as_of_et": "2026-12-24T13:00:00-05:00",
+      "total_score": 0,
+      "est_spoken_s": 32,
+      "rank": 10
+    }
+  ]
+}

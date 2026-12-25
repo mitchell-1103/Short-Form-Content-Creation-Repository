@@ -1,0 +1,43 @@
+{
+  "id": "job-0015",
+  "topic": "Research 2026-12-25",
+  "stage": "research",
+  "status": "awaiting",
+  "inputs": {
+    "research_date": "2026-12-25"
+  },
+  "outputs": {
+    "candidates": "data/research/2026-12-25/candidates.json",
+    "github_issue": 209
+  },
+  "logs": [
+    {
+      "time": "2026-12-25T12:13:00Z",
+      "message": "Step 0: job record created; step 1 gathering started"
+    },
+    {
+      "time": "2026-12-25T12:25:00Z",
+      "message": "Step 1: market data from yfinance (Dec 24 close, early-close session; Dec 25 market holiday) and Finnhub news gathered; 10 candidates"
+    },
+    {
+      "time": "2026-12-25T12:25:00Z",
+      "message": "Steps 2-3: filters applied (2 rejected: NOW filter d, PARA filter a); 8 scored; formats fit via pipeline/formats.py"
+    },
+    {
+      "time": "2026-12-25T12:25:00Z",
+      "message": "Step 4: saved data/research/2026-12-25/candidates.json"
+    },
+    {
+      "time": "2026-12-25T12:25:00Z",
+      "message": "Step 7: research done, awaiting the user's pick"
+    },
+    {
+      "time": "2026-12-25T12:14:49Z",
+      "level": "info",
+      "message": "Pick requested on GitHub issue #209"
+    }
+  ],
+  "checks": [],
+  "created_at": "2026-12-25T12:13:00Z",
+  "updated_at": "2026-12-25T12:14:49Z"
+}
