@@ -108,3 +108,10 @@ def test_hook_over_three_seconds_or_card_words_never_said_are_style_errors():
                                                                           "sub": "after its finance chief's admission"}},
                          {"voiceover": "Then it kept going down for weeks and weeks and weeks and weeks."}]}
     assert any("never says" in e for e in sl.estimate(script)["style_errors"])
+
+
+def test_a_title_that_leans_on_it_is_a_style_error():
+    scenes = [{"voiceover": "Nike fell 6.65% today."}, {"voiceover": "Then it kept going down for weeks and weeks and weeks and weeks."}]
+    bad = sl.estimate({"title": "Nike's CFO admitted it, stock fell 6.65%", "scenes": scenes})["style_errors"]
+    good = sl.estimate({"title": "Nike's CFO admits it's losing ground", "scenes": scenes})["style_errors"]
+    assert any("leans on" in e for e in bad) and not any("leans on" in e for e in good)

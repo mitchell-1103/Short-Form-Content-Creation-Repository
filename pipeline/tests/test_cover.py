@@ -69,3 +69,14 @@ def test_dark_navy_hook_frames_are_not_thrown_out():
             for t in range(40)]
     pool, keep = cover.candidates(rows, 10.0)
     assert pool == "hook"
+
+
+def test_cover_never_lands_inside_a_count_up_window():
+    """Nike job-0012 (2026-12-26): the cover showed -6.40% mid-count under a -6.65% headline."""
+    rows = [{"t": t / 4, "brightness": 100.0, "sharp": 1.0, "colorful": 1.0, "contrast": 1.0, "change": 0.0}
+            for t in range(2, 16)]
+    kept = cover.usable(rows, 10.0, counting=[[0.0, 2.4]])
+    assert kept and min(r["t"] for r in kept) > 2.4
+    assert len(cover.usable(rows, 10.0)) > len(kept)
+    pool, keep = cover.candidates(rows, 10.0, counting=[[0.0, 2.4]])
+    assert all(r["t"] > 2.4 for r in keep)

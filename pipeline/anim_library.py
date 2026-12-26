@@ -405,6 +405,30 @@ def chart_pick(salt: str, prev: str | None, used: list[str]) -> str | None:
     return next((c for c in order if c not in ran and c != prev), None)
 
 
+PRICE_TALK = re.compile(r"\b(?:stock|shares?|price|closed|trading|traded|dollars?|market value)\b|\$\s?\d", re.I)
+BUSINESS_TALK = re.compile(r"\b(?:sales|revenues?|profits?|earnings|income|customers?|orders|users|subscribers|deliveries|margins?|"
+                           r"costs?|layoffs?|employees|staff|market share|rivals?)\b", re.I)
+
+
+def voice_is_about_price(voice: str, topic: dict | None = None) -> bool:
+    """A chart picture (flat vector chart, glow sketch chart, glowing price line) only runs while the voice is about the
+    stock's price or its move (Mitch, 2026-12-25 permanent: visuals follow what is being said, never added to fill space).
+    Nike job-0012 (2026-12-26): scene 4 said "Sales dropped 11% last quarter..." and showed the stock's price chart.
+    True when the voice says stock/price/dollars or the story's own move percent; False when it talks about the company's
+    business (sales, revenue, customers, rivals...) without any of those; a plain "it rose" stays True."""
+    voice = voice or ""
+    if PRICE_TALK.search(voice):
+        return True
+    mv = (topic or {}).get("move_percent")
+    try:
+        if mv is not None and re.search(rf"\b{abs(float(mv)):g}\s?(?:%|percent)", voice):
+            return True
+    except (TypeError, ValueError):
+        pass
+    first = re.split(r"[,.;:!?]", voice, maxsplit=1)[0]   # what the scene is about is its first clause ("Sales dropped 11%")
+    return not BUSINESS_TALK.search(first)
+
+
 def choose(voice: str, topic: dict | None, price: float | None, have_closes: bool, prev: str | None,
            salt: str = "", analyst_used: bool = False, used: list[str] | None = None) -> str | None:
     used = list(used or [])
@@ -416,7 +440,7 @@ def choose(voice: str, topic: dict | None, price: float | None, have_closes: boo
         if cand != prev and cand not in used:
             return cand
     if k == "price_line":
-        return chart_pick(salt, prev, used) if have_closes else None
+        return chart_pick(salt, prev, used) if have_closes and voice_is_about_price(voice, topic) else None
     return k
 
 
