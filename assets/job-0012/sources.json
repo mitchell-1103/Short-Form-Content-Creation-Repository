@@ -8,6 +8,38 @@
     "scene": 2
   },
   {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0012/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fantasia%20Fantasia.mp3",
+    "title": "Fantasia Fantasia",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 29.6 s from 0.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1800006",
+    "feels": [
+      "bright",
+      "grooving",
+      "driving"
+    ],
+    "collection": "Medium Electronic",
+    "bpm": 118.0,
+    "instruments": "synths, drums, guitar",
+    "mood": "neutral",
+    "track_seconds": 152.0,
+    "seconds": 29.551,
+    "start_in_track": 0.0,
+    "modified": "cut to 29.6 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-26T17:07:09Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
     "file": "assets/job-0012/card-nike-hook.png",
     "scene": 1,
     "role": "backdrop",
@@ -21,7 +53,7 @@
     "modified": "themed title card, 1200x800",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-26T12:35:30Z"
+    "downloaded_at": "2026-12-26T17:07:20Z"
   },
   {
     "file": "assets/job-0012/card-nike-losing-ground.png",
@@ -37,7 +69,7 @@
     "modified": "themed title card, 1200x800",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-26T12:35:30Z"
+    "downloaded_at": "2026-12-26T17:07:20Z"
   },
   {
     "file": "assets/job-0012/card-nike-sales.png",
@@ -53,55 +85,20 @@
     "modified": "themed title card, 1200x800",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-26T12:35:30Z"
+    "downloaded_at": "2026-12-26T17:07:20Z"
   },
   {
-    "file": "assets/job-0012/photo-shoes.jpg",
-    "scene": 2,
-    "role": "backdrop",
-    "source": "Pixabay",
-    "source_url": "https://pixabay.com/photos/shoes-sports-colors-place-4808899/",
-    "author": "Icsilviu",
-    "license": "Pixabay Content License",
-    "license_url": "https://pixabay.com/service/license-summary/",
-    "credit_required": false,
-    "credit_line": "Photo: Icsilviu / Pixabay",
-    "modified": "cropped to 9:16, dimmed backdrop",
-    "real_person": null,
-    "date_taken": null,
-    "downloaded_at": "2026-12-26T12:35:30Z"
-  },
-  {
-    "asset": "music",
-    "type": "music",
-    "file": "assets/job-0012/music.wav",
-    "scene": null,
-    "source": "incompetech.com (Kevin MacLeod)",
-    "source_url": "https://incompetech.com/music/royalty-free/music.html",
-    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fantasia%20Fantasia.mp3",
-    "title": "Fantasia Fantasia",
-    "author": "Kevin MacLeod",
-    "license": "CC BY 4.0",
-    "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "credit_required": true,
-    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 32.7 s from 0.0 s, faded out, level matched)",
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Qwen3-TTS 1.7B CustomVoice (built-in speaker, not a clone)",
+    "source": "https://github.com/QwenLM/Qwen3-TTS",
+    "license": "Apache-2.0 (code and weights)",
     "commercial_use": true,
-    "isrc": "USUAN1800006",
-    "feels": [
-      "bright",
-      "grooving",
-      "driving"
-    ],
-    "collection": "Medium Electronic",
-    "bpm": 118.0,
-    "instruments": "synths, drums, guitar",
-    "mood": "neutral",
-    "track_seconds": 152.0,
-    "seconds": 32.748,
-    "start_in_track": 0.0,
-    "modified": "cut to 32.7 s from 0.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-26T16:20:01Z",
-    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "aiden",
+    "engine": "qwen3"
   },
   {
     "asset": "editor-cards",
@@ -150,31 +147,31 @@
         "sound": "hit"
       },
       {
-        "time": 3.976,
+        "time": 3.48,
         "sound": "hit"
       },
       {
-        "time": 5.286,
+        "time": 5.316,
         "sound": "whoosh"
       },
       {
-        "time": 11.638,
+        "time": 8.629,
         "sound": "whoosh"
       },
       {
-        "time": 15.598,
+        "time": 13.114,
         "sound": "whoosh"
       },
       {
-        "time": 21.026,
+        "time": 18.542,
         "sound": "whoosh"
       },
       {
-        "time": 22.624,
+        "time": 20.14,
         "sound": "hit"
       },
       {
-        "time": 26.317,
+        "time": 23.833,
         "sound": "whoosh"
       }
     ]

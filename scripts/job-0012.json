@@ -1,12 +1,12 @@
 {
   "id": "job-0012",
   "format": "F01-shock-number",
-  "retention_notes_avoided": "No retention notes yet (no posted video has a curve), so no spots to avoid.",
+  "retention_notes_avoided": "No retention notes yet (no posted video has a curve), so there were no spots to avoid.",
   "hooks": [
     {
       "rank": 1,
-      "text": "Nike's finance chief admitted it's slipping, and the stock fell 6.65%.",
-      "reason": "Result plus actor in plain words; a stranger knows who, what and the stakes."
+      "text": "Nike's CFO admitted they're losing ground. The stock fell 6.65%.",
+      "reason": "Result first, actor named; a stranger knows who, what and the stakes, and it is said in about 3 seconds."
     },
     {
       "rank": 2,
@@ -32,20 +32,20 @@
   "scenes": [
     {
       "beat": "hook",
-      "voiceover": "Nike's finance chief admitted it's slipping, and the stock fell 6.65%.",
+      "voiceover": "Nike's CFO admitted they're losing ground. The stock fell 6.65%.",
       "on_screen_text": "-6.65%",
       "visual": "stat card",
       "source": "Yahoo Finance",
       "delivery": "excited",
       "card": {
-        "kicker": "NIKE (NKE)",
+        "kicker": "NIKE",
         "big": "-6.65%",
-        "sub": "after its finance chief's admission"
+        "sub": "the CFO admitted it's losing ground"
       }
     },
     {
       "beat": "context",
-      "voiceover": "Right now, 55% of analysts rate Nike a hold, and that's barely moved since last month.",
+      "voiceover": "55% of analysts rate Nike a hold.",
       "on_screen_text": "55% HOLD",
       "visual": "stock clip",
       "source": "Yahoo Finance analyst ratings",
@@ -56,7 +56,7 @@
     },
     {
       "beat": "chart",
-      "voiceover": "In a single day, it slid from 34 to 32 dollars.",
+      "voiceover": "In a single day, the price slid from 34 to 32 dollars.",
       "on_screen_text": "$31.75",
       "visual": "price chart",
       "source": "Yahoo Finance (yfinance), Dec 17 and Dec 18 closes",
@@ -95,7 +95,7 @@
     },
     {
       "beat": "payoff",
-      "voiceover": "That's a lot to win back. The number of buy ratings hasn't budged either. Can Nike really do it? Because",
+      "voiceover": "That's a lot to win back, and the buy ratings haven't budged. Can Nike really do it? Because",
       "on_screen_text": "-6.65% / DEC 18",
       "visual": "price chart",
       "source": "Yahoo Finance (yfinance)",
@@ -106,8 +106,8 @@
       }
     }
   ],
-  "title": "Nike stock fell 6.65% as its CFO admitted this",
-  "description": "Nike stock fell 6.65% after its CFO admitted it's slipping.\n\nQuarterly sales fell 11%. Rivals picked up 5 billion dollars of business. 55% of analysts on Yahoo Finance rate Nike a hold.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #NKE #stockmarket #shorts",
+  "title": "Nike's CFO admits it's losing ground, stock -6.65%",
+  "description": "Nike fell 6.65% in one day, and its CFO confessed the brand is losing ground.\n\nQuarterly sales fell 11%. Rivals picked up 5 billion dollars of business. 55% of analysts on Yahoo Finance rate Nike a hold.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #NKE #stockmarket #shorts",
   "hashtags": [
     "#Nike",
     "#NKE",
