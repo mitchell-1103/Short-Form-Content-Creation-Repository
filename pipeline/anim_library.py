@@ -40,7 +40,7 @@ REPO = Path(__file__).resolve().parent.parent
 SIZE = (1200, 800)
 FPS = 30
 KINDS = ("analyst_say", "consensus_gauge", "rating_shift", "target_gauge", "past_moves", "price_line",
-         "char_analyst_flat", "char_analyst_glow", "char_chart_flat", "char_chart_glow")
+         "char_analyst_flat", "char_analyst_glow", "char_chart_flat", "char_chart_glow", "hf_stat")
 
 # ----------------------------------------------------------------------------- shared page pieces
 
@@ -242,6 +242,9 @@ def render_frames(kind: str, data: dict, source: str, total_s: float, fonts: dic
     if kind in CHAR_CHART or kind in CHAR_ANALYST:
         import char_scene
         return char_scene.render_frames(kind, data, total_s, fonts, fps)
+    if kind in HF_KINDS:   # HyperFrames text animation (Apache-2.0): pipeline/hyperframes_scene.py
+        import hyperframes_scene
+        return hyperframes_scene.render_frames(kind, data, source, total_s, fonts, fps)
     from playwright.sync_api import sync_playwright
     import article_shot
     html = build_html(kind, data, source, fonts)
@@ -323,11 +326,12 @@ ANALYST_KINDS = ("analyst_say", "consensus_gauge", "rating_shift", "char_analyst
 CHAR_ANALYST = ("char_analyst_flat", "char_analyst_glow")
 CHAR_CHART = ("char_chart_flat", "char_chart_glow")
 CLASSIC_ANALYST = ("analyst_say", "consensus_gauge")
+HF_KINDS = ("hf_stat",)   # HyperFrames text animations (Mitch, 2026-12-26): more variety for text scenes
 
 
 def is_lib_kind(kind: str | None) -> bool:
     """A scene the library renders by itself (HTML pages or the character scenes), not a still or the price line."""
-    return bool(kind) and (kind in SCENES or kind in CHAR_CHART or kind in CHAR_ANALYST)
+    return bool(kind) and (kind in SCENES or kind in CHAR_CHART or kind in CHAR_ANALYST or kind in HF_KINDS)
 
 
 def job_number(salt: str) -> int:
@@ -364,9 +368,25 @@ def eligible(voice: str, topic: dict | None, price: float | None, have_closes: b
         out.append("past_moves")
     if re.search(r"\btargets?\b", voice, re.I) and target_block(topic, price):
         out.append("target_gauge")
+    if not (an and talks_analysts) and stat_block(topic, voice):
+        out.append("hf_stat")   # the analyst scenes lead whenever the voice talks about analysts
     if have_closes:
         out.append("price_line")
     return out
+
+
+def stat_block(topic: dict | None, voice: str) -> dict | None:
+    """The move percent for the HyperFrames stat card: only with topic.json move_percent and the voice saying that number
+    (rounding allowed). The card shows the number the voice says, so voice and screen always agree."""
+    t = topic or {}
+    mv, company = t.get("move_percent"), t.get("company")
+    if not isinstance(mv, (int, float)) or isinstance(mv, bool) or not company or abs(mv) < 0.1:
+        return None
+    import sync_check
+    for n in sync_check.parse(voice):
+        if n.kind == "pct" and abs(n.value - abs(mv)) <= max(0.5 * 10 ** (-n.decimals), 0.005 * abs(mv)):
+            return {"spoken": n.value, "decimals": n.decimals, "move": float(mv), "company": company}
+    return None
 
 
 MAX_CHART_VISUALS = 3   # Mitch, 2026-12-25: 4 chart pictures was acceptable, 5 too many; 3 is the cap (script chart scenes count)
@@ -447,6 +467,12 @@ def scene_data(kind: str, voice_say_s: float | None, topic: dict, voice: str, pr
     """(data for the page, numbers the editor registers as on screen once `reach` is hit)."""
     company = (topic or {}).get("company") or (topic or {}).get("ticker", "")
     reach = 1.4 if voice_say_s is None else voice_say_s
+    if kind == "hf_stat":
+        import hyperframes_scene
+        sb = stat_block(topic, voice)
+        text = f"{'+' if sb['move'] >= 0 else '-'}{sb['spoken']:.{sb['decimals']}f}%"
+        label = "price move"
+        return hyperframes_scene.stat_data(sb["company"], sb["move"], sb["spoken"], sb["decimals"], reach, label), [text]
     if kind in CHAR_CHART:
         import char_scene
         mv = (topic or {}).get("move_percent")

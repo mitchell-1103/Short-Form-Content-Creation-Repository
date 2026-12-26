@@ -1,0 +1,8 @@
+{
+  "name": "shorts-hyperframes",
+  "private": true,
+  "description": "HyperFrames (HeyGen, Apache-2.0) renders our HTML text animations to video. Pinned; see pipeline/hyperframes_scene.py",
+  "dependencies": {
+    "hyperframes": "0.10.75"
+  }
+}
