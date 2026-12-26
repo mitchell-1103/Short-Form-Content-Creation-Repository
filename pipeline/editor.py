@@ -1704,6 +1704,16 @@ class Editor:
                     scene.data = sc
                     kind = scene.kind = "stat"
                     self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {idx}: chart scene turned into the analyst card"]
+            if kind == "chart" and chart_seen >= 1 and sc.get("on_screen_text"):
+                # Mitch, 2026-12-25 (job-0012): scenes 3 and 6 were both the original price chart. A video never shows the same
+                # chart picture twice, so a SECOND scripted chart scene becomes a card with its own on-screen words (the script
+                # leads; the editor does not add a chart to fill it). Its animation, if any, comes from the usual picks.
+                card = self.chart_card_for(sc)
+                if card is not None:
+                    sc = {**sc, "card": card}
+                    scene.data = sc
+                    kind = scene.kind = "stat"
+                    self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {idx}: second chart scene became a card (no chart twice)"]
             if kind == "chart":
                 hook_text = self._hook_text_sprite(sc) if i == 0 else None
                 if hook_text is not None:
@@ -1730,6 +1740,7 @@ class Editor:
                 scene.header_final = self.says_final_readout(scene, scene.chart_r or self.chart)
                 scene.hide_change = self.says_other_percent(scene, scene.chart_r or self.chart)
                 scene.hide_price = self.says_other_price(scene, scene.chart_r or self.chart)
+                scene.hide_change = scene.hide_change or self.change_contradicts_story(scene, scene.chart_r or self.chart)
                 scenes.append(scene)
                 continue
             spec = card_spec(sc)
@@ -1941,6 +1952,14 @@ class Editor:
     def analyst_used(self) -> bool:
         """An analyst scene already runs in this video (the best animation: once per video, no repetition)."""
         return any(k in anim_library.ANALYST_KINDS for k in self.anim_kinds)
+
+    def chart_card_for(self, sc: dict) -> dict | None:
+        """A card made from a chart scene's own on-screen words ("-6.65% / DEC 18": big number, then the label)."""
+        parts = [p.strip() for p in str(sc.get("on_screen_text") or "").split("/") if p.strip()]
+        if not parts:
+            return None
+        company = (self.topic or {}).get("company") or (self.topic or {}).get("ticker", "")
+        return {"title": (parts[1] if len(parts) > 1 else company or "").upper(), "big": parts[0]}
 
     def analyst_card_for(self, sc: dict) -> dict | None:
         """A card for a scene whose voice says "N% of analysts ..." when the data is Yahoo's: None if it does not apply."""
@@ -2760,6 +2779,20 @@ class Editor:
         pcts = [n for _, n in sync_check.parse_words([t.text for t in scene.tokens]) if n.kind == "pct"]
         return bool(pcts) and not any(sync_check.same(n, sync_check.Num(abs(chg), "pct", 1, "")) for n in pcts) \
             and not (chart.event is not None and any(sync_check.same(n, sync_check.Num(abs(chart.event.move_pct), "pct", 1, "")) for n in pcts))
+
+    def change_contradicts_story(self, scene: Scene, chart) -> bool:
+        """The chart's change readout may never show a percent other than the story's (job-0012: the header counted
+        +1.9%, +17.4%, +0.1% while the story is -6.65%). A readout that counts up through other values is hidden whenever the
+        story's own move_percent is known; one that shows its final value is hidden when that differs from the story's."""
+        if chart is None:
+            return False
+        try:
+            mv = float((self.topic or {}).get("move_percent"))
+        except (TypeError, ValueError):
+            return False
+        if not (scene.header_final or scene.start < 3.0):
+            return True
+        return abs(mv - self.chart_final(chart)[1]) > 0.05
 
     def says_other_price(self, scene: Scene, chart) -> bool:
         """The voice says a price that is not the readout's final price ("near 32, down from 34" over a readout that
