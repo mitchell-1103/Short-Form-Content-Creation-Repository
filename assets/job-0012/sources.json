@@ -1,75 +1,11 @@
 [
   {
-    "file": "assets/job-0012/chart_NKE_2026-10-05_2026-12-18.mp4",
-    "asset": "chart:chart_NKE_2026-10-05_2026-12-18.mp4",
-    "type": "price chart",
-    "source": "generated",
-    "data_source": "Yahoo Finance via yfinance",
-    "data_file": "chart_NKE_2026-10-05_2026-12-18.prices.csv",
-    "sample_data": false,
-    "license": "own work",
-    "credit_required": false,
-    "created_at": "2026-12-25T14:15:45+00:00"
-  },
-  {
     "file": "assets/job-0012/card-analyst-scale.png",
     "role": "spotlight",
     "source": "generated",
     "license": "own work",
     "data_source": "Yahoo Finance analyst ratings",
     "scene": 2
-  },
-  {
-    "asset": "narration",
-    "type": "voiceover",
-    "tool": "Qwen3-TTS 1.7B CustomVoice (built-in speaker, not a clone)",
-    "source": "https://github.com/QwenLM/Qwen3-TTS",
-    "license": "Apache-2.0 (code and weights)",
-    "commercial_use": true,
-    "credit_required": false,
-    "synthetic_voice": true,
-    "file": "narration.wav",
-    "voice": "aiden",
-    "engine": "qwen3"
-  },
-  {
-    "file": "card-analyst-scale.png",
-    "role": "spotlight",
-    "source": "generated",
-    "license": "own work",
-    "data_source": "Yahoo Finance analyst ratings"
-  },
-  {
-    "asset": "music",
-    "type": "music",
-    "file": "assets/job-0012/music.wav",
-    "scene": null,
-    "source": "incompetech.com (Kevin MacLeod)",
-    "source_url": "https://incompetech.com/music/royalty-free/music.html",
-    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fantasia%20Fantasia.mp3",
-    "title": "Fantasia Fantasia",
-    "author": "Kevin MacLeod",
-    "license": "CC BY 4.0",
-    "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "credit_required": true,
-    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 29.9 s from 0.0 s, faded out, level matched)",
-    "commercial_use": true,
-    "isrc": "USUAN1800006",
-    "feels": [
-      "bright",
-      "grooving",
-      "driving"
-    ],
-    "collection": "Medium Electronic",
-    "bpm": 118.0,
-    "instruments": "synths, drums, guitar",
-    "mood": "neutral",
-    "track_seconds": 152.0,
-    "seconds": 29.863,
-    "start_in_track": 0.0,
-    "modified": "cut to 29.9 s from 0.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-26T12:35:01Z",
-    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
   },
   {
     "file": "assets/job-0012/card-nike-hook.png",
@@ -136,6 +72,38 @@
     "downloaded_at": "2026-12-26T12:35:30Z"
   },
   {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0012/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Fantasia%20Fantasia.mp3",
+    "title": "Fantasia Fantasia",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 32.7 s from 0.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1800006",
+    "feels": [
+      "bright",
+      "grooving",
+      "driving"
+    ],
+    "collection": "Medium Electronic",
+    "bpm": 118.0,
+    "instruments": "synths, drums, guitar",
+    "mood": "neutral",
+    "track_seconds": 152.0,
+    "seconds": 32.748,
+    "start_in_track": 0.0,
+    "modified": "cut to 32.7 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-26T16:20:01Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
     "asset": "editor-cards",
     "file": "output/job-0012.mp4",
     "source": "generated",
@@ -161,6 +129,11 @@
         "scene": 5,
         "visual": "stat",
         "data_source": "Yahoo Finance"
+      },
+      {
+        "scene": 6,
+        "visual": "stat",
+        "data_source": "Yahoo Finance (yfinance)"
       }
     ]
   },
@@ -177,31 +150,31 @@
         "sound": "hit"
       },
       {
-        "time": 1.188,
+        "time": 3.976,
         "sound": "hit"
       },
       {
-        "time": 4.479,
+        "time": 5.286,
         "sound": "whoosh"
       },
       {
-        "time": 7.792,
+        "time": 11.638,
         "sound": "whoosh"
       },
       {
-        "time": 14.226,
+        "time": 15.598,
         "sound": "whoosh"
       },
       {
-        "time": 19.767,
+        "time": 21.026,
         "sound": "whoosh"
       },
       {
-        "time": 21.313,
+        "time": 22.624,
         "sound": "hit"
       },
       {
-        "time": 25.063,
+        "time": 26.317,
         "sound": "whoosh"
       }
     ]

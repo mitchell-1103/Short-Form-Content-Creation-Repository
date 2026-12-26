@@ -5,34 +5,34 @@
   "hooks": [
     {
       "rank": 1,
-      "text": "Nike stock fell 6.65% on its CFO's admission.",
-      "reason": "Result first with the actor; the card shows what the CFO admitted. Shortened to fit the 3.6 s hook beat."
+      "text": "Nike's finance chief admitted it's slipping, and the stock fell 6.65%.",
+      "reason": "Result plus actor in plain words; a stranger knows who, what and the stakes."
     },
     {
       "rank": 2,
-      "text": "Nike stock fell 6.65% after its own finance chief admitted it's losing business.",
-      "reason": "Result first with the actor, but one long sentence."
+      "text": "Nike's sales fell 11%, so why did the stock drop 6.65%?",
+      "reason": "Two numbers and a direct question, but the payoff is hidden."
     },
     {
       "rank": 3,
-      "text": "Only 23% of analysts rate Nike a buy, and the stock just fell 6.65%.",
-      "reason": "Analyst-led; useful, but less surprising than the admission."
+      "text": "Only 23% of analysts rate Nike a buy, and the stock fell 6.65%.",
+      "reason": "Analyst-led and useful, less surprising than the admission."
     },
     {
       "rank": 4,
-      "text": "Nike's sales fell 11%. Why did the stock drop 6.65%?",
-      "reason": "Two numbers plus a direct question, but the payoff is hidden."
+      "text": "Nike stock fell 6.65% after its own CFO spoke up.",
+      "reason": "Moment first, but vague about what was said."
     },
     {
       "rank": 5,
       "text": "Nike stock lost 6.65% in one day.",
-      "reason": "Clear and fast, but no stakes or actor."
+      "reason": "Clear and fast, but no actor or stakes."
     }
   ],
   "scenes": [
     {
       "beat": "hook",
-      "voiceover": "Nike stock fell 6.65% on its CFO's admission.",
+      "voiceover": "Nike's finance chief admitted it's slipping, and the stock fell 6.65%.",
       "on_screen_text": "-6.65%",
       "visual": "stat card",
       "source": "Yahoo Finance",
@@ -40,12 +40,12 @@
       "card": {
         "kicker": "NIKE (NKE)",
         "big": "-6.65%",
-        "sub": "on its CFO's admission"
+        "sub": "after its finance chief's admission"
       }
     },
     {
       "beat": "context",
-      "voiceover": "55% of analysts rate Nike a hold.",
+      "voiceover": "Right now, 55% of analysts rate Nike a hold, and that's barely moved since last month.",
       "on_screen_text": "55% HOLD",
       "visual": "stock clip",
       "source": "Yahoo Finance analyst ratings",
@@ -56,7 +56,7 @@
     },
     {
       "beat": "chart",
-      "voiceover": "In one day, Nike's shares fell to 31.75 dollars, right after the report.",
+      "voiceover": "In a single day, it slid from 34 to 32 dollars.",
       "on_screen_text": "$31.75",
       "visual": "price chart",
       "source": "Yahoo Finance (yfinance), Dec 17 and Dec 18 closes",
@@ -68,7 +68,7 @@
     },
     {
       "beat": "cause",
-      "voiceover": "Sales for the quarter fell 11%, and the finance chief told staff Nike is losing ground.",
+      "voiceover": "Sales dropped 11% last quarter, and he told staff Nike is losing ground to rivals.",
       "on_screen_text": "SALES -11%",
       "visual": "headline card",
       "source": "Yahoo Finance",
@@ -83,7 +83,7 @@
     },
     {
       "beat": "scale",
-      "voiceover": "Meanwhile, rivals gained 5 billion dollars of business, and Nike didn't get any of it.",
+      "voiceover": "Meanwhile, rivals picked up 5 billion dollars of business, and Nike missed out on all of it.",
       "on_screen_text": "$5 BILLION",
       "visual": "stat card",
       "source": "Yahoo Finance",
@@ -95,7 +95,7 @@
     },
     {
       "beat": "payoff",
-      "voiceover": "That's a lot to win back. So can Nike really pull it off this time? Because",
+      "voiceover": "That's a lot to win back. The number of buy ratings hasn't budged either. Can Nike really do it? Because",
       "on_screen_text": "-6.65% / DEC 18",
       "visual": "price chart",
       "source": "Yahoo Finance (yfinance)",
@@ -106,8 +106,8 @@
       }
     }
   ],
-  "title": "Why Nike stock fell 6.65% after a CFO admission",
-  "description": "Nike stock fell 6.65% after a CFO admission.\n\nQuarterly sales fell 11%, and rivals gained 5 billion dollars of business. 55% of analysts on Yahoo Finance rate Nike a hold.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #NKE #stockmarket #shorts",
+  "title": "Nike stock fell 6.65% as its CFO admitted this",
+  "description": "Nike stock fell 6.65% after its CFO admitted it's slipping.\n\nQuarterly sales fell 11%. Rivals picked up 5 billion dollars of business. 55% of analysts on Yahoo Finance rate Nike a hold.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Nike #NKE #stockmarket #shorts",
   "hashtags": [
     "#Nike",
     "#NKE",
@@ -116,12 +116,12 @@
   ],
   "packaging": {
     "keyword": "Nike stock",
-    "title_pattern": "direct_question",
+    "title_pattern": "number_first",
     "hook_type": "shocking number",
     "hashtag_set": "mover",
     "cta_type": "end_question",
-    "cta_text": "Can Nike really pull it off this time?",
-    "first_comment": "Can Nike win back the customers it's losing to rivals?",
+    "cta_text": "Can Nike win it back?",
+    "first_comment": "Can Nike win back the business it's losing to rivals?",
     "comment_type": "opinion_question",
     "voice": "set at narration time",
     "series": null,
@@ -129,18 +129,18 @@
     "title_alternatives": [
       {
         "title": "Nike's CFO admitted it, stock fell 6.65%",
-        "reason": "Actor first, same promise as the hook."
+        "reason": "Actor first, same promise."
       },
       {
-        "title": "Nike stock fell 6.65% after a CFO admission",
-        "reason": "Number first, same promise."
+        "title": "Why did Nike stock fall 6.65%?",
+        "reason": "Direct question, same promise."
       }
     ]
   },
   "unverified": [
     "Why customers left Nike: not in the data, not claimed.",
     "Similar past moves and valuation vs history: not in helpful_data, left out.",
-    "Analyst ratings are as of 2026-12-01 (Yahoo Finance): 55% hold, unchanged story vs 57% a month earlier."
+    "Analyst ratings as of 2026-12-01 (Yahoo Finance): hold 55% vs 57% a month earlier; buy or strong buy count 10 both months."
   ],
   "advice_risk": [
     "The hold percent is stated as a rating only, never as a reason to buy or sell."
