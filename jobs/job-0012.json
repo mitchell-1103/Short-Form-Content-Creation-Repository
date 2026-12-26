@@ -1,8 +1,8 @@
 {
   "id": "job-0012",
   "topic": "Nike (NKE) -6.65%",
-  "stage": "review",
-  "status": "awaiting",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
     "research_date": "2026-12-18",
     "candidates_file": "data/research/2026-12-18/job-0012.json",
@@ -28,80 +28,8 @@
       "2026-12-25T14:19:28Z",
       "2026-12-26T12:39:33Z"
     ],
-    "restarted_at": "2026-12-24T18:27:18Z",
-    "video": "output/job-0012.mp4",
-    "animations": [
-      "char_chart_flat",
-      "char_analyst_flat"
-    ],
-    "cover": "assets/job-0012/cover.jpg",
-    "claude_usage": [
-      {
-        "label": "build",
-        "job": "job-0012",
-        "at": "2026-12-24T18:58:12Z",
-        "run_id": "51643755756",
-        "input_tokens": 32,
-        "cache_creation_input_tokens": 54062,
-        "cache_read_input_tokens": 696536,
-        "output_tokens": 4658,
-        "total_tokens": 755288,
-        "num_turns": 17,
-        "duration_s": 1710,
-        "cost_usd_equiv": 1.4219,
-        "models": [
-          "claude-sonnet-5-5"
-        ],
-        "is_error": false
-      },
-      {
-        "label": "build",
-        "job": "job-0012",
-        "at": "2026-12-25T14:19:24Z",
-        "run_id": "51796974171",
-        "input_tokens": 14,
-        "cache_creation_input_tokens": 48935,
-        "cache_read_input_tokens": 262435,
-        "output_tokens": 2337,
-        "total_tokens": 313721,
-        "num_turns": 8,
-        "duration_s": 628,
-        "cost_usd_equiv": 1.0041,
-        "models": [
-          "claude-sonnet-5-5"
-        ],
-        "is_error": false
-      },
-      {
-        "label": "build",
-        "job": "job-0012",
-        "at": "2026-12-26T12:39:28Z",
-        "run_id": "51947372417",
-        "input_tokens": 12,
-        "cache_creation_input_tokens": 46940,
-        "cache_read_input_tokens": 214613,
-        "output_tokens": 1845,
-        "total_tokens": 263410,
-        "num_turns": 6,
-        "duration_s": 681,
-        "cost_usd_equiv": 1.1336,
-        "models": [
-          "claude-sonnet-5-5"
-        ],
-        "is_error": false
-      }
-    ],
-    "build_run_id": "51947372417",
-    "youtube_privacy": "private",
-    "youtube_preview": true,
-    "youtube_cover_set": true,
-    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
-    "youtube_channel": "@stocksimple-n7h",
-    "previous_youtube_video_id": "jvdCdd-49TI",
-    "youtube_video_id": "genRvFbmtLY",
-    "youtube_url": "https://www.youtube.com/shorts/genRvFbmtLY",
-    "youtube_studio_url": "https://studio.youtube.com/video/genRvFbmtLY/edit",
-    "youtube_uploaded_at": "2026-12-26T12:39:33Z"
+    "restarted_at": "2026-12-26T16:01:45Z",
+    "previous_youtube_video_id": "genRvFbmtLY"
   },
   "logs": [
     {
@@ -590,212 +518,24 @@
       "time": "2026-12-26T12:40:09Z",
       "level": "info",
       "message": "Cover set from assets/job-0012/cover.jpg"
+    },
+    {
+      "time": "2026-12-26T16:01:45Z",
+      "level": "info",
+      "message": "Cancelled: cleared the publish time on genRvFbmtLY; it stays private"
+    },
+    {
+      "time": "2026-12-26T16:01:45Z",
+      "level": "info",
+      "message": "Restarted from the chosen topic by @mitchell-1103 on GitHub issue #171"
     }
   ],
-  "checks": [
-    {
-      "check": "script_length",
-      "seconds": 31.2,
-      "ok": true
-    },
-    {
-      "name": "layout: safe zone, caption band, no overlaps",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "6 scenes, 31 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
-    },
-    {
-      "name": "hook (first 3 s)",
-      "stage": "edit",
-      "result": "warn",
-      "detail": "the hook's first sentence ends at 4.00 s (aim for 3.0 s or less)"
-    },
-    {
-      "name": "centering",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
-    },
-    {
-      "name": "animations fill the column",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "every animation spans at least 88% of the safe column"
-    },
-    {
-      "name": "even gaps between elements",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "no gap between stacked elements over 140 px"
-    },
-    {
-      "name": "empty space (max empty band)",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "no empty band over 191 px"
-    },
-    {
-      "name": "voice and screen show the same number",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "5 spoken price/percent/amount numbers checked against the screen (±0.3 s)"
-    },
-    {
-      "name": "numbers traced to job data",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "every number on screen and in the voiceover matches the job data"
-    },
-    {
-      "name": "prices match the chart",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "every price with cents matches a chart close"
-    },
-    {
-      "name": "visual change at least every 3 s",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "longest gap 1.9 s, from 12.3 s"
-    },
-    {
-      "name": "edit style E01 (Punchy news)",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "captions word_pop, cuts cut_flash, longest still stretch 1.9 s (target 2.5 s), real visuals: scene 1 backdrop, scene 2 backdrop, scene 4 backdrop, scene 5 backdrop"
-    },
-    {
-      "name": "article screenshots",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "0 (max 2, 3 s each)"
-    },
-    {
-      "name": "length",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "30.0 s"
-    },
-    {
-      "name": "format F01 (Shock number)",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "layout boxes, length and hook rules applied"
-    },
-    {
-      "name": "hook visible 0-1.5 s",
-      "stage": "review",
-      "result": "pass",
-      "detail": "-6.65% card + character board on screen at 0 s; 'on its CFO's admission' line appears by 1.5 s"
-    },
-    {
-      "name": "safe zone / centered / captions legible / no black frames",
-      "stage": "review",
-      "result": "pass",
-      "detail": "edit layout check pass; captions in own band y 1232-1382; no black frames; axis x=535"
-    },
-    {
-      "name": "visual change every 3 s",
-      "stage": "review",
-      "result": "pass",
-      "detail": "longest gap 1.9 s"
-    },
-    {
-      "name": "length 25-45 s",
-      "stage": "review",
-      "result": "pass",
-      "detail": "26.6 s finished (shorts.py ok)"
-    },
-    {
-      "name": "voice above music",
-      "stage": "review",
-      "result": "pass",
-      "detail": "master -15.1 LUFS; mix at the fixed voice/music levels, not re-measured per stem"
-    },
-    {
-      "name": "numbers match data / voice and screen",
-      "stage": "review",
-      "result": "pass",
-      "detail": "edit checks pass; script numbers traced to job data"
-    },
-    {
-      "name": "format F01 / sizes / overlaps",
-      "stage": "review",
-      "result": "pass",
-      "detail": "animations span 88% of column; no overlaps"
-    },
-    {
-      "name": "publish.py --check",
-      "stage": "review",
-      "result": "pass",
-      "detail": "ok, no errors or warnings; title, hook and first comment share the Nike CFO promise"
-    },
-    {
-      "name": "script_rules.py",
-      "stage": "review",
-      "result": "pass",
-      "detail": "content rules: ok"
-    },
-    {
-      "name": "stranger test / universal hook (10a, 10a2)",
-      "stage": "review",
-      "result": "fail",
-      "detail": "Hook 'Nike stock fell 6.65% on its CFO's admission.' is strong and names who, but 'admission' of WHAT is never said; a cold listener must ask what. Title repeats the vague 'CFO admission'. Suggest: '...after its CFO admitted Nike is losing customers to rivals' (verified in the headline) in hook and title."
-    },
-    {
-      "name": "hook length",
-      "stage": "review",
-      "result": "warn",
-      "detail": "hook sentence ends at 4.0 s (aim 3.0 s)"
-    },
-    {
-      "name": "yt_checks",
-      "stage": "review",
-      "result": "warn",
-      "detail": "yt-human overall 78, weakest BURSTINESS; titles ok on phone"
-    },
-    {
-      "name": "cover",
-      "stage": "review",
-      "result": "pass",
-      "detail": "cover.jpg exists; cover_wide.jpg 1280x720 ok"
-    },
-    {
-      "name": "space_check",
-      "stage": "review",
-      "result": "warn",
-      "detail": "scene 2 (5.4 s): 16.8% gap between elements y 355-545 px (warn level); others ok"
-    },
-    {
-      "name": "loop",
-      "stage": "review",
-      "result": "pass",
-      "detail": "seam reads '...Because | Nike stock fell 6.65% on its CFO's admission.' natural"
-    },
-    {
-      "name": "variety / chart cap (13b, 13c)",
-      "stage": "review",
-      "result": "fail",
-      "detail": "3 chart pictures (cap ok): hook character chart + script chart scene 3 + payoff chart; but scenes 3 and 6 are the SAME original price-line chart (animations log only char_chart_flat, char_analyst_flat). Should be glow sketch or a different family for one. No touching/cut-off character seen in frames."
-    },
-    {
-      "name": "chart header consistency",
-      "stage": "review",
-      "result": "warn",
-      "detail": "scene 3 chart header shows +2.3% (whole window) while story is -6.65%; payoff chart reads -6.5% vs -6.65% elsewhere"
-    },
-    {
-      "name": "narration",
-      "stage": "review",
-      "result": "pass",
-      "detail": "no warnings, no voice backup, no unverified lines"
-    }
-  ],
+  "checks": [],
   "created_at": "2026-12-19T02:35:25Z",
-  "updated_at": "2026-12-26T12:40:09Z",
+  "updated_at": "2026-12-26T16:01:45Z",
   "timestamps": {
     "research_done": "2026-12-19T03:18:05Z",
-    "script_queued": "2026-12-24T18:27:18Z",
+    "script_queued": "2026-12-26T16:01:45Z",
     "build_started": "2026-12-26T12:28:07Z",
     "assets_done": "2026-12-19T03:40:24Z",
     "edit_running": "2026-12-26T12:37:08Z",
