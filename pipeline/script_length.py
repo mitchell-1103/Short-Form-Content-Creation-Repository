@@ -130,6 +130,7 @@ def scene_seconds(line: str, speed: float = narrate.DEFAULT_SPEED) -> tuple[floa
     return secs, syl, ends + 1
 
 
+HOOK_MAX_S = 3.0         # the editor fails a hook whose first sentence ends later (editor.py hook_max_s)
 MAX_BEATS = 2            # ellipses / em-dashes per script
 MAX_WORDS_WITHOUT_PAUSE = 15  # spoken words in a row with no comma, dash or full stop
 FORMATTING_RE = re.compile(r"[\[\]{}()*#_<>|]|^\s*[-•]\s|\*\*")
@@ -145,6 +146,14 @@ def style_check(lines: list[str], ticker: str | None = None,
     stumble on: brackets, stage directions, markdown. Warnings are style.
     """
     errors, warnings, beats = [], [], 0
+    if lines:
+        # Nike job-0012 (2026-12-26): a 10-word hook with a number ran 4.84 s; the editor fails a first sentence over
+        # hook_max_s (3.0 s), so catch it here, where the writer can still cut it.
+        first = re.split(r"(?<=[.!?])\s", lines[0].strip(), maxsplit=1)[0]
+        secs = scene_seconds(first)[0]
+        if secs > HOOK_MAX_S:
+            errors.append(f"scene 1 (hook): the first sentence takes about {secs:.1f} s to say (limit {HOOK_MAX_S:.1f} s, "
+                          f"numbers like 6.65% take long to say); cut it to the number and what happened")
     for i, line in enumerate(lines, 1):
         if FORMATTING_RE.search(line):
             errors.append(f"scene {i}: visual formatting or a stage direction in the voiceover "
@@ -178,6 +187,18 @@ def estimate(script: dict, speed: float = narrate.DEFAULT_SPEED, topic: dict | N
     words = sum(s["words"] for s in scenes)
     style_errors, style_warnings = style_check(lines, (topic or {}).get("ticker"), (topic or {}).get("company"),
                                                   script_rules._topic_move(topic or {}))
+    try:
+        hook_card = (script.get("scenes") or [{}])[0]
+        card = hook_card.get("card") or {}
+        shown = " ".join(str(v) for k, v in card.items() if k in ("kicker", "title", "big", "sub")) or str(hook_card.get("on_screen_text") or "")
+        said = re.sub(r"[^a-z0-9.%$ ]", " ", (lines[0] if lines else "").lower())
+        missing = [w for w in re.sub(r"[^a-z0-9.%$ ]", " ", shown.lower()).split()
+                   if len(w) > 3 and w.strip(".") not in said and not re.search(r"\d", w)]
+        if missing:
+            style_errors.append("scene 1 (hook): the hook card shows words the voice never says in the hook ("
+                                + ", ".join(missing[:5]) + "); write the card from the spoken words")
+    except (AttributeError, TypeError):
+        pass
     result = {"seconds": total, "words": words, "speed": speed, "scenes": scenes,
               "min_seconds": MIN_SECONDS, "max_seconds": MAX_SECONDS, "ok": True, "message": "",
               "style_errors": style_errors, "style_warnings": style_warnings}

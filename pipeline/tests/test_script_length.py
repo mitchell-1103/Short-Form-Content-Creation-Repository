@@ -95,3 +95,16 @@ def test_estimate_allows_for_georges_slower_pace(monkeypatch):
     kokoro = sl.estimate(script)["seconds"]
     monkeypatch.setattr(sl, "VOICE_PACE", 1.15)
     assert sl.estimate(script)["seconds"] == pytest.approx(kokoro * 1.15, abs=0.2)
+
+
+def test_hook_over_three_seconds_or_card_words_never_said_are_style_errors():
+    """Nike job-0012 (2026-12-26): hook ran 4.84 s and its card said 'after' and 'admission' that the voice never said;
+    both reached a finished video and failed the editor's hook check."""
+    errs, _ = sl.style_check(["Nike's finance chief admitted it's slipping, and the stock fell 6.65%.", "Next."])
+    assert any("takes about" in e for e in errs)
+    errs, _ = sl.style_check(["Nike fell 6.65% today.", "Next."])
+    assert not any("takes about" in e for e in errs)
+    script = {"scenes": [{"voiceover": "Nike fell 6.65% today.", "card": {"kicker": "NIKE (NKE)", "big": "-6.65%",
+                                                                          "sub": "after its finance chief's admission"}},
+                         {"voiceover": "Then it kept going down for weeks and weeks and weeks and weeks."}]}
+    assert any("never says" in e for e in sl.estimate(script)["style_errors"])

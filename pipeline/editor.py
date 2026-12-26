@@ -1958,8 +1958,21 @@ class Editor:
         parts = [p.strip() for p in str(sc.get("on_screen_text") or "").split("/") if p.strip()]
         if not parts:
             return None
-        company = (self.topic or {}).get("company") or (self.topic or {}).get("ticker", "")
-        return {"title": (parts[1] if len(parts) > 1 else company or "").upper(), "big": parts[0]}
+        topic = self.topic or {}
+        company = topic.get("company") or topic.get("ticker", "")
+        card = {"title": (parts[1] if len(parts) > 1 else company or "").upper(), "big": parts[0]}
+        # A bare number and one label left a third of Nike's last scene empty (job-0012, 2026-12-26): add a kicker
+        # (company and ticker) and, when the number is the story's own move, one plain line saying what it is.
+        ticker = topic.get("ticker", "")
+        if company:
+            card["kicker"] = f"{company} ({ticker})" if ticker else company
+        mv = topic.get("move_percent")
+        try:
+            if mv is not None and abs(float(parts[0].replace("%", "").replace("\u2212", "-")) - float(mv)) < 0.05:
+                card["sub"] = "the stock's move in one day"
+        except ValueError:
+            pass
+        return card
 
     def analyst_card_for(self, sc: dict) -> dict | None:
         """A card for a scene whose voice says "N% of analysts ..." when the data is Yahoo's: None if it does not apply."""
