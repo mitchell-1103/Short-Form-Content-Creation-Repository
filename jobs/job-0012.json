@@ -1,8 +1,8 @@
 {
   "id": "job-0012",
   "topic": "Nike (NKE) -6.65%",
-  "stage": "review",
-  "status": "awaiting",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
     "research_date": "2026-12-18",
     "candidates_file": "data/research/2026-12-18/job-0012.json",
@@ -29,44 +29,8 @@
       "2026-12-26T12:39:33Z",
       "2026-12-26T16:22:21Z"
     ],
-    "restarted_at": "2026-12-26T16:01:45Z",
-    "previous_youtube_video_id": "genRvFbmtLY",
-    "video": "output/job-0012.mp4",
-    "animations": [
-      "char_chart_flat",
-      "char_analyst_flat"
-    ],
-    "cover": "assets/job-0012/cover.jpg",
-    "claude_usage": [
-      {
-        "label": "build",
-        "job": "job-0012",
-        "at": "2026-12-26T16:22:17Z",
-        "run_id": "51972156911",
-        "input_tokens": 20,
-        "cache_creation_input_tokens": 47639,
-        "cache_read_input_tokens": 384620,
-        "output_tokens": 2520,
-        "total_tokens": 434799,
-        "num_turns": 11,
-        "duration_s": 1065,
-        "cost_usd_equiv": 1.2057,
-        "models": [
-          "claude-sonnet-5-5"
-        ],
-        "is_error": false
-      }
-    ],
-    "build_run_id": "51972156911",
-    "youtube_video_id": "Eyx-3QLprJQ",
-    "youtube_url": "https://www.youtube.com/shorts/Eyx-3QLprJQ",
-    "youtube_studio_url": "https://studio.youtube.com/video/Eyx-3QLprJQ/edit",
-    "youtube_privacy": "private",
-    "youtube_preview": true,
-    "youtube_uploaded_at": "2026-12-26T16:22:21Z",
-    "youtube_cover_set": true,
-    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
-    "youtube_channel": "@stocksimple-n7h"
+    "restarted_at": "2026-12-26T16:55:52Z",
+    "previous_youtube_video_id": "Eyx-3QLprJQ"
   },
   "logs": [
     {
@@ -603,247 +567,24 @@
       "time": "2026-12-26T16:22:53Z",
       "level": "info",
       "message": "Cover set from assets/job-0012/cover.jpg"
+    },
+    {
+      "time": "2026-12-26T16:55:52Z",
+      "level": "info",
+      "message": "Cancelled: cleared the publish time on Eyx-3QLprJQ; it stays private"
+    },
+    {
+      "time": "2026-12-26T16:55:52Z",
+      "level": "info",
+      "message": "Restarted from the chosen topic by @mitchell-1103 on GitHub issue #171"
     }
   ],
-  "checks": [
-    {
-      "check": "script_length",
-      "seconds": 30.4,
-      "ok": true
-    },
-    {
-      "check": "script_length",
-      "seconds": 35.6,
-      "ok": true
-    },
-    {
-      "name": "layout: safe zone, caption band, no overlaps",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "6 scenes, 38 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
-    },
-    {
-      "name": "hook (first 3 s)",
-      "stage": "edit",
-      "result": "fail",
-      "detail": "hook card words not spoken in the hook: after, admission; the hook's first sentence ends at 4.84 s (aim for 3.0 s or less)"
-    },
-    {
-      "name": "centering",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
-    },
-    {
-      "name": "animations fill the column",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "every animation spans at least 88% of the safe column"
-    },
-    {
-      "name": "even gaps between elements",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "no gap between stacked elements over 140 px"
-    },
-    {
-      "name": "empty space (max empty band)",
-      "stage": "edit",
-      "result": "warn",
-      "detail": "scene 6: 323 px empty band (34 percent of the 954 px content area, limit 191 px); log a themed card, logo or photo for these scenes in sources.json with role spotlight (see asset-finder.md)"
-    },
-    {
-      "name": "voice and screen show the same number",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "5 spoken price/percent/amount numbers checked against the screen (±0.3 s)"
-    },
-    {
-      "name": "numbers traced to job data",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "every number on screen and in the voiceover matches the job data"
-    },
-    {
-      "name": "prices match the chart",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "every price with cents matches a chart close"
-    },
-    {
-      "name": "visual change at least every 3 s",
-      "stage": "edit",
-      "result": "warn",
-      "detail": "longest gap 3.9 s, from 29.0 s"
-    },
-    {
-      "name": "edit style E01 (Punchy news)",
-      "stage": "edit",
-      "result": "warn",
-      "detail": "longest still stretch 3.9 s is over the style's 2.5 s; add a photo or clip behind a card, or split the scene"
-    },
-    {
-      "name": "article screenshots",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "0 (max 2, 3 s each)"
-    },
-    {
-      "name": "length",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "32.9 s"
-    },
-    {
-      "name": "format F01 (Shock number)",
-      "stage": "edit",
-      "result": "pass",
-      "detail": "layout boxes, length and hook rules applied"
-    },
-    {
-      "name": "review: 1 hook visible 0-1.5s",
-      "stage": "review",
-      "result": "pass",
-      "detail": "Hook card (-6.65%, after its finance chief's admission) on screen at 0.0/0.5/1.5 s with a character board; board is nearly empty until about 1.5 s (warn)"
-    },
-    {
-      "name": "review: 2 safe zone",
-      "stage": "review",
-      "result": "pass",
-      "detail": "editor layout check pass"
-    },
-    {
-      "name": "review: 3 captions legible",
-      "stage": "review",
-      "result": "warn",
-      "detail": "white/yellow captions over dimmed ghost words (STOCK DROP, LOSING GROUND) in scenes 1, 4, 5; dimmed, readable"
-    },
-    {
-      "name": "review: 4 no black/empty frames",
-      "stage": "review",
-      "result": "pass",
-      "detail": "none seen"
-    },
-    {
-      "name": "review: 5 visual change every 3 s",
-      "stage": "review",
-      "result": "fail",
-      "detail": "longest gap 3.9 s from 29.0 s (static last scene); edit style E01 still stretch 3.9 s over 2.5 s"
-    },
-    {
-      "name": "review: 6 length",
-      "stage": "review",
-      "result": "pass",
-      "detail": "29.1 s finished"
-    },
-    {
-      "name": "review: 7 voice above music",
-      "stage": "review",
-      "result": "pass",
-      "detail": "designed mix voice -16 / music -28.5 LUFS; master -15.2 LUFS"
-    },
-    {
-      "name": "review: 8 numbers match data",
-      "stage": "review",
-      "result": "pass",
-      "detail": "editor: numbers traced to job data, prices match chart"
-    },
-    {
-      "name": "review: 9 format F01 layout/size",
-      "stage": "review",
-      "result": "warn",
-      "detail": "88% column check pass; but hook sentence ends at 4.84 s vs aim 3.0 s"
-    },
-    {
-      "name": "review: 10 publish check",
-      "stage": "review",
-      "result": "pass",
-      "detail": "publish.py --check ok; title, hook and first comment make the same promise; no advice wording"
-    },
-    {
-      "name": "review: 10a/10a2 hook strength",
-      "stage": "review",
-      "result": "warn",
-      "detail": "names Nike, who (finance chief), what (admitted slipping), result (-6.65%); 'it's slipping' is a little vague but a stranger gets it"
-    },
-    {
-      "name": "review: 10b hook card words",
-      "stage": "review",
-      "result": "fail",
-      "detail": "editor: hook card words not spoken in the hook (after, admission); hook first sentence ends at 4.84 s (aim 3.0 s)"
-    },
-    {
-      "name": "review: 10b content rules",
-      "stage": "review",
-      "result": "pass",
-      "detail": "script_rules.py: content rules ok"
-    },
-    {
-      "name": "review: 10d voice and screen same number",
-      "stage": "review",
-      "result": "pass",
-      "detail": "5 numbers checked; analyst counter shows 6% at ~5 s and lands on 55% when said (warn, counting up)"
-    },
-    {
-      "name": "review: 10e yt_checks",
-      "stage": "review",
-      "result": "warn",
-      "detail": "yt-human overall 82, weakest BURSTINESS; titles ok"
-    },
-    {
-      "name": "review: 11 cover",
-      "stage": "review",
-      "result": "pass",
-      "detail": "cover.jpg exists; cover_wide.jpg ok 1280x720 89 KB"
-    },
-    {
-      "name": "review: 11b filled screen",
-      "stage": "review",
-      "result": "fail",
-      "detail": "space_check: scene 6 (26.2 s) 26.5% empty (y 885-1185), 25.7% blank above first element; scene 2 13.3% gap warn. shorts.py check ok"
-    },
-    {
-      "name": "review: 12 centered",
-      "stage": "review",
-      "result": "pass",
-      "detail": "axis x=535, 0.5% left of center"
-    },
-    {
-      "name": "review: 13 empty band",
-      "stage": "review",
-      "result": "fail",
-      "detail": "editor: scene 6 empty band 34% over the 20% limit"
-    },
-    {
-      "name": "review: 13b variety",
-      "stage": "review",
-      "result": "pass",
-      "detail": "animations: char_chart_flat, char_analyst_flat, no repeat"
-    },
-    {
-      "name": "review: 13c chart count / touching",
-      "stage": "review",
-      "result": "pass",
-      "detail": "2 chart pictures (hook character chart, scene 3 chart); scene 6 payoff chart became a text card; no touching seen"
-    },
-    {
-      "name": "review: 14 retention / loop",
-      "stage": "review",
-      "result": "pass",
-      "detail": "loop_check ok, seam reads: '...Because | Nike's finance chief admitted it's slipping...'; payoff question present"
-    },
-    {
-      "name": "review: voice/audio",
-      "stage": "review",
-      "result": "pass",
-      "detail": "Qwen3 Aiden, no backup, no narration warnings"
-    }
-  ],
+  "checks": [],
   "created_at": "2026-12-19T02:35:25Z",
-  "updated_at": "2026-12-26T16:22:53Z",
+  "updated_at": "2026-12-26T16:55:52Z",
   "timestamps": {
     "research_done": "2026-12-19T03:18:05Z",
-    "script_queued": "2026-12-26T16:01:45Z",
+    "script_queued": "2026-12-26T16:55:52Z",
     "build_started": "2026-12-26T16:04:31Z",
     "assets_done": "2026-12-19T03:40:24Z",
     "edit_running": "2026-12-26T16:20:08Z",
