@@ -2296,7 +2296,8 @@ class Editor:
         if say is not None and say - 1.5 > appear:
             appear, reach = say - 1.5, 1.5
         try:
-            data, shown = anim_library.scene_data(kind, reach, self.topic, vo, price, closes=closes)
+            data, shown = anim_library.scene_data(kind, reach, self.topic, vo, price, closes=closes,
+                                                  look=anim_library.hf_look(f"{self.p.job_id}-{scene.index}", self.anim_kinds))
             source = {"target_gauge": "Finnhub price target", "past_moves": "Yahoo Finance price history"}.get(kind, "Yahoo Finance price history" if kind in anim_library.CHAR_CHART or kind in anim_library.HF_KINDS else "Yahoo Finance analyst ratings")
             total = min(reach + 1.2, max(1.0, scene.length - appear))
             if kind in anim_library.CHAR_CHART:   # the character walks up, points, the chart draws: it needs the scene's time
@@ -2337,6 +2338,9 @@ class Editor:
         elif kind == "hf_stat":
             sb = anim_library.stat_block(self.topic, vo)
             want = ("pct", sb["spoken"]) if sb else None
+        elif kind == "hf_price":
+            pb = anim_library.price_block(self.topic, vo, price)
+            want = ("usd", pb["spoken"]) if pb else None
         if want is None or want[1] is None:
             return None
         for t in scene.tokens:

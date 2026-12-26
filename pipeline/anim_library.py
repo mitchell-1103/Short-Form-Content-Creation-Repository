@@ -40,7 +40,7 @@ REPO = Path(__file__).resolve().parent.parent
 SIZE = (1200, 800)
 FPS = 30
 KINDS = ("analyst_say", "consensus_gauge", "rating_shift", "target_gauge", "past_moves", "price_line",
-         "char_analyst_flat", "char_analyst_glow", "char_chart_flat", "char_chart_glow", "hf_stat")
+         "char_analyst_flat", "char_analyst_glow", "char_chart_flat", "char_chart_glow", "hf_stat", "hf_price")
 
 # ----------------------------------------------------------------------------- shared page pieces
 
@@ -326,7 +326,7 @@ ANALYST_KINDS = ("analyst_say", "consensus_gauge", "rating_shift", "char_analyst
 CHAR_ANALYST = ("char_analyst_flat", "char_analyst_glow")
 CHAR_CHART = ("char_chart_flat", "char_chart_glow")
 CLASSIC_ANALYST = ("analyst_say", "consensus_gauge")
-HF_KINDS = ("hf_stat",)   # HyperFrames text animations (Mitch, 2026-12-26): more variety for text scenes
+HF_KINDS = ("hf_stat", "hf_price")   # HyperFrames text animations (Mitch, 2026-12-26): more variety for text scenes
 
 
 def is_lib_kind(kind: str | None) -> bool:
@@ -370,9 +370,31 @@ def eligible(voice: str, topic: dict | None, price: float | None, have_closes: b
         out.append("target_gauge")
     if not (an and talks_analysts) and stat_block(topic, voice):
         out.append("hf_stat")   # the analyst scenes lead whenever the voice talks about analysts
+    if not (an and talks_analysts) and price_block(topic, voice, price):
+        out.append("hf_price")
     if have_closes:
         out.append("price_line")
     return out
+
+
+def price_block(topic: dict | None, voice: str, price: float | None) -> dict | None:
+    """The share price card: only when the real last close is known and the voice says that price (rounding allowed);
+    the card shows the price the voice says."""
+    company = (topic or {}).get("company")
+    if not company or price is None or price <= 0:
+        return None
+    import sync_check
+    for n in sync_check.parse(voice):
+        if n.kind == "usd" and abs(n.value - price) <= max(0.5 * 10 ** (-n.decimals), 0.005 * price):
+            return {"spoken": n.value, "decimals": n.decimals, "company": company}
+    return None
+
+
+def hf_look(salt: str, used: list[str] | None = None) -> str:
+    """slam, sweep or rise: rotates by job and by what already ran in this video, so no two HyperFrames scenes look alike."""
+    import hyperframes_scene as hf
+    n = job_number(salt) + sum(1 for k in (used or []) if k in HF_KINDS)
+    return hf.LOOK_NAMES[n % len(hf.LOOK_NAMES)]
 
 
 def stat_block(topic: dict | None, voice: str) -> dict | None:
@@ -463,7 +485,7 @@ def previous_video_kind(root: Path, job_id: str) -> str | None:
 
 
 def scene_data(kind: str, voice_say_s: float | None, topic: dict, voice: str, price: float | None,
-               closes: list[float] | None = None) -> tuple[dict, list[str]]:
+               closes: list[float] | None = None, look: str = "slam") -> tuple[dict, list[str]]:
     """(data for the page, numbers the editor registers as on screen once `reach` is hit)."""
     company = (topic or {}).get("company") or (topic or {}).get("ticker", "")
     reach = 1.4 if voice_say_s is None else voice_say_s
@@ -472,7 +494,11 @@ def scene_data(kind: str, voice_say_s: float | None, topic: dict, voice: str, pr
         sb = stat_block(topic, voice)
         text = f"{'+' if sb['move'] >= 0 else '-'}{sb['spoken']:.{sb['decimals']}f}%"
         label = "price move"
-        return hyperframes_scene.stat_data(sb["company"], sb["move"], sb["spoken"], sb["decimals"], reach, label), [text]
+        return hyperframes_scene.stat_data(sb["company"], sb["move"], sb["spoken"], sb["decimals"], reach, label, look), [text]
+    if kind == "hf_price":
+        import hyperframes_scene
+        pb = price_block(topic, voice, price)
+        return hyperframes_scene.price_data(pb["company"], pb["spoken"], pb["decimals"], reach, look), [f"${pb['spoken']:,.{pb['decimals']}f}"]
     if kind in CHAR_CHART:
         import char_scene
         mv = (topic or {}).get("move_percent")
