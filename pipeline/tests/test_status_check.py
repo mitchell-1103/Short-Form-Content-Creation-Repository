@@ -610,3 +610,13 @@ def test_preview_videos_reads_the_previews_release_and_rows_carry_the_url():
     def boom(repo, path, token):
         raise OSError("404")
     assert sc.preview_videos("o/r", None, boom) == {}
+
+
+def test_a_preview_with_reviewer_fails_is_never_called_ready():
+    """Nike job-0012 (2026-12-26): five reviewer fails, yet the dashboard said "watch the preview, then approve"."""
+    import status_check as sc
+    job = {"stage": "review", "status": "awaiting", "outputs": {"youtube_video_id": "x"},
+           "checks": [{"name": "hook (first 3 s)", "result": "fail"}, {"name": "music", "result": "pass"}]}
+    assert "1 reviewer fail" in sc.needs_you(job, "r") and "hook (first 3 s)" in sc.needs_you(job, "r")
+    job["checks"][0]["result"] = "pass"
+    assert sc.needs_you(job, "r") == "Watch the private preview, then approve or reject"
