@@ -134,3 +134,40 @@ def test_chart_pictures_are_capped_and_counted_with_the_scripts_own_chart_scenes
     assert room()                                   # a script without chart scenes has room for two animations
     ed.anim_kinds = ["analyst_say", "consensus_gauge"]
     assert room()                                   # other animations do not count
+
+
+# ---- HyperFrames text animation (Mitch, 2026-12-26)
+HF_TOPIC = {"company": "Nike", "ticker": "NKE", "move_percent": -6.65}
+
+
+def test_hf_stat_needs_the_move_in_data_and_in_the_voice():
+    assert "hf_stat" in lib.eligible("Nike fell 6.65 percent today.", HF_TOPIC, None, False)
+    assert "hf_stat" in lib.eligible("Nike fell about 7 percent today.", HF_TOPIC, None, False)   # rounding is fine
+    assert "hf_stat" not in lib.eligible("Nike fell hard today.", HF_TOPIC, None, False)          # voice never says it
+    assert "hf_stat" not in lib.eligible("Nike fell 12 percent today.", HF_TOPIC, None, False)    # a different number
+    assert "hf_stat" not in lib.eligible("Nike fell 6.65 percent today.", {"company": "Nike"}, None, False)   # no data, nothing invented
+
+
+def test_hf_stat_shows_the_number_the_voice_says_and_yields_to_analysts():
+    d, shown = lib.scene_data("hf_stat", 1.2, HF_TOPIC, "Nike fell about 7 percent today.", None)
+    assert shown == ["-7%"] and d["value"] == -7 and d["company"] == "Nike"
+    both = {**T, **HF_TOPIC}
+    assert "hf_stat" not in lib.eligible("Nike fell 6.65 percent and 45 percent of analysts rate it a buy", both, None, False)
+
+
+def test_hf_stat_is_a_library_scene_and_never_twice():
+    assert lib.is_lib_kind("hf_stat")
+    voice = "Nike fell 6.65 percent today."
+    assert lib.choose(voice, HF_TOPIC, None, False, None, "x") == "hf_stat"
+    assert lib.choose(voice, HF_TOPIC, None, False, None, "x", used=["hf_stat"]) is None
+
+
+def test_hf_stat_renders_with_hyperframes():
+    import shutil
+    if not (shutil.which("ffmpeg") and (Path(__file__).resolve().parents[2] / "tools/hyperframes/node_modules/.bin/hyperframes").exists()):
+        pytest.skip("HyperFrames is not installed (cd tools/hyperframes && npm ci)")
+    import hyperframes_scene as hf
+    import price_chart as pc
+    d, _ = lib.scene_data("hf_stat", 1.2, HF_TOPIC, "Nike fell 6.65 percent today.", None)
+    fr = lib.render_frames("hf_stat", d, "Yahoo Finance price history", 2.0, pc.ensure_fonts())
+    assert len(fr) >= 55 and fr[0].size == hf.SIZE and fr[0].getpixel((0, 0))[3] == 0   # rounded corners are transparent

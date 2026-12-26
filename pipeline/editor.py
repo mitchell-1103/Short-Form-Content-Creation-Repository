@@ -2253,7 +2253,7 @@ class Editor:
             appear, reach = say - 1.5, 1.5
         try:
             data, shown = anim_library.scene_data(kind, reach, self.topic, vo, price, closes=closes)
-            source = {"target_gauge": "Finnhub price target", "past_moves": "Yahoo Finance price history"}.get(kind, "Yahoo Finance price history" if kind in anim_library.CHAR_CHART else "Yahoo Finance analyst ratings")
+            source = {"target_gauge": "Finnhub price target", "past_moves": "Yahoo Finance price history"}.get(kind, "Yahoo Finance price history" if kind in anim_library.CHAR_CHART or kind in anim_library.HF_KINDS else "Yahoo Finance analyst ratings")
             total = min(reach + 1.2, max(1.0, scene.length - appear))
             if kind in anim_library.CHAR_CHART:   # the character walks up, points, the chart draws: it needs the scene's time
                 total = max(2.4, min(5.0, scene.length - appear))
@@ -2290,6 +2290,9 @@ class Editor:
         elif kind == "target_gauge":
             tb = anim_library.target_block(self.topic, price)
             want = ("usd", tb["mean"]) if tb else None
+        elif kind == "hf_stat":
+            sb = anim_library.stat_block(self.topic, vo)
+            want = ("pct", sb["spoken"]) if sb else None
         if want is None or want[1] is None:
             return None
         for t in scene.tokens:

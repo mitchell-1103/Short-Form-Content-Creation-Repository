@@ -28,6 +28,13 @@ runs:
         ffmpeg -hide_banner -filters | grep -qw ass || { echo 'ffmpeg has no libass'; exit 1; }
         python -m playwright install --with-deps chromium >/dev/null
         npm install -g -s @anthropic-ai/claude-code
+    - name: HyperFrames (text animations, Apache-2.0, pinned)
+      if: inputs.full == 'true'
+      shell: bash
+      continue-on-error: true   # a bonus visual: the editor falls back to another scene if it is missing
+      run: |
+        node --version
+        (cd tools/hyperframes && npm ci --silent --no-audit --no-fund)
     - name: Voice model cache
       if: inputs.full == 'true'
       uses: actions/cache@v4
