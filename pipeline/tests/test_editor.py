@@ -1130,3 +1130,25 @@ def test_hook_card_with_too_many_or_unspoken_words_fails_not_warns(tmp_path):
     hook = next(c for c in e.checks if c["name"] == "hook (first 3 s)")
     assert hook["result"] == "fail", hook["detail"]
     assert "words on the hook card" in hook["detail"] and "not spoken" in hook["detail"]
+
+
+def test_second_scripted_chart_becomes_a_card_and_the_change_never_counts_through_other_values(tmp_path):
+    """Nike job-0012 (2026-12-25): scenes 3 and 6 were the same original price chart, and scene 3's header counted
+    +1.9%, +17.4%, +0.1% while the story is -6.65%. A video shows a chart picture once; a readout that counts up is hidden
+    when the story's own move is known."""
+    scenes = [("Nike fell 6.65% after its finance chief admitted losing customers to rivals.", "stat card", {"title": "NIKE", "big": "-6.65%"}),
+              ("It makes sneakers and sportswear most people know and wear every single day of the week.", "stat card", {"title": "NIKE"}),
+              ("In one day, the shares fell lower, right after the report and that is a lot.", "price chart", None),
+              ("Sales fell 11% and the finance chief told staff the company is losing ground right now.", "stat card", {"title": "SALES"}),
+              ("So can the company really pull it off this time? Because", "price chart", None)]
+    jid = make_job(tmp_path, scenes, seconds_per_word=0.5, topic_extra={"move_percent": -6.65})
+    sp = tmp_path / "scripts" / f"{jid}.json"
+    script = json.loads(sp.read_text())
+    script["scenes"][4]["on_screen_text"] = "-6.65% / DEC 18"
+    sp.write_text(json.dumps(script))
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    kinds = [sc.kind for sc in e.scenes]
+    assert kinds.count("chart") == 1 and e.scenes[4].kind == "stat"
+    chart_scene = next(sc for sc in e.scenes if sc.kind == "chart")
+    assert chart_scene.hide_change is True       # the header never counts through values that contradict -6.65%
