@@ -2149,7 +2149,10 @@ class Editor:
             return None
         vo = sc.get("voiceover", "")
         closes = self.price_closes()
-        kind = anim_library.choose(vo, self.topic, closes[-1] if closes else None, closes is not None,
+        # Mitch, 2026-12-25: the script leads, the visuals follow it. Chart pictures are capped per video (real chart scenes
+        # of the script count too), so a chart is never added just to use an animation.
+        room = self.chart_room()
+        kind = anim_library.choose(vo, self.topic, closes[-1] if closes else None, closes is not None and room,
                                    self.last_anim(), salt=f"{self.p.job_id}-{scene.index}", analyst_used=self.analyst_used(),
                                    used=list(self.anim_kinds))
         if kind == "price_line" and self.anim_kinds.count("price_line") >= MAX_PRICE_LINES:
@@ -2172,9 +2175,16 @@ class Editor:
                 return {"file": str(out.relative_to(self.p.root)), "role": "spotlight", "source": "generated", "license": "own work"}
             except Exception as e:
                 self.warnings.append(f"scene {scene.index}: automatic analyst card failed ({type(e).__name__}: {e})")
-        if closes is None or "price_line" in self.anim_kinds:
-            return None   # the glowing price line never runs twice in a video (Mitch, 2026-12-24)
+        if closes is None or not room or "price_line" in self.anim_kinds:
+            return None   # the glowing price line never runs twice in a video (Mitch, 2026-12-24); no chart over the cap
         return {"file": "", "auto": "pulse", "role": "spotlight", "source": "generated", "license": "own work"}
+
+    def chart_room(self) -> bool:
+        """False once the video already holds anim_library.MAX_CHART_VISUALS chart pictures: the script's own chart scenes plus
+        the chart animations (flat vector chart, glow sketch chart, glowing price line) the editor added."""
+        scripted = sum(1 for sc in getattr(self, "scenes_in", []) if visual_kind(sc.get("visual", "")) == "chart")
+        added = sum(1 for k in self.anim_kinds if k == "price_line" or k in anim_library.CHAR_CHART)
+        return scripted + added < anim_library.MAX_CHART_VISUALS
 
     def photo_scene_can_animate(self, sc: dict, idx: int) -> bool:
         """True when the library has a data-backed animation (not just the price line) for this photo scene's voice."""
@@ -2182,7 +2192,7 @@ class Editor:
             return False
         closes = self.price_closes()
         try:
-            kind = anim_library.choose(sc.get("voiceover", ""), self.topic, closes[-1] if closes else None, closes is not None,
+            kind = anim_library.choose(sc.get("voiceover", ""), self.topic, closes[-1] if closes else None, closes is not None and self.chart_room(),
                                        self.last_anim(), salt=f"{self.p.job_id}-{idx}", analyst_used=self.analyst_used())
         except Exception:
             return False
@@ -2254,8 +2264,8 @@ class Editor:
             frames = memo[key]
         except Exception as e:  # a bonus: the editor falls back to the price line
             self.warnings.append(f"scene {scene.index}: {kind} animation failed ({type(e).__name__}: {e}); used the price line")
-            if "price_line" in self.anim_kinds:
-                return None   # no chart animation twice in a video
+            if "price_line" in self.anim_kinds or not self.chart_room():
+                return None   # no chart animation twice in a video, and none over the cap
             self._last_anim = "price_line"
             return self.pulse_element(scene, top, {"auto": "pulse"}, bottom, alone) if closes else None
         frames = [fr.crop((0, 0, fr.width, int(fr.height * LIB_KEEP_H))).resize((int(w), int(h)), Image.LANCZOS) for fr in frames]

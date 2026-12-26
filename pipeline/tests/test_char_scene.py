@@ -106,10 +106,85 @@ def test_one_analyst_scene_picks_one_style_by_rotation():
 
 def test_chart_chip_shows_only_the_verified_story_move():
     assert C.chart_data([100, 99, 98], None)["chip"] is None
-    assert C.chart_data([100, 99, 98], -4.28)["chip"] == "-4.3%"
+    assert C.chart_data([100, 99, 98], -4.28)["chip"] == "-4.28%"      # the same digits the voice and headline say
+    assert C.chart_data([100, 99, 98], -6.65)["chip"] == "-6.65%"
+    assert C.chart_data([100, 99, 98], -16.3)["chip"] == "-16.3%"
     assert C.chart_data([100.0, 200.0, 803.4], None)["price_text"] == "$803"
 
 
 def test_a_new_niche_only_needs_its_own_json():
     nc = C.load_json(C.CFG / "niches" / "stocks.json")
     assert set(nc["props"]) == {"chart", "analyst"} and (C.CFG / "styles" / "flat_vector.json").exists() and (C.CFG / "styles" / "glow_sketch.json").exists()
+
+
+# ---- Mitch, 2026-12-25 (Nike preview): nothing touches, nobody is cut off, the glow look is mirrored -------------------
+def _boxes(kind, data, t):
+    prop, sid = C.parse_kind(kind)
+    st = C.load_json(C.CFG / "styles" / f"{sid}.json"); nc = C.load_json(C.CFG / "niches" / "stocks.json")
+    tl = C.Timeline(3.0, 1.0, prop); board = C.Board(prop, data, nc, tl, bool(st.get("mirror")))
+    cv = C.Canvas(st, None); C.draw_frame(cv, board, t, tl)
+    return cv, board
+
+
+def test_price_and_the_percent_pill_never_touch():
+    """The Nike preview showed $31.75 touching the -6.7% pill."""
+    for sid in ("flat", "glow"):
+        d = C.chart_data([40, 38, 35, 33, 31.75], -6.65, source="x")
+        cv, _ = _boxes(f"char_chart_{sid}", d, 2.0)
+        price = next(b for b, lab, g in cv.boxes if g == "price"); chip = next(b for b, lab, g in cv.boxes if lab == "chip")
+        assert chip[0] - price[2] >= C.MIN_GAP, (sid, price, chip)
+
+
+def test_the_touch_check_fails_when_two_elements_touch():
+    ok = [((0, 0, 100, 50), "a", "a"), ((120, 0, 200, 50), "b", "b")]
+    C.check_no_touch(ok)
+    with pytest.raises(C.OverlapError):
+        C.check_no_touch([((0, 0, 100, 50), "a", "a"), ((100, 0, 200, 50), "b", "b")])        # edges touch
+    with pytest.raises(C.OverlapError):
+        C.check_no_touch([((0, 0, 100, 50), "a", "a"), ((90, 10, 200, 40), "b", "b")])       # overlap
+    C.check_no_touch([((0, 0, 100, 50), "pill", "p"), ((10, 10, 90, 40), "its words", "p")])  # a pill and its own words
+
+
+@pytest.mark.parametrize("kind", C.KINDS)
+def test_no_elements_touch_in_any_moment_of_any_character_scene(kind):
+    prop, _ = C.parse_kind(kind)
+    d = chart() if prop == "chart" else analyst()
+    for t in (0.2, 1.0, 1.6, 2.4, 3.4):
+        cv, _ = _boxes(kind, d, t)
+        C.check_no_touch(cv.boxes, f"{kind} {t}s")
+
+
+@pytest.mark.parametrize("kind", C.KINDS)
+def test_the_camera_never_cuts_the_character(kind):
+    """His feet and back were cut off by the zoom (Nike preview): the window holds board and character at every moment."""
+    prop, sid = C.parse_kind(kind)
+    st = C.load_json(C.CFG / "styles" / f"{sid}.json"); mir = bool(st.get("mirror"))
+    nc = C.load_json(C.CFG / "niches" / "stocks.json")
+    tl = C.Timeline(3.0, 1.0, prop); board = C.Board(prop, chart() if prop == "chart" else analyst(), nc, tl, mir)
+    boxes = [C.figure_box(C.pose(i / 30, tl, board.target())) for i in range(int(tl.zoom_at * 30), 90)]
+    fb = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+    win = C.zoom_window(board.box, extra=C.mirror_box(fb, mir))
+    assert C.inside(C.mirror_box(fb, mir), win) and C.inside(board.box, win)
+    assert win[3] <= C.DH * C.VISIBLE_H + 0.5            # and stays above the strip the editor crops off
+
+
+def test_the_cut_off_check_fires(monkeypatch):
+    monkeypatch.setattr(C, "figure_box", lambda p: (-50.0, 100.0, 100.0, 500.0))
+    with pytest.raises(C.FigureCutError):
+        C.render_frames("char_chart_flat", chart(), 1.0, fps=4)
+
+
+def test_glow_sketch_is_mirrored_and_flat_vector_is_not():
+    """The glow look is flipped (he walks in from the right, the board is on the left); numbers and chart are not."""
+    cf, bf = _boxes("char_chart_flat", chart(), 2.0); cg, bg = _boxes("char_chart_glow", chart(), 2.0)
+    assert bf.cx > C.DW / 2 > bg.cx
+    price_g = next(b for b, lab, g in cg.boxes if g == "price"); price_f = next(b for b, lab, g in cf.boxes if g == "price")
+    assert price_g[2] < C.DW / 2 < price_f[2]                          # the words moved with their board, they were not flipped
+    xs = [x for x, _ in C.plot_points(bg.series, bg.plot, 1.0)]
+    assert xs == sorted(xs)                                           # the chart still runs left to right in time
+    rows = [lab for lab, *_ in cg.boxes]
+    assert C.Board("analyst", analyst(), C.load_json(C.CFG / "niches" / "stocks.json"), C.Timeline(3, 1, "analyst"), True).rows[0][0] == ROWS[0][0]
+
+
+def test_chart_pictures_are_capped_per_video():
+    assert A.MAX_CHART_VISUALS == 3

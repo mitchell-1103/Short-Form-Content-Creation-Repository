@@ -207,6 +207,36 @@ def build_html(kind: str, data: dict, source: str, fonts: dict) -> str:
     return page.replace("__DATA__", d)
 
 
+class OverlapError(RuntimeError):
+    """Two pieces of text in a scene touch or overlap (Mitch, 2026-12-25, permanent)."""
+
+
+# every visible element that holds its own words, as [x0, y0, x1, y1, text] (page pixels)
+TEXT_BOXES_JS = """() => { const out = [];
+  for (const el of document.querySelectorAll('body *')) {
+    const own = [...el.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()).map(n => n.textContent.trim()).join(' ');
+    if (!own) continue;
+    let o = 1, e = el; while (e && e !== document.body) { const cs = getComputedStyle(e); o *= parseFloat(cs.opacity); if (cs.display === 'none' || cs.visibility === 'hidden') o = 0; e = e.parentElement; }
+    if (o < 0.15) continue;
+    const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect();
+    if (b.width < 2 || b.height < 2) continue;
+    const fs = parseFloat(getComputedStyle(el).fontSize) || 16;   // the range is the whole line box: trim it to about the glyph height
+    out.push([b.left, b.top + 0.22 * fs, b.right, b.bottom - 0.17 * fs, own]);
+  } return out; }"""
+TEXT_GAP_PX = 2.0
+
+
+def check_text_no_touch(boxes, what: str, gap: float = TEXT_GAP_PX):
+    """Words never touch or overlap other words. A box wholly inside another (a label in its own pill) is fine."""
+    def holds(a, b): return a[0] <= b[0] + 1 and a[1] <= b[1] + 1 and a[2] >= b[2] - 1 and a[3] >= b[3] - 1
+    for i in range(len(boxes)):
+        for j in range(i + 1, len(boxes)):
+            a, b = boxes[i], boxes[j]
+            if holds(a, b) or holds(b, a): continue
+            if max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]) < gap:
+                raise OverlapError(f"{what}: '{a[4]}' and '{b[4]}' touch or overlap")
+
+
 def render_frames(kind: str, data: dict, source: str, total_s: float, fonts: dict, fps: int = FPS) -> list[Image.Image]:
     """RGBA frames (1200x800) of one scene. data["reach"] is the second its number lands on the final value."""
     if kind in CHAR_CHART or kind in CHAR_ANALYST:
@@ -227,8 +257,11 @@ def render_frames(kind: str, data: dict, source: str, total_s: float, fonts: dic
             page.goto(f.as_uri())
             page.evaluate("document.fonts.ready")
             page.wait_for_timeout(250)
+            checks = sorted({round(min(n - 1, max(0, x)) ) for x in (n * 0.25, n * 0.5, n * 0.75, n - 1, data.get("reach", 1.4) * fps + 2)})
             for i in range(n):
                 page.evaluate(f"setT({i / fps})")
+                if i in checks:
+                    check_text_no_touch(page.evaluate(TEXT_BOXES_JS), f"{kind} at {i / fps:.2f}s")
                 out.append(Image.open(io.BytesIO(page.screenshot(omit_background=True))).convert("RGBA"))
         browser.close()
     return out
@@ -334,6 +367,9 @@ def eligible(voice: str, topic: dict | None, price: float | None, have_closes: b
     if have_closes:
         out.append("price_line")
     return out
+
+
+MAX_CHART_VISUALS = 3   # Mitch, 2026-12-25: 4 chart pictures was acceptable, 5 too many; 3 is the cap (script chart scenes count)
 
 
 def chart_pick(salt: str, prev: str | None, used: list[str]) -> str | None:

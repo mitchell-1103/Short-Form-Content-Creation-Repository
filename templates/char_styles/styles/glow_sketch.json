@@ -1,4 +1,71 @@
-{"id":"glow_sketch","name":"Glow sketch","kind":"glow","supersample":1.5,
- "palette":{"bg":"#04060d","spot":"#16254a","frame":[90,235,255],"figure":[235,255,255],"up":[90,255,170],"down":[255,90,170],"grid":[30,70,100],"floor":[40,100,150],
-  "ink":[255,255,255],"muted":[120,150,180],"bar":[40,90,130],"bar_hi":[90,235,255],"pill":[90,235,255]},
- "glow":{"blur_small":9,"blur_big":24}}
+{
+ "id": "glow_sketch",
+ "name": "Glow sketch",
+ "kind": "glow",
+ "supersample": 1.5,
+ "palette": {
+  "bg": "#04060d",
+  "spot": "#16254a",
+  "frame": [
+   90,
+   235,
+   255
+  ],
+  "figure": [
+   235,
+   255,
+   255
+  ],
+  "up": [
+   90,
+   255,
+   170
+  ],
+  "down": [
+   255,
+   90,
+   170
+  ],
+  "grid": [
+   30,
+   70,
+   100
+  ],
+  "floor": [
+   40,
+   100,
+   150
+  ],
+  "ink": [
+   255,
+   255,
+   255
+  ],
+  "muted": [
+   120,
+   150,
+   180
+  ],
+  "bar": [
+   40,
+   90,
+   130
+  ],
+  "bar_hi": [
+   90,
+   235,
+   255
+  ],
+  "pill": [
+   90,
+   235,
+   255
+  ]
+ },
+ "glow": {
+  "blur_small": 9,
+  "blur_big": 24
+ },
+ "mirror": true,
+ "mirror_note": "Mirrored on purpose (Mitch, 2026-12-25): the character enters from the right and the board sits on the left, so the two looks read as different. Only the scene is mirrored; numbers, labels and the chart are never flipped."
+}

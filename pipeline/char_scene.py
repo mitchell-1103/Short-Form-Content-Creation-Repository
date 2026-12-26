@@ -19,7 +19,7 @@ import math
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 REPO = Path(__file__).resolve().parent.parent
 CFG = REPO / "templates" / "char_styles"
@@ -37,6 +37,17 @@ GY = 800.0                   # ground line (design units)
 X0, X1, G_END = 250.0, 376.0, 1.5
 STEP = (X1 - X0) / G_END
 BOARD = (560.0, 115.0, 1170.0, 690.0)
+
+
+MIN_GAP = 8.0                # design px: elements may sit close, never touch (Mitch, 2026-12-25, permanent)
+
+
+class OverlapError(RuntimeError):
+    """Two elements of a scene touch or overlap (Mitch, 2026-12-25): the render fails instead of shipping it."""
+
+
+class FigureCutError(RuntimeError):
+    """The walking character would be cut off by the camera window."""
 
 
 class ClippedTextError(RuntimeError):
@@ -158,6 +169,7 @@ class Canvas:
         self.px = (round(OUT[0] * self.ss), round(OUT[1] * self.ss))
         self.fonts = fonts or {}
         self.texts: list[tuple[float, float, float, float, str]] = []   # design-unit boxes of every text drawn this frame
+        self.boxes: list[tuple[tuple[float, float, float, float], str, str]] = []   # (box, label, group) of every element, for the touch check
         self._fc: dict = {}
         self.text_to = None
 
@@ -171,18 +183,27 @@ class Canvas:
 
     def pts(self, ps): return [(x * self.S, y * self.S) for x, y in ps]
 
-    def text(self, d, txt, cx, cy, size, fill, max_w=None):
+    def measure(self, txt: str, size: float) -> float:
+        f = self.font(size); b = ImageDraw.Draw(Image.new("RGB", (4, 4))).textbbox((0, 0), txt, font=f)
+        return (b[2] - b[0]) / self.S
+
+    def rect(self, box, label, group):
+        self.boxes.append((tuple(box), label, group))
+
+    def text(self, d, txt, cx, cy, size, fill, max_w=None, group=None):
         """Centered text; shrinks to max_w (design units) so it never leaves its board. Records the box."""
         d = self.text_to or d
         lines = txt.split("\n"); f = self.font(size)
         while max_w and size > 10 and max(d.textbbox((0, 0), ln, font=f)[2] - d.textbbox((0, 0), ln, font=f)[0] for ln in lines) / self.S > max_w:
             size -= 2; f = self.font(size)
         lh = size * 1.12; y = cy - lh * (len(lines) - 1) / 2
+        group = group or f"t{len(self.boxes)}"
         for ln in lines:
             b = d.textbbox((0, 0), ln, font=f)
             w, h = (b[2] - b[0]) / self.S, (b[3] - b[1]) / self.S
             d.text((cx * self.S - (b[0] + b[2]) / 2, y * self.S - (b[1] + b[3]) / 2), ln, font=f, fill=fill)
             self.texts.append((cx - w / 2, y - h / 2, cx + w / 2, y + h / 2, ln))
+            self.boxes.append(((cx - w / 2, y - h / 2, cx + w / 2, y + h / 2), ln, group))
             y += lh
 
 
@@ -209,9 +230,11 @@ def plot_points(series, box, progress):
 # --------------------------------------------------------------------------- props (drawn the same way in both looks)
 class Board:
     """What the board shows at time t: a list of primitives the two looks paint in their own way."""
-    def __init__(self, prop: str, data: dict, niche: dict, tl: Timeline):
-        self.prop, self.data, self.tl = prop, data, tl
-        bx0, by0, bx1, by1 = BOARD; self.box = BOARD; self.cx = (bx0 + bx1) / 2
+    def __init__(self, prop: str, data: dict, niche: dict, tl: Timeline, mirror: bool = False):
+        self.prop, self.data, self.tl, self.mirror = prop, data, tl, mirror
+        bx0, by0, bx1, by1 = BOARD
+        if mirror: bx0, bx1 = DW - BOARD[2], DW - BOARD[0]     # the board moves to the other side; what is on it is never flipped
+        self.box = (bx0, by0, bx1, by1); self.cx = (bx0 + bx1) / 2
         if prop == "chart":
             self.series = sample_series(data["closes"], int(niche["props"]["chart"].get("max_points", 24)))
             self.up = self.series[-1] >= self.series[0]
@@ -220,7 +243,7 @@ class Board:
             self.rows = data["rows"]
 
     def target(self) -> tuple[float, float]:
-        bx0, by0, bx1, by1 = BOARD
+        bx0, by0, bx1, by1 = BOARD            # the pose is computed unmirrored; a mirrored scene flips the figure layer afterwards
         return (bx0 + 8, by0 + 0.40 * (by1 - by0))
 
 
@@ -232,14 +255,23 @@ def draw_board(cv: Canvas, d, board: Board, t: float, glow_line=None):
     line = (lambda ps, col, w: glow_line(ps, col, w)) if glow else (lambda ps, col, w: d.line(cv.pts(ps), fill=col, width=round(w * cv.S), joint="curve"))
     if board.prop == "chart":
         up = board.up; col = hexrgb(pal["up"] if up else pal["down"])
-        cv.text(d, board.data["price_text"], board.cx - (60 if board.data.get("chip") else 0), by0 + 72, 78, ink, max_w=330)
-        if board.data.get("chip"):
-            cw = 190; ccx = bx1 - 36 - cw / 2
+        chip = board.data.get("chip"); inner = bx1 - bx0 - 72; gap = 30.0
+        size = 78.0; cw = 0.0
+        if chip:
+            cw = max(150.0, cv.measure(chip, 40) + 56)
+        while size > 40 and cv.measure(board.data["price_text"], size) + (gap + cw if chip else 0) > inner: size -= 2
+        pw = cv.measure(board.data["price_text"], size); total = pw + (gap + cw if chip else 0); left = board.cx - total / 2
+        cv.text(d, board.data["price_text"], left + pw / 2, by0 + 72, size, ink, group="price")
+        if chip:
+            ccx = left + pw + gap + cw / 2
+            box = (ccx - cw / 2, by0 + 38, ccx + cw / 2, by0 + 106)
+            cv.rect(box, "chip", "chip")
             if not glow:
-                d.rounded_rectangle([(ccx - cw / 2) * cv.S, (by0 + 38) * cv.S, (ccx + cw / 2) * cv.S, (by0 + 106) * cv.S], 34 * cv.S,
+                d.rounded_rectangle([box[0] * cv.S, box[1] * cv.S, box[2] * cv.S, box[3] * cv.S], 34 * cv.S,
                                     fill=hexrgb(pal["chip_up_bg" if up else "chip_down_bg"]))
-            cv.text(d, board.data["chip"], ccx, by0 + 72, 40, col, max_w=cw - 24)
+            cv.text(d, chip, ccx, by0 + 72, 40, col, max_w=cw - 24, group="chip")
         px0, py0, px1, py1 = board.plot
+        cv.rect((px0 - 12, py0 - 12, px1 + 12, py1 + 12), "chart", "plot")
         for k in (0.25, 0.55, 0.85):
             gy_ = py0 + (py1 - py0) * k
             line([(px0, gy_), (px1, gy_)], hexrgb(pal["grid"]), 3)
@@ -256,10 +288,11 @@ def draw_board(cv: Canvas, d, board: Board, t: float, glow_line=None):
         cv.text(d, f"{shown}%", board.cx - 100, by0 + 92, 140, ink, max_w=260)
         cv.text(d, data["line1"], board.cx, by0 + 190, 34, muted, max_w=bx1 - bx0 - 50)
         pill = data["step"]
+        cv.rect((bx1 - 36 - 150, by0 + 52, bx1 - 36, by0 + 122), "pill", "pill")
         if not glow:
             pw = 150
             d.rounded_rectangle([(bx1 - 36 - pw) * cv.S, (by0 + 52) * cv.S, (bx1 - 36) * cv.S, (by0 + 122) * cv.S], 35 * cv.S, fill=hexrgb(pal["pill_bg"]))
-        cv.text(d, f"a {pill}", bx1 - 36 - 75, by0 + 87, 38, hexrgb(pal["pill_fg"]) if not glow else hexrgb(pal["pill"]), max_w=130)
+        cv.text(d, f"a {pill}", bx1 - 36 - 75, by0 + 87, 38, hexrgb(pal["pill_fg"]) if not glow else hexrgb(pal["pill"]), max_w=130, group="pill")
         labels = data["labels"]; n = len(board.rows)
         left, right, base = bx0 + 40, bx1 - 40, by1 - 88; slot = (right - left) / n; maxh = 190.0
         grow = ease((t - 0.1) / max(0.3, data["reach"]))
@@ -267,6 +300,7 @@ def draw_board(cv: Canvas, d, board: Board, t: float, glow_line=None):
             cx = left + slot * (i + 0.5); h = max(6.0, maxh * (p_ / 100.0) * 2.0 * grow) if p_ else 6.0
             h = min(h, maxh)
             col = hexrgb(pal["bar_hi"] if hi else pal["bar"])
+            cv.rect((cx - 30, base - h, cx + 30, base), "bar", f"bar{i}")
             if glow:
                 line([(cx - 28, base - h / 2), (cx - 28, base - h / 2)], col, 1)
                 line([(cx, base), (cx, base - h)], col, 46)
@@ -314,13 +348,55 @@ def draw_figure(cv: Canvas, d, p: dict, glow_line=None):
     d.arc([(hx + 14) * S, (hy + 10) * S, (hx + 52) * S, (hy + 38) * S], 20, 150, fill=(139, 74, 58), width=round(4 * S))
 
 
-def zoom_window(board: tuple, k_max: float = ZOOM_MAX) -> tuple[float, float, float, float, float]:
-    """(left, top, right, bottom, k): the largest push-in (up to k_max) whose window still holds the whole board with a margin."""
-    bx0, by0, bx1, by1 = board; m = ZOOM_MARGIN
-    k = max(1.0, min(k_max, DW / (bx1 - bx0 + 2 * m), (DH * 0.93) / (by1 - by0 + 2 * m)))
+VISIBLE_H = 0.93             # the editor crops the bottom 7 percent source strip off every library scene
+
+
+def zoom_window(board: tuple, k_max: float = ZOOM_MAX, extra: tuple | None = None) -> tuple[float, float, float, float, float]:
+    """(left, top, right, bottom, k): the largest push-in (up to k_max) whose window still holds the whole board AND the
+    character (`extra`, Mitch 2026-12-25: his feet and back were cut off) with a margin. k is 1.0 when nothing zooms."""
+    m = ZOOM_MARGIN
+    ub = list(board)
+    if extra: ub = [min(ub[0], extra[0]), min(ub[1], extra[1]), max(ub[2], extra[2]), max(ub[3], extra[3])]
+    l, t, r, b = ub[0] - m, max(0.0, ub[1] - m), ub[2] + m, min(ub[3] + m, DH * VISIBLE_H)
+    k = min(k_max, DW / (r - l), DH / (b - t))
+    if k < DH / (DH * VISIBLE_H) + 1e-6:          # a zoomed window must also stay above the cropped strip
+        return 0.0, 0.0, DW, DH, 1.0
     ww, wh = DW / k, DH / k
-    cx = min(max((bx0 + bx1) / 2, ww / 2), DW - ww / 2); cy = min(max((by0 + by1) / 2, wh / 2), DH * 0.93 - wh / 2)
+    cx = min(max((l + r) / 2, ww / 2), DW - ww / 2); cy = min(max((t + b) / 2, wh / 2), DH * VISIBLE_H - wh / 2)
     return cx - ww / 2, cy - wh / 2, cx + ww / 2, cy + wh / 2, k
+
+
+def figure_box(p: dict) -> tuple[float, float, float, float]:
+    """Design-unit box around everything the character draws in pose p (unmirrored)."""
+    xs, ys = [], []
+    def add(x0, y0, x1, y1): xs.extend((x0, x1)); ys.extend((y0, y1))
+    hx, hy = p["head"]; add(hx - 70, hy - 72, hx + 70, hy + 74)
+    sx, sy = p["sh"]; ph = p["hip"]; add(min(sx, ph[0]) - 66, sy - 32, max(sx, ph[0]) + 74, ph[1] + 52)
+    for k, f in p["legs"]:
+        add(k[0] - 30, k[1] - 30, k[0] + 30, k[1] + 30); add(f[0] - 36, f[1] - 18, f[0] + 60, f[1] + 26)
+    for e, h in p["arms"]:
+        add(e[0] - 22, e[1] - 22, e[0] + 22, e[1] + 22); add(h[0] - 24, h[1] - 24, h[0] + 24, h[1] + 24)
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def mirror_box(b: tuple, on: bool) -> tuple:
+    return (DW - b[2], b[1], DW - b[0], b[3]) if on else tuple(b)
+
+
+def inside(box, win, tol=0.5) -> bool:
+    return box[0] >= win[0] - tol and box[1] >= win[1] - tol and box[2] <= win[2] + tol and box[3] <= win[3] + tol
+
+
+def check_no_touch(boxes, what="scene", gap: float = MIN_GAP):
+    """Mitch, 2026-12-25, permanent: elements may sit close, but never touch or overlap (a red -6.7% pill touched the price).
+    `boxes` is [(box, label, group)]; boxes of one group (a pill and its own words) belong together."""
+    for i in range(len(boxes)):
+        for j in range(i + 1, len(boxes)):
+            a, la, ga = boxes[i]; b, lb, gb = boxes[j]
+            if ga == gb: continue
+            dx = max(a[0] - b[2], b[0] - a[2]); dy = max(a[1] - b[3], b[1] - a[3])
+            if max(dx, dy) < gap:
+                raise OverlapError(f"{what}: '{la}' and '{lb}' touch or overlap (gap {max(dx, dy):.1f}px, needs {gap:.0f})")
 
 
 def check_text_inside(texts, window, what="scene"):
@@ -332,28 +408,43 @@ def check_text_inside(texts, window, what="scene"):
 
 
 # --------------------------------------------------------------------------- scene
+def camera(win, tl: Timeline, t: float) -> tuple[float, float, float, float, float]:
+    """The crop window (left, top, right, bottom, k) the camera shows at time t: full frame, then eased push-in to `win`."""
+    k = 1 + (win[4] - 1) * smoother((t - tl.zoom_at) / tl.zoom_in)
+    if k <= 1.0001: return 0.0, 0.0, DW, DH, 1.0
+    ww, wh = DW / k, DH / k; f = (k - 1) / max(1e-6, win[4] - 1)
+    cx = (1 - f) * (DW / 2) + f * ((win[0] + win[2]) / 2); cy = (1 - f) * (DH / 2) + f * ((win[1] + win[3]) / 2)
+    cx = min(max(cx, ww / 2), DW - ww / 2); cy = min(max(cy, wh / 2), DH - wh / 2)
+    return cx - ww / 2, cy - wh / 2, cx + ww / 2, cy + wh / 2, k
+
+
 def render_frames(kind: str, data: dict, total_s: float, fonts: dict | None = None, fps: int = FPS, niche: str = "stocks") -> list[Image.Image]:
     prop, style_id = parse_kind(kind)
     st = load_json(CFG / "styles" / f"{style_id}.json"); nc = load_json(CFG / "niches" / f"{niche}.json")
+    mirror = bool(st.get("mirror", False))
     reach = float(data.get("reach", 1.4))
     tl = Timeline(total_s, reach, prop)
-    board = Board(prop, data, nc, tl)
-    win = zoom_window(board.box)
+    board = Board(prop, data, nc, tl, mirror)
     n = max(2, int(round(total_s * fps)))
+    tgt = board.target()
+    # the camera window holds the board and the character wherever he stands after the walk
+    stand = [figure_box(pose(max(tl.zoom_at, i / fps), tl, tgt)) for i in range(0, n, 2)] + [figure_box(pose(total_s, tl, tgt))]
+    fb = (min(b[0] for b in stand), min(b[1] for b in stand), max(b[2] for b in stand), max(b[3] for b in stand))
+    win = zoom_window(board.box, extra=mirror_box(fb, mirror))
     frames: list[Image.Image] = []
     for i in range(n):
         t = i / fps
         cv = Canvas(st, fonts)
         im = draw_frame(cv, board, t, tl)
-        check_text_inside(cv.texts, win, kind)      # text is inside the final zoom window at every moment
-        k = 1 + (win[4] - 1) * smoother((t - tl.zoom_at) / tl.zoom_in)
-        if k > 1.0001:
-            ww, wh = DW / k, DH / k
-            cx = (1 - (k - 1) / max(1e-6, win[4] - 1)) * (DW / 2) + (k - 1) / max(1e-6, win[4] - 1) * ((win[0] + win[2]) / 2)
-            cy = (1 - (k - 1) / max(1e-6, win[4] - 1)) * (DH / 2) + (k - 1) / max(1e-6, win[4] - 1) * ((win[1] + win[3]) / 2)
-            cx = min(max(cx, ww / 2), DW - ww / 2); cy = min(max(cy, wh / 2), DH - wh / 2)
+        cam = camera(win, tl, t)
+        check_text_inside(cv.texts, cam, kind)         # no text is cut by the camera, at any moment
+        check_no_touch(cv.boxes, f"{kind} at {t:.2f}s")      # no two elements touch or overlap
+        fig = mirror_box(figure_box(pose(t, tl, tgt)), mirror)
+        if not inside(fig, (cam[0], cam[1], cam[2], min(cam[3], DH * VISIBLE_H))):
+            raise FigureCutError(f"{kind} at {t:.2f}s: the character would be cut off by the camera")
+        if cam[4] > 1.0001:
             s = cv.S
-            im = im.crop((round((cx - ww / 2) * s), round((cy - wh / 2) * s), round((cx + ww / 2) * s), round((cy + wh / 2) * s)))
+            im = im.crop((round(cam[0] * s), round(cam[1] * s), round(cam[2] * s), round(cam[3] * s)))
         im = im.resize(OUT, Image.LANCZOS).convert("RGBA")
         mask = Image.new("L", OUT, 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, OUT[0] - 1, OUT[1] - 1], 36, fill=255)
         im.putalpha(mask)
@@ -366,23 +457,30 @@ def draw_frame(cv: Canvas, board: Board, t: float, tl: Timeline) -> Image.Image:
     tgt = board.target()
     p = pose(t, tl, tgt)
     size = (cv.px[0], cv.px[1])
-    glow = cv.st["kind"] == "glow"
-    bx0, by0, bx1, by1 = BOARD
+    glow = cv.st["kind"] == "glow"; mir = board.mirror
+    fx = (lambda x: DW - x) if mir else (lambda x: x)            # figure x (unmirrored pose) -> scene x
+    bx0, by0, bx1, by1 = board.box
+    hipx = fx(p["hip"][0])
     if not glow:
         im = Image.new("RGB", size, hexrgb(pal["bg"])); d = ImageDraw.Draw(im)
         d.rectangle([0, GY * S, size[0], size[1]], fill=hexrgb(pal["floor"]))
-        d.ellipse([DW * 0.70 * S, 40 * S, DW * 1.12 * S, 330 * S], fill=hexrgb(pal["blob"]))
-        d.ellipse([(p["hip"][0] - 150) * S, (GY - 12) * S, (p["hip"][0] + 160) * S, (GY + 24) * S], fill=hexrgb(pal["shadow"]))
+        d.ellipse([(DW * 0.70 * S if not mir else 0), 40 * S, (DW * 1.12 * S if not mir else DW * 0.30 * S), 330 * S], fill=hexrgb(pal["blob"]))
+        d.ellipse([(hipx - 150) * S, (GY - 12) * S, (hipx + 160) * S, (GY + 24) * S], fill=hexrgb(pal["shadow"]))
         d.rounded_rectangle([(bx0 + 8) * S, (by0 + 10) * S, (bx1 + 8) * S, (by1 + 10) * S], 26 * S, fill=hexrgb(pal["board_edge"]))
         d.rounded_rectangle([bx0 * S, by0 * S, bx1 * S, by1 * S], 26 * S, fill=hexrgb(pal["board"]))
         for lx in (bx0 + 70, bx1 - 82): d.rectangle([lx * S, by1 * S, (lx + 12) * S, GY * S], fill=hexrgb(pal["board_leg"]))
         draw_board(cv, d, board, t)
-        draw_figure(cv, d, p)
+        if mir:
+            layer = Image.new("RGBA", size, (0, 0, 0, 0)); draw_figure(cv, ImageDraw.Draw(layer), p)
+            im.paste(ImageOps.mirror(layer), (0, 0), ImageOps.mirror(layer))
+        else:
+            draw_figure(cv, d, p)
         cv.text(d, board.data.get("source", ""), DW / 2, DH - 30, 22, hexrgb(pal["muted"]))
         cv.texts = [x for x in cv.texts if x[4] != board.data.get("source", "")]   # the source strip is cropped away by the editor
+        cv.boxes = [x for x in cv.boxes if x[1] != board.data.get("source", "")]
         return im
     base = Image.new("RGB", size, hexrgb(pal["bg"]))
-    cx = p["hip"][0]
+    cx = hipx
     spot = Image.new("L", size, 0); sd = ImageDraw.Draw(spot)
     sd.polygon(cv.pts([(cx - 40, 60), (cx + 40, 60), (cx + 300, GY), (cx - 300, GY)]), fill=60)
     sd.ellipse([(cx - 300) * S, (GY - 25) * S, (cx + 300) * S, (GY + 30) * S], fill=90)
@@ -390,20 +488,27 @@ def draw_frame(cv: Canvas, board: Board, t: float, tl: Timeline) -> Image.Image:
     base = Image.composite(Image.new("RGB", size, hexrgb(pal["spot"])), base, spot)
     line_layer = Image.new("RGB", size, (0, 0, 0)); ld = ImageDraw.Draw(line_layer)
 
-    def J(pts, col, w):
-        ld.line(cv.pts(pts), fill=col, width=max(1, round(w * S)), joint="curve")
-        for q in (pts[0], pts[-1]): ld.ellipse([(q[0] - w / 2) * S, (q[1] - w / 2) * S, (q[0] + w / 2) * S, (q[1] + w / 2) * S], fill=col)
+    def jmaker(dr):
+        def J(pts, col, w):
+            dr.line(cv.pts(pts), fill=col, width=max(1, round(w * S)), joint="curve")
+            for q in (pts[0], pts[-1]): dr.ellipse([(q[0] - w / 2) * S, (q[1] - w / 2) * S, (q[0] + w / 2) * S, (q[1] + w / 2) * S], fill=col)
+        return J
+    J = jmaker(ld)
     frame_c = hexrgb(pal["frame"])
     J([(bx0, by0), (bx1, by0 + 3), (bx1 + 2, by1), (bx0 + 3, by1 - 2), (bx0, by0)], frame_c, 5)
     J([(bx0 + 70, by1), (bx0 + 70, GY)], frame_c, 5); J([(bx1 - 70, by1), (bx1 - 70, GY)], frame_c, 5)
-    J([(cx - 240, GY), (cx + 260, GY)], hexrgb(pal["floor"]), 4); J([(bx0 - 20, GY), (bx1 + 30, GY)], hexrgb(pal["floor"]), 4)
+    J([(cx - 260, GY), (cx + 260, GY)], hexrgb(pal["floor"]), 4); J([(bx0 - 30, GY), (bx1 + 30, GY)], hexrgb(pal["floor"]), 4)
     draw_board(cv, ld, board, t, glow_line=J)
-    draw_figure(cv, ld, p, glow_line=J)
+    if mir:
+        fl = Image.new("RGB", size, (0, 0, 0)); draw_figure(cv, ImageDraw.Draw(fl), p, glow_line=jmaker(ImageDraw.Draw(fl)))
+        line_layer = ImageChops.lighter(line_layer, ImageOps.mirror(fl))
+    else:
+        draw_figure(cv, ld, p, glow_line=J)
     g1 = line_layer.filter(ImageFilter.GaussianBlur(cv.st["glow"]["blur_small"] * S))
     g2 = line_layer.filter(ImageFilter.GaussianBlur(cv.st["glow"]["blur_big"] * S))
     out = ImageChops.add(base, ImageChops.add(g2, ImageChops.add(g1, line_layer)))
     # the words are drawn again on top of the glow, crisp, in their own colour (same boxes, so the clip check sees them once)
-    d2 = ImageDraw.Draw(out); first = cv.texts; cv.texts = []; cv.text_to = d2
+    d2 = ImageDraw.Draw(out); cv.texts = []; cv.boxes = []; cv.text_to = d2
     draw_board(cv, ImageDraw.Draw(Image.new("RGB", (4, 4))), board, t, glow_line=lambda ps, col, w: None)
     cv.text_to = None
     return out
@@ -416,7 +521,8 @@ def chart_data(closes: list[float], move_percent: float | None, niche: str = "st
     txt = f"{nc['value_prefix']}{last:,.0f}{nc['value_suffix']}" if last >= 100 else f"{nc['value_prefix']}{last:,.2f}{nc['value_suffix']}"
     chip = None
     if move_percent is not None and abs(float(move_percent)) > 0:      # only the verified move from topic.json, never a made-up one
-        chip = f"{float(move_percent):+.1f}%"
+        mv = round(float(move_percent), 2)       # same digits as the story and the voice (-6.65%), never rounded to -6.7%
+        chip = f"{mv:+.2f}%" if abs(mv * 10 - round(mv * 10)) > 1e-6 else f"{mv:+.1f}%"
     return {"closes": [float(c) for c in closes], "price_text": txt, "chip": chip, "source": source}
 
 
