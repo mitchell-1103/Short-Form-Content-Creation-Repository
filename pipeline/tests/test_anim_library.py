@@ -150,7 +150,7 @@ def test_hf_stat_needs_the_move_in_data_and_in_the_voice():
 
 def test_hf_stat_shows_the_number_the_voice_says_and_yields_to_analysts():
     d, shown = lib.scene_data("hf_stat", 1.2, HF_TOPIC, "Nike fell about 7 percent today.", None)
-    assert shown == ["-7%"] and d["value"] == -7 and d["company"] == "Nike"
+    assert shown == ["-7%"] and d["target"] == 7 and d["pre"] == "-" and d["company"] == "Nike"
     both = {**T, **HF_TOPIC}
     assert "hf_stat" not in lib.eligible("Nike fell 6.65 percent and 45 percent of analysts rate it a buy", both, None, False)
 
@@ -171,3 +171,27 @@ def test_hf_stat_renders_with_hyperframes():
     d, _ = lib.scene_data("hf_stat", 1.2, HF_TOPIC, "Nike fell 6.65 percent today.", None)
     fr = lib.render_frames("hf_stat", d, "Yahoo Finance price history", 2.0, pc.ensure_fonts())
     assert len(fr) >= 55 and fr[0].size == hf.SIZE and fr[0].getpixel((0, 0))[3] == 0   # rounded corners are transparent
+
+
+# ---- HyperFrames: share price card and three looks
+def test_hf_price_needs_the_real_price_in_the_voice():
+    t = {"company": "Micron"}
+    assert "hf_price" in lib.eligible("Micron closed at 860 dollars.", t, 859.62, False)
+    assert "hf_price" not in lib.eligible("Micron closed at 900 dollars.", t, 859.62, False)   # another number
+    assert "hf_price" not in lib.eligible("Micron closed at 860 dollars.", t, None, False)     # no real price known
+    d, shown = lib.scene_data("hf_price", 1.2, t, "Micron closed at $860.", 859.62)
+    assert shown == ["$860"] and d["target"] == 860 and d["pre"] == "$"
+
+
+def test_hf_looks_rotate_and_never_repeat_inside_a_video():
+    looks = [lib.hf_look("job-0012-3", ["hf_stat"] * i) for i in range(3)]
+    assert len(set(looks)) == 3
+    assert {lib.hf_look(f"job-{n:04d}-1") for n in range(3)} == set(looks)
+
+
+def test_every_hf_look_renders_a_page_without_leftover_placeholders():
+    import hyperframes_scene as hf
+    for look in hf.LOOK_NAMES:
+        d = {**hf.stat_data("Nike", -6.65, 6.65, 2, 1.4, "price move", look), "total": 3.0}
+        page = hf.stat_page(d)
+        assert "__" not in page.replace("__timelines", "")
