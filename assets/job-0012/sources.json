@@ -1,69 +1,5 @@
 [
   {
-    "file": "assets/job-0012/card-nike-hook.png",
-    "scene": 1,
-    "role": "backdrop",
-    "source": "generated",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
-    "author": "own work; logo by Carolyn Davidson, Nike",
-    "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
-    "license_url": null,
-    "credit_required": false,
-    "credit_line": "Logo: Nike",
-    "modified": "themed title card, 1200x800",
-    "real_person": null,
-    "date_taken": null,
-    "downloaded_at": "2026-12-24T18:37:53Z"
-  },
-  {
-    "file": "assets/job-0012/card-nike-losing-ground.png",
-    "scene": 4,
-    "role": "backdrop",
-    "source": "generated",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
-    "author": "own work; logo by Carolyn Davidson, Nike",
-    "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
-    "license_url": null,
-    "credit_required": false,
-    "credit_line": "Logo: Nike",
-    "modified": "themed title card, 1200x800",
-    "real_person": null,
-    "date_taken": null,
-    "downloaded_at": "2026-12-24T18:37:53Z"
-  },
-  {
-    "file": "assets/job-0012/card-nike-sales.png",
-    "scene": 5,
-    "role": "backdrop",
-    "source": "generated",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
-    "author": "own work; logo by Carolyn Davidson, Nike",
-    "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
-    "license_url": null,
-    "credit_required": false,
-    "credit_line": "Logo: Nike",
-    "modified": "themed title card, 1200x800",
-    "real_person": null,
-    "date_taken": null,
-    "downloaded_at": "2026-12-24T18:37:53Z"
-  },
-  {
-    "file": "assets/job-0012/photo-shoes.jpg",
-    "scene": 2,
-    "role": "backdrop",
-    "source": "Pixabay",
-    "source_url": "https://pixabay.com/photos/yellow-sport-running-shoes-foot-4973974/",
-    "author": "Engin_Akyurt",
-    "license": "Pixabay Content License",
-    "license_url": "https://pixabay.com/service/license-summary/",
-    "credit_required": false,
-    "credit_line": "Photo: Engin_Akyurt / Pixabay",
-    "modified": "cropped to 9:16, dimmed backdrop",
-    "real_person": null,
-    "date_taken": null,
-    "downloaded_at": "2026-12-24T18:37:53Z"
-  },
-  {
     "file": "assets/job-0012/chart_NKE_2026-10-05_2026-12-18.mp4",
     "asset": "chart:chart_NKE_2026-10-05_2026-12-18.mp4",
     "type": "price chart",
@@ -92,10 +28,16 @@
     "commercial_use": true,
     "credit_required": false,
     "synthetic_voice": true,
-    "file": "assets/job-0012/narration.wav",
+    "file": "narration.wav",
     "voice": "aiden",
-    "voice_backup": false,
-    "scene": null
+    "engine": "qwen3"
+  },
+  {
+    "file": "card-analyst-scale.png",
+    "role": "spotlight",
+    "source": "generated",
+    "license": "own work",
+    "data_source": "Yahoo Finance analyst ratings"
   },
   {
     "asset": "music",
@@ -110,7 +52,7 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "credit_required": true,
-    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 31.4 s from 0.0 s, faded out, level matched)",
+    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 29.9 s from 0.0 s, faded out, level matched)",
     "commercial_use": true,
     "isrc": "USUAN1800006",
     "feels": [
@@ -123,11 +65,75 @@
     "instruments": "synths, drums, guitar",
     "mood": "neutral",
     "track_seconds": 152.0,
-    "seconds": 31.401,
+    "seconds": 29.863,
     "start_in_track": 0.0,
-    "modified": "cut to 31.4 s from 0.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-25T14:16:23Z",
+    "modified": "cut to 29.9 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-26T12:35:01Z",
     "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "file": "assets/job-0012/card-nike-hook.png",
+    "scene": 1,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
+    "author": "own work; logo by Carolyn Davidson, Nike",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Nike",
+    "modified": "themed title card, 1200x800",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-26T12:35:30Z"
+  },
+  {
+    "file": "assets/job-0012/card-nike-losing-ground.png",
+    "scene": 4,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
+    "author": "own work; logo by Carolyn Davidson, Nike",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Nike",
+    "modified": "themed title card, 1200x800",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-26T12:35:30Z"
+  },
+  {
+    "file": "assets/job-0012/card-nike-sales.png",
+    "scene": 5,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
+    "author": "own work; logo by Carolyn Davidson, Nike",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Nike",
+    "modified": "themed title card, 1200x800",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-26T12:35:30Z"
+  },
+  {
+    "file": "assets/job-0012/photo-shoes.jpg",
+    "scene": 2,
+    "role": "backdrop",
+    "source": "Pixabay",
+    "source_url": "https://pixabay.com/photos/shoes-sports-colors-place-4808899/",
+    "author": "Icsilviu",
+    "license": "Pixabay Content License",
+    "license_url": "https://pixabay.com/service/license-summary/",
+    "credit_required": false,
+    "credit_line": "Photo: Icsilviu / Pixabay",
+    "modified": "cropped to 9:16, dimmed backdrop",
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-26T12:35:30Z"
   },
   {
     "asset": "editor-cards",
@@ -171,31 +177,31 @@
         "sound": "hit"
       },
       {
-        "time": 3.78,
+        "time": 1.188,
         "sound": "hit"
       },
       {
-        "time": 5.911,
+        "time": 4.479,
         "sound": "whoosh"
       },
       {
-        "time": 9.944,
+        "time": 7.792,
         "sound": "whoosh"
       },
       {
-        "time": 16.152,
+        "time": 14.226,
         "sound": "whoosh"
       },
       {
-        "time": 21.164,
+        "time": 19.767,
         "sound": "whoosh"
       },
       {
-        "time": 22.716,
+        "time": 21.313,
         "sound": "hit"
       },
       {
-        "time": 26.51,
+        "time": 25.063,
         "sound": "whoosh"
       }
     ]

@@ -5,8 +5,8 @@
   "hooks": [
     {
       "rank": 1,
-      "text": "Nike's finance chief admitted trouble. Stock fell 6.65%.",
-      "reason": "Names who said what and the exact drop; clear on a cold listen."
+      "text": "Nike stock fell 6.65% on its CFO's admission.",
+      "reason": "Result first with the actor; the card shows what the CFO admitted. Shortened to fit the 3.6 s hook beat."
     },
     {
       "rank": 2,
@@ -32,7 +32,7 @@
   "scenes": [
     {
       "beat": "hook",
-      "voiceover": "Nike's finance chief admitted it's losing customers. Stock fell 6.65%.",
+      "voiceover": "Nike stock fell 6.65% on its CFO's admission.",
       "on_screen_text": "-6.65%",
       "visual": "stat card",
       "source": "Yahoo Finance",
@@ -40,12 +40,12 @@
       "card": {
         "kicker": "NIKE (NKE)",
         "big": "-6.65%",
-        "sub": "after its finance chief admitted it's losing ground"
+        "sub": "on its CFO's admission"
       }
     },
     {
       "beat": "context",
-      "voiceover": "Meanwhile, 55% of analysts rate Nike a hold.",
+      "voiceover": "55% of analysts rate Nike a hold.",
       "on_screen_text": "55% HOLD",
       "visual": "stock clip",
       "source": "Yahoo Finance analyst ratings",
