@@ -1710,9 +1710,10 @@ class Editor:
                 # leads; the editor does not add a chart to fill it). Its animation, if any, comes from the usual picks.
                 card = self.chart_card_for(sc)
                 if card is not None:
-                    sc = {**sc, "card": card}
+                    sc = {**sc, "card": card, "_second_chart": True}
                     scene.data = sc
                     kind = scene.kind = "stat"
+                    self.converted_charts = getattr(self, "converted_charts", 0) + 1
                     self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {idx}: second chart scene became a card (no chart twice)"]
             if kind == "chart":
                 hook_text = self._hook_text_sprite(sc) if i == 0 else None
@@ -1958,8 +1959,21 @@ class Editor:
         parts = [p.strip() for p in str(sc.get("on_screen_text") or "").split("/") if p.strip()]
         if not parts:
             return None
-        company = (self.topic or {}).get("company") or (self.topic or {}).get("ticker", "")
-        return {"title": (parts[1] if len(parts) > 1 else company or "").upper(), "big": parts[0]}
+        topic = self.topic or {}
+        company = topic.get("company") or topic.get("ticker", "")
+        card = {"title": (parts[1] if len(parts) > 1 else company or "").upper(), "big": parts[0]}
+        # A bare number and one label left a third of Nike's last scene empty (job-0012, 2026-12-26): add a kicker
+        # (company and ticker) and, when the number is the story's own move, one plain line saying what it is.
+        ticker = topic.get("ticker", "")
+        if company:
+            card["kicker"] = f"{company} ({ticker})" if ticker else company
+        mv = topic.get("move_percent")
+        try:
+            if mv is not None and abs(float(parts[0].replace("%", "").replace("\u2212", "-")) - float(mv)) < 0.05:
+                card["sub"] = "the stock's move in one day"
+        except ValueError:
+            pass
+        return card
 
     def analyst_card_for(self, sc: dict) -> dict | None:
         """A card for a scene whose voice says "N% of analysts ..." when the data is Yahoo's: None if it does not apply."""
@@ -2168,6 +2182,16 @@ class Editor:
             return None
         vo = sc.get("voiceover", "")
         closes = self.price_closes()
+        if sc.get("_second_chart") and closes and self.chart_room():
+            # The script asked for a chart here, but the same chart picture never shows twice (job-0012, 2026-12-26: the
+            # card left 35 percent of the last scene empty and the scene sat still for 3.9 s). The scripted chart comes back
+            # as a DIFFERENT chart animation (flat vector, glow sketch or glowing line), never the one already shown.
+            k = anim_library.chart_pick(f"{self.p.job_id}-{scene.index}", self.last_anim(), list(self.anim_kinds))
+            if k == "price_line" and self.anim_kinds.count("price_line") < MAX_PRICE_LINES:
+                return {"file": "", "auto": "pulse", "role": "spotlight", "source": "generated", "license": "own work"}
+            if k and k != "price_line" and anim_library.is_lib_kind(k):
+                self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {scene.index}: {k} animation for the scripted second chart"]
+                return {"file": "", "auto": k, "role": "spotlight", "source": "generated", "license": "own work"}
         # Mitch, 2026-12-25: the script leads, the visuals follow it. Chart pictures are capped per video (real chart scenes
         # of the script count too), so a chart is never added just to use an animation.
         room = self.chart_room()
@@ -2202,6 +2226,7 @@ class Editor:
         """False once the video already holds anim_library.MAX_CHART_VISUALS chart pictures: the script's own chart scenes plus
         the chart animations (flat vector chart, glow sketch chart, glowing price line) the editor added."""
         scripted = sum(1 for sc in getattr(self, "scenes_in", []) if visual_kind(sc.get("visual", "")) == "chart")
+        scripted -= getattr(self, "converted_charts", 0)   # a second scripted chart became a card; it counts once it gets its animation
         added = sum(1 for k in self.anim_kinds if k == "price_line" or k in anim_library.CHAR_CHART)
         return scripted + added < anim_library.MAX_CHART_VISUALS
 

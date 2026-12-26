@@ -1152,3 +1152,16 @@ def test_second_scripted_chart_becomes_a_card_and_the_change_never_counts_throug
     assert kinds.count("chart") == 1 and e.scenes[4].kind == "stat"
     chart_scene = next(sc for sc in e.scenes if sc.kind == "chart")
     assert chart_scene.hide_change is True       # the header never counts through values that contradict -6.65%
+    e.topic = {**(e.topic or {}), "company": "Nike", "ticker": "NKE", "move_percent": -6.65}
+    card = e.chart_card_for({"on_screen_text": "-6.65% / DEC 18"})
+    assert card["big"] == "-6.65%" and card["title"] == "DEC 18"
+    assert card["kicker"] == "Nike (NKE)"                            # company and ticker fill the card
+    assert card["sub"] == "the stock's move in one day"              # the number is the story's own move
+    assert "sub" not in e.chart_card_for({"on_screen_text": "$31.75 / DEC 18"})
+    # the scripted second chart comes back as a different chart animation, so the last scene is neither empty nor still
+    e2 = editor_for(tmp_path, jid)
+    e2.plan()
+    e2.check()
+    last = e2.scenes[4]
+    assert any("animation" in el.name for el in last.elements), [el.name for el in last.elements]
+    assert e2.empty_band(last)[0] <= e2.comp_limit_px()
