@@ -171,3 +171,14 @@ def test_hf_stat_renders_with_hyperframes():
     d, _ = lib.scene_data("hf_stat", 1.2, HF_TOPIC, "Nike fell 6.65 percent today.", None)
     fr = lib.render_frames("hf_stat", d, "Yahoo Finance price history", 2.0, pc.ensure_fonts())
     assert len(fr) >= 55 and fr[0].size == hf.SIZE and fr[0].getpixel((0, 0))[3] == 0   # rounded corners are transparent
+
+
+def test_a_chart_only_runs_while_the_voice_is_about_the_price():
+    """Nike job-0012 (2026-12-26): "Sales dropped 11% last quarter..." showed the stock's price chart (script leads)."""
+    t = {"move_percent": -6.65}
+    sales = "Sales dropped 11% last quarter, and he told staff Nike is losing ground to rivals."
+    assert not lib.voice_is_about_price(sales, t)
+    assert lib.choose(sales, t, 31.75, True, None, "x") is None
+    assert lib.voice_is_about_price("In a single day, it slid from 34 to 32 dollars.", t)
+    assert lib.voice_is_about_price("Nike fell 6.65% today.", t)
+    assert lib.voice_is_about_price("Sales jumped, and the stock fell 6.65% anyway.", t)

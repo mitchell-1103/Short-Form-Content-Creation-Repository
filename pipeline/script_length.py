@@ -130,6 +130,7 @@ def scene_seconds(line: str, speed: float = narrate.DEFAULT_SPEED) -> tuple[floa
     return secs, syl, ends + 1
 
 
+TITLE_VAGUE_IT = re.compile(r"\b(?:admit(?:s|ted)?|said|says|confess(?:es|ed)?|reveal(?:s|ed)?|did|knew|know|saw|found)\s+(?:it|this|that)\b(?!['’]\w)", re.I)
 HOOK_MAX_S = 3.0         # the editor fails a hook whose first sentence ends later (editor.py hook_max_s)
 MAX_BEATS = 2            # ellipses / em-dashes per script
 MAX_WORDS_WITHOUT_PAUSE = 15  # spoken words in a row with no comma, dash or full stop
@@ -187,6 +188,11 @@ def estimate(script: dict, speed: float = narrate.DEFAULT_SPEED, topic: dict | N
     words = sum(s["words"] for s in scenes)
     style_errors, style_warnings = style_check(lines, (topic or {}).get("ticker"), (topic or {}).get("company"),
                                                   script_rules._topic_move(topic or {}))
+    title = str(script.get("title") or (script.get("packaging") or {}).get("title") or "")
+    if TITLE_VAGUE_IT.search(title):
+        # Nike job-0012 (2026-12-26): "Nike's CFO admitted it, stock fell 6.65%" made a cold reader ask "admitted what?"
+        style_errors.append(f"title \"{title}\" leans on \"it\"/\"this\"; a stranger would ask what; say the thing "
+                            "(\"admits it's losing ground\")")
     try:
         hook_card = (script.get("scenes") or [{}])[0]
         card = hook_card.get("card") or {}
