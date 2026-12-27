@@ -7,7 +7,9 @@ Pinned in tools/hyperframes/package.json (npm ci). If Node, the package or Chrom
 the editor falls back to another scene with a warning (same path as any failing library scene), so a video never breaks
 because of this bonus visual.
 
+Three looks (slam, sweep, rise) are picked by job and by what already ran, so a video never repeats one.
 Scene kinds (anim_library.HF_KINDS):
+  hf_price  the company name, then the share price counting to the price the voice says (last close from the real closes).
   hf_stat   the company name slams in, then the move percent counts to the exact number the voice says (reach second),
             red for a drop, green for a rise, with a short label. Only with topic.json move_percent and the voice saying it.
 
@@ -41,30 +43,56 @@ PAGE = r"""<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta nam
 @font-face{font-family:I;src:url('I.ttf');font-weight:700}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1200px;height:800px;overflow:hidden;background:#0f1328}
-#root{position:relative;width:1200px;height:800px;background:linear-gradient(160deg,#1b2250 0%,#0f1328 70%);overflow:hidden}
+#root{position:relative;width:1200px;height:800px;overflow:hidden;__BG__}
 .c{position:absolute;left:0;width:1200px;text-align:center;white-space:nowrap}
 #co{top:112px;font:800 96px/1 M;color:#fff;letter-spacing:-2px}
 #bar{position:absolute;left:450px;top:252px;width:300px;height:8px;border-radius:4px;background:__COLOR__;transform-origin:left}
-#val{top:308px;font:800 220px/1 M;color:__COLOR__;letter-spacing:-6px}
+#val{top:308px;font:800 __VALPX__px/1 M;color:__COLOR__;letter-spacing:-6px}
 #lab{top:586px;font:700 46px/1 I;color:#c9ccd6}
+#sw{position:absolute;top:-100px;left:-400px;width:260px;height:1000px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);transform:rotate(18deg);opacity:0}
+__CSS__
 </style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1200" data-height="800">
+<div id="sw" class="clip" data-start="0" data-duration="__DUR__" data-track-index="5"></div>
 <div id="co" class="c clip" data-start="0" data-duration="__DUR__" data-track-index="0">__COMPANY__</div>
 <div id="bar" class="clip" data-start="0" data-duration="__DUR__" data-track-index="1"></div>
-<div id="val" class="c clip" data-start="0" data-duration="__DUR__" data-track-index="2">__START__</div>
+<div id="val" class="c clip" data-start="0" data-duration="__DUR__" data-track-index="2"></div>
 <div id="lab" class="c clip" data-start="0" data-duration="__DUR__" data-track-index="3">__LABEL__</div>
 </div>
 <script>
 const tl=gsap.timeline({paused:true});
-const reach=__REACH__, target=__TARGET__, dec=__DEC__, sign="__SIGN__";
+const reach=__REACH__, target=__TARGET__, dec=__DEC__, pre="__PRE__", suf="__SUF__";
+const o={v:0}, val=document.getElementById("val");
+const show=()=>{val.textContent=pre+o.v.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf};
+show();
+const count=(at)=>tl.to(o,{v:target,duration:Math.max(.3,reach-at),ease:"power2.out",onUpdate:show},at);
+__JS__
+window.__timelines["main"]=tl;tl.seek(0);
+</script></body></html>"""
+
+# Three looks (Mitch, 2026-12-26: variety, never repetitive). Each one is the same four elements (name, bar, number, label)
+# laid out in the same place, so spacing and the no-touch rule hold for every look; only the motion and finish differ.
+LOOKS = {
+    "slam": dict(bg="background:linear-gradient(160deg,#1b2250 0%,#0f1328 70%)", css="", js="""
 tl.fromTo("#co",{opacity:0,y:-70,scale:.7},{opacity:1,y:0,scale:1,duration:.45,ease:"back.out(2.2)"},0);
 tl.fromTo("#bar",{scaleX:0},{scaleX:1,duration:.4,ease:"power3.out"},.15);
 tl.fromTo("#val",{opacity:0,scale:.6},{opacity:1,scale:1,duration:.35,ease:"back.out(2)"},.2);
-const o={v:0};
-tl.to(o,{v:target,duration:Math.max(.3,reach-.2),ease:"power2.out",onUpdate:()=>{document.getElementById("val").textContent=sign+o.v.toFixed(dec)+"%"}},.2);
-tl.fromTo("#lab",{opacity:0,y:30},{opacity:1,y:0,duration:.4,ease:"power3.out"},Math.max(.5,reach-.1));
-window.__timelines["main"]=tl;tl.seek(0);
-</script></body></html>"""
+count(.2);
+tl.fromTo("#lab",{opacity:0,y:30},{opacity:1,y:0,duration:.4,ease:"power3.out"},Math.max(.5,reach-.1));"""),
+    "sweep": dict(bg="background:radial-gradient(circle at 20% 15%,#243a7a 0%,#10162f 62%)", css="#co{color:#e8ecff;letter-spacing:6px;text-transform:uppercase;font-size:84px}", js="""
+tl.fromTo("#co",{opacity:0,x:-520},{opacity:1,x:0,duration:.5,ease:"expo.out"},0);
+tl.fromTo("#bar",{scaleX:0},{scaleX:1,duration:.5,ease:"expo.out"},.1);
+tl.fromTo("#val",{opacity:0,x:560},{opacity:1,x:0,duration:.55,ease:"expo.out"},.12);
+count(.12);
+tl.fromTo("#sw",{opacity:1,x:0},{x:1900,duration:.9,ease:"power2.inOut"},.1);
+tl.fromTo("#lab",{opacity:0,x:-80},{opacity:1,x:0,duration:.4,ease:"power3.out"},Math.max(.5,reach-.1));"""),
+    "rise": dict(bg="background:radial-gradient(circle at 80% 90%,#3a2a6e 0%,#120f2a 65%)", css="#lab{background:rgba(255,255,255,.1);border-radius:40px;padding:14px 34px;left:50%;width:auto;transform:translateX(-50%);font-size:40px}#bar{display:none}", js="""
+tl.fromTo("#co",{opacity:0,y:90,letterSpacing:"28px"},{opacity:1,y:0,letterSpacing:"-2px",duration:.6,ease:"power4.out"},0);
+tl.fromTo("#val",{opacity:0,y:140,rotationX:60,transformPerspective:900},{opacity:1,y:0,rotationX:0,duration:.5,ease:"power4.out"},.12);
+count(.12);
+tl.fromTo("#lab",{opacity:0,scale:.5},{opacity:1,scale:1,duration:.4,ease:"back.out(2.4)"},Math.max(.5,reach-.1));"""),
+}
+LOOK_NAMES = tuple(LOOKS)
 
 
 def binary() -> list[str]:
@@ -84,12 +112,17 @@ def _gsap() -> Path:
     raise RuntimeError("HyperFrames' bundled GSAP not found (npm ci in tools/hyperframes)")
 
 
-def stat_page(data: dict, source: str) -> str:
-    up = data["value"] >= 0
+def stat_page(data: dict, source: str = "") -> str:
+    """One page for every HyperFrames number scene: name, number counting to the spoken value, label."""
+    look = LOOKS[data.get("look", "slam")]
+    big = len(f"{data['pre']}{data['target']}{data['suf']}") > 7
+    rep = {"__BG__": look["bg"], "__CSS__": look["css"], "__JS__": look["js"], "__COLOR__": data["color"],
+           "__VALPX__": "170" if big else "220", "__DUR__": f"{data['total']:.3f}", "__COMPANY__": html.escape(data["company"]),
+           "__LABEL__": html.escape(data["label"]), "__REACH__": f"{data['reach']:.3f}", "__TARGET__": f"{data['target']}",
+           "__DEC__": str(data["decimals"]), "__PRE__": data["pre"], "__SUF__": data["suf"]}
     page = PAGE
-    rep = {"__COLOR__": "#5fe0b4" if up else "#ff5470", "__DUR__": f"{data['total']:.3f}", "__COMPANY__": html.escape(data["company"]),
-           "__START__": "", "__LABEL__": html.escape(data["label"]),            "__REACH__": f"{data['reach']:.3f}", "__TARGET__": f"{abs(data['value'])}", "__DEC__": str(data["decimals"]),
-           "__SIGN__": ("+" if up else "-")}
+    for k in ("__JS__", "__CSS__", "__BG__"):   # the look first, its own placeholders next
+        page = page.replace(k, rep[k])
     for k, v in rep.items():
         page = page.replace(k, v)
     return page
@@ -97,7 +130,7 @@ def stat_page(data: dict, source: str) -> str:
 
 def render_frames(kind: str, data: dict, source: str, total_s: float, fonts: dict, fps: int = FPS) -> list[Image.Image]:
     """RGBA frames (1200x800, rounded panel) of one HyperFrames scene."""
-    if kind != "hf_stat":
+    if kind not in ("hf_stat", "hf_price"):
         raise ValueError(kind)
     data = {**data, "total": total_s}
     gsap = _gsap()
@@ -131,26 +164,34 @@ def render_frames(kind: str, data: dict, source: str, total_s: float, fonts: dic
     return frames
 
 
-def stat_data(company: str, move_percent: float, spoken: float, decimals: int, reach: float, label: str) -> dict:
+def stat_data(company: str, move_percent: float, spoken: float, decimals: int, reach: float, label: str, look: str = "slam") -> dict:
     """`spoken` is the number the voice says (rounding allowed), so the number on screen is the number heard."""
-    sign = -1 if move_percent < 0 else 1
-    return {"company": company, "value": sign * spoken, "decimals": decimals, "reach": reach, "label": label}
+    up = move_percent >= 0
+    return {"company": company, "target": abs(spoken), "pre": "+" if up else "-", "suf": "%", "decimals": decimals, "reach": reach,
+            "label": label, "look": look, "color": "#5fe0b4" if up else "#ff5470"}
+
+
+def price_data(company: str, spoken: float, decimals: int, reach: float, look: str = "slam") -> dict:
+    return {"company": company, "target": spoken, "pre": "$", "suf": "", "decimals": decimals, "reach": reach,
+            "label": "share price", "look": look, "color": "#7fb2ff"}
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--sample", required=True, help="write a sample MP4 (hf_stat with sample data)")
+    ap.add_argument("--sample", required=True, help="write a sample MP4 (every HyperFrames scene and look, sample data)")
     a = ap.parse_args(argv)
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import price_chart as pc
     fonts = pc.ensure_fonts()
-    fr = render_frames("hf_stat", stat_data("Nike", -6.65, 6.65, 2, 1.4, "in one day"), "Yahoo Finance price history", 3.0, fonts)
-    first = Path(a.sample)
+    out, parts = Path(a.sample), []
     with tempfile.TemporaryDirectory() as td:
-        for i, f in enumerate(fr):
-            f.convert("RGB").save(Path(td) / f"{i:04d}.png")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", f"{td}/%04d.png", "-pix_fmt", "yuv420p", str(first)], check=True)
-    print(f"{first}: {len(fr)} frames")
+        cases = [("hf_stat", stat_data("Nike", -6.65, 6.65, 2, 1.4, "price move", look)) for look in LOOK_NAMES]
+        cases += [("hf_price", price_data("Micron", 860, 0, 1.4, look)) for look in LOOK_NAMES]
+        for n, (kind, d) in enumerate(cases):
+            for i, f in enumerate(render_frames(kind, d, "sample", 3.0, fonts)):
+                f.convert("RGB").save(Path(td) / f"{n:02d}{i:04d}.png")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-pattern_type", "glob", "-i", f"{td}/*.png", "-pix_fmt", "yuv420p", str(out)], check=True)
+    print(f"{out}: {len(cases)} scenes")
     return 0
 
 
