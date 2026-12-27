@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import datetime as dt
 import json
 import math
@@ -887,6 +888,7 @@ class Scene:
     overlay: Image.Image | None = None
     overlay_box: tuple | None = None
     overlay_window: tuple[float, float] | None = None
+    overlay_intro: list | None = None   # HyperFrames entrance frames of the cutout (full frame RGBA), None = plain fade
     media: dict | None = None
     media_role: str | None = None    # "main" (stock clip beat), "backdrop" (behind a card), "chart_intro"
     intro_s: float = 0.0             # chart_intro: seconds the clip plays before the chart
@@ -1693,6 +1695,7 @@ class Editor:
                         scene.overlay_window = (scene.length - on, scene.length)
                     else:
                         scene.overlay_window = (0.0, on)
+                    scene.overlay_intro = self.cutout_intro(scene, idx)
                     top = scene.overlay_box[3] + 16
                 elif not ov.exists():
                     self.warnings.append(f"scene {idx}: article screenshot logged but {ov.name} is missing; "
@@ -2873,6 +2876,24 @@ class Editor:
         k = max(0, min(k, len(closes) - 1))
         return closes[k], (closes[k] - closes[0]) / closes[0] * 100
 
+    def cutout_intro(self, scene: "Scene", idx: int) -> list | None:
+        """HyperFrames entrance for the headline cutout (flip, wipe or drop, rotating by job and scene), or None for the
+        plain fade: SHORTS_NO_HF=1, HyperFrames missing, or any frame leaving the cutout's box (never shipped)."""
+        if os.environ.get("SHORTS_NO_HF") == "1" or getattr(self, "no_anim", False):
+            return None
+        try:
+            import hyperframes_scene as hf
+            names = hf.CUTOUT_LOOK_NAMES
+            look = names[(anim_library.job_number(f"{self.p.job_id}-{idx}") + idx) % len(names)]
+            key = ("cutout", look, scene.overlay_box, hashlib.sha256(scene.overlay.tobytes()).hexdigest()[:16])
+            memo = self.__dict__.setdefault("_frame_memo", {})
+            if key not in memo:
+                memo[key] = hf.cutout_intro(scene.overlay, scene.overlay_box, look)
+            return memo[key]
+        except Exception as e:   # a bonus: the cutout simply fades in
+            self.warnings.append(f"scene {idx}: HyperFrames cutout entrance failed ({type(e).__name__}: {e}); used the fade")
+            return None
+
     def count_windows(self) -> list[list[float]]:
         """[start, end] on the FINISHED clock of every stretch where an animation's number is still counting up (a count-up
         scene such as hf_stat). The cover picker never takes a frame inside one: Nike job-0012 (2026-12-26) got a cover that
@@ -3125,7 +3146,12 @@ class Editor:
             img = Image.blend(img, self._first_bg, max(0.0, min(1.0, k)))
         if sc.overlay is not None:
             a, b = sc.overlay_window
-            if a <= rel < b:
+            intro = sc.overlay_intro
+            t_in = rel - a - L["transition_s"]   # the card text under the cutout leaves first, then the cutout moves in
+            if intro and a <= rel < b and t_in < len(intro) / self.fps:
+                if t_in >= 0 and not (b < sc.length - 1e-6 and (b - rel) < L["transition_s"]):
+                    img.alpha_composite(intro[min(len(intro) - 1, int(t_in * self.fps))])
+            elif a <= rel < b:
                 k = min(1.0, (rel - a) / L["transition_s"])
                 if b < sc.length - 1e-6:  # a cutout that ends with the scene leaves with the cut
                     k = min(k, (b - rel) / L["transition_s"])
