@@ -2,7 +2,7 @@
   "id": "job-0012",
   "topic": "Nike (NKE) -6.65%",
   "stage": "script",
-  "status": "queued",
+  "status": "done",
   "inputs": {
     "research_date": "2026-12-18",
     "candidates_file": "data/research/2026-12-18/job-0012.json",
@@ -30,7 +30,12 @@
       "2026-12-26T16:22:21Z",
       "2026-12-26T17:21:13Z"
     ],
-    "restarted_at": "2026-12-27T06:24:16Z"
+    "restarted_at": "2026-12-27T06:24:16Z",
+    "failure": {
+      "kind": "claude_limit",
+      "why": "Claude's usage limit is used up (not a bug).",
+      "fix": "Tap Restart after your Claude usage resets. Nothing was uploaded."
+    }
   },
   "logs": [
     {
@@ -669,15 +674,26 @@
       "time": "2026-12-27T06:24:16Z",
       "level": "info",
       "message": "Restarted from the chosen topic by @mitchell-1103 on GitHub issue #171"
+    },
+    {
+      "time": "2026-12-27T06:29:29Z",
+      "level": "info",
+      "message": "Script rewritten (restart) in scripts/job-0012.json: F01, hook 'Nike stock fell 6.65% as rivals won.', analyst hold 55% scene; script_length, script_rules, formats and publish --check pass. Retention notes avoided: none exist yet (no posted video has a curve)."
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 30.4,
+      "ok": true
+    }
+  ],
   "created_at": "2026-12-19T02:35:25Z",
-  "updated_at": "2026-12-27T06:24:16Z",
+  "updated_at": "2026-12-27T06:33:35Z",
   "timestamps": {
     "research_done": "2026-12-19T03:18:05Z",
     "script_queued": "2026-12-27T06:24:16Z",
-    "build_started": "2026-12-26T16:58:54Z",
+    "build_started": "2026-12-27T06:28:03Z",
     "assets_done": "2026-12-26T17:07:27Z",
     "edit_running": "2026-12-26T17:17:03Z",
     "edit_failed": "2026-12-20T01:01:26Z",

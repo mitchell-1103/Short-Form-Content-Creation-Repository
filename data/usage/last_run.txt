@@ -1,1 +1,1 @@
-{"label": "research", "job": "", "rc": 1, "tail": "You've hit your 5-hour limit \u00b7 resets 7pm (UTC)"}
+{"label": "build", "job": "job-0012", "rc": 1, "tail": "You've hit your weekly limit \u00b7 resets Jan 1, 2027, 2pm (UTC)"}
