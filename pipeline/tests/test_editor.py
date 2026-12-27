@@ -1152,3 +1152,50 @@ def test_second_scripted_chart_becomes_a_card_and_the_change_never_counts_throug
     assert kinds.count("chart") == 1 and e.scenes[4].kind == "stat"
     chart_scene = next(sc for sc in e.scenes if sc.kind == "chart")
     assert chart_scene.hide_change is True       # the header never counts through values that contradict -6.65%
+    e.topic = {**(e.topic or {}), "company": "Nike", "ticker": "NKE", "move_percent": -6.65}
+    card = e.chart_card_for({"on_screen_text": "-6.65% / DEC 18"})
+    assert card["big"] == "-6.65%" and card["title"] == "DEC 18"
+    assert card["kicker"] == "Nike (NKE)"                            # company and ticker fill the card
+    assert card["sub"] == "the stock's move in one day"              # the number is the story's own move
+    assert "sub" not in e.chart_card_for({"on_screen_text": "$31.75 / DEC 18"})
+    # the scripted second chart comes back as a different chart animation, so the last scene is neither empty nor still
+    e2 = editor_for(tmp_path, jid)
+    e2.plan()
+    e2.check()
+    last = e2.scenes[4]
+    assert any("animation" in el.name for el in last.elements), [el.name for el in last.elements]
+    assert e2.empty_band(last)[0] <= e2.comp_limit_px()
+
+
+def test_a_still_stretch_over_three_seconds_gets_a_punch_instead_of_only_a_warning(tmp_path):
+    """Nike job-0012 (2026-12-26): the last scene sat still for 3.5 s; the check only warned."""
+    scenes = [("Nike fell 6.65% after its finance chief admitted losing customers to rivals.", "stat card", {"title": "NIKE", "big": "-6.65%"}),
+              ("It makes sneakers and sportswear most people know and wear every single day of the week and weekend too.", "stat card", {"title": "NIKE", "big": "SNEAKERS"}),
+              ("So can the company really pull it off this time? Because", "stat card", {"title": "NIKE"})]
+    jid = make_job(tmp_path, scenes, seconds_per_word=0.9, topic_extra={"move_percent": -6.65})
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    before = e.max_visual_gap()
+    added = e.fill_visual_gaps()
+    after = e.max_visual_gap()
+    assert before <= 3.0 or (added and after < before)
+    assert after <= 3.05 or not added
+
+
+def test_a_light_picture_behind_text_is_darkened_after_pictures_are_drawn(tmp_path):
+    """Nike job-0012 (2026-12-26): the light source line sat on light ghost words from a spotlight picture, drawn after the
+    clamp. Pictures now draw first, then the clamp, then text."""
+    import numpy as np
+    from PIL import Image
+    import editor
+    jid = _novo_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    e.plan()
+    sc = next(s for s in e.scenes if any(el.name == "source" for el in s.elements))
+    src = next(el for el in sc.elements if el.name == "source")
+    x0, y0, x1, y1 = [int(v) for v in src.max_box()]
+    bright = Image.new("RGBA", (x1 - x0 + 40, y1 - y0 + 40), (235, 235, 235, 255))
+    sc.elements.insert(0, editor.Element("spotlight picture", "", bright, x0 - 20, y0 - 20, appear=0.0, pop=False))
+    img = e.scene_frame(sc, sc.start + sc.length - 0.1).convert("L")
+    around = np.asarray(img.crop((x0 - 12, y0 - 12, x1 + 12, y0 - 2)), dtype=float)   # just above the line, inside the pad
+    assert around.max() <= editor.TEXT_BEHIND_MAX_LUMA + 2

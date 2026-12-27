@@ -461,8 +461,18 @@ def load_jobs(root: Path, limit: int = 8) -> list:   # up to 3 videos at once + 
     return jobs[:limit]
 
 
+def review_fails(job: dict) -> list[str]:
+    """Names of the reviewer checks that FAILED. A video with one is still uploaded as a private preview (so Mitch can see
+    it) but the dashboard says so instead of calling it ready (Mitch, 2026-12-26, Nike: never hand over a fail unmarked)."""
+    return [str(c.get("name") or "check") for c in job.get("checks") or []
+            if isinstance(c, dict) and str(c.get("result", "")).lower() == "fail" and c.get("name")]
+
+
 def needs_you(job: dict, repo: str) -> str | None:
     o, stage, status = job.get("outputs") or {}, job.get("stage"), job.get("status")
+    if stage == "review" and status == "awaiting" and review_fails(job):
+        names = review_fails(job)
+        return f"Preview has {len(names)} reviewer fail(s) ({'; '.join(names[:3])}): read them before you approve"
     if stage == "research" and status == "awaiting":
         return "Pick a story"
     if stage == "review" and status == "awaiting":
@@ -498,6 +508,8 @@ def job_checks(jobs: list, now: dt.datetime) -> list:
         st, d = "warn", "Approved but no publishAt saved"
     if stage == "review" and status == "awaiting" and not o.get("youtube_video_id"):
         st, d = "warn", "Ready, but no private preview was uploaded"
+    if stage == "review" and status == "awaiting" and review_fails(j):
+        st, d = "warn", f"Not ready: the reviewer failed {len(review_fails(j))} check(s): " + "; ".join(review_fails(j)[:3])
     if stage == "publish" and status == "done" and o.get("youtube_cover_set") is False:
         st, d = "warn", d + "; cover not set"
     out = [check("jobstage", "Job", f"{j['id']} stage", st, d, "job record", now, confidence="indirect",

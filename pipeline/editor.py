@@ -486,6 +486,7 @@ class Element:
     slam: float = 0.0     # >1: start this much bigger and land at 1.0 (hook number)
     punch: float | None = None  # a quick bump at this time (when the number is said)
     until: float | None = None  # gone from this time on (a headline cutout takes its place)
+    extra_punches: list = field(default_factory=list)   # more bumps, added where a still stretch would pass 3 s (fill_visual_gaps)
 
     MAX_SCALE = 1.06     # pop overshoot; layout is checked at this scale
 
@@ -504,8 +505,10 @@ class Element:
         if rel < self.appear or (self.until is not None and rel >= self.until):
             return
         p = (rel - self.appear) / pop_s + self.preroll
-        if self.punch is not None and p >= 1 and 0 <= rel - self.punch < 0.3:
-            k = math.sin(math.pi * (rel - self.punch) / 0.3)
+        pt = next((t for t in ([self.punch] if self.punch is not None else []) + self.extra_punches
+                   if p >= 1 and 0 <= rel - t < 0.3), None)
+        if pt is not None:
+            k = math.sin(math.pi * (rel - pt) / 0.3)
             w, h = self.img.size
             sc = 1 + (self.MAX_SCALE - 1) * k
             im = self.img.resize((max(1, int(w * sc)), max(1, int(h * sc))), Image.BILINEAR)
@@ -1710,9 +1713,10 @@ class Editor:
                 # leads; the editor does not add a chart to fill it). Its animation, if any, comes from the usual picks.
                 card = self.chart_card_for(sc)
                 if card is not None:
-                    sc = {**sc, "card": card}
+                    sc = {**sc, "card": card, "_second_chart": True}
                     scene.data = sc
                     kind = scene.kind = "stat"
+                    self.converted_charts = getattr(self, "converted_charts", 0) + 1
                     self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {idx}: second chart scene became a card (no chart twice)"]
             if kind == "chart":
                 hook_text = self._hook_text_sprite(sc) if i == 0 else None
@@ -1958,8 +1962,21 @@ class Editor:
         parts = [p.strip() for p in str(sc.get("on_screen_text") or "").split("/") if p.strip()]
         if not parts:
             return None
-        company = (self.topic or {}).get("company") or (self.topic or {}).get("ticker", "")
-        return {"title": (parts[1] if len(parts) > 1 else company or "").upper(), "big": parts[0]}
+        topic = self.topic or {}
+        company = topic.get("company") or topic.get("ticker", "")
+        card = {"title": (parts[1] if len(parts) > 1 else company or "").upper(), "big": parts[0]}
+        # A bare number and one label left a third of Nike's last scene empty (job-0012, 2026-12-26): add a kicker
+        # (company and ticker) and, when the number is the story's own move, one plain line saying what it is.
+        ticker = topic.get("ticker", "")
+        if company:
+            card["kicker"] = f"{company} ({ticker})" if ticker else company
+        mv = topic.get("move_percent")
+        try:
+            if mv is not None and abs(float(parts[0].replace("%", "").replace("\u2212", "-")) - float(mv)) < 0.05:
+                card["sub"] = "the stock's move in one day"
+        except ValueError:
+            pass
+        return card
 
     def analyst_card_for(self, sc: dict) -> dict | None:
         """A card for a scene whose voice says "N% of analysts ..." when the data is Yahoo's: None if it does not apply."""
@@ -2168,6 +2185,16 @@ class Editor:
             return None
         vo = sc.get("voiceover", "")
         closes = self.price_closes()
+        if sc.get("_second_chart") and closes and self.chart_room():
+            # The script asked for a chart here, but the same chart picture never shows twice (job-0012, 2026-12-26: the
+            # card left 35 percent of the last scene empty and the scene sat still for 3.9 s). The scripted chart comes back
+            # as a DIFFERENT chart animation (flat vector, glow sketch or glowing line), never the one already shown.
+            k = anim_library.chart_pick(f"{self.p.job_id}-{scene.index}", self.last_anim(), list(self.anim_kinds))
+            if k == "price_line" and self.anim_kinds.count("price_line") < MAX_PRICE_LINES:
+                return {"file": "", "auto": "pulse", "role": "spotlight", "source": "generated", "license": "own work"}
+            if k and k != "price_line" and anim_library.is_lib_kind(k):
+                self.notes_auto = getattr(self, "notes_auto", []) + [f"scene {scene.index}: {k} animation for the scripted second chart"]
+                return {"file": "", "auto": k, "role": "spotlight", "source": "generated", "license": "own work"}
         # Mitch, 2026-12-25: the script leads, the visuals follow it. Chart pictures are capped per video (real chart scenes
         # of the script count too), so a chart is never added just to use an animation.
         room = self.chart_room()
@@ -2194,14 +2221,15 @@ class Editor:
                 return {"file": str(out.relative_to(self.p.root)), "role": "spotlight", "source": "generated", "license": "own work"}
             except Exception as e:
                 self.warnings.append(f"scene {scene.index}: automatic analyst card failed ({type(e).__name__}: {e})")
-        if closes is None or not room or "price_line" in self.anim_kinds:
-            return None   # the glowing price line never runs twice in a video (Mitch, 2026-12-24); no chart over the cap
+        if closes is None or not room or "price_line" in self.anim_kinds or not anim_library.voice_is_about_price(vo, self.topic):
+            return None   # the glowing price line never runs twice in a video (Mitch, 2026-12-24); no chart over the cap or while the voice is not about the price
         return {"file": "", "auto": "pulse", "role": "spotlight", "source": "generated", "license": "own work"}
 
     def chart_room(self) -> bool:
         """False once the video already holds anim_library.MAX_CHART_VISUALS chart pictures: the script's own chart scenes plus
         the chart animations (flat vector chart, glow sketch chart, glowing price line) the editor added."""
         scripted = sum(1 for sc in getattr(self, "scenes_in", []) if visual_kind(sc.get("visual", "")) == "chart")
+        scripted -= getattr(self, "converted_charts", 0)   # a second scripted chart became a card; it counts once it gets its animation
         added = sum(1 for k in self.anim_kinds if k == "price_line" or k in anim_library.CHAR_CHART)
         return scripted + added < anim_library.MAX_CHART_VISUALS
 
@@ -2522,10 +2550,33 @@ class Editor:
         pc.check_layout(self.chart)  # safe zone and no text on the chart
 
     # --------------------------------------------------------------- checks
+    def fill_visual_gaps(self) -> list[float]:
+        """A visual change at least every 3 s, made true instead of only measured (Mitch's rule; Nike job-0012, 2026-12-26: a 3.5 s
+        still stretch at the end). While the longest gap is over 3 s, a text element of the scene holding the middle of the gap
+        gets a quick punch (the same bump the hook number uses) there. Returns the times it added."""
+        added: list[float] = []
+        for _ in range(14):
+            gap = self.max_visual_gap()
+            if gap <= 3.0:
+                break
+            mid = self.worst_gap_at + gap / 2
+            sc = next((s for s in self.scenes if s.start <= mid < s.end), None)
+            el = next((e for e in (sc.elements if sc else []) if e.text and e.name not in ("source", "credit")
+                       and not isinstance(e, AnimElement) and sc.start + e.appear + 0.4 < mid), None)
+            if el is None:
+                break
+            if el.punch is None:
+                el.punch = mid - sc.start
+            else:
+                el.extra_punches.append(mid - sc.start)
+            added.append(round(mid, 2))
+        return added
+
     def check(self) -> None:
         f = self.frame
         problems: list[str] = []
         safe = f.safe
+        self.fill_visual_gaps()
         band = (safe[0], f.band[0], safe[2], f.band[1])
         for sc in self.scenes:
             boxes = []
@@ -2822,6 +2873,20 @@ class Editor:
         k = max(0, min(k, len(closes) - 1))
         return closes[k], (closes[k] - closes[0]) / closes[0] * 100
 
+    def count_windows(self) -> list[list[float]]:
+        """[start, end] on the FINISHED clock of every stretch where an animation's number is still counting up (a count-up
+        scene such as hf_stat). The cover picker never takes a frame inside one: Nike job-0012 (2026-12-26) got a cover that
+        showed -6.40% under a -6.65% headline."""
+        out = []
+        for sc in self.scenes:
+            for el in sc.elements:
+                if isinstance(el, AnimElement):
+                    after = max([a for _, a in el.shown_numbers] or [0.0])
+                    if after > 0.05:
+                        t0 = sc.start + el.appear
+                        out.append([round(t0 / self.speed, 3), round((t0 + after) / self.speed, 3)])
+        return out
+
     def shown_numbers(self) -> list:
         """Every price, percent and unit number on screen with the time span it is visible (captions left out)."""
         out = []
@@ -2888,6 +2953,7 @@ class Editor:
             events += [sc.start + el.appear for el in sc.elements]
             events += [sc.start + el.until for el in sc.elements if el.until is not None]
             events += [sc.start + el.punch for el in sc.elements if el.punch is not None]
+            events += [sc.start + t for el in sc.elements for t in el.extra_punches]
             if sc.overlay_window:
                 events += [sc.start + sc.overlay_window[0], sc.start + sc.overlay_window[1]]
             if sc.kind == "chart":
@@ -2988,10 +3054,15 @@ class Editor:
             img = self.background(sc.tone, t).convert("RGBA")
         L = self.layout
         if text:
-            if sc.media:
-                self.clear_behind_text(img, sc, rel)
+            # Pictures and animations first, then nothing light behind any text (Nike job-0012, 2026-12-26: the source line
+            # sat on light ghost words that came from a spotlight picture, which was drawn after the old clamp), then text.
             for el in sc.elements:
-                el.draw(img, rel, L["pop_s"])
+                if not el.text:
+                    el.draw(img, rel, L["pop_s"])
+            self.clear_behind_text(img, sc, rel)
+            for el in sc.elements:
+                if el.text:
+                    el.draw(img, rel, L["pop_s"])
         return img
 
     def clear_behind_text(self, img: Image.Image, sc: Scene, rel: float) -> None:
@@ -3289,6 +3360,7 @@ def main(argv=None, today: dt.date | None = None) -> int:
         record = {"video": str(out), "duration": round(ed.duration, 3), "format": ed.format, "format_found": ed.format_entry is not None,
                   "edit_style": ed.style.get("id"), "sound_effects": getattr(ed, "sfx_events", []),
                   "demo": a.demo, "music": str(a.music) if a.music else None,
+                  "count_windows": ed.count_windows(),
                   "scenes": [{"scene": s.index, "visual": s.kind, "start": round(s.start, 3), "end": round(s.end, 3),
                               "overlay": s.overlay is not None, "media": (s.media or {}).get("file"),
                               "media_role": s.media_role} for s in ed.scenes],

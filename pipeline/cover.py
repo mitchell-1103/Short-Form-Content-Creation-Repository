@@ -104,13 +104,17 @@ def _rank(values: list[float]) -> list[float]:
     return [float(r) / max(1, len(values) - 1) for r in order]
 
 
-def usable(rows: list[dict], duration: float) -> list[dict]:
+def usable(rows: list[dict], duration: float, counting: list | None = None) -> list[dict]:
+    """Frames the cover may use. `counting` = [start, end] windows (finished clock) where an animation's number is still
+    counting up; a cover is never taken inside one (it would show a half-counted number, Nike job-0012)."""
+    counting = counting or []
     return [r for r in rows if SKIP_START <= r["t"] <= max(SKIP_START, duration - SKIP_END)
-            and MIN_BRIGHTNESS <= r["brightness"] <= 220]
+            and MIN_BRIGHTNESS <= r["brightness"] <= 220
+            and not any(a - 0.05 <= r["t"] <= b + 0.15 for a, b in counting)]
 
 
-def candidates(rows: list[dict], duration: float) -> tuple[str, list[dict]]:
-    ok = usable(rows, duration)
+def candidates(rows: list[dict], duration: float, counting: list | None = None) -> tuple[str, list[dict]]:
+    ok = usable(rows, duration, counting)
     hook = [r for r in ok if r["t"] <= HOOK_END]
     if hook:
         return "hook", hook
@@ -165,11 +169,20 @@ def save_wide(cover: Path, out: Path) -> int:
     return top
 
 
+def counting_windows(video: Path) -> list:
+    """The editor's count-up windows from output/<id>.edit.json (none when the file or key is missing)."""
+    try:
+        rec = json.loads(video.with_suffix(".edit.json").read_text(encoding="utf-8"))
+        return [w for w in rec.get("count_windows") or [] if len(w) == 2]
+    except (OSError, ValueError):
+        return []
+
+
 def pick_cover(video: Path, out: Path) -> dict:
     if not video.exists() or video.stat().st_size == 0:
         raise CoverError(f"missing or empty {video}")
     duration = video_duration(video)
-    pool, keep = candidates(measures(sample_frames(video)), duration)
+    pool, keep = candidates(measures(sample_frames(video)), duration, counting_windows(video))
     ranked = score(keep)
     best = ranked[0]
     save_frame(video, best["t"], out)
