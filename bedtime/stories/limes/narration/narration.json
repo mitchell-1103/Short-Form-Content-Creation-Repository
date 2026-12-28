@@ -1,0 +1,1597 @@
+{
+  "duration": 70.6,
+  "sample_rate": 24000,
+  "engine": "chatterbox",
+  "voice": "default",
+  "voice_label": "Chatterbox's own built-in voice (no reference clip; bedtime shorts only, by explicit --voice)",
+  "speed": 1.2,
+  "pauses": {
+    "sentence": 0.24,
+    "clause": 0.14,
+    "beat": 0.38
+  },
+  "intonation": {
+    "question_rise": 4.0,
+    "wh_question_rise": 2.5,
+    "exclaim_lift": 1.5,
+    "exclaim_gain_db": 2.0
+  },
+  "excited": {
+    "on": true,
+    "speed": 1.08,
+    "lift": 1.0,
+    "range": 1.5,
+    "gain_db": 1.5,
+    "punch_semitones": 2.0,
+    "punch_gain_db": 2.5
+  },
+  "presence_db": 0.0,
+  "tone": {
+    "debuzz_db": -16.0,
+    "consonant_db": 2.0,
+    "warmth_db": 2.0
+  },
+  "word_timing": "whisper",
+  "scenes": [
+    {
+      "scene": 1,
+      "text": "She poured lime juice into every sick sailor's water, and the captain called it poison.",
+      "spoken": "She poured lime juice into every sick sailor's water, and the captain called it poison.",
+      "delivery": "excited",
+      "start": 0.0,
+      "end": 3.84,
+      "words": [
+        {
+          "word": "She",
+          "start": 0.0,
+          "end": 0.18
+        },
+        {
+          "word": "poured",
+          "start": 0.18,
+          "end": 0.36
+        },
+        {
+          "word": "lime",
+          "start": 0.36,
+          "end": 0.56
+        },
+        {
+          "word": "juice",
+          "start": 0.56,
+          "end": 0.78
+        },
+        {
+          "word": "into",
+          "start": 0.78,
+          "end": 1.0
+        },
+        {
+          "word": "every",
+          "start": 1.0,
+          "end": 1.28
+        },
+        {
+          "word": "sick",
+          "start": 1.28,
+          "end": 1.46
+        },
+        {
+          "word": "sailor's",
+          "start": 1.46,
+          "end": 1.7
+        },
+        {
+          "word": "water,",
+          "start": 1.92,
+          "end": 2.08
+        },
+        {
+          "word": "and",
+          "start": 2.36,
+          "end": 2.4
+        },
+        {
+          "word": "the",
+          "start": 2.4,
+          "end": 2.5
+        },
+        {
+          "word": "captain",
+          "start": 2.5,
+          "end": 2.68
+        },
+        {
+          "word": "called",
+          "start": 2.68,
+          "end": 2.98
+        },
+        {
+          "word": "it",
+          "start": 2.98,
+          "end": 3.14
+        },
+        {
+          "word": "poison.",
+          "start": 3.14,
+          "end": 3.32
+        }
+      ],
+      "checks": {
+        "tries": 6,
+        "unverified": [
+          "\"She poured lime juice into every sick sailor's water, and the captain called it poison.\": numbers differ: [] vs ['6']"
+        ],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 2,
+      "text": "You see, half the crew can't stand, their gums are bleeding, and land is weeks away.",
+      "spoken": "You see, half the crew can't stand, their gums are bleeding, and land is weeks away.",
+      "delivery": "excited",
+      "start": 4.14,
+      "end": 8.46,
+      "words": [
+        {
+          "word": "You",
+          "start": 4.14,
+          "end": 4.28
+        },
+        {
+          "word": "see,",
+          "start": 4.28,
+          "end": 4.46
+        },
+        {
+          "word": "half",
+          "start": 4.74,
+          "end": 4.86
+        },
+        {
+          "word": "the",
+          "start": 4.86,
+          "end": 5.04
+        },
+        {
+          "word": "crew",
+          "start": 5.04,
+          "end": 5.2
+        },
+        {
+          "word": "can't",
+          "start": 5.2,
+          "end": 5.52
+        },
+        {
+          "word": "stand,",
+          "start": 5.52,
+          "end": 5.74
+        },
+        {
+          "word": "their",
+          "start": 6.24,
+          "end": 6.3
+        },
+        {
+          "word": "gums",
+          "start": 6.3,
+          "end": 6.54
+        },
+        {
+          "word": "are",
+          "start": 6.54,
+          "end": 6.68
+        },
+        {
+          "word": "bleeding,",
+          "start": 6.68,
+          "end": 6.84
+        },
+        {
+          "word": "and",
+          "start": 6.84,
+          "end": 7.24
+        },
+        {
+          "word": "land",
+          "start": 7.24,
+          "end": 7.44
+        },
+        {
+          "word": "is",
+          "start": 7.44,
+          "end": 7.68
+        },
+        {
+          "word": "weeks",
+          "start": 7.68,
+          "end": 7.78
+        },
+        {
+          "word": "away.",
+          "start": 7.78,
+          "end": 8.22
+        }
+      ],
+      "checks": {
+        "tries": 4,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 3,
+      "text": "The captain blames bad air, so he locks the sick men below deck.",
+      "spoken": "The captain blames bad air, so he locks the sick men below deck.",
+      "delivery": "excited",
+      "start": 8.64,
+      "end": 11.96,
+      "words": [
+        {
+          "word": "The",
+          "start": 8.64,
+          "end": 8.78
+        },
+        {
+          "word": "captain",
+          "start": 8.78,
+          "end": 9.06
+        },
+        {
+          "word": "blames",
+          "start": 9.06,
+          "end": 9.32
+        },
+        {
+          "word": "bad",
+          "start": 9.32,
+          "end": 9.66
+        },
+        {
+          "word": "air,",
+          "start": 9.66,
+          "end": 9.92
+        },
+        {
+          "word": "so",
+          "start": 10.22,
+          "end": 10.32
+        },
+        {
+          "word": "he",
+          "start": 10.32,
+          "end": 10.42
+        },
+        {
+          "word": "locks",
+          "start": 10.42,
+          "end": 10.6
+        },
+        {
+          "word": "the",
+          "start": 10.6,
+          "end": 10.84
+        },
+        {
+          "word": "sick",
+          "start": 10.84,
+          "end": 11.0
+        },
+        {
+          "word": "men",
+          "start": 11.0,
+          "end": 11.18
+        },
+        {
+          "word": "below",
+          "start": 11.18,
+          "end": 11.46
+        },
+        {
+          "word": "deck.",
+          "start": 11.46,
+          "end": 11.72
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 4,
+      "text": "But the cook's daughter has noticed something strange.",
+      "spoken": "But the cook's daughter has noticed something strange.",
+      "delivery": "excited",
+      "start": 12.14,
+      "end": 14.22,
+      "words": [
+        {
+          "word": "But",
+          "start": 12.14,
+          "end": 12.24
+        },
+        {
+          "word": "the",
+          "start": 12.24,
+          "end": 12.32
+        },
+        {
+          "word": "cook's",
+          "start": 12.32,
+          "end": 12.56
+        },
+        {
+          "word": "daughter",
+          "start": 12.56,
+          "end": 12.74
+        },
+        {
+          "word": "has",
+          "start": 12.74,
+          "end": 12.92
+        },
+        {
+          "word": "noticed",
+          "start": 12.92,
+          "end": 13.14
+        },
+        {
+          "word": "something",
+          "start": 13.14,
+          "end": 13.44
+        },
+        {
+          "word": "strange.",
+          "start": 13.44,
+          "end": 13.82
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 5,
+      "text": "The only sailors who never get sick steal fruit from her kitchen.",
+      "spoken": "The only sailors who never get sick steal fruit from her kitchen.",
+      "delivery": "excited",
+      "start": 14.4,
+      "end": 17.48,
+      "words": [
+        {
+          "word": "The",
+          "start": 14.4,
+          "end": 14.6
+        },
+        {
+          "word": "only",
+          "start": 14.6,
+          "end": 14.84
+        },
+        {
+          "word": "sailors",
+          "start": 14.84,
+          "end": 15.16
+        },
+        {
+          "word": "who",
+          "start": 15.16,
+          "end": 15.42
+        },
+        {
+          "word": "never",
+          "start": 15.42,
+          "end": 15.54
+        },
+        {
+          "word": "get",
+          "start": 15.54,
+          "end": 15.74
+        },
+        {
+          "word": "sick",
+          "start": 15.74,
+          "end": 15.96
+        },
+        {
+          "word": "steal",
+          "start": 15.96,
+          "end": 16.2
+        },
+        {
+          "word": "fruit",
+          "start": 16.2,
+          "end": 16.46
+        },
+        {
+          "word": "from",
+          "start": 16.46,
+          "end": 16.66
+        },
+        {
+          "word": "her",
+          "start": 16.66,
+          "end": 16.78
+        },
+        {
+          "word": "kitchen.",
+          "start": 16.78,
+          "end": 17.02
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 6,
+      "text": "An old sailor laughs: \"Fruit can't fix a dying man!\"",
+      "spoken": "An old sailor laughs: \"Fruit can't fix a dying man!\"",
+      "delivery": "excited",
+      "start": 17.66,
+      "end": 20.86,
+      "words": [
+        {
+          "word": "An",
+          "start": 17.66,
+          "end": 17.94
+        },
+        {
+          "word": "old",
+          "start": 17.94,
+          "end": 18.06
+        },
+        {
+          "word": "sailor",
+          "start": 18.06,
+          "end": 18.32
+        },
+        {
+          "word": "laughs:",
+          "start": 18.32,
+          "end": 18.74
+        },
+        {
+          "word": "\"Fruit",
+          "start": 19.14,
+          "end": 19.28
+        },
+        {
+          "word": "can't",
+          "start": 19.28,
+          "end": 19.64
+        },
+        {
+          "word": "fix",
+          "start": 19.64,
+          "end": 19.78
+        },
+        {
+          "word": "a",
+          "start": 19.78,
+          "end": 19.94
+        },
+        {
+          "word": "dying",
+          "start": 19.94,
+          "end": 20.08
+        },
+        {
+          "word": "man!\"",
+          "start": 20.08,
+          "end": 20.58
+        }
+      ],
+      "checks": {
+        "tries": 2,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 7,
+      "text": "She cuts the limes open anyway.",
+      "spoken": "She cuts the limes open anyway.",
+      "delivery": "excited",
+      "start": 21.04,
+      "end": 22.6,
+      "words": [
+        {
+          "word": "She",
+          "start": 21.04,
+          "end": 21.2
+        },
+        {
+          "word": "cuts",
+          "start": 21.2,
+          "end": 21.34
+        },
+        {
+          "word": "the",
+          "start": 21.34,
+          "end": 21.5
+        },
+        {
+          "word": "limes",
+          "start": 21.5,
+          "end": 21.74
+        },
+        {
+          "word": "open",
+          "start": 21.74,
+          "end": 21.96
+        },
+        {
+          "word": "anyway.",
+          "start": 21.96,
+          "end": 22.32
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 8,
+      "text": "Every night, she sneaks lime water to the six sickest men.",
+      "spoken": "Every night, she sneaks lime water to the six sickest men.",
+      "delivery": "excited",
+      "start": 22.78,
+      "end": 25.54,
+      "words": [
+        {
+          "word": "Every",
+          "start": 22.78,
+          "end": 23.0
+        },
+        {
+          "word": "night,",
+          "start": 23.0,
+          "end": 23.2
+        },
+        {
+          "word": "she",
+          "start": 23.42,
+          "end": 23.5
+        },
+        {
+          "word": "sneaks",
+          "start": 23.5,
+          "end": 23.72
+        },
+        {
+          "word": "lime",
+          "start": 23.72,
+          "end": 23.92
+        },
+        {
+          "word": "water",
+          "start": 23.92,
+          "end": 24.12
+        },
+        {
+          "word": "to",
+          "start": 24.12,
+          "end": 24.38
+        },
+        {
+          "word": "the",
+          "start": 24.38,
+          "end": 24.46
+        },
+        {
+          "word": "six",
+          "start": 24.46,
+          "end": 24.64
+        },
+        {
+          "word": "sickest",
+          "start": 24.64,
+          "end": 25.08
+        },
+        {
+          "word": "men.",
+          "start": 25.08,
+          "end": 25.26
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 9,
+      "text": "And for three days, nothing changes.",
+      "spoken": "And for three days, nothing changes.",
+      "delivery": "excited",
+      "start": 25.72,
+      "end": 28.0,
+      "words": [
+        {
+          "word": "And",
+          "start": 25.72,
+          "end": 25.98
+        },
+        {
+          "word": "for",
+          "start": 25.98,
+          "end": 26.12
+        },
+        {
+          "word": "three",
+          "start": 26.12,
+          "end": 26.28
+        },
+        {
+          "word": "days,",
+          "start": 26.28,
+          "end": 26.56
+        },
+        {
+          "word": "nothing",
+          "start": 26.92,
+          "end": 27.18
+        },
+        {
+          "word": "changes.",
+          "start": 27.18,
+          "end": 27.56
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 10,
+      "text": "On the fourth day, the captain catches her and throws the limes into the sea.",
+      "spoken": "On the fourth day, the captain catches her and throws the limes into the sea.",
+      "delivery": "excited",
+      "start": 28.18,
+      "end": 31.62,
+      "words": [
+        {
+          "word": "On",
+          "start": 28.18,
+          "end": 28.36
+        },
+        {
+          "word": "the",
+          "start": 28.36,
+          "end": 28.42
+        },
+        {
+          "word": "fourth",
+          "start": 28.42,
+          "end": 28.6
+        },
+        {
+          "word": "day,",
+          "start": 28.6,
+          "end": 28.9
+        },
+        {
+          "word": "the",
+          "start": 29.2,
+          "end": 29.3
+        },
+        {
+          "word": "captain",
+          "start": 29.3,
+          "end": 29.46
+        },
+        {
+          "word": "catches",
+          "start": 29.46,
+          "end": 29.8
+        },
+        {
+          "word": "her",
+          "start": 29.8,
+          "end": 30.02
+        },
+        {
+          "word": "and",
+          "start": 30.02,
+          "end": 30.18
+        },
+        {
+          "word": "throws",
+          "start": 30.18,
+          "end": 30.32
+        },
+        {
+          "word": "the",
+          "start": 30.32,
+          "end": 30.52
+        },
+        {
+          "word": "limes",
+          "start": 30.52,
+          "end": 30.78
+        },
+        {
+          "word": "into",
+          "start": 30.78,
+          "end": 30.96
+        },
+        {
+          "word": "the",
+          "start": 30.96,
+          "end": 31.08
+        },
+        {
+          "word": "sea.",
+          "start": 31.08,
+          "end": 31.24
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 11,
+      "text": "The crew says she wasted the last fresh food on board.",
+      "spoken": "The crew says she wasted the last fresh food on board.",
+      "delivery": "excited",
+      "start": 31.8,
+      "end": 34.517,
+      "words": [
+        {
+          "word": "The",
+          "start": 31.8,
+          "end": 31.94
+        },
+        {
+          "word": "crew",
+          "start": 31.94,
+          "end": 32.1
+        },
+        {
+          "word": "says",
+          "start": 32.1,
+          "end": 32.36
+        },
+        {
+          "word": "she",
+          "start": 32.36,
+          "end": 32.56
+        },
+        {
+          "word": "wasted",
+          "start": 32.56,
+          "end": 32.72
+        },
+        {
+          "word": "the",
+          "start": 32.72,
+          "end": 33.0
+        },
+        {
+          "word": "last",
+          "start": 33.0,
+          "end": 33.16
+        },
+        {
+          "word": "fresh",
+          "start": 33.16,
+          "end": 33.48
+        },
+        {
+          "word": "food",
+          "start": 33.48,
+          "end": 33.76
+        },
+        {
+          "word": "on",
+          "start": 33.76,
+          "end": 33.92
+        },
+        {
+          "word": "board.",
+          "start": 33.92,
+          "end": 34.16
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 12,
+      "text": "But that night, someone climbs the ladder from below deck.",
+      "spoken": "But that night, someone climbs the ladder from below deck.",
+      "delivery": "excited",
+      "start": 34.697,
+      "end": 37.537,
+      "words": [
+        {
+          "word": "But",
+          "start": 34.697,
+          "end": 34.837
+        },
+        {
+          "word": "that",
+          "start": 34.837,
+          "end": 34.997
+        },
+        {
+          "word": "night,",
+          "start": 34.997,
+          "end": 35.297
+        },
+        {
+          "word": "someone",
+          "start": 35.597,
+          "end": 35.777
+        },
+        {
+          "word": "climbs",
+          "start": 35.777,
+          "end": 36.017
+        },
+        {
+          "word": "the",
+          "start": 36.017,
+          "end": 36.297
+        },
+        {
+          "word": "ladder",
+          "start": 36.297,
+          "end": 36.497
+        },
+        {
+          "word": "from",
+          "start": 36.497,
+          "end": 36.777
+        },
+        {
+          "word": "below",
+          "start": 36.777,
+          "end": 36.957
+        },
+        {
+          "word": "deck.",
+          "start": 36.957,
+          "end": 37.237
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 13,
+      "text": "It's one of her six sailors, standing on his own, smiling with pink gums.",
+      "spoken": "It's one of her six sailors, standing on his own, smiling with pink gums.",
+      "delivery": "excited",
+      "start": 37.717,
+      "end": 41.44,
+      "words": [
+        {
+          "word": "It's",
+          "start": 37.717,
+          "end": 37.897
+        },
+        {
+          "word": "one",
+          "start": 37.897,
+          "end": 38.037
+        },
+        {
+          "word": "of",
+          "start": 38.037,
+          "end": 38.137
+        },
+        {
+          "word": "her",
+          "start": 38.137,
+          "end": 38.277
+        },
+        {
+          "word": "six",
+          "start": 38.277,
+          "end": 38.477
+        },
+        {
+          "word": "sailors,",
+          "start": 38.477,
+          "end": 38.797
+        },
+        {
+          "word": "standing",
+          "start": 38.797,
+          "end": 39.317
+        },
+        {
+          "word": "on",
+          "start": 39.317,
+          "end": 39.577
+        },
+        {
+          "word": "his",
+          "start": 39.577,
+          "end": 39.697
+        },
+        {
+          "word": "own,",
+          "start": 39.697,
+          "end": 39.877
+        },
+        {
+          "word": "smiling",
+          "start": 40.117,
+          "end": 40.337
+        },
+        {
+          "word": "with",
+          "start": 40.337,
+          "end": 40.557
+        },
+        {
+          "word": "pink",
+          "start": 40.557,
+          "end": 40.697
+        },
+        {
+          "word": "gums.",
+          "start": 40.697,
+          "end": 41.057
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 14,
+      "text": "By morning, all six are back on their feet.",
+      "spoken": "By morning, all six are back on their feet.",
+      "delivery": "excited",
+      "start": 41.62,
+      "end": 44.06,
+      "words": [
+        {
+          "word": "By",
+          "start": 41.62,
+          "end": 41.8
+        },
+        {
+          "word": "morning,",
+          "start": 41.8,
+          "end": 42.08
+        },
+        {
+          "word": "all",
+          "start": 42.38,
+          "end": 42.5
+        },
+        {
+          "word": "six",
+          "start": 42.5,
+          "end": 42.76
+        },
+        {
+          "word": "are",
+          "start": 42.76,
+          "end": 42.98
+        },
+        {
+          "word": "back",
+          "start": 42.98,
+          "end": 43.14
+        },
+        {
+          "word": "on",
+          "start": 43.14,
+          "end": 43.32
+        },
+        {
+          "word": "their",
+          "start": 43.32,
+          "end": 43.44
+        },
+        {
+          "word": "feet.",
+          "start": 43.44,
+          "end": 43.66
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 15,
+      "text": "So how can a sour fruit beat a sickness that killed more sailors than storms and battles?",
+      "spoken": "So how can a sour fruit beat a sickness that killed more sailors than storms and battles?",
+      "delivery": "excited",
+      "start": 44.24,
+      "end": 48.56,
+      "words": [
+        {
+          "word": "So",
+          "start": 44.24,
+          "end": 44.48
+        },
+        {
+          "word": "how",
+          "start": 44.82,
+          "end": 44.96
+        },
+        {
+          "word": "can",
+          "start": 44.96,
+          "end": 45.1
+        },
+        {
+          "word": "a",
+          "start": 45.1,
+          "end": 45.18
+        },
+        {
+          "word": "sour",
+          "start": 45.18,
+          "end": 45.34
+        },
+        {
+          "word": "fruit",
+          "start": 45.34,
+          "end": 45.62
+        },
+        {
+          "word": "beat",
+          "start": 45.62,
+          "end": 45.86
+        },
+        {
+          "word": "a",
+          "start": 45.86,
+          "end": 45.94
+        },
+        {
+          "word": "sickness",
+          "start": 45.94,
+          "end": 46.12
+        },
+        {
+          "word": "that",
+          "start": 46.12,
+          "end": 46.48
+        },
+        {
+          "word": "killed",
+          "start": 46.48,
+          "end": 46.62
+        },
+        {
+          "word": "more",
+          "start": 46.62,
+          "end": 46.84
+        },
+        {
+          "word": "sailors",
+          "start": 46.84,
+          "end": 47.08
+        },
+        {
+          "word": "than",
+          "start": 47.08,
+          "end": 47.46
+        },
+        {
+          "word": "storms",
+          "start": 47.46,
+          "end": 47.62
+        },
+        {
+          "word": "and",
+          "start": 47.62,
+          "end": 47.86
+        },
+        {
+          "word": "battles?",
+          "start": 47.86,
+          "end": 48.06
+        }
+      ],
+      "checks": {
+        "tries": 4,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 16,
+      "text": "Well, your body needs vitamin C to hold itself together.",
+      "spoken": "Well, your body needs vitamin C to hold itself together.",
+      "delivery": "excited",
+      "start": 48.74,
+      "end": 51.7,
+      "words": [
+        {
+          "word": "Well,",
+          "start": 48.74,
+          "end": 48.98
+        },
+        {
+          "word": "your",
+          "start": 49.18,
+          "end": 49.24
+        },
+        {
+          "word": "body",
+          "start": 49.24,
+          "end": 49.46
+        },
+        {
+          "word": "needs",
+          "start": 49.46,
+          "end": 49.66
+        },
+        {
+          "word": "vitamin",
+          "start": 49.66,
+          "end": 49.98
+        },
+        {
+          "word": "C",
+          "start": 49.98,
+          "end": 50.3
+        },
+        {
+          "word": "to",
+          "start": 50.3,
+          "end": 50.5
+        },
+        {
+          "word": "hold",
+          "start": 50.5,
+          "end": 50.64
+        },
+        {
+          "word": "itself",
+          "start": 50.64,
+          "end": 50.78
+        },
+        {
+          "word": "together.",
+          "start": 50.78,
+          "end": 51.32
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 17,
+      "text": "It's the glue that keeps your skin and gums strong.",
+      "spoken": "It's the glue that keeps your skin and gums strong.",
+      "delivery": "excited",
+      "start": 51.88,
+      "end": 54.36,
+      "words": [
+        {
+          "word": "It's",
+          "start": 51.88,
+          "end": 52.22
+        },
+        {
+          "word": "the",
+          "start": 52.22,
+          "end": 52.32
+        },
+        {
+          "word": "glue",
+          "start": 52.32,
+          "end": 52.48
+        },
+        {
+          "word": "that",
+          "start": 52.48,
+          "end": 52.68
+        },
+        {
+          "word": "keeps",
+          "start": 52.68,
+          "end": 52.86
+        },
+        {
+          "word": "your",
+          "start": 52.86,
+          "end": 53.04
+        },
+        {
+          "word": "skin",
+          "start": 53.04,
+          "end": 53.26
+        },
+        {
+          "word": "and",
+          "start": 53.26,
+          "end": 53.36
+        },
+        {
+          "word": "gums",
+          "start": 53.36,
+          "end": 53.52
+        },
+        {
+          "word": "strong.",
+          "start": 53.52,
+          "end": 53.92
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 18,
+      "text": "Sailors ate dry bread and salted meat for months, with almost no vitamin C.",
+      "spoken": "Sailors ate dry bread and salted meat for months, with almost no vitamin C.",
+      "delivery": "excited",
+      "start": 54.54,
+      "end": 59.06,
+      "words": [
+        {
+          "word": "Sailors",
+          "start": 54.54,
+          "end": 54.98
+        },
+        {
+          "word": "ate",
+          "start": 54.98,
+          "end": 55.22
+        },
+        {
+          "word": "dry",
+          "start": 55.22,
+          "end": 55.48
+        },
+        {
+          "word": "bread",
+          "start": 55.48,
+          "end": 55.74
+        },
+        {
+          "word": "and",
+          "start": 55.74,
+          "end": 56.02
+        },
+        {
+          "word": "salted",
+          "start": 56.02,
+          "end": 56.36
+        },
+        {
+          "word": "meat",
+          "start": 56.36,
+          "end": 56.54
+        },
+        {
+          "word": "for",
+          "start": 56.54,
+          "end": 56.78
+        },
+        {
+          "word": "months,",
+          "start": 56.78,
+          "end": 57.0
+        },
+        {
+          "word": "with",
+          "start": 57.34,
+          "end": 57.42
+        },
+        {
+          "word": "almost",
+          "start": 57.42,
+          "end": 57.64
+        },
+        {
+          "word": "no",
+          "start": 57.64,
+          "end": 57.94
+        },
+        {
+          "word": "vitamin",
+          "start": 57.94,
+          "end": 58.28
+        },
+        {
+          "word": "C.",
+          "start": 58.28,
+          "end": 58.62
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 19,
+      "text": "Without it, the glue falls apart, and a little lime juice puts it back.",
+      "spoken": "Without it, the glue falls apart, and a little lime juice puts it back.",
+      "delivery": "excited",
+      "start": 59.24,
+      "end": 62.68,
+      "words": [
+        {
+          "word": "Without",
+          "start": 59.24,
+          "end": 59.54
+        },
+        {
+          "word": "it,",
+          "start": 59.54,
+          "end": 59.74
+        },
+        {
+          "word": "the",
+          "start": 59.96,
+          "end": 60.06
+        },
+        {
+          "word": "glue",
+          "start": 60.06,
+          "end": 60.24
+        },
+        {
+          "word": "falls",
+          "start": 60.24,
+          "end": 60.46
+        },
+        {
+          "word": "apart,",
+          "start": 60.46,
+          "end": 60.76
+        },
+        {
+          "word": "and",
+          "start": 60.76,
+          "end": 61.12
+        },
+        {
+          "word": "a",
+          "start": 61.12,
+          "end": 61.22
+        },
+        {
+          "word": "little",
+          "start": 61.22,
+          "end": 61.36
+        },
+        {
+          "word": "lime",
+          "start": 61.36,
+          "end": 61.6
+        },
+        {
+          "word": "juice",
+          "start": 61.6,
+          "end": 61.78
+        },
+        {
+          "word": "puts",
+          "start": 61.78,
+          "end": 62.0
+        },
+        {
+          "word": "it",
+          "start": 62.0,
+          "end": 62.14
+        },
+        {
+          "word": "back.",
+          "start": 62.14,
+          "end": 62.34
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 20,
+      "text": "Years later, every navy ship carried limes, and nobody laughed at fruit again.",
+      "spoken": "Years later, every navy ship carried limes, and nobody laughed at fruit again.",
+      "delivery": "excited",
+      "start": 62.86,
+      "end": 66.66,
+      "words": [
+        {
+          "word": "Years",
+          "start": 62.86,
+          "end": 63.1
+        },
+        {
+          "word": "later,",
+          "start": 63.1,
+          "end": 63.4
+        },
+        {
+          "word": "every",
+          "start": 63.68,
+          "end": 63.82
+        },
+        {
+          "word": "navy",
+          "start": 63.82,
+          "end": 64.0
+        },
+        {
+          "word": "ship",
+          "start": 64.0,
+          "end": 64.3
+        },
+        {
+          "word": "carried",
+          "start": 64.3,
+          "end": 64.58
+        },
+        {
+          "word": "limes,",
+          "start": 64.58,
+          "end": 64.96
+        },
+        {
+          "word": "and",
+          "start": 64.96,
+          "end": 65.2
+        },
+        {
+          "word": "nobody",
+          "start": 65.2,
+          "end": 65.4
+        },
+        {
+          "word": "laughed",
+          "start": 65.4,
+          "end": 65.72
+        },
+        {
+          "word": "at",
+          "start": 65.72,
+          "end": 65.88
+        },
+        {
+          "word": "fruit",
+          "start": 65.88,
+          "end": 66.04
+        },
+        {
+          "word": "again.",
+          "start": 66.04,
+          "end": 66.3
+        }
+      ],
+      "checks": {
+        "tries": 1,
+        "unverified": [],
+        "clipped": []
+      }
+    },
+    {
+      "scene": 21,
+      "text": "And the captain who called it poison? He eats a lime every morning.",
+      "spoken": "And the captain who called it poison? He eats a lime every morning.",
+      "delivery": "excited",
+      "start": 66.84,
+      "end": 70.6,
+      "words": [
+        {
+          "word": "And",
+          "start": 66.84,
+          "end": 67.14
+        },
+        {
+          "word": "the",
+          "start": 67.14,
+          "end": 67.22
+        },
+        {
+          "word": "captain",
+          "start": 67.22,
+          "end": 67.42
+        },
+        {
+          "word": "who",
+          "start": 67.42,
+          "end": 67.66
+        },
+        {
+          "word": "called",
+          "start": 67.66,
+          "end": 67.84
+        },
+        {
+          "word": "it",
+          "start": 67.84,
+          "end": 67.96
+        },
+        {
+          "word": "poison?",
+          "start": 67.96,
+          "end": 68.18
+        },
+        {
+          "word": "He",
+          "start": 68.88,
+          "end": 69.02
+        },
+        {
+          "word": "eats",
+          "start": 69.02,
+          "end": 69.2
+        },
+        {
+          "word": "a",
+          "start": 69.2,
+          "end": 69.36
+        },
+        {
+          "word": "lime",
+          "start": 69.36,
+          "end": 69.56
+        },
+        {
+          "word": "every",
+          "start": 69.56,
+          "end": 69.92
+        },
+        {
+          "word": "morning.",
+          "start": 69.92,
+          "end": 70.28
+        }
+      ],
+      "checks": {
+        "tries": 2,
+        "unverified": [],
+        "clipped": []
+      }
+    }
+  ],
+  "files": {
+    "wav": "bedtime/stories/limes/narration/narration.wav",
+    "mp3": "bedtime/stories/limes/narration/narration.mp3"
+  },
+  "warnings": [
+    "scene 1 not verified after 6 tries: \"She poured lime juice into every sick sailor's water, and the captain called it poison.\": numbers differ: [] vs ['6']",
+    "narration is 70.6 s; videos must be 28-51 s"
+  ]
+}
