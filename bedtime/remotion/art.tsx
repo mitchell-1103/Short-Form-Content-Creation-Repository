@@ -1,7 +1,7 @@
 // Flat-vector art kit for the bedtime shorts: everything is drawn in SVG from code (no stock art, no copied characters).
 // Coordinates are in a 1080x1920 frame. Every piece takes `t` (seconds) so it can move on its own.
 import React from "react";
-import { Mat, Pt, chain, tr, rot, sc, ap, pathOf } from "./geom";
+import { Mat, Pt, chain, tr, rot, sc, ap, inv, pathOf } from "./geom";
 const rotM = rot;
 const rot_ = rot;
 import { Group, useRegister, Rec } from "./stage";
@@ -419,31 +419,105 @@ export type PersonProps = {
   x: number; y: number; look: Look; t: number; /** 1 faces right, -1 left; values between squash through a quick turn */ face?: number; armL?: number; armR?: number; mouth?: number;
   mood?: Mood; lean?: number; lie?: number; hatOff?: boolean; legs?: number; scale?: number;
   holdR?: React.ReactNode; id?: string; elbowL?: number; elbowR?: number; nod?: number;
+  /** what each hand holds or touches, in the parent's space: registered so tools/validate.mjs fails a hand that is off it */
+  grips?: { hand: "handL" | "handR"; at: Pt }[];
+  /** the id of the surface this person rests on (a hammock, bed or floor): its contact is measured by tools/validate.mjs */
+  restsOn?: string;
+  /** hand targets in the parent's space (set by reach/reachBoth): the rig solves each arm to land exactly there */
+  handAtL?: Pt; handAtR?: Pt;
+  /** knees bend and the hips drop this far (rig units) to reach low; set by reach when a target is below arm's length */
+  crouch?: number;
+  /** set by restOnFloor: the floor height in the parent's space (registered as that floor's surface) */
+  floorAt?: number;
 };
 /** The person's placement in its parent: feet at (x, y), then lying down, facing and size. Lean is the rig's (about the hips). */
 export const personMatrix = (p: PersonProps): Mat =>
   chain(tr(p.x, p.y), rot((p.lie ?? 0) * -90), sc(faceScale(p.face ?? 1) * (p.look.size ?? 1) * (p.scale ?? 1), (p.look.size ?? 1) * (p.scale ?? 1)));
 /** A turn squashes the body to 25 % width at its middle rather than to a sliver, then opens the other way. */
 const faceScale = (f: number) => Math.sign(f || 1) * (0.25 + 0.75 * Math.abs(f));
-const rigOf = (p: PersonProps) => rigPerson(p.look, { t: p.t, armL: p.armL, armR: p.armR, mouth: p.mouth, mood: p.mood, hatOff: p.hatOff, legs: p.legs, lean: p.lean, elbowL: p.elbowL, elbowR: p.elbowR, nod: p.nod });
+/** Steps come from the distance walked (foot locking): the person's own x, along the way they face, in rig units. */
+const walkOf = (p: PersonProps) => (p.x * Math.sign(p.face || 1)) / ((p.look.size ?? 1) * (p.scale ?? 1));
+const rigOf = (p: PersonProps) => rigPerson(p.look, { t: p.t, armL: p.armL, armR: p.armR, mouth: p.mouth, mood: p.mood, hatOff: p.hatOff, legs: p.legs, lean: p.lean, elbowL: p.elbowL, elbowR: p.elbowR, nod: p.nod, walkX: walkOf(p), crouch: p.crouch,
+  handL: p.handAtL ? ap(inv(personMatrix(p)), p.handAtL) : undefined, handR: p.handAtR ? ap(inv(personMatrix(p)), p.handAtR) : undefined });
 /** Where one of the person's anchors is in the parent's space (e.g. "hatTop" to drop a hat exactly where it will sit). */
 export const personAnchor = (p: PersonProps, name: string): Pt => {
   const r = rigOf(p);
   const local = name === "hatTop" ? barrelHatFrame(r.anchors.headTop) : r.anchors[name];
   return ap(personMatrix(p), local);
 };
-/** Pose a person so one hand touches a point: picks the arm angle that brings the hand to the point's height, then the
- *  x that puts the hand on it. Used for pushing, holding out, touching: contact comes from the rig, never a guessed offset. */
+/** Arm reach in the parent's space for this person (upper arm + forearm, times their size). */
+const armReach = (p: PersonProps) => 140 * (p.look.size ?? 1) * (p.scale ?? 1);
+/** Pose a person so one hand is exactly on a point (pushing, holding out, touching): the person stands where that hand
+ *  reaches the point comfortably (arm at 85 % of its length), and the arm is solved by IK onto it. Contact comes from
+ *  the rig, never a guessed offset. The step cycle depends on where they stand, so the spot is settled in two passes. */
 export const reach = (p: PersonProps, arm: "armL" | "armR", target: Pt): PersonProps => {
-  const hand = arm === "armR" ? "handR" : "handL";
-  let best = { a: p[arm] ?? 10, e: Infinity };
-  for (let a = 0; a <= 180; a += 1) {
-    const h = personAnchor({ ...p, x: 0, [arm]: a }, hand);
-    const e = Math.abs(h[1] - target[1]) + (h[0] * (p.face ?? 1) < 0 ? 1000 : 0);   // the hand must be in front of him
-    if (e < best.e) best = { a, e };
+  const sh = arm === "armR" ? "shoulderR" : "shoulderL";
+  const f = Math.sign(p.face || 1), L = armReach(p) * 0.85;
+  let x = p.x, crouch = p.crouch ?? 0;
+  // too low to reach standing: bend the knees (hips drop) until the shoulder is within reach
+  const S = (p.look.size ?? 1) * (p.scale ?? 1);
+  // (people reach forward, not straight down: the knees bend until the arm points at most about 50 degrees below level)
+  const low = target[1] - personAnchor({ ...p, x }, sh)[1] - L * 0.75;
+  if (low > 0) crouch = Math.min(80, crouch + low / S);
+  p = { ...p, crouch };
+  for (let pass = 0; pass < 3; pass++) {
+    const s0 = personAnchor({ ...p, x }, sh);
+    const dy = target[1] - s0[1];
+    const dx = Math.sqrt(Math.max(0, L * L - dy * dy));
+    x += target[0] - f * dx - s0[0];
   }
-  const h = personAnchor({ ...p, x: 0, [arm]: best.a }, hand);
-  return { ...p, [arm]: best.a, x: target[0] - h[0] };
+  const key = arm === "armR" ? "handAtR" : "handAtL";
+  return { ...p, x, [key]: target, grips: [...(p.grips ?? []), { hand: arm === "armR" ? "handR" : "handL", at: target }] };
+};
+/** Both hands on two points (holding two things, or one thing with two hands): placed for the near hand, then moved
+ *  closer if the far shoulder (which sits behind the body) cannot reach its point; both arms solved by IK. */
+export const reachBoth = (p: PersonProps, targetR: Pt, targetL: Pt): PersonProps => {
+  const f = Math.sign(p.face || 1), L = armReach(p) * 0.95, S = (p.look.size ?? 1) * (p.scale ?? 1);
+  let q = reach(p, "armR", targetR);
+  for (let pass = 0; pass < 6; pass++) {
+    const s0 = personAnchor(q, "shoulderL");
+    const d = Math.hypot(targetL[0] - s0[0], targetL[1] - s0[1]);
+    if (d <= L) break;
+    const dy = targetL[1] - s0[1];
+    if (dy > L * 0.9 && (q.crouch ?? 0) < 80) { q = reach({ ...p, crouch: Math.min(80, (q.crouch ?? 0) + (dy - L * 0.85) / S) }, "armR", targetR); continue; }
+    const need = Math.sqrt(Math.max(0, L * L - dy * dy));
+    q = { ...q, x: q.x + targetL[0] - f * need - s0[0] };       // step closer; the near arm bends more (IK)
+  }
+  return { ...q, handAtL: targetL, grips: [{ hand: "handR", at: targetR }, { hand: "handL", at: targetL }] };
+};
+
+// ---------------------------------------------------------------- contact (Mitch, 2026-12-28, permanent, every object)
+// Things that rest on something touch it the way they would under gravity: no sinking through, no floating. Contact is
+// computed from the real outlines (never guessed by eye), and soft supports (hammocks, mattresses, cushions) take the
+// shape of what lies on them. tools/validate.mjs measures every registered contact and fails a gap or an overlap.
+/** The person's solid body points in the parent's space. */
+export const personBody = (p: PersonProps): Pt[] => { const r = rigOf(p); const m = personMatrix(p); return r.body.map((q) => ap(m, q)); };
+/** The underside a taut cloth or a flat support makes under a set of points: their lower convex hull (y down), sampled
+ *  every `step` px from left to right. Cloth under tension bridges hollows (between head and shoulders, behind the knees)
+ *  instead of dipping into them, and nothing of the body is ever below it. */
+export const lowerEdge = (pts: Pt[], step = 8): Pt[] => {
+  const ps = [...pts].sort((p, q) => p[0] - q[0] || q[1] - p[1]);
+  const hull: Pt[] = [];
+  const cross = (o: Pt, a: Pt, b: Pt) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  for (const p of ps) {
+    if (hull.length && Math.abs(hull[hull.length - 1][0] - p[0]) < 1e-9) continue;   // keep the lowest point per x
+    while (hull.length >= 2 && cross(hull[hull.length - 2], hull[hull.length - 1], p) >= 0) hull.pop();
+    hull.push(p);
+  }
+  // every hull corner is kept (so the line never cuts a corner of the body), with extra points every `step` px between
+  const out: Pt[] = [hull[0]];
+  for (let i = 1; i < hull.length; i++) {
+    const A = hull[i - 1], B = hull[i], n = Math.floor((B[0] - A[0]) / step);
+    for (let k = 1; k < n; k++) { const u = k / n; out.push([A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u]); }
+    out.push(B);
+  }
+  return out;
+};
+/** Moves a person (lying, sitting or standing) straight down or up until the lowest point of its body rests on a floor at
+ *  floorY: gravity, so nothing sinks into the floor or floats above it. */
+export const restOnFloor = (p: PersonProps, floorY: number): PersonProps => {
+  const low = Math.max(...personBody(p).map((q) => q[1]));
+  return { ...p, y: p.y + (floorY - low), restsOn: `floor@${Math.round(floorY)}`, floorAt: floorY };
 };
 
 /** The barrel hat sits with its bottom 14 px below the top of the head, so its rim covers the head's crown. */
@@ -455,6 +529,9 @@ export const Person: React.FC<PersonProps> = (p) => {
   const r = rigOf(p);
   const m = personMatrix(p);
   return (
+    <>
+    {p.floorAt !== undefined && <Reg kind="surface" id={`floor@${Math.round(p.floorAt)}`} pts={[[-3000, p.floorAt], [3000, p.floorAt]]} meta={{ keep: true }} />}
+    {(p.grips ?? []).map((g, i) => <Reg key={i} kind="grip" id={`${p.id ?? p.look.hat ?? "person"}:${g.hand}`} pts={[g.at]} meta={{ actor: p.id ?? (p.look.hat ?? "person"), hand: g.hand }} />)}
     <Group m={m}>
       <ellipse cx={8} cy={4} rx={90} ry={16} fill="#000" opacity={0.15 * (1 - (p.lie ?? 0))} />
       {r.parts.map((q, i) => (
@@ -465,7 +542,9 @@ export const Person: React.FC<PersonProps> = (p) => {
       <Mark rec={{ kind: "actor", id: p.id ?? (p.look.hat ?? "person"), pts: r.outline, anchors: r.anchors, checks: r.checks, meta: { local: r.local } }} />
       <Mark rec={{ kind: "face", id: (p.id ?? p.look.hat ?? "person") + ":face", pts: r.face }} />
       <Mark rec={{ kind: "upper", id: (p.id ?? p.look.hat ?? "person") + ":body", pts: r.upper }} />
+      {p.restsOn && <Mark rec={{ kind: "rests", id: (p.id ?? p.look.hat ?? "person") + ":rests", pts: r.body, meta: { keep: true, on: p.restsOn } }} />}
     </Group>
+    </>
   );
 };
 /** Registers inside the person's own Group, so outlines and anchors are measured in world space. */

@@ -18,7 +18,7 @@ export const Group: React.FC<{ m: Mat; opacity?: number; children?: React.ReactN
 };
 
 export type Rec = {
-  kind: "actor" | "face" | "upper" | "prop" | "subject" | "caption" | "check";
+  kind: "actor" | "face" | "upper" | "prop" | "subject" | "caption" | "check" | "label" | "grip" | "surface" | "rests";
   id: string;
   box?: Box;
   anchors?: Record<string, Pt>;
@@ -40,6 +40,6 @@ export const useRegister = (rec: Omit<Rec, "box" | "anchors"> & { pts?: Pt[]; an
     ...rest,
     box: pts && pts.length ? bbox(apAll(m, pts)) : undefined,
     anchors: anchors ? Object.fromEntries(Object.entries(anchors).map(([k, p]) => [k, ap(m, p)])) : undefined,
-    meta: { ...(rest.meta ?? {}), scale: Math.hypot(m[0], m[1]) },
+    meta: { ...(rest.meta ?? {}), scale: Math.hypot(m[0], m[1]), ...(rest.meta?.keep && pts ? { wpts: apAll(m, pts) } : {}) },
   });
 };

@@ -4,7 +4,8 @@
 import React from "react";
 import { Pt, chain, tr, rot, sc } from "./geom";
 import { Group } from "./stage";
-import { W, H, BLEED, PAL, Reg, clamp, lerp, easeOut } from "./art";
+import { W, H, BLEED, PAL, Reg, clamp, lerp, easeOut, Person, restOnFloor, personBody, lowerEdge } from "./art";
+import type { PersonProps } from "./art";
 import { tone } from "./rig";
 
 const useUid = () => React.useId().replace(/:/g, "");
@@ -80,17 +81,40 @@ export const Lantern: React.FC<{ x: number; y: number; t: number; sway: number; 
   </g>
 );
 
-/** A canvas hammock slung between two hooks, rocking with the ship. Children (a person lying in it) rock with it. */
-export const Hammock: React.FC<{ x: number; y: number; w?: number; t: number; children?: React.ReactNode }> = ({ x, y, w = 420, t, children }) => {
+/** A canvas hammock slung between two hooks, rocking with the ship, with a person lying in it. Contact is real
+ *  (Mitch, 2026-12-28): the sleeper is lowered by gravity until their back rests at the hammock's lowest point, and the
+ *  soft canvas takes the shape of the body under them (it follows the body's own lower outline), running taut from the
+ *  body's ends up to the hooks. The near edge wraps a little over the body's lower side, as cloth does. */
+export const Hammock: React.FC<{ x: number; y: number; w?: number; t: number; sleeper?: PersonProps; id?: string }> = ({ x, y, w = 440, t, sleeper, id = "hammock" }) => {
   const a = Math.sin(t * 1.3 + x * 0.01) * 3;
+  const hookY = -120, hx = w / 2 + 40;
+  let canvasTop: Pt[] = [[-w / 2, 0], [0, 40], [w / 2, 0]];
+  let sl: PersonProps | undefined;
+  if (sleeper) {
+    sl = restOnFloor({ ...sleeper, lie: 1 }, 0);          // the body's lowest point rests at the hammock's low point
+    canvasTop = lowerEdge(personBody(sl), 10);
+  }
+  const L = canvasTop[0], R = canvasTop[canvasTop.length - 1];
+  // taut cloth beyond the body: straight from the body's ends toward the hooks, ending where the ropes begin
+  const ext = (p: Pt, hook: Pt, k: number): Pt => [lerp(p[0], hook[0], k), lerp(p[1], hook[1], k)];
+  const cL = ext(L, [-hx, hookY], 0.45), cR = ext(R, [hx, hookY], 0.45);
+  const top: Pt[] = [cL, ...canvasTop, cR];
+  const under: Pt[] = top.map(([px, py], i) => [px, py + (i === 0 || i === top.length - 1 ? 6 : 16)] as Pt).reverse();
+  const lip: Pt[] = top.map(([px, py], i) => [px, py - (i === 0 || i === top.length - 1 ? 0 : 18)] as Pt);
+  const path = (pts: Pt[]) => "M " + pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L ") + " Z";
   return (
     <Group m={chain(tr(x, y), rot(a))}>
-      <Reg kind="prop" id="hammock" pts={[[-w / 2 - 40, -120], [w / 2 + 40, 60]]} />
-      <path d={`M ${-w / 2 - 40} -120 L ${-w / 2} -20 M ${w / 2 + 40} -120 L ${w / 2} -20`} stroke="#d9c7a0" strokeWidth={5} />
-      {children}
-      <path d={`M ${-w / 2} -20 Q 0 70 ${w / 2} -20 L ${w / 2} 0 Q 0 95 ${-w / 2} 0 Z`} fill="#e8dcc0" />
-      <path d={`M ${-w / 2} 0 Q 0 95 ${w / 2} 0`} stroke="#bfae88" strokeWidth={6} fill="none" />
-      {[-0.3, 0, 0.3].map((k) => <path key={k} d={`M ${k * w} ${8 + 50 * (1 - Math.abs(k) * 2)} l 0 24`} stroke="#bfae88" strokeWidth={3} opacity={0.6} />)}
+      <Reg kind="prop" id={id} pts={[[-hx, hookY], [hx, Math.max(...under.map((p) => p[1]))]]} />
+      <Reg kind="surface" id={id + ":canvas"} pts={canvasTop} meta={{ keep: true }} />
+      <path d={`M ${-hx} ${hookY} L ${cL[0]} ${cL[1]} M ${hx} ${hookY} L ${cR[0]} ${cR[1]}`} stroke="#d9c7a0" strokeWidth={5} />
+      {[-hx, hx].map((hxx) => <circle key={hxx} cx={hxx} cy={hookY} r={7} fill="#56616d" />)}
+      {/* the underside of the canvas, shaded */}
+      <path d={path([...top, ...under])} fill="#cdbf9f" />
+      {sl && <Person {...sl} floorAt={undefined} restsOn={id + ":canvas"} />}
+      {/* the near edge of the canvas, hugging the body's lower side */}
+      <path d={path([...lip, ...top.slice().reverse()])} fill="#e8dcc0" />
+      <path d={"M " + lip.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L ")} stroke="#f6eedb" strokeWidth={3} fill="none" opacity={0.8} />
+      <path d={"M " + top.map((p) => `${p[0].toFixed(1)} ${(p[1] + 8).toFixed(1)}`).join(" L ")} stroke="#bfae88" strokeWidth={3} fill="none" opacity={0.6} strokeDasharray="2 14" />
     </Group>
   );
 };
@@ -201,6 +225,15 @@ export const Lime: React.FC<{ x: number; y: number; s?: number; r?: number; cut?
       })}
     </Group>
   );
+};
+
+/** Where to hold each half of a lime drawn with <Lime x y s r cut>: the middle of each half's rind, in the parent's space.
+ *  [left half, right half]. Hands use these, so both halves are always held (Mitch, 2026-12-28). */
+export const limeGrips = (x: number, y: number, s = 1, r = 0, cut = 1): [Pt, Pt] => {
+  const gap = easeOut(cut) * 46;
+  const m = chain(tr(x, y), rot(r), sc(s));
+  const at = (lx: number, ly: number): Pt => [m[0] * lx + m[2] * ly + m[4], m[1] * lx + m[3] * ly + m[5]];
+  return [at(-gap - 30, 0), at(gap + 30, 0)];
 };
 
 /** A wooden crate: slats with grain and nails, filled with limes. tip turns it so the limes tumble out (lid side first). */
@@ -324,11 +357,12 @@ export const GlueMesh: React.FC<{ t: number; strength: number; vitC?: number; cx
 /** A round "vitamin C" meter that fills with green. Its label is drawn only when the voice says those words. */
 export const Meter: React.FC<{ x: number; y: number; k: number; label?: string; labelK?: number; s?: number }> = ({ x, y, k, label, labelK = 1, s = 1 }) => (
   <Group m={chain(tr(x, y), sc(s))}>
-    <Reg kind="prop" id="meter" pts={[[-150, -150], [150, 200]]} />
+    <Reg kind="prop" id="meter" pts={[[-150, -150], [150, 150]]} />
     <circle r={140} fill="#f4f6f0" />
     <circle r={140} fill="none" stroke="#dfe5d6" strokeWidth={26} />
     <circle r={140} fill="none" stroke="#7cc243" strokeWidth={26} strokeDasharray={`${880 * k} 880`} transform="rotate(-90)" strokeLinecap="round" />
     <Lime x={0} y={0} s={1.25} />
+    {label && labelK > 0.05 && <Reg kind="label" id={"meter:" + label} pts={[[-label.length * 19, 165], [label.length * 19, 222]]} />}
     {label && <text x={0} y={210} textAnchor="middle" fontFamily="Montserrat" fontWeight={900} fontSize={54} fill="#26304a" opacity={labelK}>{label}</text>}
   </Group>
 );
@@ -338,7 +372,7 @@ export const Chip: React.FC<{ x: number; y: number; text: string; k: number; col
   const w = text.length * 30 + 60;
   return (
     <Group m={chain(tr(x, y), sc(s * (0.6 + 0.4 * k)))}>
-      <Reg kind="prop" id={"chip:" + text} pts={[[-w / 2, -44], [w / 2, 44]]} />
+      {k > 0.05 && <Reg kind="label" id={"chip:" + text} pts={[[-w / 2, -44], [w / 2, 44]]} />}
       <g opacity={clamp(k * 2)}>
         <rect x={-w / 2} y={-44} width={w} height={88} rx={44} fill={color} />
         <rect x={-w / 2 + 10} y={-36} width={w - 20} height={16} rx={8} fill="#fff" opacity={0.35} />

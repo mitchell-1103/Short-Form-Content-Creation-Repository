@@ -17,6 +17,11 @@ export const rot = (deg: number): Mat => { const r = (deg * Math.PI) / 180, c = 
 export const sc = (x: number, y = x): Mat => [x, 0, 0, y, 0, 0];
 /** Chain: chain(A, B, C) = A * B * C (apply C first). */
 export const chain = (...ms: Mat[]): Mat => ms.reduce((a, b) => mul(a, b), I);
+/** The inverse of an affine matrix (to bring a point from a parent's space into a child's). */
+export const inv = (m: Mat): Mat => {
+  const d = m[0] * m[3] - m[1] * m[2];
+  return [m[3] / d, -m[1] / d, -m[2] / d, m[0] / d, (m[2] * m[5] - m[3] * m[4]) / d, (m[1] * m[4] - m[0] * m[5]) / d];
+};
 export const ap = (m: Mat, p: Pt): Pt => [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
 export const apAll = (m: Mat, ps: Pt[]): Pt[] => ps.map((p) => ap(m, p));
 export const svgMat = (m: Mat) => `matrix(${m.map((v) => +v.toFixed(4)).join(" ")})`;

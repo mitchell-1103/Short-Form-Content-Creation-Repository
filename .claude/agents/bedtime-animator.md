@@ -22,3 +22,7 @@ pastel day palette or deep blue storm palette, big white eyes with dark pupils, 
    the breaking wave: shading in its own hue, a few real details, and natural secondary motion (wind, gravity, lag).
    Build new pieces as shared components in art.tsx, never as a quick flat shape inside one scene.
 7. Render the stills sheet (`bedtime/tools/render.sh <name> --stills`), look at every frame, fix, then the full render.
+8. Real bodies and contact (README rule 13, permanent): hands go on things only with `reach`/`reachBoth` (IK grips),
+   resting bodies only with `restOnFloor` or a soft support such as `Hammock sleeper=`, labels only with the shared `Chip`,
+   walking only by moving the person's x with `legs` on (steps follow the distance). Never place a hand, a sleeper or a
+   foot by eye. `node bedtime/tools/validate.mjs <name>` must pass before rendering.

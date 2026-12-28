@@ -3,7 +3,7 @@
 // the beard and hair are bands of the head ellipse, hats are fitted to the head's width at the height
 // they sit, shoes are drawn in their leg's frame, held things hang from the hand anchor. The rig also checks itself.
 import {
-  Pt, Mat, Ellipse, I, tr, rot, chain, ap, apAll, arc, onEllipse, ellipsePoly, ellipseYAt, roundRect, capsule, pathOf, dist,
+  Pt, Mat, Ellipse, I, tr, rot, chain, ap, apAll, inv, arc, onEllipse, ellipsePoly, ellipseYAt, roundRect, capsule, pathOf, dist,
 } from "./geom";
 
 export type Look = {
@@ -20,6 +20,14 @@ export type Pose = {
   elbowL?: number; elbowR?: number;
   /** extra head tilt in degrees (+ = chin down / forward) */
   nod?: number;
+  /** distance walked so far, in the rig's own units, along the facing direction. When given, the step cycle comes from
+   *  it (Mitch, 2026-12-28: steps must match the movement), so a planted foot never slides over the floor. */
+  walkX?: number;
+  /** where a hand must be, in the rig's own space: the arm is then solved by two-bone IK (shoulder, elbow, hand), so the
+   *  hand lands exactly on what it holds or touches (Mitch, 2026-12-28) and the elbow bends down and back, as a real one does */
+  handL?: Pt; handR?: Pt;
+  /** how far the hips drop with bent knees (rig units), to reach something low: the feet stay planted */
+  crouch?: number;
 };
 export type Part = { d: string; fill: string; stroke?: string; sw?: number; opacity?: number; id: string };
 export type Rig = {
@@ -31,6 +39,8 @@ export type Rig = {
   local: Record<string, Pt>;    // the same anchors in the rig's own space (for drift checks under squash and stretch)
   holdR: Mat;                   // frame of the right hand: things held are drawn in it
   checks: { name: string; ok: boolean; detail: string }[];
+  /** every point of the body's solid shapes (head, torso, limbs, shoes), for contact with floors, beds and hammocks */
+  body: Pt[];
 };
 
 // Body plan (local units, before look.size). Every number below is a proportion of these.
@@ -38,6 +48,17 @@ const HEAD: Ellipse = { cx: 4, cy: -400, rx: 76, ry: 82 };
 const TORSO = { top: -330, h: 200, r: 50 };
 const HIP_Y = TORSO.top + TORSO.h - 45;   // well inside the torso's bottom, so the leg tops stay covered even when leaning
 const LIMB_R = 17, HAND_R = 19;
+/** half the ground a foot covers in one stance; gait() and walkX share it so steps and movement always match */
+const STRIDE = 34;
+/** One foot's position over its cycle: stance (first half) moves it back in a straight line at constant speed on the floor;
+ *  swing (second half) eases it forward with a lift. */
+export const gait = (ph: number) => {
+  const u = (((ph / (2 * Math.PI)) % 1) + 1) % 1;
+  if (u < 0.5) return { x: STRIDE * (1 - 4 * u), lift: 0 };
+  const v = (u - 0.5) * 2, e = v * v * (3 - 2 * v);
+  return { x: -STRIDE + 2 * STRIDE * e, lift: Math.sin(Math.PI * v) * 22 };
+};
+export const RIG_STRIDE = STRIDE;
 const UPPER_ARM = 72, FOREARM = 68, ARM = UPPER_ARM + FOREARM;
 // legs are 3 px longer than hip-to-ankle, so a standing person has a slight, natural knee bend and a foot can step a
 // little forward or back while staying flat on the floor
@@ -57,6 +78,11 @@ const lerpP = (a: Pt, b: Pt, u: number): Pt => [a[0] + (b[0] - a[0]) * u, a[1] +
 const dir = (deg: number): Pt => { const r = (deg * Math.PI) / 180; return [Math.sin(r), Math.cos(r)]; };   // 0 = down, 90 = forward
 const INK = "#26304a";
 
+/** The polygon grown outward by d (each point pushed away from the centroid). */
+const inflate = (poly: Pt[], d: number): Pt[] => {
+  const c = poly.reduce((a, p) => [a[0] + p[0] / poly.length, a[1] + p[1] / poly.length], [0, 0]);
+  return poly.map((p) => { const l = Math.hypot(p[0] - c[0], p[1] - c[1]) || 1; return [p[0] + ((p[0] - c[0]) / l) * d, p[1] + ((p[1] - c[1]) / l) * d] as Pt; });
+};
 const pointInPoly = (p: Pt, poly: Pt[]) => {
   let c = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -105,8 +131,12 @@ const halfWidthAt = (e: Ellipse, y: number) => e.rx * Math.sqrt(Math.max(0, 1 - 
 export function rigPerson(look: Look, pose: Pose): Rig {
   const { t, armL = 10, armR = 10, mouth = 0, mood = "calm", hatOff = false, legs = 0, lean = 0, nod = 0 } = pose;
   const parts: Part[] = [];
-  const add = (id: string, pts: Pt[], fill: string, smooth = false, extra: Partial<Part> = {}) =>
+  const body: Pt[] = [];
+  const SOLID = /^(face|hair|beard|torso|thigh[LR]|shin[LR]|shoe[LR]|sole[LR]|ponytail)$/;
+  const add = (id: string, pts: Pt[], fill: string, smooth = false, extra: Partial<Part> = {}) => {
+    if (SOLID.test(id)) body.push(...pts);
     parts.push({ id, d: pathOf(pts, true, smooth), fill, ...extra });
+  };
   const checks: Rig["checks"] = [];
   const check = (name: string, ok: boolean, detail: string) => checks.push({ name, ok, detail });
 
@@ -114,8 +144,10 @@ export function rigPerson(look: Look, pose: Pose): Rig {
   const bw = 120 + (look.belly ? 40 : 0);
   const breathe = Math.sin(t * 2.2) * 3;
   const shake = mood === "laugh" ? Math.sin(t * 30) * 4 : 0;
-  // walking: a gentle step cycle (about 1.6 steps a second) with a small rise and fall of the body
-  const phase = t * 5.2;
+  // walking: the step cycle is driven by the distance walked (foot locking): during a stance the foot moves back exactly as
+  // fast as the body moves forward, so it stays put on the floor; the swing lifts it and brings it forward.
+  // One full cycle (two steps) covers 4 x STRIDE of ground. Without walkX it falls back to a slow time-based cycle.
+  const phase = pose.walkX !== undefined ? (pose.walkX / (4 * STRIDE)) * 2 * Math.PI : t * 5.2;
   const bob = legs ? -Math.abs(Math.sin(phase)) * 5 * legs : 0;
   // weight shift: the upper body sways a degree or so when standing, as a person never stands perfectly still
   const sway = Math.sin(t * 0.9 + look.skin.length) * 1.2 * (1 - Math.min(1, legs));
@@ -125,15 +157,15 @@ export function rigPerson(look: Look, pose: Pose): Rig {
   const footTargets = ([[-bw * 0.18, -1], [bw * 0.18, 1]] as [number, number][]).map(([hx, side]) => {
     let ax = hx + (side < 0 ? -back : back * 0.3), ay = ANKLE_Y;
     if (legs) {
-      const ph = phase + (side < 0 ? Math.PI : 0);
-      ax += Math.sin(ph) * 34 * legs;
-      ay -= Math.max(0, Math.cos(ph)) * 20 * legs;
+      const g = gait(phase + (side < 0 ? Math.PI : 0));
+      ax += g.x * legs;
+      ay -= g.lift * legs;
     }
     return [ax, ay] as Pt;
   });
   // if a planted foot cannot be reached, the body sinks (knees bend) instead of the foot leaving the floor
   const hipsAt = (dy: number) => [[-bw * 0.18, HIP_Y], [bw * 0.18, HIP_Y]].map((h) => ap(chain(tr(0, HIP_Y + bob + dy), rot(lean + sway), tr(0, -HIP_Y)), h as Pt));
-  let drop = 0;
+  let drop = Math.min(80, Math.max(0, pose.crouch ?? 0));
   hipsAt(0).forEach((h, i) => {
     const [ax, ay] = footTargets[i], L = THIGH + SHIN - 0.5, dx = Math.min(L - 1, Math.abs(ax - h[0]));
     drop = Math.max(drop, (ay - h[1]) - Math.sqrt(L * L - dx * dx));   // vertical gap beyond what the leg can span
@@ -158,7 +190,8 @@ export function rigPerson(look: Look, pose: Pose): Rig {
   for (const [hip, side] of [[hipL, -1], [hipR, 1]] as [Pt, number][]) {
     const h = hipW(hip);
     const [ax, ay] = footTargets[side < 0 ? 0 : 1];
-    const { joint: knee, tip: ankle } = ik(h, [ax, ay], THIGH, SHIN, 1);
+    // side -1 puts the knee in FRONT of the hip-ankle line (+x is forward): knees only bend the human way
+    const { joint: knee, tip: ankle } = ik(h, [ax, ay], THIGH, SHIN, -1);
     const id = side < 0 ? "L" : "R";
     const pc = side < 0 ? tone(look.pants, -0.18) : look.pants;     // the far leg sits in shadow
     add(`thigh${id}`, capsule(h, knee, LIMB_R), pc);
@@ -179,7 +212,28 @@ export function rigPerson(look: Look, pose: Pose): Rig {
     const hnd: Pt = [e[0] + dir(a + b)[0] * FOREARM, e[1] + dir(a + b)[1] * FOREARM];
     return { s: ap(up, s0), e: ap(up, e), h: ap(up, hnd), frame: chain(up, tr(hnd[0], hnd[1]), rot(-a)) };
   };
-  const AL = armJoints(sL, armL, pose.elbowL), AR = armJoints(sR, armR, pose.elbowR);
+  // arms swing opposite the legs while walking
+  const armSwing = legs ? Math.sin(phase) * 16 * legs : 0;
+  let farA = armL - armSwing;
+  const nearA = armR + armSwing;
+  // BOTH ARMS ALWAYS READ (Mitch, 2026-12-28: "everyone had one arm"): the far arm hangs behind the body, so when its hand
+  // would be hidden behind the torso it swings back (behind the back edge) until the hand shows.
+  const torsoUp = apAll(up, torsoPoly);
+  const hiddenHand = (a: number) => pointInPoly(armJoints(sL, a, pose.elbowL).h, inflate(torsoUp, HAND_R * 0.7));
+  // (an arm reaching forward instead brings its forearm and hand in front of the body, as seen from the side)
+  const farForward = pose.handL ? true : farA >= 30;
+  if (!farForward) for (let k = 0; k < 14 && hiddenHand(farA); k++) farA -= 5;
+  /** two-bone IK to a hand target given in the rig's space: the elbow takes whichever side points it down and back */
+  const armTo = (s0: Pt, target: Pt) => {
+    const tl = ap(inv(up), target);
+    const c1 = ik(s0, tl, UPPER_ARM, FOREARM, 1), c2 = ik(s0, tl, UPPER_ARM, FOREARM, -1);
+    const score = (c: { joint: Pt }) => c.joint[1] - c.joint[0] * 0.5;            // lower and further back wins
+    const { joint: e, tip: hnd } = score(c1) >= score(c2) ? c1 : c2;
+    const a = (Math.atan2(hnd[0] - s0[0], hnd[1] - s0[1]) * 180) / Math.PI;       // shoulder-to-hand angle (0 = down)
+    return { s: ap(up, s0), e: ap(up, e), h: ap(up, hnd), frame: chain(up, tr(hnd[0], hnd[1]), rot(-a)), angle: a };
+  };
+  const AL = pose.handL ? armTo(sL, pose.handL) : armJoints(sL, farA, pose.elbowL);
+  const AR = pose.handR ? armTo(sR, pose.handR) : armJoints(sR, nearA, pose.elbowR);
   const armParts = (A: ReturnType<typeof armJoints>, id: string): Part[] => {
     const far = id === "armL", sh = far ? tone(look.shirt, -0.16) : look.shirt;
     const cuffA: Pt = [lerpP(A.e, A.h, 0.78)[0], lerpP(A.e, A.h, 0.78)[1]];
@@ -191,7 +245,9 @@ export function rigPerson(look: Look, pose: Pose): Rig {
       { id: `${id}Thumb`, d: pathOf(ellipsePoly({ cx: A.h[0] + 9, cy: A.h[1] - 9, rx: 7, ry: 9 }, 16)), fill: tone(look.skin, -0.08) },
     ];
   };
-  parts.push(...armParts(AL, "armL"));
+  const farParts = armParts(AL, "armL");
+  // a hanging far arm sits behind the body; a far arm reaching forward shows its forearm and hand in front of the torso
+  parts.push(...(farForward ? farParts.slice(0, 1) : farParts));
 
   // ---------------- neck, torso, stripes and belt clipped to the torso outline
   add("torso", apAll(up, torsoPoly), look.shirt);
@@ -211,6 +267,7 @@ export function rigPerson(look: Look, pose: Pose): Rig {
   add("torsoShade", apAll(up, rimShade(torsoPoly, 30, 0.3)), "#0b1426", true, { opacity: 0.2 });
   add("torsoLight", apAll(up, vslab(torsoPoly, bw / 2 - 12, bw / 2 + 1)), "#ffffff", false, { opacity: 0.14 });
   parts.push({ id: "fold", d: pathOf(apAll(up, [[-bw * 0.3, TORSO.top + TORSO.h - 44], [0, TORSO.top + TORSO.h - 38], [bw * 0.25, TORSO.top + TORSO.h - 46]]), false, true), fill: "none", stroke: "#0b1426", sw: 4, opacity: 0.18 });
+  if (farForward) parts.push(...farParts.slice(1));
 
   // the head follows the body a beat late and tilts with the mood, turning about the top of the neck
   const tilt = nod + Math.sin(t * 2.2 - 0.7) * 1.2 + (mood === "laugh" ? -7 + Math.sin(t * 30 - 0.6) * 2.5 : 0)
@@ -342,6 +399,9 @@ export function rigPerson(look: Look, pose: Pose): Rig {
   parts.push(...armParts(AR, "armR"));
 
   // ---------------- self checks: joints are inside the shapes they join
+  check("both hands visible", farForward || !pointInPoly(AL.h, torsoUp), "the far hand is not hidden behind the torso");
+  check("knees bend forward", knees.every((k, i) => { const h = hipW(i ? hipR : hipL), a = ankles[i];
+    return (a[0] - h[0]) * (k[1] - h[1]) - (a[1] - h[1]) * (k[0] - h[0]) <= 0.5; }), "each knee in front of its hip-ankle line");
   check("shoulders inside the torso", pointInPoly(sL, torsoPoly) && pointInPoly(sR, torsoPoly), "both shoulder joints inside the torso outline");
   const torsoW = apAll(up, torsoPoly);
   check("hips under the torso", legTops.flat().every((p) => pointInPoly(p, torsoW)), "leg tops hidden by the (leaning) torso");
@@ -357,7 +417,7 @@ export function rigPerson(look: Look, pose: Pose): Rig {
   };
   const outline: Pt[] = [...apAll(hd, facePoly), ...apAll(up, torsoPoly), anchors.handL, anchors.handR, ...ankles, [-60, 0], [60, 0]];
   check("no ears on any character", !parts.some((p) => /^ear/i.test(p.id)), "Mitch 2026-12-28: never draw ears");
-  return { parts, anchors, outline, face: apAll(hd, facePoly), upper: [...apAll(hd, facePoly), ...apAll(up, torsoPoly)], holdR: AR.frame, checks, local: anchors };
+  return { parts, anchors, outline, face: apAll(hd, facePoly), upper: [...apAll(hd, facePoly), ...apAll(up, torsoPoly)], holdR: AR.frame, checks, local: anchors, body: [...body, ...capsule(AL.s, AL.e, LIMB_R), ...capsule(AL.e, AL.h, LIMB_R), ...capsule(AR.s, AR.e, LIMB_R), ...capsule(AR.e, AR.h, LIMB_R)] };
 }
 
 /** Bone lengths that must never change between frames (checked by tools/validate.ts for drift). */

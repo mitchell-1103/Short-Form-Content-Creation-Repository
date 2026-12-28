@@ -80,6 +80,39 @@ function measure(frames, fps) {
       s.uppers.push(u.box);
       for (const c of caps) if (B.overlap(u.box, c.box) > 0.04 * B.area(c.box)) say(errors, scene, frame, `caption covers ${u.id}`);
     }
+    // Text labels stay clean (Mitch, 2026-12-28: a dotted line ran through the "3 DAYS" label): nothing registered may
+    // cross a label, and a label sits fully inside the safe zone. Labels are drawn only by the shared Chip/Meter/question.
+    const labels = recs.filter((r) => r.kind === "label" && r.box);
+    const others = recs.filter((r) => ["actor", "prop", "face", "upper", "caption", "label"].includes(r.kind) && r.box);
+    for (const l of labels) {
+      const b = l.box;
+      if (b.x0 < SAFE.left - 4 || b.y0 < SAFE.top - 4 || b.x1 > SAFE.right + 4 || b.y1 > SAFE.bottom + 4)
+        say(errors, scene, frame, `label ${l.id} outside the safe zone (${fmt(b)})`);
+      for (const o of others) if (o !== l && B.overlap(b, o.box) > 0.02 * B.area(b)) say(errors, scene, frame, `${o.id} crosses label ${l.id}`);
+    }
+    // Grips (Mitch, 2026-12-28): a hand that holds or touches something stays on it.
+    for (const g of recs.filter((r) => r.kind === "grip" && r.box)) {
+      const a = recs.find((r) => r.kind === "actor" && r.id === g.meta?.actor);
+      const h = a?.anchors?.[g.meta?.hand];
+      if (!h) continue;
+      const c = [(g.box.x0 + g.box.x1) / 2, (g.box.y0 + g.box.y1) / 2];
+      const d = Math.hypot(h[0] - c[0], h[1] - c[1]);
+      if (d > 16) say(errors, scene, frame, `${g.id} is ${d.toFixed(0)} px off what it holds`);
+    }
+    // Contact (Mitch, 2026-12-28, every object): a body resting on a surface touches it, with no gap and no overlap.
+    for (const rr of recs.filter((r) => r.kind === "rests" && r.meta?.wpts)) {
+      const sf = recs.find((r) => r.kind === "surface" && r.id === rr.meta.on && r.meta?.wpts);
+      if (!sf) { say(errors, scene, frame, `${rr.id}: rests on ${rr.meta.on}, which is not drawn`); continue; }
+      const line = [...sf.meta.wpts].sort((p, q) => p[0] - q[0]);
+      const surfY = (x) => { for (let i = 1; i < line.length; i++) if (x <= line[i][0]) { const [a, b] = [line[i - 1], line[i]]; return a[1] + (b[1] - a[1]) * ((x - a[0]) / Math.max(1e-6, b[0] - a[0])); } return null; };
+      const low = new Map();
+      for (const [x, y] of rr.meta.wpts) { const k = Math.round(x / 8); if (!low.has(k) || y > low.get(k)[1]) low.set(k, [x, y]); }
+      let minGap = Infinity, worst = Infinity;
+      for (const [x, y] of low.values()) { if (x < line[0][0] + 8 || x > line[line.length - 1][0] - 8) continue; /* the steep ends of a support are its sides */ const sy = surfY(x); if (sy === null) continue; const gap = sy - y; minGap = Math.min(minGap, Math.abs(gap)); worst = Math.min(worst, gap); }
+      if (minGap === Infinity) say(errors, scene, frame, `${rr.id}: not over ${rr.meta.on}`);
+      else if (worst < -4) say(errors, scene, frame, `${rr.id} sinks ${(-worst).toFixed(0)} px into ${rr.meta.on}`);
+      else if (minGap > 4) say(errors, scene, frame, `${rr.id} floats ${minGap.toFixed(0)} px above ${rr.meta.on}`);
+    }
     for (let i = 0; i < faces.length; i++) for (let j = i + 1; j < faces.length; j++) {
       const o = B.overlap(faces[i].box, faces[j].box), small = Math.min(B.area(faces[i].box), B.area(faces[j].box));
       if (o > 0.25 * small) say(warnings, scene, frame, `${faces[i].id} and ${faces[j].id} overlap`);
@@ -87,7 +120,7 @@ function measure(frames, fps) {
     for (const c of caps) s.caps.push(c.box);
     // the tallest empty horizontal band of the safe area (nothing registered in it), from the safe top to the captions
     const capTop = Math.min(...caps.map((c) => c.box.y0), SAFE.bottom);
-    const spans = recs.filter((r) => (r.kind === "actor" || r.kind === "prop") && r.box).map((r) => [Math.max(SAFE.top, r.box.y0), Math.min(capTop, r.box.y1)])
+    const spans = recs.filter((r) => (r.kind === "actor" || r.kind === "prop" || r.kind === "label") && r.box).map((r) => [Math.max(SAFE.top, r.box.y0), Math.min(capTop, r.box.y1)])
       .filter(([a, b]) => b > a).sort((a, b) => a[0] - b[0]);
     if (spans.length) {
       let y = SAFE.top, gap = 0;

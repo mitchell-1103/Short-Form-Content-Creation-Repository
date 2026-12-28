@@ -94,6 +94,26 @@ Its 3D look is replaced by flat 2D vector art (drawn in SVG and rendered by Remo
    `python bedtime/tools/plain_words.py <name>` (needs `pip install wordfreq`) fails a rare word or an over-long sentence
    before the voice is recorded; the writer and the reviewer also read every line as a stranger would.
 
+13. **Real bodies and real contact, automatically** (Mitch, 2026-12-28, PERMANENT, every character, object and story).
+   Solved in shared code (rig.ts, art.tsx, galley.tsx), measured by tools/validate.mjs on every frame, never patched shot
+   by shot:
+   - **Both arms and both hands always read.** The far arm swings back from behind the body until its hand shows; an arm
+     reaching forward shows its forearm and hand in front of the body. Rig check "both hands visible".
+   - **Joint limits.** Knees only bend forward (the human way), elbows bend down and back. Rig check "knees bend forward".
+   - **Foot locking.** Steps come from the distance walked (`walkX`, the person's own x), not from the clock: in a stance
+     the foot moves back exactly as fast as the body moves forward, so planted feet never slide; arms swing opposite the
+     legs. Standing still means feet still.
+   - **Grip constraints.** Arms are solved by two-bone IK (shoulder, elbow, hand) onto what they hold: `reach` (one hand)
+     and `reachBoth` (two hands, e.g. both halves of a cut lime). The person stands where the hand reaches comfortably and
+     bends the knees to reach something low. Every grip is registered; a hand more than 16 px off fails the render.
+   - **Contact under gravity, no interpenetration.** Anything resting on something touches it: `restOnFloor` lowers a body
+     until its lowest point meets the floor; soft supports (hammocks, beds, cushions) take the shape of what lies on them
+     (the cloth follows the body's lower outline, taut beyond it, its near edge hugging the body). Every resting body is
+     registered against its surface; sinking in or floating more than 4 px fails the render.
+   - **Text labels stay clean.** Callouts use the shared Chip (one rounded label, nothing drawn inside it); anything that
+     crosses a label, or a label outside the safe zone, fails the render. Things that float sit IN the water (a ship's keel
+     below the front wave's surface).
+
 ## How a short is made
 1. `bedtime-story-writer` agent: idea table, then `stories/<name>/script.json` (one sentence per scene).
 2. Run `python bedtime/tools/plain_words.py <name>` (0 errors), then push the script to the `bedtime-shorts` branch: the **Bedtime voice** workflow speaks it and commits

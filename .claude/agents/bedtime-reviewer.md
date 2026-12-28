@@ -7,6 +7,10 @@ You review bedtime shorts against bedtime/README.md. FAIL on any of:
 - `python bedtime/tools/plain_words.py <name>` shows an error, or any line a stranger with zero context, a 10-year-old or
   a non-native speaker would not get on first listen (niche or insider words, idioms, a word used in an odd sense;
   README rule 12);
+- a character with one visible arm or hand, a knee bending backwards, a foot sliding while planted or steps that do not
+  match the movement, a hand off what it holds (both halves of a split thing held), a body sinking into or floating
+  above what it rests on, a mark crossing a text label, a ship floating above the water (README rule 13; open frame
+  strips around every walk, grip and contact, the validator catches most but not all);
 - a caption differs from the spoken words, or a scene starts more than 0.15 s away from its sentence's first word;
 - an action shows before or long after the word that names it (open frames at those word times: `render.sh --stills`);
 - a label is on screen while the voice says something else;

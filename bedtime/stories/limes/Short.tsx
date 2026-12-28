@@ -4,10 +4,10 @@ import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont as loadMontserrat } from "@remotion/google-fonts/Montserrat";
 import {
-  W, H, SAFE, CX, PAL, BLEED, Reg, LOOKS, Sky, Sea, Ship, Barrel, Bulb, Person, reach, ShipDeck,
+  W, H, SAFE, CX, PAL, BLEED, Reg, LOOKS, Sky, Sea, Ship, Barrel, Bulb, Person, reach, reachBoth, ShipDeck,
   clamp, ease, easeOut, step, pop, lerp,
 } from "../../remotion/art";
-import { BelowDeck, Hammock, Ladder, Hatch, Galley, Lime, Crate, Cup, Knife, ShipFood, GlueMesh, Meter, Chip, LIME, SICK_SKIN } from "../../remotion/galley";
+import { BelowDeck, Hammock, Ladder, Hatch, Galley, Lime, Crate, Cup, Knife, ShipFood, GlueMesh, Meter, Chip, LIME, SICK_SKIN, limeGrips } from "../../remotion/galley";
 import type { Look } from "../../remotion/rig";
 import timing from "../../remotion/public/limes/words.json";
 import framing from "./framing.json";
@@ -67,11 +67,11 @@ const DayDeck: React.FC<{ t: number; mood?: "calm" | "dawn" }> = ({ t, mood = "c
     </g>
   </g>
 );
-/** A sick sailor in a hammock: lying, pale, eyes dizzy, chest rising and falling. */
+/** A sick sailor in a hammock: lying on their back, pale, eyes dizzy, chest rising and falling; the hammock lays them on
+ *  its canvas by gravity (galley.tsx), so they rest on it exactly. */
 const SickInHammock: React.FC<{ x: number; y: number; k: number; t: number; well?: number; w?: number }> = ({ x, y, k, t, well = 0, w = 440 }) => (
-  <Hammock x={x} y={y} t={t} w={w}>
-    <Person x={w / 2 - 16} y={10 + Math.sin(t * 1.6 + k) * 3} look={well > 0.5 ? WELL(k) : SICK(k)} t={t} lie={1} mood={well > 0.5 ? "proud" : "dizzy"} armL={20} armR={30} scale={0.66} id={`sick${k}`} />
-  </Hammock>
+  <Hammock x={x} y={y} t={t} w={w} id={`hammock${k}`}
+    sleeper={{ x: w / 2 - 16, y: 0, look: well > 0.5 ? WELL(k) : SICK(k), t, mood: well > 0.5 ? "proud" : "dizzy", armL: 20, armR: 30, scale: 0.66, id: `sick${k}`, nod: Math.sin(t * 1.6 + k) * 2 }} />
 );
 
 // ---------------------------------------------------------------- scenes (one per sentence)
@@ -89,8 +89,17 @@ const S0: React.FC<SP> = ({ t }) => {
       <SickInHammock x={560} y={560} k={0} t={t} />
       <Barrel x={640} y={1150} s={0.9} label="WATER" />
       {/* juice drips from the lime half she squeezes over the water barrel */}
-      <Lime x={lerp(560, 640, pour)} y={lerp(1000, 960, pour)} s={0.85} cut={cut} t={t} drip={pour} r={lerp(0, 25, pour)} />
-      <Person {...reach({ x: 0, y: 1250, look: GIRL, t, mood: "calm", lean: 4 }, "armR", [lerp(560, 640, pour) - 30, lerp(1000, 960, pour) - 30])} id="girl" />
+      {(() => {
+        // she squeezes the cut lime over the water barrel: one hand on each half, so both halves are held
+        const lx = lerp(560, 640, pour), ly = lerp(1000, 960, pour), lr = lerp(0, 25, pour);
+        const [gl, gr] = limeGrips(lx, ly, 0.85, lr, cut);
+        return (
+          <>
+            <Lime x={lx} y={ly} s={0.85} cut={cut} t={t} drip={pour} r={lr} />
+            <Person {...reachBoth({ x: 0, y: 1250, look: GIRL, t, mood: "calm", lean: 4 }, gr, gl)} id="girl" />
+          </>
+        );
+      })()}
       <Person x={lerp(1180, 790, ease(capIn))} y={1260} look={CAPTAIN} t={t} face={-1} mood="angry" legs={1 - capIn} armR={lerp(10, 95, point)} id="captain" />
     </Cam>
   );
@@ -173,7 +182,8 @@ const S6: React.FC<SP> = ({ t }) => {
       <Galley t={t} />
       <rect x={420} y={1090} width={300} height={34} rx={10} fill={PAL.wood3} />
       <Lime x={570} y={1050} s={1.0} cut={open} />
-      <Person {...reach({ x: 0, y: 1270, look: GIRL, t, mood: "proud", lean: 8 }, "armR", [570, lerp(890, 1000, chop) - lerp(0, 110, open)])}
+      {/* knife in the near hand, the other hand steadies the lime's left half */}
+      <Person {...reachBoth({ x: 0, y: 1270, look: GIRL, t, mood: "proud", lean: 8 }, [628, lerp(890, 1000, chop) - lerp(0, 110, open)], limeGrips(570, 1050, 1.0, 0, open)[0])}
         holdR={<Knife r={180} s={0.8} />} id="girl" />
     </Cam>
   );
@@ -289,7 +299,7 @@ const S14: React.FC<SP> = ({ t }) => {
       <Sea t={t} y={1150} rough={0.8} />
       <Ship x={CX + 160} y={1140} s={0.6} rot={Math.sin(t * 1.4) * 8} flagT={t} />
       <Lime x={CX - 200} y={880} s={1.6 * pop(t, at(14, "sour") - 0.05, 0.4)} r={Math.sin(t * 2) * 6} />
-      <Reg kind="prop" id="question" pts={[[CX - 90, 380], [CX + 90, 610]]} />
+      <Reg kind="label" id="question" pts={[[CX - 90, 380], [CX + 90, 610]]} />
       <text x={CX} y={600} textAnchor="middle" fontFamily="Montserrat" fontWeight={900} fontSize={300} fill={LIME.skin}
         stroke={PAL.ink} strokeWidth={14} paintOrder="stroke"
         transform={`translate(${CX} 600) scale(${pop(t, at(14, "how"))}) translate(${-CX} -600)`}>?</text>
@@ -310,7 +320,7 @@ const S15: React.FC<SP> = ({ t }) => (
   <Cam fill={0.8} t={t}>
     <LabBg t={t} />
     <Person x={CX} y={1250} look={WELL(0)} t={t} mood="proud" armL={lerp(10, 30, step(t, at(15, "hold"), 0.4))} armR={lerp(10, 30, step(t, at(15, "hold"), 0.4))} scale={1.05} id="body" />
-    <Meter x={CX + 260} y={560} s={0.7 * pop(t, at(15, "vitamin") - 0.1, 0.4)} k={step(t, at(15, "vitamin"), 1.0)} label="VITAMIN C" labelK={step(t, at(15, "vitamin"), 0.3)} />
+    <Meter x={CX + 250} y={440} s={0.62 * pop(t, at(15, "vitamin") - 0.1, 0.4)} k={step(t, at(15, "vitamin"), 1.0)} label="VITAMIN C" labelK={step(t, at(15, "vitamin"), 0.3)} />
   </Cam>
 );
 

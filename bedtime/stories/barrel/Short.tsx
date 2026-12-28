@@ -4,13 +4,14 @@ import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont as loadMontserrat } from "@remotion/google-fonts/Montserrat";
 import {
-  W, H, SAFE, CX, PAL, BLEED, Reg, LOOKS, Sky, Sea, Ship, Barrel, Axe, Bulb, Person, personAnchor, reach, BARREL_HAT, FlyingHat, ShipDeck, OilStream, OilSlick, Breaker, GiantWave, waveLift, waveTilt, Cloud, seaY,
+  W, H, SAFE, CX, PAL, BLEED, Reg, LOOKS, restOnFloor, reachBoth, Sky, Sea, Ship, Barrel, Axe, Bulb, Person, personAnchor, reach, BARREL_HAT, FlyingHat, ShipDeck, OilStream, OilSlick, Breaker, GiantWave, waveLift, waveTilt, Cloud, seaY,
   clamp, ease, easeOut, step, pop, lerp,
 } from "../../remotion/art";
 import timing from "../../remotion/public/barrel/words.json";
 import framing from "./framing.json";
 import { Mat, Pt, I, ap, chain, tr, rot, sc } from "../../remotion/geom";
 import { Group, collect, useRegister } from "../../remotion/stage";
+import { Chip } from "../../remotion/galley";
 
 loadMontserrat("normal", { weights: ["800", "900"], subsets: ["latin"] });
 
@@ -47,6 +48,8 @@ const Cam: React.FC<{ z?: number; x?: number; y?: number; shake?: number; fill?:
 /** A positioned, turned and scaled child in the shared hierarchy. */
 const X: React.FC<{ x?: number; y?: number; r?: number; s?: number; children: React.ReactNode }> = ({ x = 0, y = 0, r = 0, s = 1, children }) =>
   <Group m={chain(tr(x, y), rot(r), sc(s))}>{children}</Group>;
+/** Where people stand and lie on the deck (their soles are at this height). */
+const DECK_FLOOR = 1262;
 const FULL = { x: -BLEED, y: -BLEED, width: W + 2 * BLEED, height: H + 2 * BLEED };
 
 // ---------------------------------------------------------------- shared sets
@@ -67,7 +70,8 @@ const barrelMouth = (x: number, y: number, r: number, s: number, side = 1): Pt =
 /** Wide shot of the little ship on the sea. */
 const Wide: React.FC<{ t: number; rough: number; smooth?: number; day?: boolean; rain?: number; foamCut?: number; shipS?: number; lift?: number; mood?: "storm" | "dawn" | "calm" }> =
   ({ t, rough, smooth = 0, day = false, rain = 0, foamCut = 0, shipS = 1.0, lift = 0, mood }) => {
-  const sy = seaY(t, CX, 1180, rough, smooth) - lift;
+  // the hull sits IN the water: its keel (80 px below the ship's origin) rides 36 px under the front wave's surface
+  const sy = seaY(t + 0.7, CX, 1330, rough, smooth) - 44 - lift;
   const rot = Math.sin(t * 1.4 + 1) * 9 * rough * (1 - smooth);
   return (
     <g>
@@ -107,18 +111,9 @@ const S1: React.FC<SP> = ({ t }) => {
         <Wide t={t} rough={0.95} rain={0.8} />
         {/* the giant wave behind, taller than the mast, curling at its top */}
         <GiantWave cx={CX + 120} base={1300} h={1020 * wave} width={360} breaking={clamp(wave * 1.5 - 0.5)} t={t} />
-        <Ship x={CX} y={seaY(t, CX, 1180, 0.95)} s={1.0} rot={Math.sin(t * 1.4 + 1) * 9} flagT={t} />
-        <Sea t={t + 0.7} y={1330} rough={0.95} />
       </Cam>
-      {/* 3 days pill, on "three days" */}
-      <X x={CX} y={420} s={Math.max(0.001, days)}>
-        {days > 0.05 && <Reg kind="prop" id="3 days card" pts={[[-260, -70], [260, 70]]} />}
-        <g opacity={clamp(days)}>
-        <rect x={-260} y={-70} width={520} height={140} rx={70} fill="#fff" />
-        <path d="M -190 20 Q -90 -50 0 10 T 170 0" stroke={PAL.ink} strokeWidth={8} strokeDasharray="4 22" strokeLinecap="round" fill="none" />
-        <text x={0} y={22} textAnchor="middle" fontFamily="Montserrat" fontWeight={900} fontSize={64} fill={PAL.ink}>3 DAYS</text>
-        </g>
-      </X>
+      {/* the words the voice is saying, as one clean label: nothing is drawn across a label (Mitch, 2026-12-28) */}
+      <Chip x={CX} y={400} text="3 DAYS FROM LAND" k={days * (1 - step(t, at(1, "every") - 0.1, 0.3))} />
     </g>
   );
 };
@@ -161,21 +156,22 @@ const S4: React.FC<SP> = ({ t }) => {
   const laughK = step(t, at(4, "laughs") - 0.1, 0.35);
   const laugh = laughK > 0.4;
   const fly = clamp((t - at(4, "flies")) / 1.1);
-  const bx = lerp(250, 620, roll);
+  const bx = lerp(340, 640, roll);
   // both hands on the barrel's side, at its middle: the rig picks the arm angles and where he stands
-  const side: [number, number] = [bx - 0.75 * 80, 1200];
+  // the hands push the upper half of the barrel's side, where a standing, leaning boy can really reach
+  const side: [number, number] = [bx - 0.95 * 88, 1120];
   const walk = clamp(roll * 8) * (1 - clamp((roll - 0.85) / 0.15));   // he eases into his steps and settles at the edge
-  const near = reach({ x: 0, y: 1260, look: LOOKS.boy, t, lean: 24, legs: walk }, "armR", side);
-  const boyPush = { ...reach(near, "armL", [side[0], side[1] + 10]), x: near.x };   // far arm at the same height, behind
-  const mate = { x: 900, y: 1270, look: LOOKS.mate, t, face: -1 as const };
+  // one hand flat on the barrel's side pushes it; the other arm swings back for balance, as people push a rolling thing
+  const boyPush = { ...reach({ x: 0, y: 1260, look: LOOKS.boy, t, lean: 18, legs: walk, armL: -25 }, "armR", side), id: "boy" };
+  const mate = { x: 860, y: 1270, look: LOOKS.mate, t, face: -1 as const };
   const [hx, hy] = personAnchor({ ...mate, hatOff: false }, "hatBase");
   return (
     <Cam z={1.0} y={1000} t={t}>
       <Deck t={t} />
       {/* the boy stands where his hand touches the barrel's side: placed from his own hand anchor, not a guessed offset */}
       <Person {...boyPush} />
-      <Barrel x={bx} y={1200} s={0.75} rot={roll * 720} />
-      <Person x={900} y={1270} look={LOOKS.mate} t={t} face={-1} mood={laugh ? "laugh" : "calm"} hatOff={fly > 0} armR={lerp(10, 120, laughK)} armL={lerp(10, 40, laughK)} lean={-6 * laughK} />
+      <Barrel x={bx} y={1165} s={0.95} rot={roll * 720} />
+      <Person x={860} y={1270} look={LOOKS.mate} t={t} face={-1} mood={laugh ? "laugh" : "calm"} hatOff={fly > 0} armR={lerp(10, 120, laughK)} armL={lerp(10, 40, laughK)} lean={-6 * laughK} />
       {fly > 0 && fly < 1 && <FlyingHat x={lerp(hx, 1180, fly)} y={hy - Math.sin(fly * Math.PI) * 300 + fly * 200} rot={fly * 720} color={LOOKS.mate.hatColor!} />}
     </Cam>
   );
@@ -247,9 +243,12 @@ const S9: React.FC<SP> = ({ t }) => {
   const flat = step(t, at(9, "knocks"), 0.45);
   const brace = step(t, at(9, "crashes") - 0.2, 0.4) * (1 - flat);
   // he stands under the lip; the water knocks him onto his back toward the left, feet sliding a little
-  const boy = { x: lerp(700, 730, flat), y: lerp(1250, 1182, flat), look: LOOKS.boy, t, lie: flat,
+  const boy0 = { x: lerp(700, 730, flat), y: 1250, look: LOOKS.boy, t, lie: flat,
     mood: (flat > 0.5 ? "dizzy" : "scared") as "dizzy" | "scared", armR: lerp(lerp(20, 120, brace), 170, flat), armL: lerp(lerp(15, 100, brace), 160, flat),
     lean: -10 * brace, nod: 8 * brace };
+  // gravity: he lands with his back ON the deck (contact from his real outline), never sunk into it or floating
+  const landed = restOnFloor({ ...boy0, lie: 1 }, DECK_FLOOR);
+  const boy = flat > 0.99 ? landed : { ...boy0, y: lerp(1250, landed.y, flat) };
   return (
     <Cam z={1.1} y={1000} t={t} shake={k > 0.55 && k < 0.75 ? 0.8 : 0}>
       <Deck t={t} />
@@ -267,7 +266,7 @@ const S10: React.FC<SP> = ({ t }) => {
   return (
     <Cam z={1.0} y={1000} t={t}>
       <Deck t={t} />
-      <Person x={480} y={1262} look={LOOKS.boy} t={t} mood="dizzy" lie={1} scale={0.8} armR={170} armL={160} />
+      <Person {...restOnFloor({ x: 480, y: 1262, look: LOOKS.boy, t, mood: "dizzy", lie: 1, scale: 0.8, armR: 170, armL: 160, id: "boy" }, DECK_FLOOR)} />
       <Person x={330} y={1250} look={LOOKS.captain} t={t} face={lerp(1, -1, turnK)} armR={lerp(10, 150, ax)} mood="angry" holdR={<Axe x={0} y={0} rot={-90} s={1.1} />} />
       <Person x={760} y={1260} look={LOOKS.mate} t={t} face={lerp(1, -1, turnK)} hatOff armR={lerp(10, 150, ax)} mood="angry" holdR={<Axe x={0} y={0} rot={-90} s={1.2} />} />
     </Cam>
@@ -337,7 +336,7 @@ const S14: React.FC<SP> = ({ t }) => (
     <rect {...FULL} fill={PAL.stormSky} />
     <Sea t={t} y={1150} rough={0.4} smooth={0.8} oilGlow={1} />
     <Ship x={CX} y={1130} s={0.8} flagT={t} />
-    <Reg kind="prop" id="question" pts={[[CX - 90, 480], [CX + 90, 710]]} />
+    <Reg kind="label" id="question" pts={[[CX - 90, 480], [CX + 90, 710]]} />
     <text x={CX} y={700} textAnchor="middle" fontFamily="Montserrat" fontWeight={900} fontSize={300} fill={PAL.oil}
       transform={`translate(${CX} 700) scale(${pop(t, at(14, "how"))}) translate(${-CX} -700)`}>?</text>
   </Cam>
