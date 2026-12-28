@@ -1,5 +1,5 @@
 """Character scenes (Mitch, 2026-12-20, permanent): a code-drawn analyst walks up to a board and explains it.
-Two looks that are EQUALS in the workflows, FLAT VECTOR and GLOW SKETCH (templates/char_styles/styles/*.json), and two
+Two looks, FLAT VECTOR (goes first) and GLOW SKETCH (when flat already ran in the video) (templates/char_styles/styles/*.json), and two
 props, a price CHART and the ANALYST board (% of analysts and the five-step scale). Free: PIL only, no GPU, no new site.
 
 Kinds: char_chart_flat, char_chart_glow, char_analyst_flat, char_analyst_glow (anim_library uses them as scenes).

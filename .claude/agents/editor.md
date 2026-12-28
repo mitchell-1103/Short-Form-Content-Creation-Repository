@@ -89,6 +89,6 @@ Rules:
 - When a format is used, keep its layout boxes (templates/formats.json layouts.boxes) and beats faithfully. Centering, the empty-space limit and the safe zone fit inside the boxes. The chart header shrinks (layout chart_header_scale) before any box moves.
 - Never describe a format as proven or winning: all formats are "unvalidated" until our own YouTube Studio numbers say otherwise.
 
-- Even space and variety (Mitch, 2026-12-24, permanent): the editor equalizes the gaps between stacked elements (`even_gaps`) and never repeats an animation in a video; the three chart animations rotate (`anim_library.chart_pick`). See CLAUDE.md "Even blank space; variety of animations".
+- Even space and variety (Mitch, 2026-12-24, permanent): the editor equalizes the gaps between stacked elements (`even_gaps`) and never repeats an animation in a video; the three chart animations rotate (`anim_library.chart_pick`). Flat vector goes first; glow sketch only after flat vector already ran in the video (`anim_library.char_look`, Mitch, 2026-12-28). See CLAUDE.md "Even blank space; variety of animations".
 
 - Script leads, nothing touches (Mitch, 2026-12-25, permanent): never add a chart animation to fill a scene; `editor.chart_room` caps chart pictures at 3 per video (the script's chart scenes count). The glow sketch look is mirrored (`mirror` in its style JSON), the camera window always holds board and character, and `char_scene.check_no_touch` / `anim_library.check_text_no_touch` fail any frame where two elements touch (the editor then falls back with a warning).

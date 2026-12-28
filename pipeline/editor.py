@@ -2193,7 +2193,7 @@ class Editor:
             # The script asked for a chart here, but the same chart picture never shows twice (job-0012, 2026-12-26: the
             # card left 35 percent of the last scene empty and the scene sat still for 3.9 s). The scripted chart comes back
             # as a DIFFERENT chart animation (flat vector, glow sketch or glowing line), never the one already shown.
-            k = anim_library.chart_pick(f"{self.p.job_id}-{scene.index}", self.last_anim(), list(self.anim_kinds))
+            k = anim_library.chart_pick(list(self.anim_kinds))
             if k == "price_line" and self.anim_kinds.count("price_line") < MAX_PRICE_LINES:
                 return {"file": "", "auto": "pulse", "role": "spotlight", "source": "generated", "license": "own work"}
             if k and k != "price_line" and anim_library.is_lib_kind(k):
@@ -2461,7 +2461,7 @@ class Editor:
         """The animated analyst, sized to the free stretch. Its counter lands on the percent at the moment the
         voice says it (the sync rule), so it starts about 1.5 s earlier."""
         f = self.frame
-        look = anim_library.analyst_variant(f"{self.p.job_id}-{scene.index}")   # flat vector or glow sketch (equals, Mitch 2026-12-20)
+        look = anim_library.char_look(self.anim_kinds)   # flat vector first, glow sketch when flat already ran (Mitch, 2026-12-28)
         say = next((t.start - scene.start for t in scene.tokens for n in sync_check.parse(t.text)
                     if n.kind == "pct" and abs(n.value - spec["pct"]) <= 0.5), None)
         reach = 1.4 if say is None else min(3.0, max(0.7, say - appear))

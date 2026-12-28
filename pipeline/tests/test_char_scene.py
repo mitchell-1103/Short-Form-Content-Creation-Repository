@@ -65,12 +65,22 @@ def test_walk_starts_and_stops_softly():
     assert max(steps) < 6.0                                       # a calm pace
 
 
-def test_flat_vector_and_glow_sketch_are_equals_in_rotation():
-    looks = {A.char_look(f"job-{n:04d}-1") for n in range(10)}
-    assert looks == {"flat", "glow"}
-    assert {A.analyst_variant(f"job-{n:04d}-1") for n in range(4)} == {"flat", "glow"}
-    flat = sum(A.char_look(f"job-{n:04d}-1") == "flat" for n in range(100))
-    assert flat == 50
+def test_flat_vector_goes_first_and_glow_sketch_only_after_it():
+    """Mitch 2026-12-28: flat vector first; glow sketch only when flat already ran in this video."""
+    assert A.char_look() == A.char_look([]) == "flat"
+    assert A.char_look(["price_line", "hf_stat"]) == "flat"             # other animations do not bring the glow look in
+    assert A.char_look(["char_analyst_flat"]) == "glow"                 # charts and analyst scenes count together
+    assert A.char_look(["char_chart_flat", "price_line"]) == "glow"
+    assert A.char_look(["char_analyst_flat", "char_chart_glow"]) == "flat"
+
+
+def test_every_video_starts_flat_whatever_the_job_or_the_previous_video():
+    topic = {"move_percent": -4.3}
+    for n in range(12):
+        for prev in (None, "char_chart_flat", "char_chart_glow", "price_line"):   # prev = how the previous video ended
+            assert A.choose("It fell to 672 dollars", topic, 672.0, True, prev, salt=f"job-{n:04d}-1", used=[]) == "char_chart_flat"
+    assert A.choose("It fell to 672 dollars", topic, 672.0, True, "char_analyst_flat", salt="job-0013-2",
+                    used=["char_analyst_flat"]) == "char_chart_glow"
 
 
 def test_no_chart_animation_twice_in_a_video():
@@ -81,9 +91,9 @@ def test_no_chart_animation_twice_in_a_video():
         k = A.choose("It fell to 672 dollars", topic, 672.0, True, seen[-1] if seen else None, salt=f"job-0013-{i}", used=used)
         assert k is not None and k not in used
         used.append(k); seen.append(k)
-    assert seen[0] in A.CHAR_CHART                 # the character chart leads
+    assert seen[0] == "char_chart_flat"            # the flat vector chart leads
     assert seen[1] == "price_line"                 # two charts = two different families
-    assert len(set(seen)) == 3
+    assert seen[2] == "char_chart_glow"
     assert A.choose("It fell to 672 dollars", topic, 672.0, True, seen[-1], salt="job-0013-4", used=used) is None
 
 
@@ -94,14 +104,14 @@ def test_other_library_scenes_also_run_once_per_video():
     assert A.choose("It rose.", topic, None, True, k, salt="job-0021-2", used=[k]) == "price_line"
 
 
-def test_one_analyst_scene_picks_one_style_by_rotation():
+def test_one_analyst_scene_is_flat_vector():
     topic = {"company": "Micron", "helpful_data": {"analysts": {"source": "Yahoo Finance analyst ratings",
              "now": {"strong_buy": 14, "buy": 20, "hold": 9, "sell": 1, "strong_sell": 0}}}}
     voice = "45 percent of analysts rate Micron a buy"
     if not A.analysts_block(topic):
         pytest.skip("sample analyst block shape differs")
     kinds = {A.choose(voice, topic, 700.0, False, None, salt=f"job-{n:04d}-1", used=[]) for n in range(3)}
-    assert kinds & set(A.CHAR_ANALYST)
+    assert kinds == {"char_analyst_flat"}
 
 
 def test_chart_chip_shows_only_the_verified_story_move():

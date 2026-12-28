@@ -41,12 +41,12 @@ def test_never_the_same_scene_twice_in_a_row():
     for salt in range(40):
         prev = None
         for i in range(6):
-            k = lib.choose(PCT, T, 720.0, True, prev, salt=f"job-{salt}-{i}")
+            k = lib.choose(PCT, T, 720.0, True, prev, salt=f"job-{salt}-{i}", used=[prev] if prev else [])
             assert k in kinds and k != prev
             prev = k
-    # job-0003 rotates to the glow sketch analyst; right after it the classic scenes alternate
-    assert lib.choose(PCT, T, None, False, "char_analyst_glow", "job-0003-1") in lib.CLASSIC_ANALYST
-    assert lib.choose(PCT, T, None, False, "analyst_say", "job-0003-1") == "char_analyst_glow"
+    # flat vector first; glow sketch once flat ran in this video; the previous video does not count
+    assert lib.choose(PCT, T, None, False, "char_analyst_flat", "job-0003-1") == "char_analyst_flat"
+    assert lib.choose(PCT, T, None, False, "char_chart_flat", "job-0003-1", used=["char_chart_flat"]) == "char_analyst_glow"
 
 
 PAST = "After a drop like this it went up 5 times out of 8 within 5 days"
