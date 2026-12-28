@@ -80,9 +80,20 @@ Its 3D look is replaced by flat 2D vector art (drawn in SVG and rendered by Remo
 11. **Originality**: every character, set and story is our own. Never copy another channel's characters, frames, scripts or
    a famous character's look (no recreations of film heroes).
 
+12. **Strategy first, then plain words** (Mitch, 2026-12-28, PERMANENT, all short-form content, above all this workflow):
+   first optimize the content strategy (rule 1: stakes and hook, big question, head fake, rehook, loop), then write the
+   script on top of it using only words the average person, and above all our viewers, understand on first listen: a
+   10-year-old, someone whose first language is not English, a stranger with zero context. Why: like videos with no words
+   at all, plain words reach far more people, so more people stay and watch. No niche or insider terms (sailing words such
+   as "mast", "overboard", "first mate", "her" for a ship), no rare or fancy words, no idioms that only work in one
+   language, sentences of 18 words at most. Say the everyday thing ("taller than a house", "the sail", "his hat flies
+   off"). Strategy wins any clash, but there is always a plain way to say the strong line: find it.
+   `python bedtime/tools/plain_words.py <name>` (needs `pip install wordfreq`) fails a rare word or an over-long sentence
+   before the voice is recorded; the writer and the reviewer also read every line as a stranger would.
+
 ## How a short is made
 1. `bedtime-story-writer` agent: idea table, then `stories/<name>/script.json` (one sentence per scene).
-2. Push the script to the `bedtime-shorts` branch: the **Bedtime voice** workflow speaks it and commits
+2. Run `python bedtime/tools/plain_words.py <name>` (0 errors), then push the script to the `bedtime-shorts` branch: the **Bedtime voice** workflow speaks it and commits
    `stories/<name>/narration/` (narration.wav and narration.json with exact word times).
 3. `bedtime-animator` agent: `stories/<name>/Short.tsx`, one scene per sentence, every action keyed to a word with `at()`.
 4. `python bedtime/tools/prep.py <name>` writes the word times, the score (`tools/score.py`, needs a clone of

@@ -127,7 +127,7 @@ const S1: React.FC<SP> = ({ t }) => {
 const S2: React.FC<SP> = ({ t }) => {
   const grab = step(t, at(2, "grabs"), 0.4);
   const raise = step(t, at(2, "chop"), 0.4);
-  const wob = Math.sin(t * 7) * 2.5 * step(t, at(2, "mast"), 0.3);
+  const wob = Math.sin(t * 7) * 2.5 * step(t, at(2, "sail"), 0.3);
   return (
     <Cam z={1.12} y={1000} t={t}>
       <Deck t={t} />
@@ -160,7 +160,7 @@ const S4: React.FC<SP> = ({ t }) => {
   const roll = step(t, at(4, "rolls"), (at(4, "edge", 0, "end") - at(4, "rolls")) || 1);
   const laughK = step(t, at(4, "laughs") - 0.1, 0.35);
   const laugh = laughK > 0.4;
-  const fly = clamp((t - at(4, "blows")) / 1.1);
+  const fly = clamp((t - at(4, "flies")) / 1.1);
   const bx = lerp(250, 620, roll);
   // both hands on the barrel's side, at its middle: the rig picks the arm angles and where he stands
   const side: [number, number] = [bx - 0.75 * 80, 1200];
@@ -196,7 +196,7 @@ const S5: React.FC<SP> = ({ t, i }) => {
 
 // 6  The boy tips it anyway.
 const S6: React.FC<SP> = ({ t }) => {
-  const tip = step(t, at(6, "tips"), 0.5);
+  const tip = step(t, at(6, "pours"), 0.5);
   return (
     <Cam z={1.25} y={1000} x={600} t={t}>
       <Deck t={t} />
@@ -288,8 +288,8 @@ const S11: React.FC<SP> = ({ t }) => {
 
 // 12  Then the white foam around the ship goes smooth, like a sheet being ironed.
 const S12: React.FC<SP> = ({ t }) => {
-  const sm = step(t, at(12, "smooths") - 0.2, 0.8);
-  const iron = clamp((t - at(12, "ironed") + 0.5) / 1.1);
+  const sm = step(t, at(12, "smooth") - 0.2, 0.8);
+  const iron = clamp((t - at(12, "glass") + 0.5) / 1.1);
   return (
     <g>
       <Cam z={1.0} t={t}>
@@ -392,14 +392,14 @@ const Lab: React.FC<{ t: number; amp: number; oil: number; windSlide: number; br
 
 const S15: React.FC<SP> = ({ t }) => <Cam fill={0.8} t={t}><Lab t={t} amp={0.02} oil={0} windSlide={1} breakK={0} /></Cam>;
 const S16: React.FC<SP> = ({ t }) => {
-  const grow = step(t, at(16, "drags"), 1.6);
+  const grow = step(t, at(16, "pulls"), 1.6);
   const br = step(t, at(16, "break"), 0.4);
   const zoom = 1.25 - 0.25 * grow;
   return <Cam z={zoom} y={1000} fill={0.8} t={t}><Lab t={t} amp={0.04 + grow * 0.6} oil={0} windSlide={0} breakK={br} /></Cam>;
 };
 const S17: React.FC<SP> = ({ t }) => {
   const spread = step(t, at(17, "spreads"), 1.0);
-  const flat = step(t, at(17, "flattens"), 0.8);
+  const flat = step(t, at(17, "flat"), 0.8);
   const bub = pop(t, at(17, "soap"));
   return (
     <g>

@@ -6,25 +6,25 @@
       "voiceover": "He poured the cook's last barrel of oil into a storm to save the ship."
     },
     {
-      "voiceover": "You see, the ship is three days from land, and every wave is taller than her mast."
+      "voiceover": "You see, they're three days from land, and every wave is taller than a house."
     },
     {
-      "voiceover": "The captain grabs an axe to chop down the mast."
+      "voiceover": "The captain grabs an axe to chop down the sail, so the wind can't tip them over."
     },
     {
-      "voiceover": "But the cabin boy has another plan."
+      "voiceover": "But the youngest one on board has another plan."
     },
     {
-      "voiceover": "He rolls the barrel to the edge, and the first mate laughs so hard his hat blows overboard."
+      "voiceover": "He rolls the barrel to the edge, and a sailor laughs so hard his hat flies off."
     },
     {
-      "voiceover": "\"You can't calm the sea by feeding it, boy!\""
+      "voiceover": "\"Oil won't stop a storm, kid!\""
     },
     {
-      "voiceover": "The boy tips it over anyway."
+      "voiceover": "The boy pours it in anyway."
     },
     {
-      "voiceover": "A thin golden ribbon slides onto the black water."
+      "voiceover": "A thin gold line of oil slides onto the dark water."
     },
     {
       "voiceover": "And nothing happens."
@@ -36,13 +36,13 @@
       "voiceover": "The crew turns back to their axes."
     },
     {
-      "voiceover": "Seconds later, the hissing stops."
+      "voiceover": "Seconds later, the roaring stops."
     },
     {
-      "voiceover": "Around the ship, the foam smooths out like a sheet being ironed."
+      "voiceover": "Around the ship, the white water goes smooth, flat as glass."
     },
     {
-      "voiceover": "When the biggest wave yet rises, three times taller than the mast, it rolls under them without breaking."
+      "voiceover": "When the biggest wave yet rises, three times taller than the ship, it rolls under them without breaking."
     },
     {
       "voiceover": "So how can a bit of oil beat the ocean?"
@@ -51,24 +51,60 @@
       "voiceover": "Well, wind can't push smooth water."
     },
     {
-      "voiceover": "It grabs the tiny ripples on top and drags them into bigger waves until they break."
+      "voiceover": "It grabs the tiny bumps on top and pulls them into bigger waves until they break."
     },
     {
-      "voiceover": "Oil spreads into a skin thinner than a soap bubble and flattens those ripples."
+      "voiceover": "Oil spreads into a layer thinner than a soap bubble and presses those bumps flat."
     },
     {
-      "voiceover": "With nothing to grab, the wind slides off, and waves roll by like hills, not cliffs."
+      "voiceover": "With nothing to grab, the wind slides off, and the waves roll by like hills, not cliffs."
     },
     {
-      "voiceover": "By sunrise the sea is calm, the mast still stands, and the captain puts his axe away."
+      "voiceover": "By morning the sea is calm, the sail still stands, and the captain puts his axe away."
     },
     {
-      "voiceover": "And the first mate has a new hat: the empty oil barrel."
+      "voiceover": "And the sailor who laughed has a new hat: the empty oil barrel."
     }
   ],
   "voice": {
     "engine": "chatterbox",
     "voice": "default",
     "note": "Chatterbox's own built-in voice (no cloned reference), default expressiveness, for a realistic storyteller"
+  },
+  "strategy": {
+    "note": "Content strategy first (Mitch's dopamine loop), then the script in plain words almost anyone understands (README rules 1 and 12).",
+    "stakes_hook": [
+      0,
+      1,
+      2
+    ],
+    "big_question": [
+      3,
+      4,
+      5
+    ],
+    "head_fake": [
+      8,
+      9,
+      10
+    ],
+    "payoff": [
+      11,
+      12,
+      13
+    ],
+    "rehook_question": [
+      14
+    ],
+    "answer": [
+      15,
+      16,
+      17,
+      18
+    ],
+    "loop_ending": [
+      19,
+      20
+    ]
   }
 }
