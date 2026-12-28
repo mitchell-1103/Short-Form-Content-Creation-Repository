@@ -8,6 +8,7 @@ the editor falls back to another scene with a warning (same path as any failing 
 because of this bonus visual.
 
 Three looks (slam, sweep, rise) are picked by job and by what already ran, so a video never repeats one.
+Headline cutouts (article screenshots) enter with a HyperFrames motion too (flip, wipe, drop), see `cutout_intro`.
 Scene kinds (anim_library.HF_KINDS):
   hf_price  the company name, then the share price counting to the price the voice says (last close from the real closes).
   hf_stat   the company name slams in, then the move percent counts to the exact number the voice says (reach second),
@@ -161,6 +162,81 @@ def render_frames(kind: str, data: dict, source: str, total_s: float, fonts: dic
         frames.append(im)
     if len(frames) < 2:
         raise RuntimeError("HyperFrames produced no frames")
+    return frames
+
+
+# ----------------------------------------------------------------------------- headline cutout entrances
+# The article headline cutout (a 1080x1920 transparent layer) used to fade in. HyperFrames now plays it in with a short
+# motion. Every look stays INSIDE the cutout's own box (scale only shrinks toward it, flips are pre-shrunk), so the safe
+# zone, the centred column and the no-overlap checks that run on the final box hold for every frame, and a runtime check
+# (`check_inside`) refuses any frame that would leave it.
+CUTOUT_PAGE = r"""<!doctype html><html><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<script src="gsap.min.js"></script>
+<style>*{margin:0;padding:0}html,body{width:1080px;height:1920px;overflow:hidden;background:transparent}
+#root{position:relative;width:1080px;height:1920px;background:transparent}
+#ov{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:__OX__px __OY__px}
+#sh{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0;transform-origin:__OX__px __OY__px;
+ background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);mix-blend-mode:soft-light}</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1080" data-height="1920">
+<img id="ov" class="clip" src="ov.png" data-start="0" data-duration="__DUR__" data-track-index="0"/></div>
+<script>const tl=gsap.timeline({paused:true});
+__JS__
+window.__timelines["main"]=tl;tl.seek(0);</script></body></html>"""
+
+CUTOUT_LOOKS = {
+    "flip": 'tl.fromTo("#ov",{opacity:0,scale:.9,rotationX:48,transformPerspective:2600},{opacity:1,scale:1,rotationX:0,duration:__DUR__,ease:"power3.out"},0);',
+    "wipe": 'tl.fromTo("#ov",{clipPath:"inset(0 100% 0 0)",scale:.97,opacity:.4},{clipPath:"inset(0 0% 0 0)",scale:1,opacity:1,duration:__DUR__,ease:"expo.out"},0);',
+    "drop": 'tl.fromTo("#ov",{opacity:0,scale:.82,rotation:-2.2},{opacity:1,scale:1,rotation:0,duration:__DUR__,ease:"power4.out"},0);',
+}
+CUTOUT_LOOK_NAMES = tuple(CUTOUT_LOOKS)
+CUT_W, CUT_H = 1080, 1920
+
+
+class CutoutError(RuntimeError):
+    """A cutout entrance frame would leave the cutout's own box (never shipped)."""
+
+
+def check_inside(frames: list[Image.Image], box: tuple, tol: float = 8.0) -> None:
+    import numpy as np
+    x0, y0, x1, y1 = box
+    for i, fr in enumerate(frames):
+        a = np.asarray(fr)[..., 3]
+        rows, cols = np.where(a.max(axis=1) > 40)[0], np.where(a.max(axis=0) > 40)[0]
+        if len(rows) and (cols.min() < x0 - tol or cols.max() + 1 > x1 + tol or rows.min() < y0 - tol or rows.max() + 1 > y1 + tol):
+            raise CutoutError(f"entrance frame {i} leaves the cutout box")
+
+
+def cutout_intro(overlay: Image.Image, box: tuple, look: str, seconds: float = 0.4, fps: int = FPS) -> list[Image.Image]:
+    """Full-frame RGBA frames of the cutout entering (it ends exactly on the cutout itself)."""
+    if look not in CUTOUT_LOOKS:
+        raise ValueError(look)
+    dur = max(0.2, seconds)
+    ox, oy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    with tempfile.TemporaryDirectory() as td:
+        proj, out = Path(td) / "p", Path(td) / "out.webm"
+        proj.mkdir()
+        shutil.copy(_gsap(), proj / "gsap.min.js")
+        overlay.convert("RGBA").save(proj / "ov.png")
+        page = CUTOUT_PAGE
+        for k, v in {"__JS__": CUTOUT_LOOKS[look], "__DUR__": f"{dur:.3f}", "__OX__": f"{ox:.0f}", "__OY__": f"{oy:.0f}"}.items():
+            page = page.replace(k, v)
+        (proj / "index.html").write_text(page)
+        (proj / "hyperframes.json").write_text(json.dumps({}))
+        env = {**os.environ, "HYPERFRAMES_NO_TELEMETRY": "1", "DO_NOT_TRACK": "1", "HYPERFRAMES_SKIP_SKILLS": "1"}
+        r = subprocess.run([*binary(), "render", str(proj), "-o", str(out), "--format", "webm", "--fps", str(fps), "--quiet"],
+                           capture_output=True, text=True, timeout=240, env=env, cwd=td)
+        if r.returncode != 0 or not out.exists():
+            raise RuntimeError(f"HyperFrames render failed: {(r.stderr or r.stdout)[-300:]}")
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-c:v", "libvpx-vp9", "-i", str(out), "-f", "rawvideo", "-pix_fmt", "rgba", "-"],
+                             capture_output=True, timeout=120)
+        if raw.returncode != 0:
+            raise RuntimeError("ffmpeg could not read the HyperFrames cutout video")
+    step = CUT_W * CUT_H * 4
+    frames = [Image.frombytes("RGBA", (CUT_W, CUT_H), raw.stdout[i:i + step]) for i in range(0, len(raw.stdout) - step + 1, step)]
+    if len(frames) < 3:
+        raise RuntimeError("HyperFrames produced no cutout frames")
+    frames[-1] = overlay.convert("RGBA")   # lands exactly on the real cutout
+    check_inside(frames, box)
     return frames
 
 

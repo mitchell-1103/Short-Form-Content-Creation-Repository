@@ -276,6 +276,17 @@ function tile(c) {
 // ---------- Buttons: your GitHub token lives only in this browser (localStorage) ----------
 const OWNER = "mitchell-1103", KEY = "shorts_gh_token";
 const tok = () => localStorage.getItem(KEY);
+// The token is NEVER erased by a 401 any more (Mitch, 2026-12-28: buttons turned off by themselves). A 401 only marks it "rejected" so the chip says so;
+// only Disconnect or saving a new token changes it. A copy also lives in IndexedDB, and the browser is asked to keep this site's storage,
+// so phone browsers that clean up site data (Safari after about 7 days) cannot silently switch the buttons off. The token still stays in this browser only.
+const BADKEY = "shorts_gh_token_rejected";
+const tokenRejected = () => { try { localStorage.setItem(BADKEY, "1"); } catch (e) {} keyChip(); };
+function idb(mode, fn) { return new Promise(res => { try { const q = indexedDB.open("shorts_dash", 1); q.onupgradeneeded = () => q.result.createObjectStore("kv");
+  q.onsuccess = () => { try { const tx = q.result.transaction("kv", mode), r = fn(tx.objectStore("kv")); tx.oncomplete = () => res(r && r.result); tx.onerror = tx.onabort = () => res(null); } catch (e) { res(null); } }; q.onerror = () => res(null); } catch (e) { res(null); } }); }
+const mirrorToken = t => idb("readwrite", st => t ? st.put(t, "tok") : st.delete("tok"));
+async function restoreToken() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  if (!tok()) { const t = await idb("readonly", st => st.get("tok")); if (t) { localStorage.setItem(KEY, t); keyChip(); if (window.refresh) refresh(); } }
+  else mirrorToken(tok()); }
 function toast(msg, ms = 6000) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", ms); }
 // Start status (Mitch, 2026-12-20): when a start (+ New video, New Daily, Start research, Make preview) cannot run, say so ON the page
 // as a status with the reason and the fix, and keep it until the next start works. A toast alone vanishes.
@@ -295,8 +306,9 @@ function ask(title, body, okLabel, cls) {
 }
 function keyChip() {
   const on = !!tok();
-  $("keychip").textContent = on ? "Buttons: on" : "Buttons: off (tap to connect)";
-  $("keychip").style.color = on ? "var(--ok)" : "var(--unk)";
+  const bad = on && localStorage.getItem(BADKEY) === "1";
+  $("keychip").textContent = bad ? "Buttons: token rejected by GitHub (tap to replace)" : on ? "Buttons: on" : "Buttons: off (tap to connect)";
+  $("keychip").style.color = bad ? "var(--bad, #e5484d)" : on ? "var(--ok)" : "var(--unk)";
   $("keychip").onclick = connectPanel;
   $("keychip").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); connectPanel(); } };
 }
@@ -313,7 +325,7 @@ function connectPanel() {
    <input id="ktok" type="password" placeholder="github_pat_…" autocomplete="off"><div class="err" id="kerr"></div>
    <div class="row2"><button class="b go" id="ksave">Save token</button><button class="b no" id="kclose">Cancel</button></div>`}`);
   $("kclose").onclick = closeModal;
-  if (on) $("kdis").onclick = () => { localStorage.removeItem(KEY); closeModal(); keyChip(); refresh(); toast("Disconnected. Token removed from this browser.", 4000); };
+  if (on) $("kdis").onclick = () => { localStorage.removeItem(KEY); localStorage.removeItem(BADKEY); mirrorToken(null); closeModal(); keyChip(); refresh(); toast("Disconnected. Token removed from this browser.", 4000); };
   else $("ksave").onclick = async () => {
     const t = $("ktok").value.trim(); if (!t) return;
     $("ksave").disabled = true; $("kerr").textContent = "";
@@ -324,7 +336,7 @@ function connectPanel() {
       if (u.login.toLowerCase() !== OWNER) throw new Error(`This token is for ${u.login}, not ${OWNER}`);
       const rr = await fetch(`https://api.github.com/repos/${REPO}/issues?per_page=1`, {headers: {Authorization: "Bearer " + t}});
       if (!rr.ok) throw new Error("The token can't read issues on this repo. Pick this repo and Issues: Read and write.");
-      localStorage.setItem(KEY, t); closeModal(); keyChip(); refresh(); toast("Connected. Buttons are on.", 4000);
+      localStorage.setItem(KEY, t); localStorage.removeItem(BADKEY); mirrorToken(t); closeModal(); keyChip(); refresh(); toast("Connected. Buttons are on.", 4000);
     } catch (e) { $("kerr").textContent = e.message; $("ksave").disabled = false; }
   };
 }
@@ -653,7 +665,7 @@ window.newWorkflow = async () => {
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs: {new_workflow: "yes"}})});
     if (r.status === 204) { clearStartFail(); localStorage.setItem(NEWKEY, JSON.stringify({at: Date.now()})); localStorage.setItem(WFKEY, "__new");
       $("cur").dataset.h = ""; $("needs").dataset.h = ""; toast("Started! Here's your new video.", 5000); afterAction(); refresh(); updateLive(); [3000, 8000, 15000].forEach(t => setTimeout(refresh, t)); scrollTo({top: 0, behavior: "smooth"}); return; }
-    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); { startFail("+ New video", "the token stopped working.", "tap Buttons: off and connect a new token", 8000); return; }; }
+    if (r.status === 401) { tokenRejected(); { startFail("+ New video", "the token stopped working.", "tap Buttons: off and connect a new token", 8000); return; }; }
     startFail("+ New video", `GitHub said ${r.status}.`, ghFix(r.status), 8000);
   } catch (e) { startFail("+ New video", "no connection to GitHub.", "check the internet, then tap again", 6000); }
 };
@@ -669,7 +681,7 @@ window.makePreview = async () => {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/preview-render.yml/dispatches`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main", inputs: {job}})});
     if (r.status === 204) { clearStartFail(); return toast(`Started. Watch it at github.com/${REPO}/actions/workflows/preview-render.yml`, 10000); }
-    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); { startFail("Make preview", "the token stopped working.", "tap Buttons: off and connect a new token", 8000); return; }; }
+    if (r.status === 401) { tokenRejected(); { startFail("Make preview", "the token stopped working.", "tap Buttons: off and connect a new token", 8000); return; }; }
     startFail("Make preview", `GitHub said ${r.status}.`, ghFix(r.status), 8000);
   } catch (e) { startFail("Make preview", "no connection to GitHub.", "check the internet, then tap again", 6000); }
 };
@@ -686,7 +698,7 @@ window.newDaily = async () => {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main"})});
     if (r.status === 204) { clearStartFail(); toast("Started! Stories show up in a few minutes.", 5000); afterAction(); refresh(); return; }
-    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); { startFail("New Daily video", "the token stopped working.", "tap Buttons: off and connect a new token", 8000); return; }; }
+    if (r.status === 401) { tokenRejected(); { startFail("New Daily video", "the token stopped working.", "tap Buttons: off and connect a new token", 8000); return; }; }
     startFail("New Daily video", `GitHub said ${r.status}.`, ghFix(r.status), 8000);
   } catch (e) { startFail("New Daily video", "no connection to GitHub.", "check the internet, then tap again", 6000); }
 };
@@ -745,7 +757,7 @@ async function sendReply(job, text, label) {
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/issues/${job.issue}/comments`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({body: text})});
-    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return fail("Not sent: the token stopped working", "It expired or was revoked.", "Tap 'Buttons: off' at the top and connect a new token."); }
+    if (r.status === 401) { tokenRejected(); return fail("Not sent: the token stopped working", "It expired or was revoked.", "Tap 'Buttons: off' at the top and connect a new token."); }
     if (!r.ok) return fail(`Not sent: GitHub said ${r.status}`, "The token may lack Issues: Read and write on this repo.", "Make a new token with Issues: Read and write, or reply on the GitHub issue.");
     localStorage.removeItem(FLOW); renderFlow();
     { const jid = job.job || job.id; ACTED[jid] = Date.now(); delete OTHER[jid]; }
@@ -764,7 +776,7 @@ window.startRun = async () => {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily-shorts.yml/dispatches`, {method: "POST",
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({ref: "main"})});
     if (r.status === 204) { clearStartFail(); setResKick(""); toast("Started. The pick list shows up here in a few minutes.", 6000); afterAction(); await updateLive(); setTimeout(updateLive, 5000); return; }
-    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); { startFail("Start research", "the token stopped working.", "tap Buttons: off and connect a new token", 8000); return; }; }
+    if (r.status === 401) { tokenRejected(); { startFail("Start research", "the token stopped working.", "tap Buttons: off and connect a new token", 8000); return; }; }
     modal(`<h3>Not started: token can't run workflows</h3><p>GitHub said ${r.status}. Your token needs one more permission: <b>Actions: Read and write</b>.<br>Open <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">your tokens</a>, tap "Shorts status page", Permissions, set Actions to Read and write, Update. Then tap Start again. No new token needed.</p><div class="row2"><button class="b" id="mno">OK</button></div>`);
     $("mno").onclick = closeModal; startFail("Start research", `GitHub said ${r.status}.`, ghFix(r.status), 4000);
   } catch (e) { startFail("Start research", "no connection to GitHub.", "check the internet, then tap again", 6000); }
@@ -838,7 +850,7 @@ async function retireResearch(job, what) {
       headers: {Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "Content-Type": "application/json"},
       body: JSON.stringify({ref: "main", inputs: {retire_job: job.id, then_research: again ? "true" : ""}})});
     if (r.status === 204) { if (again) setResKick(job.id); toast(again ? "Restarted. The pick list shows up here in a few minutes." : "Cancelled.", 6000); afterAction(); await updateLive(); setTimeout(updateLive, 5000); return; }
-    if (r.status === 401) { localStorage.removeItem(KEY); keyChip(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
+    if (r.status === 401) { tokenRejected(); return toast("Token stopped working. Tap 'Buttons: off' to connect a new one.", 8000); }
     modal(`<h3>Not sent: token can't run workflows</h3><p>GitHub said ${r.status}. Your token needs one more permission: <b>Actions: Read and write</b>.<br>Open <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">your tokens</a>, tap "Shorts status page", Permissions, set Actions to Read and write, Update. Then tap the button again.</p><div class="row2"><button class="b" id="mno">OK</button></div>`);
     $("mno").onclick = closeModal;
   } catch (e) { toast("Not sent: no connection to GitHub.", 6000); }
@@ -1210,7 +1222,7 @@ $("vals").addEventListener("toggle", async function () {
     $("valsbody").dataset.done = "1";
   } catch (e) { $("valsbody").textContent = ""; }
 });
-renderFlow(); refresh(); setInterval(refresh, tok() ? 60000 : 120000); setInterval(() => {
+renderFlow(); restoreToken(); refresh(); setInterval(refresh, tok() ? 60000 : 120000); setInterval(() => {
   if (!tok()) return;
   if (lowRate() && Date.now() % 30000 > 5000) return;   // under 300 calls left: every ~30 s instead of every 5 s
   if (pendingNew() || (window.__model && window.__model.pending) || (window.__runs || []).some(r => r.status !== "completed" && r.event !== "issue_comment")) {   // just sent something, or a run is starting: ask GitHub every 5 s
