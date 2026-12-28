@@ -383,6 +383,11 @@ def speech_seconds(audio, sr: int = SAMPLE_RATE) -> float:
         return 0.0
     db = 20 * np.log10(np.sqrt((a[:n * f].reshape(n, f) ** 2).mean(1)) + 1e-9)
     quiet = db < db.max() - PACE_SILENCE_DB
+    loud = np.nonzero(~quiet)[0]
+    if not len(loud):
+        return 0.0
+    quiet = quiet[loud[0]:loud[-1] + 1]  # the kept lead-in and release (trim's grace) are not speech either
+    n = len(quiet)
     silent, run = 0, 0
     for q in list(quiet) + [False]:
         if q:
