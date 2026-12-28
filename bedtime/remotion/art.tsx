@@ -1,7 +1,7 @@
 // Flat-vector art kit for the bedtime shorts: everything is drawn in SVG from code (no stock art, no copied characters).
 // Coordinates are in a 1080x1920 frame. Every piece takes `t` (seconds) so it can move on its own.
 import React from "react";
-import { Mat, Pt, chain, tr, rot, sc, ap } from "./geom";
+import { Mat, Pt, chain, tr, rot, sc, ap, pathOf } from "./geom";
 const rotM = rot;
 import { Group, useRegister, Rec } from "./stage";
 /** Registers a drawn thing's outline (local points) for the automatic checks; draws nothing. */
@@ -188,14 +188,16 @@ export const LOOKS: Record<string, Look> = {
 };
 
 export type PersonProps = {
-  x: number; y: number; look: Look; t: number; face?: 1 | -1; armL?: number; armR?: number; mouth?: number;
+  x: number; y: number; look: Look; t: number; /** 1 faces right, -1 left; values between squash through a quick turn */ face?: number; armL?: number; armR?: number; mouth?: number;
   mood?: Mood; lean?: number; lie?: number; hatOff?: boolean; legs?: number; scale?: number;
-  holdR?: React.ReactNode; id?: string;
+  holdR?: React.ReactNode; id?: string; elbowL?: number; elbowR?: number; nod?: number;
 };
 /** The person's placement in its parent: feet at (x, y), then lying down, facing and size. Lean is the rig's (about the hips). */
 export const personMatrix = (p: PersonProps): Mat =>
-  chain(tr(p.x, p.y), rot((p.lie ?? 0) * -90), sc((p.face ?? 1) * (p.look.size ?? 1) * (p.scale ?? 1), (p.look.size ?? 1) * (p.scale ?? 1)));
-const rigOf = (p: PersonProps) => rigPerson(p.look, { t: p.t, armL: p.armL, armR: p.armR, mouth: p.mouth, mood: p.mood, hatOff: p.hatOff, legs: p.legs, lean: p.lean });
+  chain(tr(p.x, p.y), rot((p.lie ?? 0) * -90), sc(faceScale(p.face ?? 1) * (p.look.size ?? 1) * (p.scale ?? 1), (p.look.size ?? 1) * (p.scale ?? 1)));
+/** A turn squashes the body to 25 % width at its middle rather than to a sliver, then opens the other way. */
+const faceScale = (f: number) => Math.sign(f || 1) * (0.25 + 0.75 * Math.abs(f));
+const rigOf = (p: PersonProps) => rigPerson(p.look, { t: p.t, armL: p.armL, armR: p.armR, mouth: p.mouth, mood: p.mood, hatOff: p.hatOff, legs: p.legs, lean: p.lean, elbowL: p.elbowL, elbowR: p.elbowR, nod: p.nod });
 /** Where one of the person's anchors is in the parent's space (e.g. "hatTop" to drop a hat exactly where it will sit). */
 export const personAnchor = (p: PersonProps, name: string): Pt => {
   const r = rigOf(p);
@@ -231,8 +233,8 @@ export const Person: React.FC<PersonProps> = (p) => {
         <path key={i} d={q.d} fill={q.fill} stroke={q.stroke} strokeWidth={q.sw} strokeLinecap="round" strokeLinejoin="round" opacity={q.opacity} />
       ))}
       {p.look.hat === "barrel" && (() => { const c = barrelHatFrame(r.anchors.headTop); return <Barrel x={c[0]} y={c[1]} s={BARREL_HAT_SCALE} />; })()}
-      {p.holdR && <Group m={chain(r.holdR, tr(0, 140))}>{p.holdR}</Group>}
-      <Mark rec={{ kind: "actor", id: p.id ?? (p.look.hat ?? "person"), pts: r.outline, anchors: r.anchors, checks: r.checks }} />
+      {p.holdR && <Group m={r.holdR}>{p.holdR}</Group>}
+      <Mark rec={{ kind: "actor", id: p.id ?? (p.look.hat ?? "person"), pts: r.outline, anchors: r.anchors, checks: r.checks, meta: { local: r.local } }} />
       <Mark rec={{ kind: "face", id: (p.id ?? p.look.hat ?? "person") + ":face", pts: r.face }} />
       <Mark rec={{ kind: "upper", id: (p.id ?? p.look.hat ?? "person") + ":body", pts: r.upper }} />
     </Group>
@@ -247,16 +249,151 @@ export const FlyingHat: React.FC<{ x: number; y: number; rot: number; color: str
   </g>
 );
 
-export const Splash: React.FC<{ x: number; y: number; k: number }> = ({ x, y, k }) => {
+/** A breaking wave that rises behind the rail, curls, pitches over it and floods the deck (Mitch, 2026-12-28: no more
+ *  "white round triangle"). k runs 0..1: 0-0.42 the wave stands up, 0.42-0.6 the lip throws forward and falls,
+ *  0.55-1 white water rushes across the deck and drains away. `layer` "back" (the wave body, drawn behind people) and
+ *  "front" (falling lip, spray and the water on the deck, drawn in front of them). The wave travels toward -x. */
+export const Breaker: React.FC<{ x: number; base: number; deck: number; k: number; layer: "back" | "front"; seed?: number }> =
+  ({ x, base, deck, k, layer, seed = 1 }) => {
+  const id = React.useId().replace(/:/g, "");
   if (k <= 0 || k >= 1) return null;
-  const r = easeOut(k);
+  // the wave's shape at any k (also used to emit spray from where the crest was at the time)
+  const shapeAt = (kk: number) => {
+    const rise = ease(kk / 0.42), pitch = ease((kk - 0.38) / 0.22), fall = clamp((kk - 0.5) / 0.5);
+    const Hh = 640 * rise * (1 - 0.85 * easeOut(fall));
+    const lean = 220 * pitch;
+    const crest: Pt = [x - 40 - lean * 0.5, base - Hh];
+    const lip: Pt = [crest[0] - 90 - lean * 0.6, crest[1] + 40 + 260 * pitch];
+    return { rise, pitch, Hh, lean, crest, lip };
+  };
+  const { rise, pitch, Hh, lean, crest, lip } = shapeAt(k);
+  const pts: Pt[] = [];
+  for (let i = 0; i <= 12; i++) { const u = i / 12; pts.push([x + 520 - 520 * u, base - Hh * Math.pow(Math.sin((u * Math.PI) / 2), 1.6)]); }
+  pts.push(crest);
+  pts.push([crest[0] - 60 - lean * 0.4, crest[1] + 10], lip);
+  pts.push([lip[0] + 30, lip[1] + 20], [x - 60 + lean * 0.1, base - Hh * 0.35], [x - 220, base]);
+  const bodyOpacity = 1 - clamp((k - 0.72) / 0.2);
+  if (layer === "back") {
+    if (Hh < 4) return null;
+    return (
+      <g opacity={bodyOpacity}>
+        <defs>
+          <linearGradient id={`bw${id}`} x1="0" y1="1" x2="0.25" y2="0">
+            <stop offset="0" stopColor="#163e57" /><stop offset="0.6" stopColor="#2a6f8c" /><stop offset="1" stopColor="#5aa7b9" />
+          </linearGradient>
+        </defs>
+        <Reg kind="prop" id="breaking wave" pts={[[x - 240 - lean, base - Hh], [x + 520, base]]} />
+        <path d={pathOf(pts, true, true)} fill={`url(#bw${id})`} />
+        {/* light catching the face of the wave */}
+        <path d={pathOf([[x + 300, base - Hh * 0.55], [x + 120, base - Hh * 0.82], [crest[0] + 10, crest[1] + 30]], false, true)}
+          stroke="#8fd0dc" strokeWidth={10} strokeLinecap="round" fill="none" opacity={0.55} />
+        <path d={pathOf([[x + 420, base - Hh * 0.25], [x + 200, base - Hh * 0.45], [x + 40, base - Hh * 0.5]], false, true)}
+          stroke="#8fd0dc" strokeWidth={7} strokeLinecap="round" fill="none" opacity={0.35} />
+        {/* foam riding the crest and the lip */}
+        {[...Array(9)].map((_, i) => {
+          const u = i / 8, fx = lerp(crest[0] + 140, lip[0], u), fy = lerp(crest[1] + 18, lip[1] - 4, u * u);
+          return <circle key={i} cx={fx + Math.sin(i * 2.3 + seed) * 8} cy={fy + Math.cos(i * 1.7) * 6} r={(20 - u * 8) * (0.4 + 0.6 * rise)} fill={PAL.foam} />;
+        })}
+      </g>
+    );
+  }
+  // front: the curtain of water falling from the lip, spray thrown off the crest, white water racing over the deck
+  const curtain = clamp((k - 0.44) / 0.18) * (1 - clamp((k - 0.64) / 0.14));
+  const flood = clamp((k - 0.55) / 0.3), drain = clamp((k - 0.78) / 0.22);
+  const g = 2200;
+  const drops: React.ReactNode[] = [];
+  for (let i = 0; i < 26; i++) {
+    const born = 0.32 + (i / 26) * 0.34, life = 0.16;              // each droplet leaves the crest at its own moment
+    const age = (k - born) / life;
+    if (age <= 0 || age >= 1) continue;
+    const src = shapeAt(born), tt = age * 0.55;
+    const vx = -180 - ((i * 53) % 260), vy = -220 - ((i * 97) % 300);
+    const px = lerp(src.crest[0], src.lip[0], (i % 5) / 4) + vx * tt, py = src.crest[1] + 20 + vy * tt + 0.5 * g * tt * tt;
+    if (py > deck) continue;
+    const r = 4 + (i % 4) * 2.5;
+    drops.push(<ellipse key={i} cx={px} cy={py} rx={r} ry={r * 1.3} fill={PAL.foam} opacity={0.95 * (1 - age)} />);
+  }
+  const cBot = lerp(lip[1] + 20, deck, curtain);
   return (
-    <Group m={tr(x, y)} opacity={1 - Math.max(0, k - 0.6) / 0.4}>
-      <Reg kind="prop" id="splash" pts={[[-400, -760 * r], [400, 0]]} />
-      <path d={`M -400 0 Q -300 ${-500 * r} 0 ${-760 * r} Q 300 ${-500 * r} 400 0 Z`} fill={PAL.foam} />
-      {[...Array(10)].map((_, i) => (
-        <circle key={i} cx={Math.cos(i * 0.7) * 420 * r} cy={-Math.abs(Math.sin(i * 1.3)) * 700 * r} r={26 + (i % 3) * 10} fill={PAL.foam} />
+    <g>
+      <defs>
+        <linearGradient id={`cw${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f2fafb" stopOpacity={0.95} /><stop offset="1" stopColor="#bfe2ea" stopOpacity={0.55} />
+        </linearGradient>
+      </defs>
+      {/* the lip falls as tumbling white water: foam lumps pouring from the lip to the deck, not a sheet */}
+      {curtain > 0 && [...Array(14)].map((_, i) => {
+        const u = ((i / 14) + curtain * 0.9) % 1;                    // each lump travels down and starts again at the lip
+        const fy = lerp(lip[1], cBot, u * u), fx = lip[0] + 30 + Math.sin(i * 2.1 + k * 12) * 40 * (0.4 + u) - u * 90;
+        const r = (22 + (i % 3) * 10) * (0.5 + 0.9 * u);
+        return <circle key={i} cx={fx} cy={fy} r={r} fill={i % 3 ? PAL.foam : "#d7edf2"} opacity={0.92 * curtain} />;
+      })}
+      {drops}
+      {flood > 0 && (() => {
+        const reach = 900 * easeOut(flood), thick = 46 * (1 - drain) + 6;
+        const x0 = x + 120, x1 = x0 - reach;
+        const top: Pt[] = [];
+        for (let i = 0; i <= 16; i++) { const u = i / 16; top.push([lerp(x0, x1, u), deck - thick * Math.sin(u * Math.PI * 0.9 + 0.2) - Math.sin(u * 19 + k * 20) * 5]); }
+        const shape: Pt[] = [...top, [x1 - 10, deck + 14], [x0 + 20, deck + 14]];
+        return (
+          <g opacity={1 - drain * 0.9}>
+            <Reg kind="prop" id="white water" meta={{ bleed: true }} pts={[[x1, deck - thick], [x0, deck + 14]]} />
+            <path d={pathOf(shape, true, true)} fill="#e9f5f7" opacity={0.92} />
+            <path d={pathOf(top.slice(2, 15).map(([px, py]) => [px, py + 10] as Pt), false, true)} stroke="#b6dce4" strokeWidth={6} fill="none" strokeLinecap="round" />
+            {[...Array(7)].map((_, i) => <circle key={i} cx={lerp(x0, x1, (i + 0.5) / 7)} cy={deck - thick * 0.7 - (i % 2) * 8} r={10 + (i % 3) * 4} fill="#ffffff" />)}
+          </g>
+        );
+      })()}
+    </g>
+  );
+};
+
+/** A huge open-ocean wave: a swell whose surface is base - h * exp(-((x - cx) / width)^2), so anything riding it (a ship)
+ *  sits exactly on its surface with `waveLift`. `breaking` adds a curling foam lip and spindrift blown off the crest. */
+export const waveLift = (x: number, cx: number, h: number, width = 420) =>
+  h * Math.exp(-Math.pow((x - cx) / (x < cx ? width * 0.75 : width * 1.3), 2));   // steep front (left), long back
+/** Slope angle (degrees) of the swell's surface at x: what a floating thing tilts to. */
+export const waveTilt = (x: number, cx: number, h: number, width = 420) => {
+  const d = 2, y0 = waveLift(x - d, cx, h, width), y1 = waveLift(x + d, cx, h, width);
+  return (Math.atan2(-(y1 - y0), 2 * d) * 180) / Math.PI;
+};
+export const GiantWave: React.FC<{ cx: number; base: number; h: number; width?: number; breaking?: number; t: number; day?: boolean }> =
+  ({ cx, base, h, width = 420, breaking = 0, t, day = false }) => {
+  const id = React.useId().replace(/:/g, "");
+  if (h < 2) return null;
+  const top: Pt[] = [];
+  for (let x = cx - width * 3; x <= cx + width * 3; x += 24) top.push([x, base - waveLift(x, cx, h, width) + Math.sin(x / 60 + t * 2) * 3]);
+  const shape: Pt[] = [...top, [cx + width * 3, base + 900], [cx - width * 3, base + 900]];
+  const c = day ? ["#4b9696", "#7cc7c0", "#b5e3dc"] : ["#123247", "#1f4f6e", "#4f8fa6"];
+  const crestY = base - h;
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`gw${id}`} x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor={c[0]} /><stop offset="0.75" stopColor={c[1]} /><stop offset="1" stopColor={c[2]} />
+        </linearGradient>
+      </defs>
+      <Reg kind="prop" id="giant wave" meta={{ bleed: true }} pts={[[cx - width * 1.4, crestY], [cx + width * 1.4, base]]} />
+      <path d={pathOf(shape, true, false)} fill={`url(#gw${id})`} />
+      {/* soft light bands following the swell */}
+      {[0.35, 0.6].map((f, j) => (
+        <path key={j} d={pathOf(top.filter(([x]) => Math.abs(x - cx) < width * 1.3).map(([x, y]) => [x, y + h * f * 0.5 + 30] as Pt), false, true)}
+          stroke={c[2]} strokeWidth={8 - j * 3} fill="none" opacity={0.3} strokeLinecap="round" />
       ))}
-    </Group>
+      {breaking > 0 && (
+        <g opacity={breaking}>
+          <path d={pathOf([[cx - 40, crestY + 8], [cx - 150, crestY + 30], [cx - 210, crestY + 95], [cx - 170, crestY + 70], [cx - 90, crestY + 40]], true, true)} fill={c[1]} />
+          {[...Array(11)].map((_, i) => {
+            const u = i / 10, fx = lerp(cx + 160, cx - 200, u), fy = base - waveLift(fx, cx, h, width) + (u > 0.8 ? (u - 0.8) * 300 : 0);
+            return <circle key={i} cx={fx} cy={fy + 4} r={16 + Math.sin(i * 1.9) * 6} fill={PAL.foam} />;
+          })}
+          {[...Array(8)].map((_, i) => {
+            const p = (t * 0.8 + i / 8) % 1;
+            return <line key={i} x1={cx + 60 - p * 300} y1={crestY - 10 - p * 60 - i * 6} x2={cx + 20 - p * 300} y2={crestY - 14 - p * 64 - i * 6}
+              stroke={PAL.foam} strokeWidth={5} strokeLinecap="round" opacity={0.7 * Math.sin(p * Math.PI)} />;
+          })}
+        </g>
+      )}
+    </g>
   );
 };

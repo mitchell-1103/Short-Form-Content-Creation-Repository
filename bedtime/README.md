@@ -48,6 +48,13 @@ Its 3D look is replaced by flat 2D vector art (drawn in SVG and rendered by Remo
      sideburn to sideburn (under the ears, 5 px past the silhouette), hair and hats are fitted to the head's real width
      at the height they sit, shoes are drawn in their leg's frame, the upper body leans about the hips with the feet
      planted, held things hang from the hand's frame. The rig checks itself every frame.
+   - Natural motion (Mitch, 2026-12-28: "human and realistic, simple and modern, not too AI looking"): arms have elbows,
+     legs have knees solved by IK so feet stay flat on the floor (the body sinks rather than a foot lifting), walking has
+     bent-knee steps and a small bob, standing people shift their weight, the head follows the body a beat late and
+     tilts with the mood, and turns squash through instead of flipping. Never snap a pose: ease every change.
+   - Water is drawn as water: `Breaker` (a wave that stands up, curls, throws its lip and floods the deck as white
+     water, in a back and a front layer around the people) and `GiantWave` (a swell with a steep front, long back and
+     foam lip; anything riding it uses `waveLift` and `waveTilt`). No plain shapes standing in for waves.
    - Placement from anchors, never guessed offsets: `personAnchor` (where a joint or hat spot is in the scene) and
      `reach` (pose an arm so the hand lands on a point, then place the person). Backdrops run `BLEED` px past the frame.
    - Every scene sits under `Cam`; things that matter register their outline (`Reg`, or automatically for people, faces,

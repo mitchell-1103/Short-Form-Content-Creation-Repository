@@ -36,8 +36,8 @@ function measure(frames, fps) {
   const say = (list, scene, frame, msg) => list.push({ scene, t: +(frame / fps).toFixed(2), msg });
   const bones = new Map();
   const scenes = new Map();
-  const BONES = [["shoulderL", "handL"], ["shoulderR", "handR"], ["hipL", "ankleL"], ["hipR", "ankleR"], ["neckBot", "headCentre"],
-    ["shoulderL", "shoulderR"], ["shoulderR", "headCentre"]];
+  const BONES = [["shoulderL", "elbowL"], ["elbowL", "handL"], ["shoulderR", "elbowR"], ["elbowR", "handR"],
+    ["hipL", "kneeL"], ["kneeL", "ankleL"], ["hipR", "kneeR"], ["kneeR", "ankleR"], ["neckTop", "headCentre"], ["shoulderL", "shoulderR"]];
   for (const { frame, scene, recs } of frames) {
     const s = scenes.get(scene) ?? { cam: false, fill: FILL.h, subjects: [], wide: [], faces: [], uppers: [], caps: [], bands: [] };
     scenes.set(scene, s);
@@ -49,9 +49,10 @@ function measure(frames, fps) {
     for (const r of recs) {
       if (r.kind === "actor") {
         for (const c of r.checks ?? []) if (!c.ok) say(errors, scene, frame, `${r.id}: ${c.name} failed (${c.detail})`);
-        const k = r.meta?.scale || 1;
+        const loc = r.meta?.local;                  // rig-space joints: a turn's squash is not drift
+        const k = loc ? 1 : r.meta?.scale || 1;
         for (const [a, b] of BONES) {
-          const p = r.anchors?.[a], q = r.anchors?.[b];
+          const p = (loc ?? r.anchors)?.[a], q = (loc ?? r.anchors)?.[b];
           if (!p || !q) continue;
           const len = Math.hypot(p[0] - q[0], p[1] - q[1]) / k, key = `${scene}|${r.id}|${a}-${b}`;
           const first = bones.get(key);

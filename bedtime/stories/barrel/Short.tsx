@@ -4,7 +4,7 @@ import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont as loadMontserrat } from "@remotion/google-fonts/Montserrat";
 import {
-  W, H, SAFE, CX, PAL, BLEED, Reg, LOOKS, Sky, Sea, Ship, Barrel, Axe, Bulb, Person, personAnchor, reach, BARREL_HAT, FlyingHat, Splash, Cloud, seaY,
+  W, H, SAFE, CX, PAL, BLEED, Reg, LOOKS, Sky, Sea, Ship, Barrel, Axe, Bulb, Person, personAnchor, reach, BARREL_HAT, FlyingHat, Breaker, GiantWave, waveLift, waveTilt, Cloud, seaY,
   clamp, ease, easeOut, step, pop, lerp,
 } from "../../remotion/art";
 import timing from "../../remotion/public/barrel/words.json";
@@ -107,12 +107,8 @@ const S1: React.FC<SP> = ({ t }) => {
     <g>
       <Cam z={lerp(1.0, 0.92, ease((t - sceneStart(1)) / 5))} t={t}>
         <Wide t={t} rough={0.95} rain={0.8} />
-        {/* the giant wave behind, taller than the mast */}
-        <g opacity={wave}>
-          {wave > 0.05 && <Reg kind="prop" id="giant wave" meta={{ bleed: true }} pts={[[-40, 1300 - 1060 * wave], [1120, 1300]]} />}
-          <path d={`M -40 1300 Q 160 ${1300 - 900 * wave} 520 ${1300 - 1000 * wave} Q 880 ${1300 - 1040 * wave} 1120 1300 Z`} fill={PAL.stormSea} opacity={0.92} />
-          <path d={`M 360 ${1300 - 980 * wave} Q 600 ${1300 - 1100 * wave} 880 ${1300 - 1000 * wave}`} stroke={PAL.foam} strokeWidth={34} fill="none" strokeLinecap="round" />
-        </g>
+        {/* the giant wave behind, taller than the mast, curling at its top */}
+        <GiantWave cx={CX + 120} base={1300} h={1020 * wave} width={360} breaking={clamp(wave * 1.5 - 0.5)} t={t} />
         <Ship x={CX} y={seaY(t, CX, 1180, 0.95)} s={1.0} rot={Math.sin(t * 1.4 + 1) * 9} flagT={t} />
         <Sea t={t + 0.7} y={1330} rough={0.95} />
       </Cam>
@@ -164,12 +160,14 @@ const S3: React.FC<SP> = ({ t }) => {
 // 4  He rolls the barrel to the edge, and the first mate laughs so hard his hat flies overboard.
 const S4: React.FC<SP> = ({ t }) => {
   const roll = step(t, at(4, "rolls"), (at(4, "edge", 0, "end") - at(4, "rolls")) || 1);
-  const laugh = t > at(4, "laughs");
+  const laughK = step(t, at(4, "laughs") - 0.1, 0.35);
+  const laugh = laughK > 0.4;
   const fly = clamp((t - at(4, "blows")) / 1.1);
   const bx = lerp(250, 620, roll);
   // both hands on the barrel's side, at its middle: the rig picks the arm angles and where he stands
   const side: [number, number] = [bx - 0.75 * 80, 1200];
-  const near = reach({ x: 0, y: 1260, look: LOOKS.boy, t, lean: 24, legs: roll < 1 ? 1 : 0 }, "armR", side);
+  const walk = clamp(roll * 8) * (1 - clamp((roll - 0.85) / 0.15));   // he eases into his steps and settles at the edge
+  const near = reach({ x: 0, y: 1260, look: LOOKS.boy, t, lean: 24, legs: walk }, "armR", side);
   const boyPush = { ...reach(near, "armL", [side[0], side[1] + 10]), x: near.x };   // far arm at the same height, behind
   const mate = { x: 900, y: 1270, look: LOOKS.mate, t, face: -1 as const };
   const [hx, hy] = personAnchor({ ...mate, hatOff: false }, "hatBase");
@@ -179,7 +177,7 @@ const S4: React.FC<SP> = ({ t }) => {
       {/* the boy stands where his hand touches the barrel's side: placed from his own hand anchor, not a guessed offset */}
       <Person {...boyPush} />
       <Barrel x={bx} y={1200} s={0.75} rot={roll * 720} />
-      <Person x={900} y={1270} look={LOOKS.mate} t={t} face={-1} mood={laugh ? "laugh" : "calm"} hatOff={fly > 0} armR={laugh ? 120 : 10} armL={laugh ? 40 : 10} />
+      <Person x={900} y={1270} look={LOOKS.mate} t={t} face={-1} mood={laugh ? "laugh" : "calm"} hatOff={fly > 0} armR={lerp(10, 120, laughK)} armL={lerp(10, 40, laughK)} lean={-6 * laughK} />
       {fly > 0 && fly < 1 && <FlyingHat x={lerp(hx, 1180, fly)} y={hy - Math.sin(fly * Math.PI) * 300 + fly * 200} rot={fly * 720} color={LOOKS.mate.hatColor!} />}
     </Cam>
   );
@@ -245,27 +243,36 @@ const S8: React.FC<SP> = ({ t }) => {
 
 // 9  A wave smashes over the side and knocks him flat.
 const S9: React.FC<SP> = ({ t }) => {
-  const hit = clamp((t - at(9, "crashes")) / 1.0);
-  const flat = step(t, at(9, "knocks"), 0.35);
+  // the wave stands up from the scene's start, its lip falls on "crashes ... over", the water hits him on "knocks"
+  const key: [number, number][] = [[sceneStart(9), 0], [at(9, "crashes"), 0.4], [at(9, "side", 0, "end"), 0.58], [at(9, "knocks"), 0.66], [at(9, "flat", 0, "end") + 0.9, 1]];
+  let k = 0;
+  for (let j = 1; j < key.length; j++) if (t >= key[j - 1][0]) k = lerp(key[j - 1][1], key[j][1], clamp((t - key[j - 1][0]) / Math.max(0.01, key[j][0] - key[j - 1][0])));
+  const flat = step(t, at(9, "knocks"), 0.45);
+  const brace = step(t, at(9, "crashes") - 0.2, 0.4) * (1 - flat);
+  // he stands under the lip; the water knocks him onto his back toward the left, feet sliding a little
+  const boy = { x: lerp(700, 730, flat), y: lerp(1250, 1182, flat), look: LOOKS.boy, t, lie: flat,
+    mood: (flat > 0.5 ? "dizzy" : "scared") as "dizzy" | "scared", armR: lerp(lerp(20, 120, brace), 170, flat), armL: lerp(lerp(15, 100, brace), 160, flat),
+    lean: -10 * brace, nod: 8 * brace };
   return (
-    <Cam z={1.1} y={1000} t={t} shake={hit > 0 && hit < 0.6 ? 1 : 0}>
+    <Cam z={1.1} y={1000} t={t} shake={k > 0.55 && k < 0.75 ? 0.8 : 0}>
       <Deck t={t} />
-      <Person x={lerp(CX, CX + 260, flat)} y={lerp(1250, 1170, flat)} look={LOOKS.boy} t={t} mood={flat > 0.5 ? "dizzy" : "scared"} lie={flat} armR={150} armL={140} />
-      <Splash x={CX + 120} y={1120} k={hit} />
+      <Breaker x={900} base={1062} deck={1250} k={k} layer="back" />
+      <Person {...boy} />
+      <Breaker x={900} base={1062} deck={1250} k={k} layer="front" />
     </Cam>
   );
 };
 
 // 10  The crew turns back to their axes.
 const S10: React.FC<SP> = ({ t }) => {
-  const turn = t > at(10, "turns");
+  const turnK = step(t, at(10, "turns"), 0.3);
   const ax = step(t, at(10, "axes"), 0.4);
   return (
     <Cam z={1.0} y={1000} t={t}>
       <Deck t={t} />
-      <Person x={480} y={1330} look={LOOKS.boy} t={t} mood="dizzy" lie={1} scale={0.8} />
-      <Person x={330} y={1250} look={LOOKS.captain} t={t} face={turn ? -1 : 1} armR={lerp(10, 150, ax)} mood="angry" holdR={<Axe x={0} y={0} rot={-90} s={1.1} />} />
-      <Person x={760} y={1260} look={LOOKS.mate} t={t} face={turn ? -1 : 1} hatOff armR={lerp(10, 150, ax)} mood="angry" holdR={<Axe x={0} y={0} rot={-90} s={1.2} />} />
+      <Person x={480} y={1262} look={LOOKS.boy} t={t} mood="dizzy" lie={1} scale={0.8} armR={170} armL={160} />
+      <Person x={330} y={1250} look={LOOKS.captain} t={t} face={lerp(1, -1, turnK)} armR={lerp(10, 150, ax)} mood="angry" holdR={<Axe x={0} y={0} rot={-90} s={1.1} />} />
+      <Person x={760} y={1260} look={LOOKS.mate} t={t} face={lerp(1, -1, turnK)} hatOff armR={lerp(10, 150, ax)} mood="angry" holdR={<Axe x={0} y={0} rot={-90} s={1.2} />} />
     </Cam>
   );
 };
@@ -307,15 +314,16 @@ const S13: React.FC<SP> = ({ t }) => {
   const under = clamp((t - at(13, "rolls")) / Math.max(0.8, at(13, "breaking", 0, "end") - at(13, "rolls")));
   const h = 1150 * rise;
   const crestX = lerp(CX + 330, -700, ease(under));
-  const shipLift = Math.max(0, h * Math.exp(-Math.pow((CX - crestX) / 420, 2)));
+  const shipLift = waveLift(CX, crestX, h, 520);
   const ms = pop(t, at(13, "three"));
   return (
     <Cam z={lerp(0.95, 0.85, rise)} t={t}>
       <Sky t={t} mood="storm" />
-      {rise > 0.05 && <Reg kind="prop" id="giant wave" meta={{ bleed: true }} pts={[[crestX - 400, 1400 - h], [crestX + 400, 1400]]} />}
-      <path d={`M ${crestX - 1100} 1400 Q ${crestX - 400} 1400 ${crestX} ${1400 - h} Q ${crestX + 400} 1400 ${crestX + 1100} 1400 Z`} fill={PAL.stormSea} />
+      {/* one smooth swell (the oil keeps it from breaking): the ship rides its exact surface */}
+      <GiantWave cx={crestX} base={1290} h={h} width={520} t={t} />
       <Sea t={t} y={1300} rough={0.5} smooth={0.8} />
-      <Ship x={CX} y={1250 - shipLift} s={0.8} rot={under > 0 ? Math.sin(under * Math.PI * 2) * -12 : 0} flagT={t} />
+      {/* the ship tilts with the slope of the water under it */}
+      <Ship x={CX} y={1250 - shipLift} s={0.8} rot={Math.max(-24, Math.min(24, waveTilt(CX, crestX, h, 520) * 0.6))} flagT={t} />
       {/* three mast-heights ruler, on "three masts" */}
       {ms > 0.01 && under < 0.15 && [0, 1, 2].map((k) => (
         <g key={k} opacity={clamp(ms * 3 - k)}>
