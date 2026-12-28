@@ -1,14 +1,19 @@
 {
   "id": "job-0017",
-  "topic": "Research 2026-12-27",
-  "stage": "research",
-  "status": "awaiting",
+  "topic": "Coinbase (COIN) +3.55%",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
-    "research_date": "2026-12-27"
+    "research_date": "2026-12-27",
+    "candidates_file": "data/research/2026-12-27/candidates.json",
+    "picked_rank": 1,
+    "ticker": "COIN",
+    "move_percent": 3.55
   },
   "outputs": {
     "candidates": "data/research/2026-12-27/candidates.json",
-    "github_issue": 222
+    "github_issue": 222,
+    "topic": "data/job-0017/topic.json"
   },
   "logs": [
     {
@@ -31,9 +36,23 @@
       "time": "2026-12-28T04:56:11Z",
       "level": "info",
       "message": "Pick requested on GitHub issue #222"
+    },
+    {
+      "time": "2026-12-28T15:25:58Z",
+      "level": "info",
+      "message": "Picked #1 COIN by @mitchell-1103 on GitHub issue #222"
+    },
+    {
+      "time": "2026-12-28T15:25:58Z",
+      "level": "info",
+      "message": "Script stage queued"
     }
   ],
   "checks": [],
   "created_at": "2026-12-27T23:55:00-05:00",
-  "updated_at": "2026-12-28T04:56:11Z"
+  "updated_at": "2026-12-28T15:25:58Z",
+  "timestamps": {
+    "research_done": "2026-12-28T15:25:58Z",
+    "script_queued": "2026-12-28T15:25:58Z"
+  }
 }

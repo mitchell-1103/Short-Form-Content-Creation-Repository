@@ -1,0 +1,70 @@
+{
+  "company": "Coinbase",
+  "ticker": "COIN",
+  "move_percent": 3.55,
+  "price": 101.72,
+  "five_day_percent": 9.53,
+  "cause": "Coinbase reportedly lost about $80 million of its own cash to a software bug (headline claim, not yet confirmed by us). The 3.55% Dec 24 gain has no confirmed cause; Finnhub news unavailable.",
+  "cause_confirmed": false,
+  "sources": [
+    {
+      "headline": "Not Good: Coinbase Lost an Estimated $80 Million of Corporate Cash to a Bug. Customer Trust Is the Bigger Bill",
+      "outlet": "TIKR",
+      "date": "2026-12-27"
+    },
+    {
+      "headline": "Bybit froze 604,095 USDC tied to Coinbase exploit, investigator says",
+      "outlet": "Cryptonews",
+      "date": "2026-12-27"
+    }
+  ],
+  "story_type": "good_news_bad_stock",
+  "hook_idea": "Coinbase lost an estimated 80 million dollars to a bug, yet the stock is up almost 10% in a week.",
+  "visual_idea": "5-day price chart rising, with the bug headline card beside it.",
+  "scores": {
+    "hook": 21,
+    "recency": 17,
+    "curiosity": 13,
+    "audience": 8,
+    "visual": 7,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 4
+  },
+  "risks": "Stock gain is not tied to the bug; the link would be a guess. Dollar loss is an estimate. Crypto jargon (USDC, exploit) must be dropped. Stock is still about 48% below its 3-month high of 195.11 (feed).",
+  "jargon": "USDC, exploit",
+  "returning_viewer_angle": "Series: 'stocks that rose on bad news'; follow-up on whether Coinbase confirms the loss.",
+  "search_keyword": "Coinbase stock",
+  "total_score": 83,
+  "as_of_et": "2026-12-24T16:00:00-05:00",
+  "format_id": "F08-myth-buster",
+  "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+  },
+  "alternatives": [
+    {
+      "format_id": "F01-shock-number",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F04-hype-tie-in",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F09-what-if-you-held",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "job": "job-0017",
+  "research_date": "2026-12-27",
+  "picked_from": "data/research/2026-12-27/candidates.json"
+}
