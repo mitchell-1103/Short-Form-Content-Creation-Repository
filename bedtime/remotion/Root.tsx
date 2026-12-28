@@ -2,8 +2,9 @@
 import React from "react";
 import { Composition } from "remotion";
 import * as Barrel from "../stories/barrel/Short";
+import * as Limes from "../stories/limes/Short";
 export const FPS = 30;
-const STORIES = [{ id: "barrel", m: Barrel }];
+const STORIES = [{ id: "barrel", m: Barrel }, { id: "limes", m: Limes }];
 export const Root: React.FC = () => (
   <>
     {STORIES.map(({ id, m }) => (

@@ -1,0 +1,19 @@
+{
+  "note": "Dopamine loop: tense strings under the hook and stakes, curious for the big question, near silence on the head fake, tension again when the limes go overboard, a climb for the rehook, light and curious for the science, warm for the payoff.",
+  "sections": [
+    {"mood": "storm", "at": 0, "gain": 0.6},
+    {"mood": "curious", "at": [3, "But"]},
+    {"mood": "hush", "at": [8, "And"]},
+    {"mood": "storm", "at": [9, "On"], "gain": 0.7},
+    {"mood": "rise", "at": [11, "But"]},
+    {"mood": "curious", "at": [14, "So"]},
+    {"mood": "warm", "at": [19, "Years"]}
+  ],
+  "hits": [
+    {"kind": "timpani", "at": [0, "poison"]},
+    {"kind": "timpani", "at": [9, "throws"]},
+    {"kind": "bell", "at": [3, "strange"]},
+    {"kind": "bell", "at": [12, "smiling"]},
+    {"kind": "bell", "at": [20, "lime"]}
+  ]
+}

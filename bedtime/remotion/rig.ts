@@ -10,6 +10,8 @@ export type Look = {
   skin: string; skin2?: string; shirt: string; shirt2?: string; pants: string; shoes?: string;
   hat?: "cap" | "bandana" | "captain" | "barrel" | "none"; hatColor?: string; beard?: string; hair?: string;
   size?: number; belly?: number; buttons?: string;
+  /** a ponytail that hangs from the back of the head and swings a beat behind it; tie colour */ ponytail?: string;
+  /** an apron over the shirt, chest to below the belt */ apron?: string;
 };
 export type Mood = "calm" | "scared" | "laugh" | "angry" | "proud" | "dizzy";
 export type Pose = {
@@ -196,7 +198,15 @@ export function rigPerson(look: Look, pose: Pose): Rig {
   if (look.shirt2) for (let i = 0; i < 3; i++) add(`stripe${i}`, apAll(up, slab(torsoPoly, TORSO.top + 30 + i * 50, TORSO.top + 48 + i * 50)), look.shirt2);
   if (look.buttons) for (let i = 0; i < 3; i++) add(`button${i}`, apAll(up, ellipsePoly({ cx: bw * 0.12, cy: TORSO.top + 30 + i * 45, rx: 7, ry: 7 }, 16)), look.buttons);
   add("belt", apAll(up, slab(torsoPoly, TORSO.top + TORSO.h - 30, TORSO.top + TORSO.h - 4)), "#3b2a20");
-  add("buckle", apAll(up, roundRect(bw * 0.18 - 12, TORSO.top + TORSO.h - 29, 24, 24, 5)), "#c9a24a");
+  if (look.apron) {
+    // apron: the torso's own outline from chest to hem (so its edges follow the body), a neck strap and a pocket
+    const ap0 = TORSO.top + 62, ap1 = TORSO.top + TORSO.h + 4;
+    add("apron", apAll(up, slab(torsoPoly, ap0, ap1)), look.apron);
+    parts.push({ id: "apronStrap", d: pathOf(apAll(up, [[-bw * 0.22, ap0 + 2], [-bw * 0.12, TORSO.top + 8]]), false), fill: "none", stroke: look.apron, sw: 9 });
+    parts.push({ id: "apronStrap2", d: pathOf(apAll(up, [[bw * 0.3, ap0 + 2], [bw * 0.2, TORSO.top + 8]]), false), fill: "none", stroke: look.apron, sw: 9 });
+    add("apronPocket", apAll(up, roundRect(-bw * 0.02, ap0 + 70, bw * 0.34, 38, 8)), tone(look.apron, -0.08));
+    add("apronShade", apAll(up, rimShade(slab(torsoPoly, ap0, ap1), 22, 0.35)), tone(look.apron, -0.25), true, { opacity: 0.5 });
+  } else add("buckle", apAll(up, roundRect(bw * 0.18 - 12, TORSO.top + TORSO.h - 29, 24, 24, 5)), "#c9a24a");
   // soft form shading: the back of the body turns away from the light, with a light edge on the front
   add("torsoShade", apAll(up, rimShade(torsoPoly, 30, 0.3)), "#0b1426", true, { opacity: 0.2 });
   add("torsoLight", apAll(up, vslab(torsoPoly, bw / 2 - 12, bw / 2 + 1)), "#ffffff", false, { opacity: 0.14 });
@@ -209,6 +219,17 @@ export function rigPerson(look: Look, pose: Pose): Rig {
   add("neck", [...apAll(hd, [[neckTop[0] - neckW / 2, neckTop[1] - 6], [neckTop[0] + neckW / 2, neckTop[1] - 6]]), ...apAll(up, [[neckBot[0] + neckW / 2, neckBot[1]], [neckBot[0] - neckW / 2, neckBot[1]]])], skin2);
   // ---------------- head: everything follows the face ellipse E
   const facePoly = ellipsePoly(E);
+  if (look.hair && look.ponytail) {
+    // rooted ON the back of the head's outline, hanging down and back; it swings with a lag behind the head's own tilt and
+    // with the walk, so it moves like real hair (secondary motion) and never detaches from the head
+    const root = onEllipse(E, 205, -6);
+    const swing = Math.sin(t * 2.2 - 1.6) * 6 - tilt * 0.6 + (legs ? Math.sin(phase * 2 - 0.8) * 7 * legs : 0) + (mood === "scared" ? 6 : 0);
+    const tail: Mat = chain(tr(root[0], root[1]), rot(swing));
+    const shape: Pt[] = [[0, -16], [-26, -8], [-44, 22], [-50, 62], [-40, 104], [-24, 128], [-30, 100], [-22, 60], [-8, 28], [14, 10]];
+    add("ponytail", apAll(hd, apAll(tail, shape)), look.hair, true);
+    parts.push({ id: "ponytailStrand", d: pathOf(apAll(hd, apAll(tail, [[-14, 0], [-34, 40], [-36, 92]])), false, true), fill: "none", stroke: tone(look.hair, 0.22), sw: 4, opacity: 0.55 });
+    add("hairTie", apAll(hd, apAll(tail, ellipsePoly({ cx: -8, cy: 2, rx: 14, ry: 10 }, 16))), look.ponytail);
+  }
   add("face", apAll(hd, facePoly), look.skin, true);
   add("faceShade", apAll(hd, rimShade(facePoly, 26, 0.35)), tone(look.skin, -0.18), true, { opacity: 0.75 });
   add("chinShade", apAll(hd, slab(facePoly, E.cy + E.ry * 0.78, E.cy + E.ry + 1)), tone(look.skin, -0.14), true, { opacity: 0.7 });
