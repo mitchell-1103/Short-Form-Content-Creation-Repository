@@ -205,3 +205,33 @@ def test_a_chart_only_runs_while_the_voice_is_about_the_price():
     assert lib.voice_is_about_price("In a single day, it slid from 34 to 32 dollars.", t)
     assert lib.voice_is_about_price("Nike fell 6.65% today.", t)
     assert lib.voice_is_about_price("Sales jumped, and the stock fell 6.65% anyway.", t)
+
+
+# ---- HyperFrames headline cutout entrances
+def _fake_cutout():
+    from PIL import Image, ImageDraw
+    im = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    ImageDraw.Draw(im).rounded_rectangle((90, 520, 990, 860), 24, fill=(255, 255, 255, 255))
+    return im, (90.0, 520.0, 990.0, 860.0)
+
+
+def test_cutout_entrance_frames_that_leave_the_box_are_refused():
+    import hyperframes_scene as hf
+    from PIL import Image, ImageDraw
+    big = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    ImageDraw.Draw(big).rectangle((40, 480, 1040, 900), fill=(255, 255, 255, 255))
+    with pytest.raises(hf.CutoutError):
+        hf.check_inside([big], (90.0, 520.0, 990.0, 860.0))
+
+
+@pytest.mark.parametrize("look", ["flip", "wipe", "drop"])
+def test_cutout_entrance_stays_inside_the_cutout_and_lands_on_it(look):
+    import shutil
+    import numpy as np
+    if not (shutil.which("ffmpeg") and (Path(__file__).resolve().parents[2] / "tools/hyperframes/node_modules/.bin/hyperframes").exists()):
+        pytest.skip("HyperFrames is not installed (cd tools/hyperframes && npm ci)")
+    import hyperframes_scene as hf
+    im, box = _fake_cutout()
+    fr = hf.cutout_intro(im, box, look)
+    assert len(fr) >= 8 and np.array_equal(np.asarray(fr[-1]), np.asarray(im))   # ends exactly on the real cutout
+    assert np.asarray(fr[0])[..., 3].max() < 255                                   # starts not fully shown
