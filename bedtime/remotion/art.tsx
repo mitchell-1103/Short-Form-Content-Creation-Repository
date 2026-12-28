@@ -251,7 +251,7 @@ export const Ship: React.FC<{ x: number; y: number; s?: number; rot?: number; ma
 // ---------------------------------------------------------------- props
 /** The oil barrel: curved wood staves shaded like a cylinder, iron hoops with a highlight and rivets, a lid with its
  *  rim, and a stencilled label. */
-export const Barrel: React.FC<{ x: number; y: number; s?: number; rot?: number; empty?: boolean }> = ({ x, y, s = 1, rot = 0 }) => {
+export const Barrel: React.FC<{ x: number; y: number; s?: number; rot?: number; empty?: boolean; label?: string }> = ({ x, y, s = 1, rot = 0, label = "OIL" }) => {
   const id = useUid();
   return (
     <Group m={chain(tr(x, y), rot_(rot), sc(s))}>
@@ -276,7 +276,7 @@ export const Barrel: React.FC<{ x: number; y: number; s?: number; rot?: number; 
       <ellipse cx={0} cy={-100} rx={70} ry={16} fill="#6e4122" />
       <ellipse cx={0} cy={-101} rx={60} ry={11} fill={PAL.wood2} />
       <path d="M -50 -103 Q 0 -96 50 -103" stroke="#8a5a35" strokeWidth={3} fill="none" />
-      <text x={0} y={18} textAnchor="middle" fontFamily="Montserrat" fontWeight={900} fontSize={44} fill="#5f3a1f" opacity={0.85}>OIL</text>
+      <text x={0} y={18} textAnchor="middle" fontFamily="Montserrat" fontWeight={900} fontSize={label.length > 3 ? 34 : 44} fill="#5f3a1f" opacity={0.85}>{label}</text>
     </Group>
   );
 };

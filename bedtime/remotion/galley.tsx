@@ -276,7 +276,7 @@ export const GlueMesh: React.FC<{ t: number; strength: number; vitC?: number; cx
   pos.forEach((a, i) => pos.forEach((b, j) => { if (j > i && Math.hypot(a[0] - b[0], a[1] - b[1]) < 300 * (1 + drift * 0.2)) links.push([i, j]); }));
   return (
     <Group m={chain(tr(cx, cy), sc(s))}>
-      <Reg kind="subject" id="glue" pts={[[-420, -420], [420, 420]]} />
+      <Reg kind="prop" id="glue" pts={[[-420, -420], [420, 420]]} />
       <defs>
         <radialGradient id={`cl${id}`} cx="0.4" cy="0.35"><stop offset="0" stopColor={tone(tint, 0.25)} /><stop offset="1" stopColor={tone(tint, -0.15)} /></radialGradient>
         <radialGradient id={`bg${id}`}><stop offset="0" stopColor={tone(tint, 0.35)} /><stop offset="1" stopColor={tone(tint, 0.05)} /></radialGradient>
@@ -324,7 +324,7 @@ export const GlueMesh: React.FC<{ t: number; strength: number; vitC?: number; cx
 /** A round "vitamin C" meter that fills with green. Its label is drawn only when the voice says those words. */
 export const Meter: React.FC<{ x: number; y: number; k: number; label?: string; labelK?: number; s?: number }> = ({ x, y, k, label, labelK = 1, s = 1 }) => (
   <Group m={chain(tr(x, y), sc(s))}>
-    <Reg kind="subject" id="meter" pts={[[-150, -150], [150, 200]]} />
+    <Reg kind="prop" id="meter" pts={[[-150, -150], [150, 200]]} />
     <circle r={140} fill="#f4f6f0" />
     <circle r={140} fill="none" stroke="#dfe5d6" strokeWidth={26} />
     <circle r={140} fill="none" stroke="#7cc243" strokeWidth={26} strokeDasharray={`${880 * k} 880`} transform="rotate(-90)" strokeLinecap="round" />

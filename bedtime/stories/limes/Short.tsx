@@ -84,14 +84,14 @@ const S0: React.FC<SP> = ({ t }) => {
   const point = step(t, at(0, "poison") - 0.15, 0.3);
   const cut = 0.8;
   return (
-    <Cam z={lerp(1.0, 1.1, ease(t / 4))} y={960} t={t}>
+    <Cam z={lerp(0.98, 1.04, ease(t / 4))} y={960} t={t}>
       <BelowDeck t={t} />
-      <SickInHammock x={330} y={640} k={0} t={t} />
-      <Barrel x={640} y={1150} s={0.9} />
+      <SickInHammock x={560} y={560} k={0} t={t} />
+      <Barrel x={640} y={1150} s={0.9} label="WATER" />
       {/* juice drips from the lime half she squeezes over the water barrel */}
       <Lime x={lerp(560, 640, pour)} y={lerp(1000, 960, pour)} s={0.85} cut={cut} t={t} drip={pour} r={lerp(0, 25, pour)} />
       <Person {...reach({ x: 0, y: 1250, look: GIRL, t, mood: "calm", lean: 4 }, "armR", [lerp(560, 640, pour) - 30, lerp(1000, 960, pour) - 30])} id="girl" />
-      <Person x={lerp(1180, 870, ease(capIn))} y={1260} look={CAPTAIN} t={t} face={-1} mood="angry" legs={1 - capIn} armR={lerp(10, 95, point)} id="captain" />
+      <Person x={lerp(1180, 790, ease(capIn))} y={1260} look={CAPTAIN} t={t} face={-1} mood="angry" legs={1 - capIn} armR={lerp(10, 95, point)} id="captain" />
     </Cam>
   );
 };
@@ -131,7 +131,7 @@ const S3: React.FC<SP> = ({ t }) => (
     <Galley t={t} />
     <Crate x={760} y={1060} s={0.8} />
     <Person x={420} y={1250} look={GIRL} t={t} mood="calm" nod={lerp(0, -6, step(t, at(3, "noticed"), 0.5))} armR={30} id="girl" />
-    {t > at(3, "strange") - 0.1 && <Bulb x={420} y={520} s={0.55 * pop(t, at(3, "strange") - 0.1, 0.4)} t={t} />}
+    {t > at(3, "strange") - 0.1 && <Bulb x={430} y={560} s={0.8 * pop(t, at(3, "strange") - 0.1, 0.4)} t={t} />}
   </Cam>
 );
 
@@ -267,12 +267,12 @@ const S12: React.FC<SP> = ({ t }) => {
 
 // 13  By morning, all six are back on their feet.
 const S13: React.FC<SP> = ({ t }) => {
-  const xs = [140, 290, 440, 590, 740, 890];
+  const xs = [150, 290, 430, 570, 710, 850];
   return (
     <Cam z={1.0} y={960} t={t}>
       <DayDeck t={t} mood="dawn" />
       {xs.map((x, k) => (
-        <Person key={k} x={x} y={1240 + (k % 2) * 30} look={WELL(k)} t={t + k * 0.3} mood="proud" armL={lerp(10, 150, step(t, at(13, "feet") + k * 0.06, 0.4))} armR={lerp(10, 140, step(t, at(13, "feet") + k * 0.08, 0.4))} scale={0.62} face={k < 3 ? 1 : -1} id={`six${k}`} />
+        <Person key={k} x={x} y={1240 + (k % 2) * 30} look={WELL(k)} t={t + k * 0.3} mood="proud" armL={lerp(10, 150, step(t, at(13, "feet") + k * 0.06, 0.4))} armR={lerp(10, 140, step(t, at(13, "feet") + k * 0.08, 0.4))} scale={0.7} face={k < 3 ? 1 : -1} id={`six${k}`} />
       ))}
       <Chip x={CX} y={340} text="ALL SIX" k={pop(t, at(13, "six") - 0.05, 0.35)} />
     </Cam>
@@ -339,25 +339,27 @@ const S18: React.FC<SP> = ({ t }) => {
   return (
     <Cam fill={0.8} t={t}>
       <LabBg t={t} />
-      <GlueMesh t={t} strength={clamp(1 - fall + fix)} vitC={juice} s={0.9} cy={820} />
-      <Lime x={CX + 220} y={380} s={0.9 * juice} cut={1} t={t} drip={juice} r={30} />
+      <GlueMesh t={t} strength={clamp(1 - fall + fix)} vitC={juice} s={0.72} cy={820} />
+      {juice > 0.01 && <Lime x={CX + 220} y={380} s={0.9 * juice} cut={1} t={t} drip={juice} r={30} />}
     </Cam>
   );
 };
 
 // 19  Years later, every navy ship carried limes, and nobody laughed at fruit again.
 const S19: React.FC<SP> = ({ t }) => (
-  <Cam z={1.0} t={t}>
+  <Cam z={1.0} y={960} t={t}>
     <Sky t={t} mood="calm" sunY={520} />
-    <Sea t={t} y={1080} rough={0.15} smooth={1} day />
-    {[[CX - 260, 1060, 0.45], [CX + 250, 1040, 0.4], [CX, 1110, 0.6]].map(([x, y, s], k) => (
+    <Sea t={t} y={900} rough={0.15} smooth={1} day />
+    {/* navy ships out on the water, each one arriving on "every" */}
+    {[[160, 880, 0.32], [880, 870, 0.3], [520, 905, 0.38]].map(([x, y, s], k) => (
       <g key={k} opacity={step(t, at(19, "every") + k * 0.2, 0.4)}>
-        <Ship x={x} y={y + Math.sin(t * 1.2 + k) * 6} s={s} rot={Math.sin(t * 1.2 + k) * 3} flagT={t + k} />
+        <Ship x={x} y={y + Math.sin(t * 1.2 + k) * 4} s={s} rot={Math.sin(t * 1.2 + k) * 3} flagT={t + k} />
       </g>
     ))}
-    <Crate x={CX - 180} y={1300} s={0.7 * pop(t, at(19, "carried") - 0.05, 0.4)} />
-    {/* the old sailor who laughed, now holding a lime himself */}
-    <Person x={CX + 200} y={1330} look={OLD} t={t} face={-1} mood="proud" scale={0.7} armR={lerp(10, 80, step(t, at(19, "laughed") - 0.1, 0.4))}
+    <ShipDeck t={t} rain={0} />
+    <Crate x={300} y={1180} s={0.75 * pop(t, at(19, "carried") - 0.05, 0.4)} />
+    {/* the old sailor who laughed at fruit, now holding a lime himself */}
+    <Person x={680} y={1270} look={OLD} t={t} face={-1} mood="proud" armR={lerp(10, 80, step(t, at(19, "laughed") - 0.1, 0.4))}
       holdR={<Lime x={0} y={-20} s={0.7} />} id="old" />
   </Cam>
 );
