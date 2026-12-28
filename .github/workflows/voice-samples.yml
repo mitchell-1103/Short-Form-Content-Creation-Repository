@@ -1,0 +1,46 @@
+# Voice samples (Mitch, 2026-12-28): the top 3 voices read the same stock line with the real build's settings, then play at the
+# finished video's speed (final_speed 1.13). Nothing is uploaded or published; the mp3 files are committed to the branch
+# voice-samples so they can be listened to. Order: 1 Chatterbox's own voice, 2 Aiden (Qwen3), 3 the British male (Kokoro bm_george).
+name: Voice samples
+run-name: "Voice samples (top 3)"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: "voice-samples", cancel-in-progress: false }
+env:
+  TQDM_DISABLE: "1"
+  HF_HUB_DISABLE_PROGRESS_BARS: "1"
+  TRANSFORMERS_VERBOSITY: error
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Speak the same line with each voice
+        run: |
+          mkdir -p /tmp/vs/out && cat > /tmp/vs/script.json <<'JSON'
+          {"scenes": [{"voiceover": "Nike fell 6.65% in one day."},
+                      {"voiceover": "57% of analysts rate Nike a hold."},
+                      {"voiceover": "The shares slid from 34.01 to 31.75 dollars."}]}
+          JSON
+          set +e
+          "$SHORTS_CHATTERBOX_PYTHON" pipeline/narrate.py /tmp/vs/script.json --engine chatterbox --voice default --out /tmp/vs/o1
+          python pipeline/narrate.py /tmp/vs/script.json --engine qwen3 --voice aiden --out /tmp/vs/o2
+          python pipeline/narrate.py /tmp/vs/script.json --engine kokoro --voice bm_george --out /tmp/vs/o3
+          i=0
+          for d in "o1 1-chatterbox-default" "o2 2-aiden" "o3 3-british-male-bm_george"; do
+            set -- $d
+            f=$(ls /tmp/vs/$1/*.wav 2>/dev/null | head -1)
+            [ -n "$f" ] && ffmpeg -v error -y -i "$f" -af atempo=1.13 -b:a 192k "/tmp/vs/out/$2.mp3" || echo "::warning::no sample for $2"
+          done
+          ls -la /tmp/vs/out
+      - uses: actions/upload-artifact@v4
+        with: { name: voice-samples, path: /tmp/vs/out, retention-days: 14 }
+      - name: Commit the samples to the voice-samples branch
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan voice-samples && git rm -rf -q . && mkdir samples && cp /tmp/vs/out/*.mp3 samples/
+          git add samples && git commit -q -m "Voice samples (top 3)" && git push -q -f origin voice-samples
