@@ -275,7 +275,7 @@ const S7: React.FC<SP> = ({ t }) => {
       {/* close on the water: the oil comes from the barrel he is holding, above the shot */}
       <Reg kind="prop" id="oil" pts={[[CX - 440, 420], [CX + 440, 964]]} />
       <OilSlick cx={CX} cy={900} rx={60 + 380 * k} ry={14 + 50 * k} t={t} />
-      <OilStream from={barrelMouth(CX - 90, -20, 115, 1.0)} to={[CX, 895]} t={t} width={24} />
+      <OilStream from={[CX - 10, -700]} to={[CX, 895]} t={t} width={24} />
     </Cam>
   );
 };
