@@ -1173,6 +1173,8 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
     model_path, voices_path = ensure_models(download)
     deliveries = scene_deliveries(script, lines)
     notes, cb_info = [], None
+    if PRIOR_VOICE_FAILURE:  # the #1 voice (Chatterbox) failed in main(); this is the next one
+        notes.append("VOICE BACKUP USED: " + PRIOR_VOICE_FAILURE[:300])
     spoken_lines = None
     if settings.engine == "elevenlabs":
         # Main voice (Mitch, 2026-12-20): ElevenLabs George at 1.08x (x1.05 video speed-up in the editor), 0.2 s between
@@ -1297,14 +1299,42 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
     return result
 
 
+PRIOR_VOICE_FAILURE = ""  # set by _chatterbox_first when voice #1 could not run
+
+
+def argv_for_child(a, script_path: Path, out_dir: Path) -> list[str]:
+    """The narrate.py arguments for the Chatterbox run (same script and output folder, the rest stays default)."""
+    return [str(script_path), "--out", str(out_dir), "--engine", "chatterbox", "--voice", "default"]
+
+
+def _chatterbox_first(child_args: list[str]) -> int:
+    """Voice #1 (Mitch, 2026-12-28): Chatterbox's own voice. It needs libraries that cannot live next to Qwen3's (a different
+    transformers), so it runs in its own virtualenv named by SHORTS_CHATTERBOX_PYTHON (made by the setup action). Without it,
+    or when it fails, returns non-zero and the caller goes on with Aiden; the fall-back is written into narration.json."""
+    import subprocess
+    global PRIOR_VOICE_FAILURE
+    py = os.environ.get("SHORTS_CHATTERBOX_PYTHON", "")
+    if not py or not Path(py).exists():
+        PRIOR_VOICE_FAILURE = "Chatterbox (#1) is not installed here, so Aiden was used"
+        print("warning: Chatterbox is not installed here; using Aiden", file=sys.stderr)
+        return 1
+    r = subprocess.run([py, str(Path(__file__).resolve())] + child_args, check=False)
+    if r.returncode == 0:
+        return 0
+    PRIOR_VOICE_FAILURE = f"Chatterbox (#1) failed (exit {r.returncode}), so Aiden was used"
+    print("warning: Chatterbox failed; using Aiden", file=sys.stderr)
+    return r.returncode
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("script", nargs="?", help="scripts/<id>.json")
     p.add_argument("--job", help="job id; reads scripts/<id>.json and writes assets/<id>/")
     p.add_argument("--out", help="output folder (default assets/<id>/)")
-    p.add_argument("--engine", choices=["elevenlabs", "chatterbox", "kokoro", "qwen3"], default="qwen3",
-                   help="voice engine (default qwen3: Aiden, the main voice since Mitch, 2026-12-20, free; elevenlabs "
-                        "George, chatterbox and kokoro only when asked; no engine ever falls back to another by itself)")
+    p.add_argument("--engine", choices=["auto", "elevenlabs", "chatterbox", "kokoro", "qwen3"], default="auto",
+                   help="voice engine (default auto = Mitch's order: 1 Chatterbox's own voice, 2 Aiden (qwen3), 3 Kokoro "
+                        "bm_george, 4 Kokoro am_michael, all free, each word-checked, a fall-back is always written down; "
+                        "elevenlabs only when asked)")
     p.add_argument("--voice", default=None,
                    help="chatterbox: af_heart or bm_george (default alternates by day, the A/B test); "
                         f"kokoro: any Kokoro voice (default {DEFAULT_VOICE})")
@@ -1356,6 +1386,13 @@ def main(argv: list[str] | None = None) -> int:
     if not script_path.exists():
         print(f"error: {script_path} not found", file=sys.stderr)
         return 1
+    if a.engine == "auto":
+        if a.voice:
+            p.error("--voice goes with an explicit --engine; auto uses Mitch's order")
+        code = _chatterbox_first(argv_for_child(a, script_path, out_dir))
+        if code == 0:
+            return 0
+        a.engine = "qwen3"
     if a.engine == "elevenlabs":
         import narrate_elevenlabs as elv
         voice = a.voice or elv.VOICE

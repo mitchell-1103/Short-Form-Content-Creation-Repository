@@ -20,6 +20,16 @@ runs:
           pip install -q -r pipeline/requirements-voice.txt   # Qwen3-TTS, the main voice: a failed install fails the build
         fi
         pip install -q -r pipeline/requirements-publish.txt
+    - name: Chatterbox voice #1 (own virtualenv; a failure only means Aiden is used)
+      if: inputs.full == 'true'
+      shell: bash
+      run: |
+        if python -m venv "$RUNNER_TEMP/cbvenv" \
+          && "$RUNNER_TEMP/cbvenv/bin/pip" install -q -r pipeline/requirements.txt -r pipeline/requirements-voice-chatterbox.txt; then
+          echo "SHORTS_CHATTERBOX_PYTHON=$RUNNER_TEMP/cbvenv/bin/python" >> "$GITHUB_ENV"
+        else
+          echo "::warning::Chatterbox (voice #1) could not be installed; Aiden will be used and the video says so"
+        fi
     - name: ffmpeg, Chromium, Claude Code
       if: inputs.full == 'true'
       shell: bash

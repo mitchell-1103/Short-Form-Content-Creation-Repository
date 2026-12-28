@@ -586,3 +586,36 @@ def test_aiden_hook_is_more_enthusiastic_but_never_shouting():
     for text in (q3.INSTRUCT, q3.INSTRUCT_HOOK):
         assert "never shouting" in text and "bored" not in text.replace("Never bored", "")
     assert "xcited" in q3.INSTRUCT_HOOK and "lively" in q3.INSTRUCT
+
+
+def test_auto_engine_tries_chatterbox_default_first_then_aiden_and_says_so(monkeypatch, tmp_path):
+    """Mitch, 2026-12-28: Chatterbox's own voice is #1; every voice moves down one; a fall-back is never silent."""
+    import narrate_chatterbox as cbx
+    import narrate_qwen3 as q3
+    assert "default" in cbx.VOICES and (cbx.DEFAULT_VOICE_EXAGGERATION, cbx.DEFAULT_VOICE_CFG_WEIGHT) == (0.5, 0.5)
+    assert cbx.make_reference("default", tmp_path, (None, None)) is None
+    script = tmp_path / "s.json"
+    script.write_text(json.dumps({"scenes": [{"voiceover": "Nike fell 6.65%."}]}))
+    monkeypatch.setattr(nr, "PRIOR_VOICE_FAILURE", "")
+    monkeypatch.setenv("SHORTS_NO_VOICE_BACKUP", "1")
+    monkeypatch.setattr(nr, "ensure_models", lambda download: (None, None))
+    seen = {}
+
+    def aiden(lines, sr, voice):
+        seen["voice"] = voice
+        raise q3.VoiceCheckFailed("stop here")
+    monkeypatch.setattr(q3, "synthesize", aiden)
+    calls = []
+    import subprocess
+    monkeypatch.setattr(subprocess, "run", lambda args, **k: (calls.append(args), type("R", (), {"returncode": 3})())[1])
+    monkeypatch.setenv("SHORTS_CHATTERBOX_PYTHON", __file__)
+    with pytest.raises(SystemExit):
+        nr.main([str(script), "--out", str(tmp_path / "out")])
+    assert calls and calls[0][-4:] == ["--engine", "chatterbox", "--voice", "default"]
+    assert seen["voice"] == "aiden" and "Chatterbox (#1) failed" in nr.PRIOR_VOICE_FAILURE
+    # chatterbox not installed at all: Aiden, with the reason written down
+    monkeypatch.setattr(nr, "PRIOR_VOICE_FAILURE", "")
+    monkeypatch.delenv("SHORTS_CHATTERBOX_PYTHON")
+    with pytest.raises(SystemExit):
+        nr.main([str(script), "--out", str(tmp_path / "out")])
+    assert "not installed" in nr.PRIOR_VOICE_FAILURE

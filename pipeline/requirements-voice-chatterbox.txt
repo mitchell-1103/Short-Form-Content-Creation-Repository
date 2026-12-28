@@ -1,0 +1,7 @@
+# Voice #1 (Mitch, 2026-12-28): Chatterbox's own voice. Own virtualenv, because Chatterbox 0.1.7 needs transformers 5.2.0 and
+# Qwen3-TTS (Aiden, voice #2) needs 4.57. The setup action builds it; if it fails the build goes on with Aiden and says so.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.6.0
+torchaudio==2.6.0
+chatterbox-tts==0.1.7
+setuptools<81   # resemble-perth (Chatterbox's inaudible watermark) needs pkg_resources
