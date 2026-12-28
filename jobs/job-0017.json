@@ -1,0 +1,39 @@
+{
+  "id": "job-0017",
+  "topic": "Research 2026-12-27",
+  "stage": "research",
+  "status": "awaiting",
+  "inputs": {
+    "research_date": "2026-12-27"
+  },
+  "outputs": {
+    "candidates": "data/research/2026-12-27/candidates.json",
+    "github_issue": 222
+  },
+  "logs": [
+    {
+      "time": "2026-12-27T23:55:00-05:00",
+      "message": "Research started; step 1 gathering candidates (yfinance; Finnhub key not set)"
+    },
+    {
+      "time": "2026-12-28T00:00:00-05:00",
+      "message": "Step 1: yfinance data as of Thu 2026-12-24 16:00 ET close (Dec 27 is Sunday). Finnhub unavailable, all causes unconfirmed."
+    },
+    {
+      "time": "2026-12-28T00:03:00-05:00",
+      "message": "Steps 2-4: filtered, scored, formats fitted; candidates saved (6 pass, 4 rejected)."
+    },
+    {
+      "time": "2026-12-28T00:05:00-05:00",
+      "message": "Awaiting user pick. Retention notes: none yet. Packaging rotation: next hook bold claim, shocking number."
+    },
+    {
+      "time": "2026-12-28T04:56:11Z",
+      "level": "info",
+      "message": "Pick requested on GitHub issue #222"
+    }
+  ],
+  "checks": [],
+  "created_at": "2026-12-27T23:55:00-05:00",
+  "updated_at": "2026-12-28T04:56:11Z"
+}

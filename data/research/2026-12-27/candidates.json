@@ -1,0 +1,557 @@
+{
+  "generated_as_of_et": "2026-12-27T23:55:00-05:00",
+  "market_note": "Dec 27 2026 is a Sunday; latest closing data is Thu Dec 24 (feed, Yahoo via yfinance). Holiday week, small moves. Finnhub news unavailable (FINNHUB_KEY not set): every cause is unconfirmed; headlines are from yfinance news.",
+  "candidates": [
+    {
+      "company": "Coinbase",
+      "ticker": "COIN",
+      "move_percent": 3.55,
+      "price": 101.72,
+      "five_day_percent": 9.53,
+      "cause": "Coinbase reportedly lost about $80 million of its own cash to a software bug (headline claim, not yet confirmed by us). The 3.55% Dec 24 gain has no confirmed cause; Finnhub news unavailable.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Not Good: Coinbase Lost an Estimated $80 Million of Corporate Cash to a Bug. Customer Trust Is the Bigger Bill",
+          "outlet": "TIKR",
+          "date": "2026-12-27"
+        },
+        {
+          "headline": "Bybit froze 604,095 USDC tied to Coinbase exploit, investigator says",
+          "outlet": "Cryptonews",
+          "date": "2026-12-27"
+        }
+      ],
+      "story_type": "good_news_bad_stock",
+      "hook_idea": "Coinbase lost an estimated 80 million dollars to a bug, yet the stock is up almost 10% in a week.",
+      "visual_idea": "5-day price chart rising, with the bug headline card beside it.",
+      "scores": {
+        "hook": 21,
+        "recency": 17,
+        "curiosity": 13,
+        "audience": 8,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "risks": "Stock gain is not tied to the bug; the link would be a guess. Dollar loss is an estimate. Crypto jargon (USDC, exploit) must be dropped. Stock is still about 48% below its 3-month high of 195.11 (feed).",
+      "jargon": "USDC, exploit",
+      "returning_viewer_angle": "Series: 'stocks that rose on bad news'; follow-up on whether Coinbase confirms the loss.",
+      "search_keyword": "Coinbase stock",
+      "total_score": 83,
+      "rejected": false,
+      "rejected_reason": null,
+      "as_of_et": "2026-12-24T16:00:00-05:00",
+      "rank": 1,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Reddit",
+      "ticker": "RDDT",
+      "move_percent": -0.16,
+      "price": 115.27,
+      "five_day_percent": 14.66,
+      "cause": "Up about 18% in a week by one headline; Jim Cramer warns traffic has plunged. Cause of the rise unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Reddit Just Gained 18% in a Week, but Jim Cramer Warns 'Traffic's Plunged.'",
+          "outlet": "TIKR",
+          "date": "2026-12-24"
+        },
+        {
+          "headline": "Reddit Gains From Strong User Growth: Can It Outpace PINS & SNAP?",
+          "outlet": "Zacks",
+          "date": "2026-12-24"
+        }
+      ],
+      "story_type": "unexplained_move",
+      "hook_idea": "Reddit stock jumped almost 15% in five days while one TV host says its traffic fell off.",
+      "visual_idea": "5-day chart plus a split card: stock up vs traffic warning.",
+      "scores": {
+        "hook": 19,
+        "recency": 15,
+        "curiosity": 14,
+        "audience": 9,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 4
+      },
+      "risks": "Today's move is flat (-0.16%); the story is the 5-day move (feed: +14.66%, headline says 18%, different window; use the feed number). Traffic claim is an opinion, not data.",
+      "jargon": "traffic",
+      "returning_viewer_angle": "Series 'stock up, warning says down'.",
+      "search_keyword": "Reddit stock",
+      "total_score": 82,
+      "rejected": false,
+      "rejected_reason": null,
+      "as_of_et": "2026-12-24T16:00:00-05:00",
+      "rank": 2,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "GameStop",
+      "ticker": "GME",
+      "move_percent": 3.83,
+      "price": 22.22,
+      "five_day_percent": 4.66,
+      "cause": "Headline: GameStop's $4.4 billion eBay stake is underwater as eBay hits an 8-month low. Reason for the 3.83% gain unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "GameStop's $4.4 Billion eBay Bet Is Underwater as eBay Stock Hits an 8-Month Low",
+          "outlet": "24/7 Wall St.",
+          "date": "2026-12-24"
+        }
+      ],
+      "story_type": "good_news_bad_stock",
+      "hook_idea": "GameStop put 4.4 billion dollars into eBay, and it is already losing money.",
+      "visual_idea": "Versus card GameStop vs eBay with the price chart.",
+      "scores": {
+        "hook": 22,
+        "recency": 14,
+        "curiosity": 14,
+        "audience": 10,
+        "visual": 7,
+        "freshness": 2,
+        "competition": 3,
+        "followup": 4
+      },
+      "risks": "GameStop covered in job-0001 on 2026-12-15 (within 14 days). Only one source. 'Underwater' is jargon, say 'worth less than it paid'.",
+      "jargon": "underwater, stake",
+      "returning_viewer_angle": "Follow-up to the earlier GameStop video.",
+      "search_keyword": "GameStop stock eBay",
+      "total_score": 76,
+      "rejected": false,
+      "rejected_reason": null,
+      "as_of_et": "2026-12-24T16:00:00-05:00",
+      "rank": 3,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Strategy (the company that buys Bitcoin)",
+      "ticker": "MSTR",
+      "move_percent": 7.31,
+      "price": 65.9,
+      "five_day_percent": 12.07,
+      "cause": "Holiday rebound; headline credits a 'festive lift' while Bitcoin is down nearly 19% in a month. Cause unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Strategy Inc. (MSTR) Stock Gets a Festive Lift. Here's What's Happening",
+          "outlet": "Insider Monkey",
+          "date": "2026-12-25"
+        },
+        {
+          "headline": "Bitcoin Is Down Nearly 19% in a Month",
+          "outlet": "24/7 Wall St.",
+          "date": "2026-12-27"
+        }
+      ],
+      "story_type": "round_trip",
+      "hook_idea": "Strategy jumped 7.3% in one day, but it is still down 17.6% in a month.",
+      "visual_idea": "1-month line chart showing the dip and the one-day jump.",
+      "scores": {
+        "hook": 21,
+        "recency": 16,
+        "curiosity": 13,
+        "audience": 7,
+        "visual": 8,
+        "freshness": 3,
+        "competition": 3,
+        "followup": 4
+      },
+      "risks": "Covered in job-0004 on 2026-12-16 (within 14 days). Company name is not widely known by teens; needs the 'buys Bitcoin' explainer.",
+      "jargon": "treasury, torque",
+      "returning_viewer_angle": "Follow-up to the earlier Strategy video.",
+      "search_keyword": "Strategy MSTR stock Bitcoin",
+      "total_score": 75,
+      "rejected": false,
+      "rejected_reason": null,
+      "as_of_et": "2026-12-24T16:00:00-05:00",
+      "rank": 4,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Micron Technology",
+      "ticker": "MU",
+      "move_percent": -1.41,
+      "price": 760.19,
+      "five_day_percent": -11.59,
+      "cause": "Rival SK Hynix says it started mass production of a new memory chip ahead of schedule (headline). Link to Micron's fall is unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "SK Hynix Has Begun Mass Production of HBM4E, Before Samsung's Reported March Start. So Where Does That Leave Micron?",
+          "outlet": "TIKR",
+          "date": "2026-12-27"
+        },
+        {
+          "headline": "SKHY Stock In Focus: South Korean Giant Starts Mass Production Of New Memory Chip Ahead Of Schedule",
+          "outlet": "Stocktwits",
+          "date": "2026-12-28"
+        }
+      ],
+      "story_type": "unexplained_move",
+      "hook_idea": "Micron fell 11.6% in five days, and a rival just beat it to a new memory chip.",
+      "visual_idea": "5-day fall chart and a versus card Micron vs SK Hynix.",
+      "scores": {
+        "hook": 19,
+        "recency": 18,
+        "curiosity": 13,
+        "audience": 7,
+        "visual": 8,
+        "freshness": 2,
+        "competition": 3,
+        "followup": 5
+      },
+      "risks": "Micron already covered 3 times in the last 14 days (job-0007, job-0009); needs a different angle. Memory-chip jargon (HBM4E). Falling stock is 1-day only -1.41%.",
+      "jargon": "HBM4E, mass production",
+      "returning_viewer_angle": "Third Micron story, a series on the memory chip race.",
+      "search_keyword": "Micron stock",
+      "total_score": 75,
+      "rejected": false,
+      "rejected_reason": null,
+      "as_of_et": "2026-12-24T16:00:00-05:00",
+      "rank": 5,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Rivian",
+      "ticker": "RIVN",
+      "move_percent": 0.54,
+      "price": 13.15,
+      "five_day_percent": 11.25,
+      "cause": "A headline asks why the stock fell even as sales rose; separate headline on a police SUV push. Cause of the 11% weekly gain unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Why Rivian Automotive (RIVN) Fell Even As Sales Rose",
+          "outlet": "Simply Wall St.",
+          "date": "2026-12-26"
+        },
+        {
+          "headline": "What Could Rivian Automotive (RIVN) Gain From An R2 Police SUV Push?",
+          "outlet": "Simply Wall St.",
+          "date": "2026-12-25"
+        }
+      ],
+      "story_type": "explainer",
+      "hook_idea": "Rivian stock is up 11% in a week, yet one headline asks why it fell while sales rose.",
+      "visual_idea": "Chart with a 'sales up, stock down?' headline card.",
+      "scores": {
+        "hook": 15,
+        "recency": 12,
+        "curiosity": 11,
+        "audience": 7,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "risks": "Headlines conflict about direction; story is muddled. Weak evidence of what moved it.",
+      "jargon": "R2",
+      "returning_viewer_angle": "EV series with Tesla.",
+      "search_keyword": "Rivian stock",
+      "total_score": 68,
+      "rejected": false,
+      "rejected_reason": null,
+      "as_of_et": "2026-12-24T16:00:00-05:00",
+      "rank": 6,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "General Motors",
+      "ticker": "GM",
+      "move_percent": 1.17,
+      "price": 91.67,
+      "five_day_percent": 9.96,
+      "cause": "No headline retrieved; cause unknown.",
+      "cause_confirmed": false,
+      "sources": [],
+      "story_type": "big_move",
+      "hook_idea": "n/a",
+      "visual_idea": "n/a",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "risks": "n/a",
+      "rejected_reason": "Filter a/b: no reliable source for the cause of the +9.96% five-day move.",
+      "rejected": true,
+      "total_score": 0,
+      "as_of_et": "2026-12-24T16:00:00-05:00",
+      "rank": 7
+    },
+    {
+      "company": "Arm Holdings",
+      "ticker": "ARM",
+      "move_percent": -1.5,
+      "price": 184.79,
+      "five_day_percent": -4.06,
+      "cause": "CEO pay package headline, not tied to the move.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Linked to Nvidia's Top Job, Arm's CEO Is Now Up for a $273 Million Package",
+          "outlet": "24/7 Wall St.",
+          "date": "2026-12-26"
+        }
+      ],
+      "story_type": "explainer",
+      "hook_idea": "n/a",
+      "visual_idea": "n/a",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "risks": "n/a",
+      "rejected_reason": "Filter d/c: small move, story needs a rumor ('linked to Nvidia's top job') and chip jargon; cannot be explained cleanly in 25-45 s.",
+      "rejected": true,
+      "total_score": 0,
+      "as_of_et": "2026-12-24T16:00:00-05:00",
+      "rank": 8
+    },
+    {
+      "company": "Nvidia",
+      "ticker": "NVDA",
+      "move_percent": 0.72,
+      "price": 141.83,
+      "five_day_percent": 2.95,
+      "cause": "Weekend headline: Trump calls the China chip bill 'bad and dangerous' but will let it pass; effect on the Dec 24 price not shown.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Trump Says China Chip Bill Is 'Bad And Dangerous' But Will Let It Pass",
+          "outlet": "Stocktwits",
+          "date": "2026-12-28"
+        }
+      ],
+      "story_type": "breaking",
+      "hook_idea": "n/a",
+      "visual_idea": "n/a",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "risks": "n/a",
+      "rejected_reason": "Filter a/c: the news came after the last market close, so no price data shows its effect; Nvidia was also covered in job-0010 (within 14 days).",
+      "rejected": true,
+      "total_score": 0,
+      "as_of_et": "2026-12-24T16:00:00-05:00",
+      "rank": 9
+    },
+    {
+      "company": "Robinhood",
+      "ticker": "HOOD",
+      "move_percent": 1.16,
+      "price": 76.64,
+      "five_day_percent": 5.81,
+      "cause": "CEO pay package headline, not tied to the move.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Robinhood's CEO Could Get $17.3 Billion. Buy The Stock?",
+          "outlet": "Trefis",
+          "date": "2026-12-27"
+        }
+      ],
+      "story_type": "explainer",
+      "hook_idea": "n/a",
+      "visual_idea": "n/a",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "risks": "n/a",
+      "rejected_reason": "Filter c: the source headline is framed as buy advice, and the move is small and unexplained.",
+      "rejected": true,
+      "total_score": 0,
+      "as_of_et": "2026-12-24T16:00:00-05:00",
+      "rank": 10
+    }
+  ]
+}
