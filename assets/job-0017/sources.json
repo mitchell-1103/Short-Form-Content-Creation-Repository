@@ -1,0 +1,173 @@
+[
+  {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0017/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Leopard%20Print%20Elevator.mp3",
+    "title": "Leopard Print Elevator",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Leopard Print Elevator\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 29.4 s from 0.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1500077",
+    "feels": [
+      "grooving",
+      "relaxed"
+    ],
+    "collection": "Disco and Lounge",
+    "bpm": 100.0,
+    "instruments": "synths, percussion, bass",
+    "mood": "neutral",
+    "track_seconds": 328.0,
+    "seconds": 29.403,
+    "start_in_track": 0.0,
+    "modified": "cut to 29.4 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-28T15:34:21Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "file": "assets/job-0017/coinbase-card.png",
+    "scene": 1,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "own work",
+    "license": "own work, no third-party logo or art",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-28T15:34:35Z",
+    "data_source": "script text only (topic.json)"
+  },
+  {
+    "file": "assets/job-0017/coinbase-unknown.png",
+    "scene": 4,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "own work",
+    "license": "own work, no third-party logo or art",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-28T15:34:35Z",
+    "data_source": "script text only (topic.json)"
+  },
+  {
+    "file": "assets/job-0017/coinbase-high.png",
+    "scene": 5,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "own work",
+    "license": "own work, no third-party logo or art",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2026-12-28T15:34:35Z",
+    "data_source": "script text only (topic.json)"
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
+    "source": "https://github.com/resemble-ai/chatterbox",
+    "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "default",
+    "engine": "chatterbox"
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0017.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 1,
+        "visual": "stat",
+        "data_source": "TIKR; Yahoo Finance (yfinance)"
+      },
+      {
+        "scene": 2,
+        "visual": "headline",
+        "data_source": "TIKR, Dec 27"
+      },
+      {
+        "scene": 4,
+        "visual": "stat",
+        "data_source": ""
+      },
+      {
+        "scene": 5,
+        "visual": "stat",
+        "data_source": "Yahoo Finance (yfinance)"
+      },
+      {
+        "scene": 6,
+        "visual": "stat",
+        "data_source": "Yahoo Finance (yfinance)"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 1.42,
+        "sound": "hit"
+      },
+      {
+        "time": 3.465,
+        "sound": "whoosh"
+      },
+      {
+        "time": 7.965,
+        "sound": "whoosh"
+      },
+      {
+        "time": 14.585,
+        "sound": "whoosh"
+      },
+      {
+        "time": 19.045,
+        "sound": "whoosh"
+      },
+      {
+        "time": 20.585,
+        "sound": "hit"
+      },
+      {
+        "time": 22.865,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]

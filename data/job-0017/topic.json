@@ -66,5 +66,15 @@
   ],
   "job": "job-0017",
   "research_date": "2026-12-27",
-  "picked_from": "data/research/2026-12-27/candidates.json"
+  "picked_from": "data/research/2026-12-27/candidates.json",
+  "helpful_data": {
+    "ticker": "COIN",
+    "fetched": "2026-12-28T15:30Z",
+    "note": "information only, never buy or sell advice; say sources on screen, never aloud",
+    "unverified": [
+      "analyst ratings: FINNHUB_KEY not set",
+      "past similar moves: the move size was not given",
+      "valuation vs history: not fetched; leave it out of the script"
+    ]
+  }
 }

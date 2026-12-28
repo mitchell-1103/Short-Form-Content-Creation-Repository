@@ -1,8 +1,8 @@
 {
   "id": "job-0017",
   "topic": "Coinbase (COIN) +3.55%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-27",
     "candidates_file": "data/research/2026-12-27/candidates.json",
@@ -13,7 +13,46 @@
   "outputs": {
     "candidates": "data/research/2026-12-27/candidates.json",
     "github_issue": 222,
-    "topic": "data/job-0017/topic.json"
+    "topic": "data/job-0017/topic.json",
+    "video": "output/job-0017.mp4",
+    "animations": [
+      "char_chart_glow",
+      "price_line"
+    ],
+    "cover": "assets/job-0017/cover.jpg",
+    "claude_usage": [
+      {
+        "label": "build",
+        "job": "job-0017",
+        "at": "2026-12-28T15:44:52Z",
+        "run_id": "52325642361",
+        "input_tokens": 44,
+        "cache_creation_input_tokens": 61807,
+        "cache_read_input_tokens": 1075215,
+        "output_tokens": 7534,
+        "total_tokens": 1144600,
+        "num_turns": 22,
+        "duration_s": 882,
+        "cost_usd_equiv": 1.3626,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "build_run_id": "52325642361",
+    "youtube_video_id": "wcy8eUJGqlU",
+    "youtube_url": "https://www.youtube.com/shorts/wcy8eUJGqlU",
+    "youtube_studio_url": "https://studio.youtube.com/video/wcy8eUJGqlU/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_uploaded_at": "2026-12-28T15:44:57Z",
+    "youtube_cover_set": true,
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h",
+    "youtube_uploads": [
+      "2026-12-28T15:44:57Z"
+    ]
   },
   "logs": [
     {
@@ -46,13 +85,340 @@
       "time": "2026-12-28T15:25:58Z",
       "level": "info",
       "message": "Script stage queued"
+    },
+    {
+      "time": "2026-12-28T15:40:00Z",
+      "level": "info",
+      "message": "Script written. Retention notes avoided: none exist yet."
+    },
+    {
+      "time": "2026-12-28T15:34:35Z",
+      "level": "info",
+      "message": "Assets done: Chatterbox narration 29.4 s, music (incompetech Leopard Print Elevator), 2 own themed Coinbase cards (no logo: trademark, no PD file confirmed; Commons search busy). Price charts made by the editor from script chart data. No photos: nothing on-topic with a clear license."
+    },
+    {
+      "time": "2026-12-28T15:34:42Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-28T15:35:21Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 6: big number 'BAD NEWS, PRICE UP?' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-28T15:35:26Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-28T15:36:38Z",
+      "stage": "edit",
+      "message": "rendered output/job-0017.mp4 (29.5 s); warnings: coinbase-card.png: a cover-crop would have cut 4% off the picture; shown whole instead (703x469 px); coinbase-card.png: a cover-crop would have cut 5% off the picture; shown whole instead (730x486 px); coinbase-card.png: a cover-crop would have cut 9% off the picture; shown whole instead (730x486 px); coinbase-unknown.png: a cover-crop would have cut 15% off the picture; shown whole instead (730x486 px)"
+    },
+    {
+      "time": "2026-12-28T15:36:40Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 0.75 s (score 0.67, from the hook)"
+    },
+    {
+      "time": "2026-12-28T15:37:26Z",
+      "stage": "review",
+      "message": "review done: 3 fails (hook/title state unconfirmed loss as fact; scene 5 top blank 11.1%; chart shown while voice talks about report), several warns"
+    },
+    {
+      "time": "2026-12-28T15:40:55Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-28T15:42:05Z",
+      "stage": "edit",
+      "message": "rendered output/job-0017.mp4 (29.7 s); warnings: coinbase-card.png: a cover-crop would have cut 4% off the picture; shown whole instead (703x469 px); coinbase-card.png: a cover-crop would have cut 15% off the picture; shown whole instead (730x486 px); coinbase-card.png: a cover-crop would have cut 18% off the picture; shown whole instead (730x486 px); coinbase-unknown.png: a cover-crop would have cut 15% off the picture; shown whole instead (730x486 px)"
+    },
+    {
+      "time": "2026-12-28T15:42:07Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 0.75 s (score 0.75, from the hook)"
+    },
+    {
+      "time": "2026-12-28T15:42:14Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-28T15:43:26Z",
+      "stage": "edit",
+      "message": "rendered output/job-0017.mp4 (29.7 s); warnings: coinbase-card.png: a cover-crop would have cut 4% off the picture; shown whole instead (703x469 px); coinbase-card.png: a cover-crop would have cut 15% off the picture; shown whole instead (730x486 px); coinbase-card.png: a cover-crop would have cut 18% off the picture; shown whole instead (730x486 px); coinbase-unknown.png: a cover-crop would have cut 15% off the picture; shown whole instead (730x486 px)"
+    },
+    {
+      "time": "2026-12-28T15:43:27Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 0.75 s (score 0.75, from the hook)"
+    },
+    {
+      "time": "2026-12-28T15:44:34Z",
+      "stage": "review",
+      "message": "round 2 review: 1 FAIL (13c scene 2 chart unrelated to voice), several WARN; awaiting user"
+    },
+    {
+      "time": "2026-12-28T15:44:47Z",
+      "level": "info",
+      "message": "Review finished after 2 rounds. Fixed: hook/title now say 'Report:' (unconfirmed claim), scene 5 empty space. Remaining FAIL: scene 2 shows a glow-sketch price chart (editor-chosen) while the voice talks about the unconfirmed report, not price (13c). WARNs: hook text at 0.0 s only shows $80 MILLION dimly, publish keyword/description length, no helpful data (no Finnhub key), E02 no real photos."
+    },
+    {
+      "time": "2026-12-28T15:44:57Z",
+      "level": "info",
+      "message": "Preview uploaded private as wcy8eUJGqlU to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-28T15:44:57Z",
+      "level": "warning",
+      "message": "Title/description rule: the description's first sentence is over 120 characters"
+    },
+    {
+      "time": "2026-12-28T15:44:57Z",
+      "level": "warning",
+      "message": "Title/description rule: the keyword 'Coinbase stock' is not in the first 40 characters of the title"
+    },
+    {
+      "time": "2026-12-28T15:45:30Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0017/cover.jpg"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 35 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "text and number on frame 1 (number lands exact, no count-up), voice at 0.0 s, same words on screen and spoken"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "animations fill the column",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every animation spans at least 88% of the safe column"
+    },
+    {
+      "name": "even gaps between elements",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no gap between stacked elements over 140 px"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no empty band over 191 px"
+    },
+    {
+      "name": "voice and screen show the same number",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "4 spoken price/percent/amount numbers checked against the screen (±0.3 s)"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "prices match the chart",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every price with cents matches a chart close"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "longest gap 2.5 s, from 23.1 s"
+    },
+    {
+      "name": "edit style E02 (Hype, fast)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest still stretch 2.5 s is over the style's 2.0 s; add a photo or clip behind a card, or split the scene; 0 scenes with a real photo or clip (style wants 4); log more in sources.json with role backdrop or chart_intro"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "29.7 s"
+    },
+    {
+      "name": "format F08 (Myth buster)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "name": "review 1 hook text within 1.5 s",
+      "stage": "review",
+      "result": "warn",
+      "detail": "frame 0.0 shows only '$80 MILLION' on a dim, faded card; 'LOST, STOCK ROSE' is there by 0.5-1.5 s; hook visual at 0.0 is dim"
+    },
+    {
+      "name": "review 2 safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor layout check pass; all elements inside the safe zone"
+    },
+    {
+      "name": "review 3 captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": "caption band on dark backdrop, no text on text"
+    },
+    {
+      "name": "review 4 no black/empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": "scene 4 first frame shows only the kicker 'THE REASON' for a moment (cards build in), not empty"
+    },
+    {
+      "name": "review 5 visual change every 3 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "longest 2.5 s"
+    },
+    {
+      "name": "review 6 length",
+      "stage": "review",
+      "result": "pass",
+      "detail": "26.3 s final (shorts.py ok); edit.json 29.7 s before the 1.13 speed-up"
+    },
+    {
+      "name": "review 7 voice over music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "mixed by the editor at voice -16 / music -28.5 LUFS design; raw stems not separable here"
+    },
+    {
+      "name": "review 8 numbers match data",
+      "stage": "review",
+      "result": "warn",
+      "detail": "80 million, 9.53%, 3.55%, 101.72, -48%, 195.11 all match topic.json/data. Voice says 9.53% in scene 3 but the chart readout shows only $101.72 (percent is hidden because it would contradict move_percent), so 9.53% is on screen only in captions"
+    },
+    {
+      "name": "review 9 format F08",
+      "stage": "review",
+      "result": "warn",
+      "detail": "beats and length fit F08; scene 2 and scene 5 spotlight cards are fine; scene 5 shows -48% twice (big number and card), redundant"
+    },
+    {
+      "name": "review 10 publish --check",
+      "stage": "review",
+      "result": "warn",
+      "detail": "warnings: description first sentence over 120 chars; keyword 'Coinbase stock' not in first 40 chars of title. No errors"
+    },
+    {
+      "name": "review 10a/10a2 hook strength and verified facts",
+      "stage": "review",
+      "result": "warn",
+      "detail": "'Report: Coinbase lost 80 million, stock rose.' Contradiction + number, says who/what/result, hedged as a report so verified-fact rule holds. Weaker points: 'Report:' names no source, '80 million' has no currency spoken, and there is a 0.5 s gap after 'Report:' in the voice. Title and first comment make the same promise"
+    },
+    {
+      "name": "review 10b content rules",
+      "stage": "review",
+      "result": "pass",
+      "detail": "script_rules.py: content rules ok. One warning: no scene ties the story to something useful; reason: no analyst/valuation/similar-move data in topic.json helpful_data (FINNHUB_KEY not set)"
+    },
+    {
+      "name": "review 10d voice and screen",
+      "stage": "review",
+      "result": "pass",
+      "detail": "edit check pass, 4 numbers"
+    },
+    {
+      "name": "review 10e yt_checks",
+      "stage": "review",
+      "result": "pass",
+      "detail": "overall 91, titles ok, tags ok, no flags"
+    },
+    {
+      "name": "review 11 cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "cover.jpg exists; cover_wide.jpg ok 1280x720 92 KB"
+    },
+    {
+      "name": "review 11b space_check",
+      "stage": "review",
+      "result": "warn",
+      "detail": "worst scene 5 at 12.8% gap (y 525-670 px), warn level only; other scenes 4-11%. Scene 3 chart is narrow with a big blank right side; shorts.py ok"
+    },
+    {
+      "name": "review 12 centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "axis x=535"
+    },
+    {
+      "name": "review 13b variety",
+      "stage": "review",
+      "result": "pass",
+      "detail": "animations: char_chart_glow (scene 2), price_line (scene 6) plus the plain script chart (scene 3); no animation repeats"
+    },
+    {
+      "name": "review 13c chart follows script",
+      "stage": "review",
+      "result": "fail",
+      "detail": "Scene 2 voice says 'one news report, Coinbase hasn't confirmed it, treat it carefully' but its picture is the glow-sketch character at a price board ($102, +3.55%) the voice never mentions: a chart the voice is not talking about, and its board is nearly empty (line barely drawn) at 5 s. Also scene 3 and scene 6 show the same Dec 17-24 data again (3 chart pictures total, at the cap, one of them unrelated). No touching or cut-off character seen"
+    },
+    {
+      "name": "review 13 empty band",
+      "stage": "review",
+      "result": "pass",
+      "detail": "no band over 20%"
+    },
+    {
+      "name": "review 14 retention/loop",
+      "stage": "review",
+      "result": "pass",
+      "detail": "loop_check ok; seam reads 'And here's the thing, | Report: Coinbase lost 80 million, stock rose.'; payoff has the comment question"
+    },
+    {
+      "name": "review voice cut-off",
+      "stage": "review",
+      "result": "pass",
+      "detail": "narration.json warnings empty, Chatterbox voice, no backup, no clipped edges noted; not listened to by ear"
+    },
+    {
+      "name": "review edit style E02",
+      "stage": "review",
+      "result": "warn",
+      "detail": "longest still stretch 2.5 s over style 2.0 s; no real photo or clip (style wants 4); cards used instead"
+    }
+  ],
   "created_at": "2026-12-27T23:55:00-05:00",
-  "updated_at": "2026-12-28T15:25:58Z",
+  "updated_at": "2026-12-28T15:45:30Z",
   "timestamps": {
     "research_done": "2026-12-28T15:25:58Z",
-    "script_queued": "2026-12-28T15:25:58Z"
+    "script_queued": "2026-12-28T15:25:58Z",
+    "build_started": "2026-12-28T15:30:09Z",
+    "edit_running": "2026-12-28T15:42:14Z",
+    "edit_failed": "2026-12-28T15:35:21Z",
+    "edit_done": "2026-12-28T15:43:26Z"
   }
 }

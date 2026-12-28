@@ -1,0 +1,158 @@
+{
+  "id": "job-0017",
+  "format": "F08-myth-buster",
+  "hooks": [
+    {
+      "rank": 1,
+      "text": "Coinbase reportedly lost 80 million, yet stock rose.",
+      "reason": "Contradiction with a big number; who, what and result are clear cold."
+    },
+    {
+      "rank": 2,
+      "text": "Everyone expects a bug to sink Coinbase stock. It rose 9.53%.",
+      "reason": "Myth-buster bold claim; no loss figure."
+    },
+    {
+      "rank": 3,
+      "text": "Coinbase stock gained 3.55% on Christmas Eve, bug report or not.",
+      "reason": "Moment first; weaker number."
+    },
+    {
+      "rank": 4,
+      "text": "Why is Coinbase stock up 9.53% after a reported 80 million dollar loss?",
+      "reason": "Direct question; payoff hidden."
+    },
+    {
+      "rank": 5,
+      "text": "Coinbase stock is up 9.53% in five days.",
+      "reason": "Clear but no contrast, weakest."
+    }
+  ],
+  "scenes": [
+    {
+      "beat": "hook",
+      "voiceover": "Report: Coinbase lost 80 million, stock rose.",
+      "on_screen_text": "REPORT: $80 MILLION LOST / STOCK ROSE",
+      "visual": "stat card",
+      "source": "TIKR; Yahoo Finance (yfinance)",
+      "delivery": "excited",
+      "card": {
+        "kicker": "REPORT: COINBASE",
+        "big": "$80 MILLION",
+        "sub": "lost, stock rose"
+      }
+    },
+    {
+      "beat": "context",
+      "voiceover": "That's from one news report, and Coinbase hasn't confirmed it yet, so treat it carefully.",
+      "on_screen_text": "NOT CONFIRMED",
+      "visual": "headline card",
+      "source": "TIKR, Dec 27",
+      "card": {
+        "kicker": "AS REPORTED",
+        "title": "NOT CONFIRMED",
+        "headline": {
+          "text": "Not Good: Coinbase Lost an Estimated $80 Million of Corporate Cash to a Bug. Customer Trust Is the Bigger Bill",
+          "source": "TIKR, Dec 27"
+        }
+      }
+    },
+    {
+      "beat": "proof",
+      "voiceover": "Over five days, shares are up 9.53%, finishing Christmas Eve near 102 dollars.",
+      "on_screen_text": "+9.53% / $101.72",
+      "visual": "price chart",
+      "source": "Yahoo Finance (yfinance), Dec 24 close",
+      "chart": {
+        "ticker": "COIN",
+        "start": "2026-12-17",
+        "end": "2026-12-24"
+      }
+    },
+    {
+      "beat": "why",
+      "voiceover": "Nobody has confirmed why it rose, so the bug and the gain may not be connected at all.",
+      "on_screen_text": "CAUSE UNKNOWN",
+      "visual": "stat card",
+      "source": "",
+      "card": {
+        "kicker": "THE REASON",
+        "big": "UNKNOWN",
+        "sub": "no confirmed cause for the gain"
+      }
+    },
+    {
+      "beat": "scale",
+      "voiceover": "And even now, it's still about 48% below its three-month high.",
+      "on_screen_text": "-48% FROM HIGH",
+      "visual": "stat card",
+      "source": "Yahoo Finance (yfinance)",
+      "card": {
+        "kicker": "STILL BELOW ITS 3-MONTH HIGH",
+        "big": "-48%",
+        "sub": "from the $195.11 high"
+      }
+    },
+    {
+      "beat": "payoff",
+      "voiceover": "So one bad headline doesn't always move a price down. Will Coinbase confirm the loss? And here's the thing,",
+      "on_screen_text": "PRICE UP?",
+      "visual": "price chart",
+      "source": "Yahoo Finance (yfinance)",
+      "chart": {
+        "ticker": "COIN",
+        "start": "2026-12-17",
+        "end": "2026-12-24"
+      }
+    }
+  ],
+  "title": "Report: Coinbase lost $80M, yet shares rose",
+  "description": "Coinbase reportedly lost about 80 million dollars to a bug, yet shares rose 9.53% in five days.\n\nThe loss is a report, not confirmed by Coinbase, and the cause of the 3.55% gain on Dec 24 is unknown.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Coinbase #COIN #stockmarket #shorts",
+  "hashtags": [
+    "#Coinbase",
+    "#COIN",
+    "#stockmarket",
+    "#shorts"
+  ],
+  "packaging": {
+    "keyword": "Coinbase stock",
+    "title_pattern": "bold_claim",
+    "hook_type": "bold claim",
+    "hashtag_set": "mover",
+    "cta_type": "end_question",
+    "cta_text": "Will Coinbase confirm the loss?",
+    "first_comment": "Will Coinbase confirm the loss, or is the report wrong?",
+    "comment_type": "prediction_not_advice",
+    "voice": "set at narration time",
+    "series": null,
+    "returning_viewer_angle": "Follow-up: did Coinbase confirm the reported loss? A new stock story every weekday.",
+    "title_alternatives": [
+      {
+        "title": "Coinbase stock rose 9.53% despite a bug report",
+        "reason": "Contradiction, number first."
+      },
+      {
+        "title": "Why is Coinbase stock up 9.53%?",
+        "reason": "Direct question."
+      }
+    ]
+  },
+  "unverified": [
+    "The 80 million dollar loss: headline claim (TIKR), not confirmed; said as 'reportedly'.",
+    "Cause of the 3.55% gain: unconfirmed, said so.",
+    "Analyst tip skipped: no analyst data (FINNHUB_KEY not set).",
+    "Past similar moves and valuation: not available, left out.",
+    "Bybit/USDC item left out (jargon, unverified)."
+  ],
+  "advice_risk": [
+    "None; information only."
+  ],
+  "retention_notes_avoided": "No retention notes exist yet; nothing to avoid.",
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 29,
+      "ok": true
+    }
+  ]
+}
