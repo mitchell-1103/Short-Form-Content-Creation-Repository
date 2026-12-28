@@ -272,10 +272,11 @@ const S7: React.FC<SP> = ({ t }) => {
       <rect {...FULL} fill="#0f2233" />
       <Sea t={t} y={700} rough={0.7} />
       <rect {...FULL} fill="#06121c" opacity={0.35} />
-      <X x={CX - 90} y={330} r={115}><Barrel x={0} y={0} s={1.0} /></X>
+      {/* close on the water: the barrel in his hands is just above the shot, only its lip shows */}
+      <X x={CX - 90} y={-20} r={115}><Barrel x={0} y={0} s={1.0} /></X>
       <Reg kind="prop" id="oil" pts={[[CX - 440, 420], [CX + 440, 964]]} />
       <OilSlick cx={CX} cy={900} rx={60 + 380 * k} ry={14 + 50 * k} t={t} />
-      <OilStream from={barrelMouth(CX - 90, 330, 115, 1.0)} to={[CX, 895]} t={t} width={24} />
+      <OilStream from={barrelMouth(CX - 90, -20, 115, 1.0)} to={[CX, 895]} t={t} width={24} />
     </Cam>
   );
 };
@@ -507,14 +508,14 @@ const S20: React.FC<SP> = ({ t }) => {
       <ShipDeck t={t} rain={0} />
       <Person x={CX + 60} y={1270} look={hat > 0.5 ? { ...LOOKS.mate, hat: "barrel" } : LOOKS.mate} t={t} mood="angry" hatOff={hat <= 0.5} />
       {/* falls at exactly the size and spot it has as his hat, so it lands without a jump */}
-      {hat <= 0.5 && (() => {
+      {hat > 0 && hat <= 0.5 && (() => {
         const [lx, ly] = personAnchor({ x: CX + 60, y: 1270, look: { ...LOOKS.mate, hat: "barrel" }, t }, "hatTop");
-        return <Barrel x={lx} y={lerp(120, ly, Math.min(1, hat * 2))} s={BARREL_HAT.scale * (LOOKS.mate.size ?? 1)} />;
+        return <Barrel x={lx} y={lerp(-250, ly, Math.min(1, hat * 2))} s={BARREL_HAT.scale * (LOOKS.mate.size ?? 1)} />;
       })()}
       {(() => {
         const [lx, ly] = personAnchor({ x: CX + 60, y: 1270, look: { ...LOOKS.mate, hat: "barrel" }, t }, "hatTop");
         const T = at(20, "hat") + 0.18;
-        return <Act id="barrel hat" effect="wearing it" t={t} at={T} tool={[lx, hat > 0.5 ? ly : lerp(120, ly, Math.min(1, hat * 2))]} target={[lx, ly]} k={hat > 0.5 && t >= T ? 1 : 0} />;
+        return <Act id="barrel hat" effect="wearing it" t={t} at={T} tool={[lx, hat > 0.5 ? ly : lerp(-250, ly, Math.min(1, hat * 2))]} target={[lx, ly]} k={hat > 0.5 && t >= T ? 1 : 0} />;
       })()}
       <Person x={200} y={1280} look={LOOKS.boy} t={t} mood="laugh" scale={0.85} />
     </Cam>

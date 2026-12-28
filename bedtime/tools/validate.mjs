@@ -62,6 +62,7 @@ function measure(frames, fps) {
       }
       if ((r.kind === "actor" || r.kind === "prop") && r.box) {
         // "bleed" subjects (a water surface, a horizon) run past the frame on purpose: they count for height only
+        if (r.meta?.backdrop) continue;             // part of the room, not of the action: it never steers the framing
         if (r.meta?.bleed) { s.wide.push(r.box); continue; }
         s.subjects.push(r.box);
         const vis = B.overlap(r.box, { x0: 0, y0: 0, x1: W, y1: H }) / Math.max(1, B.area(r.box));

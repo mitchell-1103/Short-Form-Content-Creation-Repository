@@ -23,16 +23,16 @@
     {
      "w": "juice",
      "start": 0.56,
-     "end": 0.78
+     "end": 0.8
     },
     {
      "w": "into",
-     "start": 0.78,
-     "end": 1.0
+     "start": 0.8,
+     "end": 1.02
     },
     {
      "w": "every",
-     "start": 1.0,
+     "start": 1.02,
      "end": 1.28
     },
     {
@@ -43,12 +43,12 @@
     {
      "w": "sailor's",
      "start": 1.46,
-     "end": 1.7
+     "end": 1.72
     },
     {
      "w": "water,",
      "start": 1.92,
-     "end": 2.08
+     "end": 2.06
     },
     {
      "w": "and",
@@ -63,11 +63,11 @@
     {
      "w": "captain",
      "start": 2.5,
-     "end": 2.68
+     "end": 2.7
     },
     {
      "w": "called",
-     "start": 2.68,
+     "start": 2.7,
      "end": 2.98
     },
     {
@@ -83,1307 +83,1342 @@
    ]
   },
   {
-   "text": "You see, half the crew can't stand, their gums are bleeding, and land is weeks away.",
+   "text": "You see, half the crew can't stand, their teeth are falling out, and land is weeks away.",
    "start": 4.14,
-   "end": 8.22,
+   "end": 8.72,
    "words": [
     {
      "w": "You",
      "start": 4.14,
-     "end": 4.28
+     "end": 4.38
     },
     {
      "w": "see,",
-     "start": 4.28,
-     "end": 4.46
+     "start": 4.38,
+     "end": 4.58
     },
     {
      "w": "half",
-     "start": 4.74,
-     "end": 4.86
+     "start": 4.96,
+     "end": 5.08
     },
     {
      "w": "the",
-     "start": 4.86,
-     "end": 5.04
+     "start": 5.08,
+     "end": 5.26
     },
     {
      "w": "crew",
-     "start": 5.04,
-     "end": 5.2
+     "start": 5.26,
+     "end": 5.44
     },
     {
      "w": "can't",
-     "start": 5.2,
-     "end": 5.52
+     "start": 5.44,
+     "end": 5.8
     },
     {
      "w": "stand,",
-     "start": 5.52,
-     "end": 5.74
+     "start": 5.8,
+     "end": 6.02
     },
     {
      "w": "their",
-     "start": 6.24,
-     "end": 6.3
+     "start": 6.52,
+     "end": 6.56
     },
     {
-     "w": "gums",
-     "start": 6.3,
-     "end": 6.54
+     "w": "teeth",
+     "start": 6.56,
+     "end": 6.74
     },
     {
      "w": "are",
-     "start": 6.54,
-     "end": 6.68
+     "start": 6.74,
+     "end": 6.9
     },
     {
-     "w": "bleeding,",
-     "start": 6.68,
-     "end": 6.84
+     "w": "falling",
+     "start": 6.9,
+     "end": 7.14
+    },
+    {
+     "w": "out,",
+     "start": 7.14,
+     "end": 7.42
     },
     {
      "w": "and",
-     "start": 6.84,
-     "end": 7.24
+     "start": 7.42,
+     "end": 7.64
     },
     {
      "w": "land",
-     "start": 7.24,
-     "end": 7.44
+     "start": 7.64,
+     "end": 7.84
     },
     {
      "w": "is",
-     "start": 7.44,
-     "end": 7.68
+     "start": 7.84,
+     "end": 8.1
     },
     {
      "w": "weeks",
-     "start": 7.68,
-     "end": 7.78
+     "start": 8.1,
+     "end": 8.2
     },
     {
      "w": "away.",
-     "start": 7.78,
-     "end": 8.22
+     "start": 8.2,
+     "end": 8.72
     }
    ]
   },
   {
-   "text": "The captain blames bad air, so he locks the sick men below deck.",
-   "start": 8.64,
-   "end": 11.72,
+   "text": "The captain is scared he'll catch it, so he locks the sick men under the deck.",
+   "start": 9.52,
+   "end": 12.5,
    "words": [
     {
      "w": "The",
-     "start": 8.64,
-     "end": 8.78
+     "start": 9.52,
+     "end": 9.76
     },
     {
      "w": "captain",
-     "start": 8.78,
-     "end": 9.06
+     "start": 9.76,
+     "end": 9.96
     },
     {
-     "w": "blames",
-     "start": 9.06,
-     "end": 9.32
+     "w": "is",
+     "start": 9.96,
+     "end": 10.16
     },
     {
-     "w": "bad",
-     "start": 9.32,
-     "end": 9.66
+     "w": "scared",
+     "start": 10.16,
+     "end": 10.36
     },
     {
-     "w": "air,",
-     "start": 9.66,
-     "end": 9.92
+     "w": "he'll",
+     "start": 10.36,
+     "end": 10.54
+    },
+    {
+     "w": "catch",
+     "start": 10.54,
+     "end": 10.72
+    },
+    {
+     "w": "it,",
+     "start": 10.72,
+     "end": 10.9
     },
     {
      "w": "so",
-     "start": 10.22,
-     "end": 10.32
+     "start": 11.08,
+     "end": 11.16
     },
     {
      "w": "he",
-     "start": 10.32,
-     "end": 10.42
+     "start": 11.16,
+     "end": 11.28
     },
     {
      "w": "locks",
-     "start": 10.42,
-     "end": 10.6
+     "start": 11.28,
+     "end": 11.42
     },
     {
      "w": "the",
-     "start": 10.6,
-     "end": 10.84
+     "start": 11.42,
+     "end": 11.62
     },
     {
      "w": "sick",
-     "start": 10.84,
-     "end": 11.0
+     "start": 11.62,
+     "end": 11.78
     },
     {
      "w": "men",
-     "start": 11.0,
-     "end": 11.18
+     "start": 11.78,
+     "end": 11.94
     },
     {
-     "w": "below",
-     "start": 11.18,
-     "end": 11.46
+     "w": "under",
+     "start": 11.94,
+     "end": 12.2
+    },
+    {
+     "w": "the",
+     "start": 12.2,
+     "end": 12.32
     },
     {
      "w": "deck.",
-     "start": 11.46,
-     "end": 11.72
+     "start": 12.32,
+     "end": 12.5
     }
    ]
   },
   {
    "text": "But the cook's daughter has noticed something strange.",
-   "start": 12.14,
-   "end": 13.82,
+   "start": 12.999,
+   "end": 14.679,
    "words": [
     {
      "w": "But",
-     "start": 12.14,
-     "end": 12.24
+     "start": 12.999,
+     "end": 13.099
     },
     {
      "w": "the",
-     "start": 12.24,
-     "end": 12.32
+     "start": 13.099,
+     "end": 13.179
     },
     {
      "w": "cook's",
-     "start": 12.32,
-     "end": 12.56
+     "start": 13.179,
+     "end": 13.419
     },
     {
      "w": "daughter",
-     "start": 12.56,
-     "end": 12.74
+     "start": 13.419,
+     "end": 13.579
     },
     {
      "w": "has",
-     "start": 12.74,
-     "end": 12.92
+     "start": 13.579,
+     "end": 13.779
     },
     {
      "w": "noticed",
-     "start": 12.92,
-     "end": 13.14
+     "start": 13.779,
+     "end": 13.999
     },
     {
      "w": "something",
-     "start": 13.14,
-     "end": 13.44
+     "start": 13.999,
+     "end": 14.299
     },
     {
      "w": "strange.",
-     "start": 13.44,
-     "end": 13.82
+     "start": 14.299,
+     "end": 14.679
     }
    ]
   },
   {
-   "text": "The only sailors who never get sick steal fruit from her kitchen.",
-   "start": 14.4,
-   "end": 17.02,
+   "text": "The sailors who steal fruit from her kitchen never get sick.",
+   "start": 15.259,
+   "end": 17.679,
    "words": [
     {
      "w": "The",
-     "start": 14.4,
-     "end": 14.6
-    },
-    {
-     "w": "only",
-     "start": 14.6,
-     "end": 14.84
+     "start": 15.259,
+     "end": 15.439
     },
     {
      "w": "sailors",
-     "start": 14.84,
-     "end": 15.16
+     "start": 15.439,
+     "end": 15.659
     },
     {
      "w": "who",
-     "start": 15.16,
-     "end": 15.42
-    },
-    {
-     "w": "never",
-     "start": 15.42,
-     "end": 15.54
-    },
-    {
-     "w": "get",
-     "start": 15.54,
-     "end": 15.74
-    },
-    {
-     "w": "sick",
-     "start": 15.74,
-     "end": 15.96
+     "start": 15.659,
+     "end": 15.919
     },
     {
      "w": "steal",
-     "start": 15.96,
-     "end": 16.2
+     "start": 15.919,
+     "end": 16.079
     },
     {
      "w": "fruit",
-     "start": 16.2,
-     "end": 16.46
+     "start": 16.079,
+     "end": 16.299
     },
     {
      "w": "from",
-     "start": 16.46,
-     "end": 16.66
+     "start": 16.299,
+     "end": 16.519
     },
     {
      "w": "her",
-     "start": 16.66,
-     "end": 16.78
+     "start": 16.519,
+     "end": 16.619
     },
     {
-     "w": "kitchen.",
-     "start": 16.78,
-     "end": 17.02
+     "w": "kitchen",
+     "start": 16.619,
+     "end": 16.859
+    },
+    {
+     "w": "never",
+     "start": 16.859,
+     "end": 17.159
+    },
+    {
+     "w": "get",
+     "start": 17.159,
+     "end": 17.419
+    },
+    {
+     "w": "sick.",
+     "start": 17.419,
+     "end": 17.679
     }
    ]
   },
   {
-   "text": "An old sailor laughs: \"Fruit can't fix a dying man!\"",
-   "start": 17.66,
-   "end": 20.58,
+   "text": "An old sailor laughs: \"Fruit can't save a dying man!\"",
+   "start": 18.159,
+   "end": 21.259,
    "words": [
     {
      "w": "An",
-     "start": 17.66,
-     "end": 17.94
+     "start": 18.159,
+     "end": 18.439
     },
     {
      "w": "old",
-     "start": 17.94,
-     "end": 18.06
+     "start": 18.439,
+     "end": 18.559
     },
     {
      "w": "sailor",
-     "start": 18.06,
-     "end": 18.32
+     "start": 18.559,
+     "end": 18.799
     },
     {
      "w": "laughs:",
-     "start": 18.32,
-     "end": 18.74
+     "start": 18.799,
+     "end": 19.339
     },
     {
      "w": "\"Fruit",
-     "start": 19.14,
-     "end": 19.28
+     "start": 19.699,
+     "end": 19.979
     },
     {
      "w": "can't",
-     "start": 19.28,
-     "end": 19.64
+     "start": 19.979,
+     "end": 20.379
     },
     {
-     "w": "fix",
-     "start": 19.64,
-     "end": 19.78
+     "w": "save",
+     "start": 20.379,
+     "end": 20.579
     },
     {
      "w": "a",
-     "start": 19.78,
-     "end": 19.94
+     "start": 20.579,
+     "end": 20.679
     },
     {
      "w": "dying",
-     "start": 19.94,
-     "end": 20.08
+     "start": 20.679,
+     "end": 20.859
     },
     {
      "w": "man!\"",
-     "start": 20.08,
-     "end": 20.58
+     "start": 20.859,
+     "end": 21.259
     }
    ]
   },
   {
    "text": "She cuts the limes open anyway.",
-   "start": 21.04,
-   "end": 22.32,
+   "start": 21.937,
+   "end": 23.177,
    "words": [
     {
      "w": "She",
-     "start": 21.04,
-     "end": 21.2
+     "start": 21.937,
+     "end": 22.097
     },
     {
      "w": "cuts",
-     "start": 21.2,
-     "end": 21.34
+     "start": 22.097,
+     "end": 22.237
     },
     {
      "w": "the",
-     "start": 21.34,
-     "end": 21.5
+     "start": 22.237,
+     "end": 22.397
     },
     {
      "w": "limes",
-     "start": 21.5,
-     "end": 21.74
+     "start": 22.397,
+     "end": 22.637
     },
     {
      "w": "open",
-     "start": 21.74,
-     "end": 21.96
+     "start": 22.637,
+     "end": 22.837
     },
     {
      "w": "anyway.",
-     "start": 21.96,
-     "end": 22.32
+     "start": 22.837,
+     "end": 23.177
     }
    ]
   },
   {
-   "text": "Every night, she sneaks lime water to the six sickest men.",
-   "start": 22.78,
-   "end": 25.26,
+   "text": "Every night, she secretly gives lime juice to the six sickest men.",
+   "start": 23.677,
+   "end": 26.817,
    "words": [
     {
      "w": "Every",
-     "start": 22.78,
-     "end": 23.0
+     "start": 23.677,
+     "end": 23.857
     },
     {
      "w": "night,",
-     "start": 23.0,
-     "end": 23.2
+     "start": 23.857,
+     "end": 24.097
     },
     {
      "w": "she",
-     "start": 23.42,
-     "end": 23.5
+     "start": 24.397,
+     "end": 24.577
     },
     {
-     "w": "sneaks",
-     "start": 23.5,
-     "end": 23.72
+     "w": "secretly",
+     "start": 24.577,
+     "end": 24.897
+    },
+    {
+     "w": "gives",
+     "start": 24.897,
+     "end": 25.157
     },
     {
      "w": "lime",
-     "start": 23.72,
-     "end": 23.92
+     "start": 25.157,
+     "end": 25.417
     },
     {
-     "w": "water",
-     "start": 23.92,
-     "end": 24.12
+     "w": "juice",
+     "start": 25.417,
+     "end": 25.657
     },
     {
      "w": "to",
-     "start": 24.12,
-     "end": 24.38
+     "start": 25.657,
+     "end": 25.897
     },
     {
      "w": "the",
-     "start": 24.38,
-     "end": 24.46
+     "start": 25.897,
+     "end": 25.977
     },
     {
      "w": "six",
-     "start": 24.46,
-     "end": 24.64
+     "start": 25.977,
+     "end": 26.177
     },
     {
      "w": "sickest",
-     "start": 24.64,
-     "end": 25.08
+     "start": 26.177,
+     "end": 26.617
     },
     {
      "w": "men.",
-     "start": 25.08,
-     "end": 25.26
+     "start": 26.617,
+     "end": 26.817
     }
    ]
   },
   {
    "text": "And for three days, nothing changes.",
-   "start": 25.72,
-   "end": 27.56,
+   "start": 27.257,
+   "end": 29.097,
    "words": [
     {
      "w": "And",
-     "start": 25.72,
-     "end": 25.98
+     "start": 27.257,
+     "end": 27.517
     },
     {
      "w": "for",
-     "start": 25.98,
-     "end": 26.12
+     "start": 27.517,
+     "end": 27.657
     },
     {
      "w": "three",
-     "start": 26.12,
-     "end": 26.28
+     "start": 27.657,
+     "end": 27.817
     },
     {
      "w": "days,",
-     "start": 26.28,
-     "end": 26.56
+     "start": 27.817,
+     "end": 28.117
     },
     {
      "w": "nothing",
-     "start": 26.92,
-     "end": 27.18
+     "start": 28.477,
+     "end": 28.717
     },
     {
      "w": "changes.",
-     "start": 27.18,
-     "end": 27.56
+     "start": 28.717,
+     "end": 29.097
     }
    ]
   },
   {
    "text": "On the fourth day, the captain catches her and throws the limes into the sea.",
-   "start": 28.18,
-   "end": 31.24,
+   "start": 29.717,
+   "end": 32.777,
    "words": [
     {
      "w": "On",
-     "start": 28.18,
-     "end": 28.36
+     "start": 29.717,
+     "end": 29.897
     },
     {
      "w": "the",
-     "start": 28.36,
-     "end": 28.42
+     "start": 29.897,
+     "end": 29.957
     },
     {
      "w": "fourth",
-     "start": 28.42,
-     "end": 28.6
+     "start": 29.957,
+     "end": 30.157
     },
     {
      "w": "day,",
-     "start": 28.6,
-     "end": 28.9
+     "start": 30.157,
+     "end": 30.437
     },
     {
      "w": "the",
-     "start": 29.2,
-     "end": 29.3
+     "start": 30.737,
+     "end": 30.837
     },
     {
      "w": "captain",
-     "start": 29.3,
-     "end": 29.46
+     "start": 30.837,
+     "end": 30.997
     },
     {
      "w": "catches",
-     "start": 29.46,
-     "end": 29.8
+     "start": 30.997,
+     "end": 31.337
     },
     {
      "w": "her",
-     "start": 29.8,
-     "end": 30.02
+     "start": 31.337,
+     "end": 31.577
     },
     {
      "w": "and",
-     "start": 30.02,
-     "end": 30.18
+     "start": 31.577,
+     "end": 31.717
     },
     {
      "w": "throws",
-     "start": 30.18,
-     "end": 30.32
+     "start": 31.717,
+     "end": 31.857
     },
     {
      "w": "the",
-     "start": 30.32,
-     "end": 30.52
+     "start": 31.857,
+     "end": 32.057
     },
     {
      "w": "limes",
-     "start": 30.52,
-     "end": 30.78
+     "start": 32.057,
+     "end": 32.317
     },
     {
      "w": "into",
-     "start": 30.78,
-     "end": 30.96
+     "start": 32.317,
+     "end": 32.497
     },
     {
      "w": "the",
-     "start": 30.96,
-     "end": 31.08
+     "start": 32.497,
+     "end": 32.617
     },
     {
      "w": "sea.",
-     "start": 31.08,
-     "end": 31.24
+     "start": 32.617,
+     "end": 32.777
     }
    ]
   },
   {
-   "text": "The crew says she wasted the last fresh food on board.",
-   "start": 31.8,
-   "end": 34.16,
+   "text": "The whole crew is angry, because that was the last fresh food on the ship.",
+   "start": 33.337,
+   "end": 36.637,
    "words": [
     {
      "w": "The",
-     "start": 31.8,
-     "end": 31.94
+     "start": 33.337,
+     "end": 33.657
+    },
+    {
+     "w": "whole",
+     "start": 33.657,
+     "end": 33.797
     },
     {
      "w": "crew",
-     "start": 31.94,
-     "end": 32.1
+     "start": 33.797,
+     "end": 34.017
     },
     {
-     "w": "says",
-     "start": 32.1,
-     "end": 32.36
+     "w": "is",
+     "start": 34.017,
+     "end": 34.177
     },
     {
-     "w": "she",
-     "start": 32.36,
-     "end": 32.56
+     "w": "angry,",
+     "start": 34.177,
+     "end": 34.477
     },
     {
-     "w": "wasted",
-     "start": 32.56,
-     "end": 32.72
+     "w": "because",
+     "start": 34.757,
+     "end": 34.977
+    },
+    {
+     "w": "that",
+     "start": 34.977,
+     "end": 35.277
+    },
+    {
+     "w": "was",
+     "start": 35.277,
+     "end": 35.437
     },
     {
      "w": "the",
-     "start": 32.72,
-     "end": 33.0
+     "start": 35.437,
+     "end": 35.577
     },
     {
      "w": "last",
-     "start": 33.0,
-     "end": 33.16
+     "start": 35.577,
+     "end": 35.717
     },
     {
      "w": "fresh",
-     "start": 33.16,
-     "end": 33.48
+     "start": 35.717,
+     "end": 35.997
     },
     {
      "w": "food",
-     "start": 33.48,
-     "end": 33.76
+     "start": 35.997,
+     "end": 36.217
     },
     {
      "w": "on",
-     "start": 33.76,
-     "end": 33.92
-    },
-    {
-     "w": "board.",
-     "start": 33.92,
-     "end": 34.16
-    }
-   ]
-  },
-  {
-   "text": "But that night, someone climbs the ladder from below deck.",
-   "start": 34.697,
-   "end": 37.237,
-   "words": [
-    {
-     "w": "But",
-     "start": 34.697,
-     "end": 34.837
-    },
-    {
-     "w": "that",
-     "start": 34.837,
-     "end": 34.997
-    },
-    {
-     "w": "night,",
-     "start": 34.997,
-     "end": 35.297
-    },
-    {
-     "w": "someone",
-     "start": 35.597,
-     "end": 35.777
-    },
-    {
-     "w": "climbs",
-     "start": 35.777,
-     "end": 36.017
+     "start": 36.217,
+     "end": 36.357
     },
     {
      "w": "the",
-     "start": 36.017,
-     "end": 36.297
+     "start": 36.357,
+     "end": 36.457
     },
     {
-     "w": "ladder",
-     "start": 36.297,
-     "end": 36.497
-    },
-    {
-     "w": "from",
-     "start": 36.497,
-     "end": 36.777
-    },
-    {
-     "w": "below",
-     "start": 36.777,
-     "end": 36.957
-    },
-    {
-     "w": "deck.",
-     "start": 36.957,
-     "end": 37.237
+     "w": "ship.",
+     "start": 36.457,
+     "end": 36.637
     }
    ]
   },
   {
-   "text": "It's one of her six sailors, standing on his own, smiling with pink gums.",
-   "start": 37.717,
-   "end": 41.057,
+   "text": "But that night, someone climbs up the ladder.",
+   "start": 37.277,
+   "end": 38.977,
    "words": [
     {
-     "w": "It's",
-     "start": 37.717,
-     "end": 37.897
-    },
-    {
-     "w": "one",
-     "start": 37.897,
-     "end": 38.037
-    },
-    {
-     "w": "of",
-     "start": 38.037,
-     "end": 38.137
-    },
-    {
-     "w": "her",
-     "start": 38.137,
-     "end": 38.277
-    },
-    {
-     "w": "six",
-     "start": 38.277,
-     "end": 38.477
-    },
-    {
-     "w": "sailors,",
-     "start": 38.477,
-     "end": 38.797
-    },
-    {
-     "w": "standing",
-     "start": 38.797,
-     "end": 39.317
-    },
-    {
-     "w": "on",
-     "start": 39.317,
-     "end": 39.577
-    },
-    {
-     "w": "his",
-     "start": 39.577,
-     "end": 39.697
-    },
-    {
-     "w": "own,",
-     "start": 39.697,
-     "end": 39.877
-    },
-    {
-     "w": "smiling",
-     "start": 40.117,
-     "end": 40.337
-    },
-    {
-     "w": "with",
-     "start": 40.337,
-     "end": 40.557
-    },
-    {
-     "w": "pink",
-     "start": 40.557,
-     "end": 40.697
-    },
-    {
-     "w": "gums.",
-     "start": 40.697,
-     "end": 41.057
-    }
-   ]
-  },
-  {
-   "text": "By morning, all six are back on their feet.",
-   "start": 41.62,
-   "end": 43.66,
-   "words": [
-    {
-     "w": "By",
-     "start": 41.62,
-     "end": 41.8
-    },
-    {
-     "w": "morning,",
-     "start": 41.8,
-     "end": 42.08
-    },
-    {
-     "w": "all",
-     "start": 42.38,
-     "end": 42.5
-    },
-    {
-     "w": "six",
-     "start": 42.5,
-     "end": 42.76
-    },
-    {
-     "w": "are",
-     "start": 42.76,
-     "end": 42.98
-    },
-    {
-     "w": "back",
-     "start": 42.98,
-     "end": 43.14
-    },
-    {
-     "w": "on",
-     "start": 43.14,
-     "end": 43.32
-    },
-    {
-     "w": "their",
-     "start": 43.32,
-     "end": 43.44
-    },
-    {
-     "w": "feet.",
-     "start": 43.44,
-     "end": 43.66
-    }
-   ]
-  },
-  {
-   "text": "So how can a sour fruit beat a sickness that killed more sailors than storms and battles?",
-   "start": 44.24,
-   "end": 48.06,
-   "words": [
-    {
-     "w": "So",
-     "start": 44.24,
-     "end": 44.48
-    },
-    {
-     "w": "how",
-     "start": 44.82,
-     "end": 44.96
-    },
-    {
-     "w": "can",
-     "start": 44.96,
-     "end": 45.1
-    },
-    {
-     "w": "a",
-     "start": 45.1,
-     "end": 45.18
-    },
-    {
-     "w": "sour",
-     "start": 45.18,
-     "end": 45.34
-    },
-    {
-     "w": "fruit",
-     "start": 45.34,
-     "end": 45.62
-    },
-    {
-     "w": "beat",
-     "start": 45.62,
-     "end": 45.86
-    },
-    {
-     "w": "a",
-     "start": 45.86,
-     "end": 45.94
-    },
-    {
-     "w": "sickness",
-     "start": 45.94,
-     "end": 46.12
+     "w": "But",
+     "start": 37.277,
+     "end": 37.457
     },
     {
      "w": "that",
-     "start": 46.12,
-     "end": 46.48
+     "start": 37.457,
+     "end": 37.597
     },
     {
-     "w": "killed",
-     "start": 46.48,
-     "end": 46.62
+     "w": "night,",
+     "start": 37.597,
+     "end": 37.837
     },
     {
-     "w": "more",
-     "start": 46.62,
-     "end": 46.84
+     "w": "someone",
+     "start": 38.077,
+     "end": 38.217
     },
     {
-     "w": "sailors",
-     "start": 46.84,
-     "end": 47.08
+     "w": "climbs",
+     "start": 38.217,
+     "end": 38.437
     },
     {
-     "w": "than",
-     "start": 47.08,
-     "end": 47.46
+     "w": "up",
+     "start": 38.437,
+     "end": 38.657
     },
     {
-     "w": "storms",
-     "start": 47.46,
-     "end": 47.62
+     "w": "the",
+     "start": 38.657,
+     "end": 38.777
+    },
+    {
+     "w": "ladder.",
+     "start": 38.777,
+     "end": 38.977
+    }
+   ]
+  },
+  {
+   "text": "It's one of the sick men, and he can walk again.",
+   "start": 39.537,
+   "end": 41.457,
+   "words": [
+    {
+     "w": "It's",
+     "start": 39.537,
+     "end": 39.737
+    },
+    {
+     "w": "one",
+     "start": 39.737,
+     "end": 39.857
+    },
+    {
+     "w": "of",
+     "start": 39.857,
+     "end": 39.957
+    },
+    {
+     "w": "the",
+     "start": 39.957,
+     "end": 40.057
+    },
+    {
+     "w": "sick",
+     "start": 40.057,
+     "end": 40.237
+    },
+    {
+     "w": "men,",
+     "start": 40.237,
+     "end": 40.497
     },
     {
      "w": "and",
-     "start": 47.62,
-     "end": 47.86
+     "start": 40.497,
+     "end": 40.717
+    },
+    {
+     "w": "he",
+     "start": 40.717,
+     "end": 40.857
+    },
+    {
+     "w": "can",
+     "start": 40.857,
+     "end": 40.997
+    },
+    {
+     "w": "walk",
+     "start": 40.997,
+     "end": 41.157
+    },
+    {
+     "w": "again.",
+     "start": 41.157,
+     "end": 41.457
+    }
+   ]
+  },
+  {
+   "text": "By morning, all six of them are healthy again.",
+   "start": 41.957,
+   "end": 43.957,
+   "words": [
+    {
+     "w": "By",
+     "start": 41.957,
+     "end": 42.137
+    },
+    {
+     "w": "morning,",
+     "start": 42.137,
+     "end": 42.397
+    },
+    {
+     "w": "all",
+     "start": 42.717,
+     "end": 42.837
+    },
+    {
+     "w": "six",
+     "start": 42.837,
+     "end": 43.037
+    },
+    {
+     "w": "of",
+     "start": 43.037,
+     "end": 43.197
+    },
+    {
+     "w": "them",
+     "start": 43.197,
+     "end": 43.317
+    },
+    {
+     "w": "are",
+     "start": 43.317,
+     "end": 43.437
+    },
+    {
+     "w": "healthy",
+     "start": 43.437,
+     "end": 43.617
+    },
+    {
+     "w": "again.",
+     "start": 43.617,
+     "end": 43.957
+    }
+   ]
+  },
+  {
+   "text": "So how can a sour fruit cure a sickness that killed more sailors than storms and battles?",
+   "start": 44.537,
+   "end": 48.437,
+   "words": [
+    {
+     "w": "So",
+     "start": 44.537,
+     "end": 44.777
+    },
+    {
+     "w": "how",
+     "start": 44.777,
+     "end": 44.977
+    },
+    {
+     "w": "can",
+     "start": 44.977,
+     "end": 45.177
+    },
+    {
+     "w": "a",
+     "start": 45.177,
+     "end": 45.257
+    },
+    {
+     "w": "sour",
+     "start": 45.257,
+     "end": 45.457
+    },
+    {
+     "w": "fruit",
+     "start": 45.457,
+     "end": 45.757
+    },
+    {
+     "w": "cure",
+     "start": 45.757,
+     "end": 46.017
+    },
+    {
+     "w": "a",
+     "start": 46.017,
+     "end": 46.177
+    },
+    {
+     "w": "sickness",
+     "start": 46.177,
+     "end": 46.397
+    },
+    {
+     "w": "that",
+     "start": 46.397,
+     "end": 46.737
+    },
+    {
+     "w": "killed",
+     "start": 46.737,
+     "end": 46.917
+    },
+    {
+     "w": "more",
+     "start": 46.917,
+     "end": 47.177
+    },
+    {
+     "w": "sailors",
+     "start": 47.177,
+     "end": 47.477
+    },
+    {
+     "w": "than",
+     "start": 47.477,
+     "end": 47.817
+    },
+    {
+     "w": "storms",
+     "start": 47.817,
+     "end": 47.997
+    },
+    {
+     "w": "and",
+     "start": 47.997,
+     "end": 48.237
     },
     {
      "w": "battles?",
-     "start": 47.86,
-     "end": 48.06
+     "start": 48.237,
+     "end": 48.437
     }
    ]
   },
   {
    "text": "Well, your body needs vitamin C to hold itself together.",
-   "start": 48.74,
-   "end": 51.32,
+   "start": 49.237,
+   "end": 51.817,
    "words": [
     {
      "w": "Well,",
-     "start": 48.74,
-     "end": 48.98
+     "start": 49.237,
+     "end": 49.477
     },
     {
      "w": "your",
-     "start": 49.18,
-     "end": 49.24
+     "start": 49.677,
+     "end": 49.737
     },
     {
      "w": "body",
-     "start": 49.24,
-     "end": 49.46
+     "start": 49.737,
+     "end": 49.957
     },
     {
      "w": "needs",
-     "start": 49.46,
-     "end": 49.66
+     "start": 49.957,
+     "end": 50.157
     },
     {
      "w": "vitamin",
-     "start": 49.66,
-     "end": 49.98
+     "start": 50.157,
+     "end": 50.477
     },
     {
      "w": "C",
-     "start": 49.98,
-     "end": 50.3
+     "start": 50.477,
+     "end": 50.797
     },
     {
      "w": "to",
-     "start": 50.3,
-     "end": 50.5
+     "start": 50.797,
+     "end": 50.997
     },
     {
      "w": "hold",
-     "start": 50.5,
-     "end": 50.64
+     "start": 50.997,
+     "end": 51.137
     },
     {
      "w": "itself",
-     "start": 50.64,
-     "end": 50.78
+     "start": 51.137,
+     "end": 51.277
     },
     {
      "w": "together.",
-     "start": 50.78,
-     "end": 51.32
+     "start": 51.277,
+     "end": 51.817
     }
    ]
   },
   {
-   "text": "It's the glue that keeps your skin and gums strong.",
-   "start": 51.88,
-   "end": 53.92,
+   "text": "It helps make the glue that holds your skin and teeth in place.",
+   "start": 52.377,
+   "end": 54.917,
    "words": [
     {
-     "w": "It's",
-     "start": 51.88,
-     "end": 52.22
+     "w": "It",
+     "start": 52.377,
+     "end": 52.597
+    },
+    {
+     "w": "helps",
+     "start": 52.597,
+     "end": 52.737
+    },
+    {
+     "w": "make",
+     "start": 52.737,
+     "end": 52.957
     },
     {
      "w": "the",
-     "start": 52.22,
-     "end": 52.32
+     "start": 52.957,
+     "end": 53.097
     },
     {
      "w": "glue",
-     "start": 52.32,
-     "end": 52.48
+     "start": 53.097,
+     "end": 53.257
     },
     {
      "w": "that",
-     "start": 52.48,
-     "end": 52.68
+     "start": 53.257,
+     "end": 53.477
     },
     {
-     "w": "keeps",
-     "start": 52.68,
-     "end": 52.86
+     "w": "holds",
+     "start": 53.477,
+     "end": 53.617
     },
     {
      "w": "your",
-     "start": 52.86,
-     "end": 53.04
+     "start": 53.617,
+     "end": 53.817
     },
     {
      "w": "skin",
-     "start": 53.04,
-     "end": 53.26
+     "start": 53.817,
+     "end": 54.037
     },
     {
      "w": "and",
-     "start": 53.26,
-     "end": 53.36
+     "start": 54.037,
+     "end": 54.277
     },
     {
-     "w": "gums",
-     "start": 53.36,
-     "end": 53.52
+     "w": "teeth",
+     "start": 54.277,
+     "end": 54.497
     },
     {
-     "w": "strong.",
-     "start": 53.52,
-     "end": 53.92
+     "w": "in",
+     "start": 54.497,
+     "end": 54.697
+    },
+    {
+     "w": "place.",
+     "start": 54.697,
+     "end": 54.917
     }
    ]
   },
   {
-   "text": "Sailors ate dry bread and salted meat for months, with almost no vitamin C.",
-   "start": 54.54,
-   "end": 58.62,
+   "text": "Sailors ate only dry bread and salty meat for months, with almost no vitamin C.",
+   "start": 55.553,
+   "end": 59.873,
    "words": [
     {
      "w": "Sailors",
-     "start": 54.54,
-     "end": 54.98
+     "start": 55.553,
+     "end": 55.973
     },
     {
      "w": "ate",
-     "start": 54.98,
-     "end": 55.22
+     "start": 55.973,
+     "end": 56.213
+    },
+    {
+     "w": "only",
+     "start": 56.213,
+     "end": 56.433
     },
     {
      "w": "dry",
-     "start": 55.22,
-     "end": 55.48
+     "start": 56.433,
+     "end": 56.713
     },
     {
      "w": "bread",
-     "start": 55.48,
-     "end": 55.74
+     "start": 56.713,
+     "end": 56.973
     },
     {
      "w": "and",
-     "start": 55.74,
-     "end": 56.02
+     "start": 56.973,
+     "end": 57.233
     },
     {
-     "w": "salted",
-     "start": 56.02,
-     "end": 56.36
+     "w": "salty",
+     "start": 57.233,
+     "end": 57.433
     },
     {
      "w": "meat",
-     "start": 56.36,
-     "end": 56.54
+     "start": 57.433,
+     "end": 57.773
     },
     {
      "w": "for",
-     "start": 56.54,
-     "end": 56.78
+     "start": 57.773,
+     "end": 57.993
     },
     {
      "w": "months,",
-     "start": 56.78,
-     "end": 57.0
+     "start": 57.993,
+     "end": 58.193
     },
     {
      "w": "with",
-     "start": 57.34,
-     "end": 57.42
+     "start": 58.533,
+     "end": 58.633
     },
     {
      "w": "almost",
-     "start": 57.42,
-     "end": 57.64
+     "start": 58.633,
+     "end": 58.853
     },
     {
      "w": "no",
-     "start": 57.64,
-     "end": 57.94
+     "start": 58.853,
+     "end": 59.173
     },
     {
      "w": "vitamin",
-     "start": 57.94,
-     "end": 58.28
+     "start": 59.173,
+     "end": 59.533
     },
     {
      "w": "C.",
-     "start": 58.28,
-     "end": 58.62
+     "start": 59.533,
+     "end": 59.873
     }
    ]
   },
   {
-   "text": "Without it, the glue falls apart, and a little lime juice puts it back.",
-   "start": 59.24,
-   "end": 62.34,
+   "text": "Without it, that glue falls apart, and a little lime juice fixes it.",
+   "start": 60.373,
+   "end": 63.853,
    "words": [
     {
      "w": "Without",
-     "start": 59.24,
-     "end": 59.54
+     "start": 60.373,
+     "end": 60.673
     },
     {
      "w": "it,",
-     "start": 59.54,
-     "end": 59.74
+     "start": 60.673,
+     "end": 60.873
     },
     {
-     "w": "the",
-     "start": 59.96,
-     "end": 60.06
+     "w": "that",
+     "start": 61.093,
+     "end": 61.233
     },
     {
      "w": "glue",
-     "start": 60.06,
-     "end": 60.24
+     "start": 61.233,
+     "end": 61.493
     },
     {
      "w": "falls",
-     "start": 60.24,
-     "end": 60.46
+     "start": 61.493,
+     "end": 61.733
     },
     {
      "w": "apart,",
-     "start": 60.46,
-     "end": 60.76
+     "start": 61.733,
+     "end": 62.113
     },
     {
      "w": "and",
-     "start": 60.76,
-     "end": 61.12
+     "start": 62.453,
+     "end": 62.513
     },
     {
      "w": "a",
-     "start": 61.12,
-     "end": 61.22
+     "start": 62.513,
+     "end": 62.593
     },
     {
      "w": "little",
-     "start": 61.22,
-     "end": 61.36
+     "start": 62.593,
+     "end": 62.753
     },
     {
      "w": "lime",
-     "start": 61.36,
-     "end": 61.6
+     "start": 62.753,
+     "end": 62.993
     },
     {
      "w": "juice",
-     "start": 61.6,
-     "end": 61.78
+     "start": 62.993,
+     "end": 63.173
     },
     {
-     "w": "puts",
-     "start": 61.78,
-     "end": 62.0
+     "w": "fixes",
+     "start": 63.173,
+     "end": 63.453
     },
     {
-     "w": "it",
-     "start": 62.0,
-     "end": 62.14
-    },
-    {
-     "w": "back.",
-     "start": 62.14,
-     "end": 62.34
+     "w": "it.",
+     "start": 63.453,
+     "end": 63.853
     }
    ]
   },
   {
    "text": "Years later, every navy ship carried limes, and nobody laughed at fruit again.",
-   "start": 62.86,
-   "end": 66.3,
+   "start": 64.313,
+   "end": 67.753,
    "words": [
     {
      "w": "Years",
-     "start": 62.86,
-     "end": 63.1
+     "start": 64.313,
+     "end": 64.553
     },
     {
      "w": "later,",
-     "start": 63.1,
-     "end": 63.4
+     "start": 64.553,
+     "end": 64.853
     },
     {
      "w": "every",
-     "start": 63.68,
-     "end": 63.82
+     "start": 65.133,
+     "end": 65.273
     },
     {
      "w": "navy",
-     "start": 63.82,
-     "end": 64.0
+     "start": 65.273,
+     "end": 65.453
     },
     {
      "w": "ship",
-     "start": 64.0,
-     "end": 64.3
+     "start": 65.453,
+     "end": 65.753
     },
     {
      "w": "carried",
-     "start": 64.3,
-     "end": 64.58
+     "start": 65.753,
+     "end": 66.033
     },
     {
      "w": "limes,",
-     "start": 64.58,
-     "end": 64.96
+     "start": 66.033,
+     "end": 66.413
     },
     {
      "w": "and",
-     "start": 64.96,
-     "end": 65.2
+     "start": 66.413,
+     "end": 66.653
     },
     {
      "w": "nobody",
-     "start": 65.2,
-     "end": 65.4
+     "start": 66.653,
+     "end": 66.853
     },
     {
      "w": "laughed",
-     "start": 65.4,
-     "end": 65.72
+     "start": 66.853,
+     "end": 67.173
     },
     {
      "w": "at",
-     "start": 65.72,
-     "end": 65.88
+     "start": 67.173,
+     "end": 67.333
     },
     {
      "w": "fruit",
-     "start": 65.88,
-     "end": 66.04
+     "start": 67.333,
+     "end": 67.493
     },
     {
      "w": "again.",
-     "start": 66.04,
-     "end": 66.3
+     "start": 67.493,
+     "end": 67.753
     }
    ]
   },
   {
-   "text": "And the captain who called it poison? He eats a lime every morning.",
-   "start": 66.84,
-   "end": 70.28,
+   "text": "And the captain who called it poison? Now he eats a lime every morning.",
+   "start": 68.293,
+   "end": 71.633,
    "words": [
     {
      "w": "And",
-     "start": 66.84,
-     "end": 67.14
+     "start": 68.293,
+     "end": 68.593
     },
     {
      "w": "the",
-     "start": 67.14,
-     "end": 67.22
+     "start": 68.593,
+     "end": 68.673
     },
     {
      "w": "captain",
-     "start": 67.22,
-     "end": 67.42
+     "start": 68.673,
+     "end": 68.893
     },
     {
      "w": "who",
-     "start": 67.42,
-     "end": 67.66
+     "start": 68.893,
+     "end": 69.113
     },
     {
      "w": "called",
-     "start": 67.66,
-     "end": 67.84
+     "start": 69.113,
+     "end": 69.293
     },
     {
      "w": "it",
-     "start": 67.84,
-     "end": 67.96
+     "start": 69.293,
+     "end": 69.413
     },
     {
      "w": "poison?",
-     "start": 67.96,
-     "end": 68.18
+     "start": 69.413,
+     "end": 69.633
     },
     {
-     "w": "He",
-     "start": 68.88,
-     "end": 69.02
+     "w": "Now",
+     "start": 70.333,
+     "end": 70.533
+    },
+    {
+     "w": "he",
+     "start": 70.533,
+     "end": 70.653
     },
     {
      "w": "eats",
-     "start": 69.02,
-     "end": 69.2
+     "start": 70.653,
+     "end": 70.833
     },
     {
      "w": "a",
-     "start": 69.2,
-     "end": 69.36
+     "start": 70.833,
+     "end": 70.953
     },
     {
      "w": "lime",
-     "start": 69.36,
-     "end": 69.56
+     "start": 70.953,
+     "end": 71.093
     },
     {
      "w": "every",
-     "start": 69.56,
-     "end": 69.92
+     "start": 71.093,
+     "end": 71.333
     },
     {
      "w": "morning.",
-     "start": 69.92,
-     "end": 70.28
+     "start": 71.333,
+     "end": 71.633
     }
    ]
   }
  ],
- "duration": 70.63,
+ "duration": 71.983,
  "voice": "default",
  "engine": "chatterbox"
 }

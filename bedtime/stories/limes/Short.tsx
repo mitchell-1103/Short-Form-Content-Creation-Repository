@@ -99,7 +99,7 @@ const S0: React.FC<SP> = ({ t }) => {
       <Drops id="juice" from={[under(-1), under(1)]} into={mouth} t={t} at={Math.max(0, at(0, "poured") - fallTime(mouth.y - under(1)[1]))} every={0.2} />
       <Group m={chain(tr(lx, ly), sc(1, squeeze), tr(-lx, -ly))}><Lime x={lx} y={ly} s={ls} cut={1} /></Group>
       <Person {...reachBoth({ x: 0, y: 1250, look: GIRL, t, mood: "calm", lean: 4 }, gr, gl)} id="girl" />
-      <Person x={lerp(1180, 800, ease(capIn))} y={1260} look={CAPTAIN} t={t} face={-1} mood="angry" legs={1 - capIn} armR={lerp(10, 95, point)} id="captain" />
+      <Person x={lerp(1180, 905, ease(capIn))} y={1260} look={CAPTAIN} t={t} face={-1} mood="angry" legs={1 - capIn} armR={lerp(10, 95, point)} id="captain" />
     </Cam>
   );
 };
@@ -120,7 +120,8 @@ const S1: React.FC<SP> = ({ t }) => {
       <SickInHammock x={720} y={680} k={2} t={t} />
       <SickInHammock x={320} y={930} k={0} t={t} />
       <Person {...handsTo(man, step(t, T - 0.35, 0.3) , [mouth[0] - 30, mouth[1] + 34])} id="standing-sick" />
-      {t > T && (
+      {/* gone before it reaches the captions, so nothing ever sticks out from behind the words */}
+      {t > T && tooth[1] < 1165 && (
         <X x={tooth[0]} y={tooth[1]} r={u * 400} s={1.5}>
           <path d="M -8 -8 Q 0 -13 8 -8 Q 10 0 6 10 Q 3 12 2 3 Q 0 0 -2 3 Q -3 12 -6 10 Q -10 0 -8 -8 Z" fill="#fffdf2" stroke="#d9cfae" strokeWidth={1.5} />
         </X>
@@ -215,7 +216,7 @@ const S6: React.FC<SP> = ({ t }) => {
   const [gl] = limeGrips(C[0], C[1], 1, turn, cut);
   const v2 = Math.max(-47, Math.min(46, v));
   return (
-    <Cam z={1.45} y={960} x={590} t={t}>
+    <Cam z={1.35} y={960} x={560} t={t}>
       <Galley t={t} />
       <rect x={480} y={1092} width={320} height={34} rx={10} fill={PAL.wood3} />
       <rect x={480} y={1092} width={320} height={7} rx={3} fill="#f2c08f" opacity={0.6} />
@@ -262,7 +263,7 @@ const S8: React.FC<SP> = ({ t }) => {
     <Cam z={1.08} y={860} t={t}>
       <BelowDeck t={t} />
       <SickInHammock x={CX} y={760} k={2} t={t} w={460} />
-      <Chip x={CX} y={360} text={`DAY ${day}`} k={pop(t, (d[day - 1] ?? d[0]) - 0.05, 0.3)} key={day} />
+      <Chip x={CX} y={440} text={`DAY ${day}`} k={pop(t, (d[day - 1] ?? d[0]) - 0.05, 0.3)} key={day} />
     </Cam>
   );
 };

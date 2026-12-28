@@ -69,7 +69,7 @@ export const BelowDeck: React.FC<{ t: number; night?: number; lantern?: number; 
 
 export const Lantern: React.FC<{ x: number; y: number; t: number; sway: number; lit: number }> = ({ x, y, sway, lit }) => (
   <g transform={`translate(${x} ${y}) rotate(${sway})`}>
-    <Reg kind="prop" id="lantern" pts={[[-40, 0], [40, 0], [40, 200], [-40, 200]]} />
+    <Reg kind="prop" id="lantern" pts={[[-40, 0], [40, 0], [40, 200], [-40, 200]]} meta={{ backdrop: true }} />
     {[0, 22, 44, 66].map((cy) => <ellipse key={cy} cx={0} cy={cy + 10} rx={5} ry={10} fill="none" stroke="#3b3f46" strokeWidth={4} />)}
     <path d="M -30 92 L 30 92 L 20 80 L -20 80 Z" fill="#2f343b" />
     <rect x={-34} y={92} width={68} height={90} rx={10} fill="#ffe9a8" opacity={0.35 + 0.5 * lit} />
@@ -393,7 +393,7 @@ export const Meter: React.FC<{ x: number; y: number; k: number; label?: string; 
 
 /** A small rounded label, used only for a few words the voice is saying at that moment. */
 export const Chip: React.FC<{ x: number; y: number; text: string; k: number; color?: string; s?: number }> = ({ x, y, text, k, color = "#ffffff", s = 1 }) => {
-  const w = text.length * 30 + 60;
+  const w = text.length * 36 + 64;                   // the widest capitals at this size, so the words always fit inside
   return (
     <Group m={chain(tr(x, y), sc(s * (0.6 + 0.4 * k)))}>
       {k > 0.05 && <Reg kind="label" id={"chip:" + text} pts={[[-w / 2, -44], [w / 2, 44]]} />}
