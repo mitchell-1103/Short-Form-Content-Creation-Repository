@@ -1108,7 +1108,10 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
         audio = np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
         out.append((audio, WORD_RE.findall(text), times, {"tries": tries, "unverified": bad, "clipped": edge_fails}))
     all_clipped = [f for _a, _w, _t, i in out for f in i["clipped"]]
-    wrong = [f"{b}" for _a, _w, _t, i in out for b in i["unverified"] if "word differs" in b]
+    # A changed or missing word OR number never ships (Mitch, 2026-12-20): job-0014's "155" heard as "55" only warned.
+    # Failing here makes voice #1 hand over to Aiden (narrate.py --engine auto), written into narration.json.
+    wrong = [f"{b}" for _a, _w, _t, i in out for b in i["unverified"]
+             if "word differs" in b or "words differ" in b or "numbers differ" in b]
     if wrong:  # Mitch, 2026-12-20: "rock fell" for "stock fell" must never ship; each sentence was re-rolled first
         raise SystemExit("narration says a different word than the script after every re-roll: " + "; ".join(wrong))
     if all_clipped:  # fails the build (SystemExit is not caught by narrate()'s Kokoro fallback)

@@ -173,6 +173,37 @@ def check_edges(raw_audio, heard_words: list[dict], sr: int = SAMPLE_RATE) -> tu
     return True, "ok"
 
 
+_ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+         "seventeen eighteen nineteen").split()
+_TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def _int_words(n: int) -> str:
+    if n < 20:
+        return _ONES[n]
+    if n < 100:
+        return _TENS[n // 10] + ("-" + _ONES[n % 10] if n % 10 else "")
+    if n < 1000:
+        return _ONES[n // 100] + " hundred" + (" " + _int_words(n % 100) if n % 100 else "")
+    return _int_words(n // 1000) + " thousand" + (" " + _int_words(n % 1000) if n % 1000 else "")
+
+
+_NUMBER = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{3})?|\d{1,6})(?:\.(\d+))?(?![\d.,]?\d)")
+
+
+def spell_numbers(text: str) -> str:
+    """Text for the built-in voice only: digits as words ("155" -> "one hundred fifty-five", "12.78" -> "twelve point
+    seven eight"). In its first test on a real story (job-0014, 2026-12-28) it read "155 dollars" as "55" in all six
+    takes; words are read reliably. The Whisper check still compares the script's text, so a correct take passes."""
+    def f(m):
+        n = int(m.group(1).replace(",", ""))
+        out = _int_words(n) if n < 1_000_000 else m.group(1)
+        if m.group(2):
+            out += " point " + " ".join(_ONES[int(d)] for d in m.group(2))
+        return out
+    return _NUMBER.sub(f, text)
+
+
 # ---------------------------------------------------------------------------
 # The engine
 # ---------------------------------------------------------------------------
@@ -228,8 +259,9 @@ class Engine:
     def say(self, text: str, seed: int):
         import numpy as np
         self.torch.manual_seed(seed)
-        if self.voice == "default":
-            w = self.model.generate(text, exaggeration=DEFAULT_VOICE_EXAGGERATION, cfg_weight=DEFAULT_VOICE_CFG_WEIGHT)
+        if self.voice == "default":  # numbers as words (spell_numbers); the check still compares the script's text
+            w = self.model.generate(spell_numbers(text), exaggeration=DEFAULT_VOICE_EXAGGERATION,
+                                    cfg_weight=DEFAULT_VOICE_CFG_WEIGHT)
         else:
             w = self.model.generate(text, audio_prompt_path=self.reference,
                                     exaggeration=EXAGGERATION, cfg_weight=CFG_WEIGHT)

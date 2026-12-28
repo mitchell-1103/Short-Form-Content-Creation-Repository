@@ -168,3 +168,12 @@ def test_spelling_variants_still_pass():
     assert cb.words_match("The stock fell on Nike's news.", "The stock fell on Nike news.")[0]
     assert cb.words_match("Sales fell 11% last quarter.", "sales fell 11% last quarter")[0]
     assert cb.words_match("Competitors gained 5 billion dollars.", "Competitor gained 5 billion dollars.")[0]
+
+
+def test_built_in_voice_reads_numbers_as_words():
+    """job-0014 (2026-12-28): the built-in voice read "155 dollars" as "55" six times; it gets the number as words."""
+    assert cb.spell_numbers("it rose 12.78 percent to near 155 dollars") == \
+        "it rose twelve point seven eight percent to near one hundred fifty-five dollars"
+    assert cb.spell_numbers("from 1,234 to 98, in 2026") == \
+        "from one thousand two hundred thirty-four to ninety-eight, in two thousand twenty-six"
+    assert cb.spell_numbers("No numbers here.") == "No numbers here."
