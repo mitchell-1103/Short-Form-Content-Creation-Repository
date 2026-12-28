@@ -5,7 +5,58 @@
     "source": "generated",
     "license": "own work",
     "data_source": "Yahoo Finance analyst ratings",
-    "scene": 2
+    "scene": 5
+  },
+  {
+    "file": "assets/job-0012/card-nike-hook.png",
+    "scene": 1,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
+    "author": "Own work; logo by Carolyn Davidson, Nike",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Nike",
+    "modified": "Pillow card, logo recolored white",
+    "real_person": null,
+    "date_taken": null,
+    "data_source": "templates/brand.json; topic.json move_percent",
+    "downloaded_at": "2026-12-28T05:20:05Z"
+  },
+  {
+    "file": "assets/job-0012/card-nike-losing-ground.png",
+    "scene": 4,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
+    "author": "Own work; logo by Carolyn Davidson, Nike",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Nike",
+    "modified": "Pillow card, logo recolored white",
+    "real_person": null,
+    "date_taken": null,
+    "data_source": "templates/brand.json; topic.json move_percent",
+    "downloaded_at": "2026-12-28T05:20:05Z"
+  },
+  {
+    "file": "assets/job-0012/card-nike-sales.png",
+    "scene": 4,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
+    "author": "Own work; logo by Carolyn Davidson, Nike",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Nike",
+    "modified": "Pillow card, logo recolored white",
+    "real_person": null,
+    "date_taken": null,
+    "data_source": "templates/brand.json; topic.json move_percent",
+    "downloaded_at": "2026-12-28T05:20:05Z"
   },
   {
     "asset": "music",
@@ -20,7 +71,7 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "credit_required": true,
-    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 29.6 s from 0.0 s, faded out, level matched)",
+    "credit_line": "\"Fantasia Fantasia\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 31.2 s from 0.0 s, faded out, level matched)",
     "commercial_use": true,
     "isrc": "USUAN1800006",
     "feels": [
@@ -33,59 +84,41 @@
     "instruments": "synths, drums, guitar",
     "mood": "neutral",
     "track_seconds": 152.0,
-    "seconds": 29.551,
+    "seconds": 31.173,
     "start_in_track": 0.0,
-    "modified": "cut to 29.6 s from 0.0 s, faded out, level matched",
-    "downloaded_at": "2026-12-26T17:07:09Z",
+    "modified": "cut to 31.2 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-28T05:28:48Z",
     "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
   },
   {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
+    "source": "https://github.com/resemble-ai/chatterbox",
+    "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "default",
+    "engine": "chatterbox"
+  },
+  {
     "file": "assets/job-0012/card-nike-hook.png",
-    "scene": 1,
-    "role": "backdrop",
+    "scene": 2,
+    "role": "spotlight",
     "source": "generated",
     "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
-    "author": "own work; logo by Carolyn Davidson, Nike",
+    "author": "Own work; logo by Carolyn Davidson, Nike",
     "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
     "license_url": null,
     "credit_required": false,
     "credit_line": "Logo: Nike",
-    "modified": "themed title card, 1200x800",
+    "modified": "Pillow card, logo recolored white",
     "real_person": null,
     "date_taken": null,
-    "downloaded_at": "2026-12-26T17:07:20Z"
-  },
-  {
-    "file": "assets/job-0012/card-nike-losing-ground.png",
-    "scene": 4,
-    "role": "backdrop",
-    "source": "generated",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
-    "author": "own work; logo by Carolyn Davidson, Nike",
-    "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
-    "license_url": null,
-    "credit_required": false,
-    "credit_line": "Logo: Nike",
-    "modified": "themed title card, 1200x800",
-    "real_person": null,
-    "date_taken": null,
-    "downloaded_at": "2026-12-26T17:07:20Z"
-  },
-  {
-    "file": "assets/job-0012/card-nike-sales.png",
-    "scene": 5,
-    "role": "backdrop",
-    "source": "generated",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
-    "author": "own work; logo by Carolyn Davidson, Nike",
-    "license": "own work; logo: public domain (Wikimedia Commons File:Logo_NIKE.svg), news commentary",
-    "license_url": null,
-    "credit_required": false,
-    "credit_line": "Logo: Nike",
-    "modified": "themed title card, 1200x800",
-    "real_person": null,
-    "date_taken": null,
-    "downloaded_at": "2026-12-26T17:07:20Z"
+    "data_source": "templates/brand.json; topic.json move_percent",
+    "downloaded_at": "2026-12-28T05:20:05Z"
   },
   {
     "asset": "editor-cards",
@@ -102,7 +135,7 @@
       {
         "scene": 2,
         "visual": "stat",
-        "data_source": "Yahoo Finance analyst ratings"
+        "data_source": "Yahoo Finance"
       },
       {
         "scene": 4,
@@ -112,7 +145,7 @@
       {
         "scene": 5,
         "visual": "stat",
-        "data_source": "Yahoo Finance"
+        "data_source": "Yahoo Finance analyst ratings"
       },
       {
         "scene": 6,
@@ -134,53 +167,33 @@
         "sound": "hit"
       },
       {
-        "time": 3.48,
+        "time": 2.58,
         "sound": "hit"
       },
       {
-        "time": 5.316,
+        "time": 4.573,
         "sound": "whoosh"
       },
       {
-        "time": 8.629,
+        "time": 10.873,
         "sound": "whoosh"
       },
       {
-        "time": 13.114,
+        "time": 15.685,
         "sound": "whoosh"
       },
       {
-        "time": 18.542,
+        "time": 20.425,
         "sound": "whoosh"
       },
       {
-        "time": 20.14,
+        "time": 22.445,
         "sound": "hit"
       },
       {
-        "time": 23.833,
+        "time": 24.765,
         "sound": "whoosh"
       }
     ]
-  },
-  {
-    "file": "card-analyst-scale.png",
-    "role": "spotlight",
-    "source": "generated",
-    "license": "own work",
-    "data_source": "Yahoo Finance analyst ratings"
-  },
-  {
-    "asset": "narration",
-    "type": "voiceover",
-    "tool": "Qwen3-TTS 1.7B CustomVoice (built-in speaker, not a clone)",
-    "source": "https://github.com/QwenLM/Qwen3-TTS",
-    "license": "Apache-2.0 (code and weights)",
-    "commercial_use": true,
-    "credit_required": false,
-    "synthetic_voice": true,
-    "file": "narration.wav",
-    "voice": "aiden",
-    "engine": "qwen3"
   }
 ]

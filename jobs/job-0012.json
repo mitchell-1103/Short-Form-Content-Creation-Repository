@@ -1,8 +1,8 @@
 {
   "id": "job-0012",
   "topic": "Nike (NKE) -6.65%",
-  "stage": "script",
-  "status": "rejected",
+  "stage": "review",
+  "status": "awaiting",
   "inputs": {
     "research_date": "2026-12-18",
     "candidates_file": "data/research/2026-12-18/job-0012.json",
@@ -28,7 +28,8 @@
       "2026-12-25T14:19:28Z",
       "2026-12-26T12:39:33Z",
       "2026-12-26T16:22:21Z",
-      "2026-12-26T17:21:13Z"
+      "2026-12-26T17:21:13Z",
+      "2026-12-28T05:42:55Z"
     ],
     "restarted_at": "2026-12-27T06:24:16Z",
     "failure": {
@@ -36,7 +37,44 @@
       "why": "Claude's usage limit is used up (not a bug).",
       "fix": "Tap Restart after your Claude usage resets. Nothing was uploaded."
     },
-    "cancelled_at": "2026-12-28T04:54:59Z"
+    "cancelled_at": "2026-12-28T04:54:59Z",
+    "video": "output/job-0012.mp4",
+    "animations": [
+      "hf_stat",
+      "char_analyst_flat",
+      "char_chart_glow"
+    ],
+    "cover": "assets/job-0012/cover.jpg",
+    "claude_usage": [
+      {
+        "label": "build",
+        "job": "job-0012",
+        "at": "2026-12-28T05:42:50Z",
+        "run_id": "52228949940",
+        "input_tokens": 30,
+        "cache_creation_input_tokens": 41137,
+        "cache_read_input_tokens": 679626,
+        "output_tokens": 4568,
+        "total_tokens": 725361,
+        "num_turns": 17,
+        "duration_s": 1934,
+        "cost_usd_equiv": 1.4132,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "build_run_id": "52228949940",
+    "youtube_video_id": "InpOqutkUn0",
+    "youtube_url": "https://www.youtube.com/shorts/InpOqutkUn0",
+    "youtube_studio_url": "https://studio.youtube.com/video/InpOqutkUn0/edit",
+    "youtube_privacy": "private",
+    "youtube_preview": true,
+    "youtube_uploaded_at": "2026-12-28T05:42:55Z",
+    "youtube_cover_set": true,
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h"
   },
   "logs": [
     {
@@ -685,6 +723,77 @@
       "time": "2026-12-28T04:54:59Z",
       "level": "info",
       "message": "Cancelled by @mitchell-1103 on GitHub issue #171 at step script"
+    },
+    "script-writer: wrote scripts/job-0012.json (F01). Retention notes avoided: none exist yet (no posted video has a curve).",
+    {
+      "time": "2026-12-28T00:00:00Z",
+      "level": "info",
+      "message": "narration (Chatterbox default, no backup, 26.9 s, under 28 s warning) and assets done: 3 Nike cards, analyst scale card, music"
+    },
+    {
+      "time": "2026-12-28T05:28:44Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-28T05:30:23Z",
+      "stage": "edit",
+      "message": "rendered output/job-0012.mp4 (31.3 s); warnings: scene 2: no photo or clip in sources.json; made a stat card; card-nike-sales.png: a cover-crop would have cut 17% off the picture; shown whole instead (440x293 px); card-nike-sales.png: a cover-crop would have cut 15% off the picture; shown whole instead (617x411 px); card-nike-sales.png: a cover-crop would have cut 10% off the picture; shown whole instead (655x437 px)"
+    },
+    {
+      "time": "2026-12-28T05:30:25Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.00 s (score 0.72, from the hook)"
+    },
+    {
+      "time": "2026-12-28T05:37:38Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-28T05:39:07Z",
+      "stage": "edit",
+      "message": "rendered output/job-0012.mp4 (30.2 s); warnings: scene 2: no photo or clip in sources.json; made a stat card; card-nike-sales.png: a cover-crop would have cut 17% off the picture; shown whole instead (440x293 px); card-nike-sales.png: a cover-crop would have cut 15% off the picture; shown whole instead (617x411 px); card-nike-sales.png: a cover-crop would have cut 10% off the picture; shown whole instead (655x437 px)"
+    },
+    {
+      "time": "2026-12-28T05:39:10Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.00 s (score 0.78, from the hook)"
+    },
+    {
+      "time": "2026-12-28T05:40:04Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-28T05:42:01Z",
+      "stage": "edit",
+      "message": "rendered output/job-0012.mp4 (30.2 s); warnings: scene 2: no photo or clip in sources.json; made a stat card; card-nike-hook.png: a cover-crop would have cut 21% off the picture; shown whole instead (730x486 px); card-nike-sales.png: a cover-crop would have cut 17% off the picture; shown whole instead (440x293 px); card-nike-sales.png: a cover-crop would have cut 15% off the picture; shown whole instead (617x411 px); card-nike-sales.png: a cover-crop would have cut 10% off the picture; shown whole instead (655x437 px)"
+    },
+    {
+      "time": "2026-12-28T05:42:03Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.00 s (score 0.78, from the hook)"
+    },
+    {
+      "time": "2026-12-28T05:42:55Z",
+      "level": "info",
+      "message": "Preview uploaded private as InpOqutkUn0 to @stocksimple-n7h (not public; Approve adds the publish time)"
+    },
+    {
+      "time": "2026-12-28T05:42:55Z",
+      "level": "warning",
+      "message": "Title/description rule: the description's first sentence is over 120 characters"
+    },
+    {
+      "time": "2026-12-28T05:42:55Z",
+      "level": "warning",
+      "message": "Title/description rule: the keyword 'why is Nike stock down' is not in the first 40 characters of the title"
+    },
+    {
+      "time": "2026-12-28T05:43:28Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0012/cover.jpg"
     }
   ],
   "checks": [
@@ -692,18 +801,197 @@
       "check": "script_length",
       "seconds": 30.4,
       "ok": true
+    },
+    {
+      "check": "script_length",
+      "seconds": 30.3,
+      "ok": true
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 34 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "text and number on frame 1 (number lands exact, no count-up), voice at 0.0 s, same words on screen and spoken"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "animations fill the column",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every animation spans at least 88% of the safe column"
+    },
+    {
+      "name": "even gaps between elements",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no gap between stacked elements over 140 px"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no empty band over 191 px"
+    },
+    {
+      "name": "voice and screen show the same number",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 spoken price/percent/amount numbers checked against the screen (±0.3 s)"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "prices match the chart",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every price with cents matches a chart close"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "longest gap 2.4 s, from 27.8 s"
+    },
+    {
+      "name": "edit style E01 (Punchy news)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "2 scenes with a real photo or clip (style wants 3); log more in sources.json with role backdrop or chart_intro"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "30.2 s"
+    },
+    {
+      "name": "format F01 (Shock number)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "name": "hook visible 0-1.5s",
+      "stage": "review",
+      "result": "warn",
+      "detail": "-6.65% + 'Nike admitted it's losing customers' on frame 1; stat panel empty at 0.0 s, shows -3.62% at 0.5 s before landing on -6.65%"
+    },
+    {
+      "name": "safe zone / centered / no overlaps",
+      "stage": "review",
+      "result": "pass",
+      "detail": "edit layout, centering checks pass"
+    },
+    {
+      "name": "captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": "white/yellow on dark band"
+    },
+    {
+      "name": "no black/empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "name": "visual change <=3s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "edit check pass"
+    },
+    {
+      "name": "length 25-45s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "26.7 s finished"
+    },
+    {
+      "name": "voice above music",
+      "stage": "review",
+      "result": "warn",
+      "detail": "not measured separately"
+    },
+    {
+      "name": "numbers match data",
+      "stage": "review",
+      "result": "pass",
+      "detail": "edit checks pass: 6.65, 11%, 55%, 34.01/31.75"
+    },
+    {
+      "name": "format F01 layout/size",
+      "stage": "review",
+      "result": "warn",
+      "detail": "scene 2 Nike logo card is ~76% of the safe column (min 80% for still cards) by eye; edit check says pass; 12.4% gap between elements in scene 2, large blank under the card"
+    },
+    {
+      "name": "publish --check",
+      "stage": "review",
+      "result": "warn",
+      "detail": "description first sentence >120 chars; keyword not in first 40 chars of title; no errors"
+    },
+    {
+      "name": "10a/10a2 hook + title",
+      "stage": "review",
+      "result": "pass",
+      "detail": "who/what/stock clear; title carries number in first 40 chars"
+    },
+    {
+      "name": "text-on-text",
+      "stage": "review",
+      "result": "warn",
+      "detail": "blurred ghost text bands (LOSING, ADMITS IT IS LOSI) sit behind captions in scenes 1 and 4, dimmed grey; captions still readable"
+    },
+    {
+      "name": "script_rules / yt_checks / loop / shorts.py / cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "all ok; seam reads '...Because | Nike admitted it's losing customers.'"
+    },
+    {
+      "name": "variety / chart cap 13b/13c",
+      "stage": "review",
+      "result": "pass",
+      "detail": "hf_stat, char_analyst_flat, char_chart_glow + flat script chart = 2 charts, different; no touching seen"
+    },
+    {
+      "name": "voice",
+      "stage": "review",
+      "result": "pass",
+      "detail": "chatterbox, no backup, no warnings"
     }
   ],
   "created_at": "2026-12-19T02:35:25Z",
-  "updated_at": "2026-12-28T04:54:59Z",
+  "updated_at": "2026-12-28T05:43:28Z",
   "timestamps": {
     "research_done": "2026-12-19T03:18:05Z",
     "script_queued": "2026-12-27T06:24:16Z",
-    "build_started": "2026-12-27T06:28:03Z",
+    "build_started": "2026-12-28T05:10:35Z",
     "assets_done": "2026-12-26T17:07:27Z",
-    "edit_running": "2026-12-26T17:17:03Z",
+    "edit_running": "2026-12-28T05:40:04Z",
     "edit_failed": "2026-12-20T01:01:26Z",
-    "edit_done": "2026-12-26T17:19:29Z",
+    "edit_done": "2026-12-28T05:42:01Z",
     "review_done": "2026-12-24T18:48:12Z",
     "review_rejected": "2026-12-25T22:00:03Z",
     "script_rejected": "2026-12-28T04:54:59Z"
