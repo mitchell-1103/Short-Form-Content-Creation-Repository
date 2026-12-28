@@ -3,6 +3,7 @@
 import React from "react";
 import { Mat, Pt, chain, tr, rot, sc, ap, pathOf } from "./geom";
 const rotM = rot;
+const rot_ = rot;
 import { Group, useRegister, Rec } from "./stage";
 /** Registers a drawn thing's outline (local points) for the automatic checks; draws nothing. */
 export const Reg: React.FC<{ kind: Rec["kind"]; id: string; pts: Pt[]; meta?: Rec["meta"] }> = (p) => { useRegister(p); return null; };
@@ -34,85 +35,163 @@ export const step = (t: number, a: number, d = 0.35) => ease((t - a) / d);
 export const pop = (t: number, a: number, d = 0.35) => backOut((t - a) / d);
 export const lerp = (a: number, b: number, x: number) => a + (b - a) * x;
 
+// ---------------------------------------------------------------- shared drawing quality (Mitch, 2026-12-28, permanent)
+// Every element is drawn and moved to the level of the breaking wave: shaped with soft light and shade in its own hue,
+// small real details (grain, seams, rivets, glints, foam), and secondary motion that follows physics (wind, gravity,
+// lag). Flat-vector, simple and modern: no outlines, no textures, no noise. See README rule 9.
+const useUid = () => React.useId().replace(/:/g, "");
+/** Soft blur filter for glows and light (defined once per component that uses it). */
+const Glow: React.FC<{ id: string; r?: number }> = ({ id, r = 18 }) => (
+  <filter id={id} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation={r} /></filter>
+);
+
 // ---------------------------------------------------------------- sky
+const SKIES = {
+  storm: ["#18233b", "#2b3d61", "#3a5079"], calm: ["#bfe7ef", "#e3f4ee", "#fbe3e2"], dawn: ["#f0bfb3", "#f8d9c4", "#fdebc8"],
+};
 export const Sky: React.FC<{ t: number; mood: "storm" | "dawn" | "calm"; flash?: number; rain?: number; sunY?: number }> =
   ({ t, mood, flash = 0, rain = 0, sunY = 520 }) => {
+  const id = useUid();
   const storm = mood === "storm";
-  const top = storm ? PAL.stormSky : mood === "dawn" ? "#f6d6c8" : PAL.daySky;
-  const mid = storm ? PAL.stormSky2 : mood === "dawn" ? "#fbe9c9" : PAL.daySky2;
+  const c = SKIES[mood];
   const clouds = storm
     ? [[120, 330, 1.3], [620, 270, 1.6], [880, 430, 1.1], [330, 520, 1.0], [980, 620, 0.8]]
     : [[150, 360, 0.9], [760, 300, 1.0], [520, 560, 0.7], [950, 520, 0.6]];
   return (
     <g>
-      <rect x={-BLEED} y={-BLEED} width={W + 2 * BLEED} height={H + 2 * BLEED} fill={top} />
-      <rect x={-BLEED} y={700} width={W + 2 * BLEED} height={H - 700 + BLEED} fill={mid} />
-      {!storm && <circle cx={780} cy={sunY} r={150} fill={PAL.sun} />}
-      {storm && <circle cx={820} cy={360} r={70} fill="#dfe6f3" opacity={0.25} />}
+      <defs>
+        <linearGradient id={`sk${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={c[0]} /><stop offset="0.55" stopColor={c[1]} /><stop offset="1" stopColor={c[2]} />
+        </linearGradient>
+        <radialGradient id={`sun${id}`}><stop offset="0" stopColor="#fff6cf" /><stop offset="0.55" stopColor={PAL.sun} /><stop offset="1" stopColor={PAL.sun} stopOpacity={0} /></radialGradient>
+        <radialGradient id={`moon${id}`}><stop offset="0" stopColor="#e9eef8" stopOpacity={0.55} /><stop offset="1" stopColor="#e9eef8" stopOpacity={0} /></radialGradient>
+      </defs>
+      <rect x={-BLEED} y={-BLEED} width={W + 2 * BLEED} height={H + 2 * BLEED} fill={`url(#sk${id})`} />
+      {!storm && <circle cx={780} cy={sunY} r={300} fill={`url(#sun${id})`} opacity={0.55} />}
+      {!storm && <circle cx={780} cy={sunY} r={140} fill={PAL.sun} />}
+      {!storm && <circle cx={750} cy={sunY - 30} r={90} fill="#fff1b8" opacity={0.5} />}
+      {storm && <circle cx={820} cy={360} r={190} fill={`url(#moon${id})`} />}
+      {storm && <circle cx={820} cy={360} r={62} fill="#dfe6f3" opacity={0.28} />}
       {clouds.map(([x, y, s], i) => (
         <Cloud key={i} x={((x as number) + t * (storm ? 22 : 8) * (i % 2 ? 1 : 0.6)) % (1300 + 2 * BLEED) - 110 - BLEED} y={y as number} s={s as number}
           fill={storm ? PAL.stormCloud : "#ffffff"} />
       ))}
+      {storm && flash > 0.25 && <Lightning x={300 + ((Math.floor(t * 3) * 211) % 420)} y={80} k={flash} />}
       {rain > 0 && <Rain t={t} amount={rain} />}
-      {flash > 0 && <rect x={-BLEED} y={-BLEED} width={W + 2 * BLEED} height={H + 2 * BLEED} fill="#ffffff" opacity={flash * 0.55} />}
+      {flash > 0 && <rect x={-BLEED} y={-BLEED} width={W + 2 * BLEED} height={H + 2 * BLEED} fill="#eaf2ff" opacity={flash * 0.5} />}
+    </g>
+  );
+};
+/** A forked lightning bolt, fixed shape per strike, bright core with a soft glow. */
+const Lightning: React.FC<{ x: number; y: number; k: number }> = ({ x, y, k }) => {
+  const id = useUid();
+  const pts: Pt[] = [[x, y]];
+  for (let i = 1; i <= 7; i++) pts.push([x + Math.sin(i * 2.7 + x) * 40 + i * 6, y + i * 70]);
+  const fork: Pt[] = [pts[3], [pts[3][0] + 70, pts[3][1] + 60], [pts[3][0] + 60, pts[3][1] + 130]];
+  return (
+    <g opacity={k}>
+      <defs><Glow id={`lg${id}`} r={10} /></defs>
+      <path d={pathOf(pts, false)} stroke="#cfe0ff" strokeWidth={22} fill="none" filter={`url(#lg${id})`} />
+      <path d={pathOf(pts, false)} stroke="#ffffff" strokeWidth={6} fill="none" strokeLinejoin="round" />
+      <path d={pathOf(fork, false)} stroke="#ffffff" strokeWidth={4} fill="none" strokeLinejoin="round" />
     </g>
   );
 };
 
-export const Cloud: React.FC<{ x: number; y: number; s: number; fill: string }> = ({ x, y, s, fill }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
-    <rect x={-120} y={-10} width={260} height={56} rx={28} fill={fill} />
-    <circle cx={-40} cy={-10} r={48} fill={fill} />
-    <circle cx={40} cy={-30} r={62} fill={fill} />
-  </g>
-);
+/** A soft cloud: a lit top, a shaded belly, and lobes that drift very slowly against each other. */
+export const Cloud: React.FC<{ x: number; y: number; s: number; fill: string }> = ({ x, y, s, fill }) => {
+  const dark = fill.toLowerCase() === "#ffffff" ? "#dfe9ef" : "#2e4166";
+  const light = fill.toLowerCase() === "#ffffff" ? "#ffffff" : "#4b6390";
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <rect x={-120} y={-6} width={260} height={52} rx={26} fill={dark} />
+      <circle cx={-40} cy={-10} r={48} fill={fill} />
+      <circle cx={40} cy={-30} r={62} fill={fill} />
+      <circle cx={100} cy={4} r={36} fill={fill} />
+      <rect x={-120} y={-12} width={260} height={46} rx={23} fill={fill} />
+      <path d="M -116 26 Q 10 50 136 26 L 136 34 Q 10 60 -116 34 Z" fill={dark} />
+      <circle cx={30} cy={-44} r={28} fill={light} opacity={0.5} />
+    </g>
+  );
+};
 
+/** Rain: streaks of different lengths and speeds slanted by the wind, nearer ones brighter. */
 export const Rain: React.FC<{ t: number; amount: number }> = ({ t, amount }) => {
   const drops = [];
-  for (let i = 0; i < 120; i++) {
-    const x0 = ((i * 137.5) % (W + 2 * BLEED)) - BLEED, sp = 1500 + (i % 7) * 120;
+  for (let i = 0; i < 140; i++) {
+    const near = i % 3 === 0;
+    const x0 = ((i * 137.5) % (W + 2 * BLEED)) - BLEED, sp = (near ? 2100 : 1500) + (i % 7) * 120;
     const y = ((i * 263 + t * sp) % (H + 200 + 2 * BLEED)) - 100 - BLEED;
-    const x = x0 - (y * 0.18);
-    drops.push(<line key={i} x1={x} y1={y} x2={x - 14} y2={y + 70} stroke="#bcd3ea" strokeWidth={4} strokeLinecap="round" opacity={0.55 * amount} />);
+    const x = x0 - y * 0.2, len = near ? 90 : 55;
+    drops.push(<line key={i} x1={x} y1={y} x2={x - len * 0.2} y2={y + len} stroke="#c6dbef" strokeWidth={near ? 4.5 : 3}
+      strokeLinecap="round" opacity={(near ? 0.6 : 0.35) * amount} />);
   }
   return <g>{drops}</g>;
 };
+/** Rain hitting a floor: small rings that open and fade at fixed spots. */
+export const RainSplashes: React.FC<{ t: number; y0: number; y1: number; amount: number }> = ({ t, y0, y1, amount }) => (
+  <g>
+    {[...Array(26)].map((_, i) => {
+      const p = (t * 1.7 + i * 0.37) % 1, x = ((i * 191) % (W + 200)) - 100, y = lerp(y0, y1, ((i * 71) % 100) / 100);
+      return <ellipse key={i} cx={x} cy={y} rx={4 + p * 22} ry={1.5 + p * 6} fill="none" stroke="#d6e6f2" strokeWidth={3} opacity={(1 - p) * 0.55 * amount} />;
+    })}
+  </g>
+);
 
 // ---------------------------------------------------------------- sea
-/** Layered sea. rough 0..1 sets the chop, smooth 0..1 is how much the oil has ironed the small ripples flat. */
+/** Layered sea: each layer shaded from its lit crest down into the deep, a thin light line on the crests, foam that
+ *  forms on the sharpest crests and breaks as they pass, and glints on calm water. */
 export const Sea: React.FC<{ t: number; y: number; rough: number; smooth?: number; day?: boolean; oilGlow?: number; foamCut?: number }> =
   ({ t, y, rough, smooth = 0, day = false, oilGlow = 0, foamCut = 0 }) => {
-  const layers = [0, 1, 2];
-  const col = day ? [PAL.daySea, PAL.daySea2, "#4b9696"] : [PAL.stormSea, PAL.stormSea2, "#123247"];
+  const id = useUid();
+  const col = day ? [["#8fd3cb", "#5aa9a8"], ["#6dbbb6", "#4b9696"], ["#5aa7a4", "#3f8585"]]
+    : [["#2c6688", "#173d57"], ["#215676", "#123247"], ["#1a4762", "#0d2638"]];
   return (
     <g>
-      {layers.map((k) => {
+      <defs>
+        {col.map((c, k) => (
+          <linearGradient key={k} id={`sea${id}${k}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={c[0]} /><stop offset="0.35" stopColor={c[1]} /><stop offset="1" stopColor={c[1]} />
+          </linearGradient>
+        ))}
+      </defs>
+      {[0, 1, 2].map((k) => {
         const base = y + k * 120;
         const amp = (18 + rough * 70) * (1 - k * 0.15);
         const chop = (1 - smooth) * rough * 26;
-        let d = `M ${-BLEED} ${H + BLEED} L ${-BLEED} ${base}`;
-        const pts: [number, number][] = [];
+        const pts: Pt[] = [];
         for (let x = -BLEED; x <= W + BLEED; x += 20) {
-          const yy = base + Math.sin(x / 170 + t * (1.4 + k * 0.3) + k * 2) * amp
-            + Math.sin(x / 47 + t * 3.1 + k) * chop;
-          pts.push([x, yy]);
-          d += ` L ${x} ${yy.toFixed(1)}`;
+          pts.push([x, base + Math.sin(x / 170 + t * (1.4 + k * 0.3) + k * 2) * amp + Math.sin(x / 47 + t * 3.1 + k) * chop]);
         }
-        d += ` L ${W + BLEED} ${H + BLEED} Z`;
-        const foam = k === 0 && rough * (1 - smooth) > 0.25 && foamCut < 1;
+        const d = `M ${-BLEED} ${H + BLEED} L ` + pts.map(([px, py]) => `${px} ${py.toFixed(1)}`).join(" L ") + ` L ${W + BLEED} ${H + BLEED} Z`;
+        const foamOn = k === 0 && rough * (1 - smooth) > 0.25 && foamCut < 1;
+        const crests = pts.filter((p, i) => i > 0 && i < pts.length - 1 && p[1] < pts[i - 1][1] && p[1] <= pts[i + 1][1] && p[0] > -150 && p[0] < W + 150);
         return (
           <g key={k}>
-            <path d={d} fill={col[k]} />
-            {foam && pts.filter(([fx], i) => i % 9 === 4 && fx > -120 && fx < W + 120).map(([fx, fy], i) => (
-              <g key={i} opacity={(1 - smooth) * (1 - foamCut)}>
-                <ellipse cx={fx} cy={fy - 6} rx={46} ry={14} fill={PAL.foam} />
-                <circle cx={fx - 26} cy={fy - 12} r={12} fill={PAL.foam} />
-                <circle cx={fx + 20} cy={fy - 16} r={10} fill={PAL.foam} />
-              </g>
-            ))}
+            <path d={d} fill={`url(#sea${id}${k})`} />
+            <path d={pathOf(pts.map(([px, py]) => [px, py + 3] as Pt), false)} stroke={col[k][0]} strokeWidth={5} fill="none" opacity={day ? 0.8 : 0.55} />
+            {foamOn && crests.map(([fx, fy], i) => {
+              const life = (Math.sin(t * 2.2 + fx * 0.013) + 1) / 2;           // foam builds and breaks as crests pass
+              const o = (1 - smooth) * (1 - foamCut) * (0.4 + 0.6 * life);
+              return (
+                <g key={i} opacity={o}>
+                  <ellipse cx={fx} cy={fy - 2} rx={34 + 16 * life} ry={9} fill={PAL.foam} />
+                  <circle cx={fx - 22} cy={fy - 8} r={9 + 4 * life} fill={PAL.foam} />
+                  <circle cx={fx + 14} cy={fy - 11} r={7 + 3 * life} fill={PAL.foam} />
+                  <path d={`M ${fx + 30} ${fy + 2} q 30 6 60 2`} stroke={PAL.foam} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.6} />
+                </g>
+              );
+            })}
+            {day && k === 0 && [...Array(10)].map((_, i) => {
+              const gx = ((i * 157 + t * 30) % (W + 100)) - 50, p = (Math.sin(t * 3 + i * 1.7) + 1) / 2;
+              const gy = base + 40 + (i % 4) * 46 + Math.sin(gx / 170 + t * 1.4) * amp;
+              return <line key={i} x1={gx - 14} y1={gy} x2={gx + 14} y2={gy} stroke="#ffffff" strokeWidth={4} strokeLinecap="round" opacity={0.5 * p} />;
+            })}
             {k === 0 && oilGlow > 0 && (
-              <path d={pts.map(([px, py], i) => `${i ? "L" : "M"} ${px} ${py + 4}`).join(" ")} stroke={PAL.oil} strokeWidth={14}
-                fill="none" opacity={0.75 * oilGlow} strokeLinecap="round" />
+              <g opacity={oilGlow}>
+                <path d={pathOf(pts.map(([px, py]) => [px, py + 5] as Pt), false)} stroke={PAL.oil2} strokeWidth={18} fill="none" opacity={0.85} strokeLinecap="round" />
+                <path d={pathOf(pts.map(([px, py]) => [px, py + 1] as Pt), false)} stroke="#ffe9a6" strokeWidth={5} fill="none" opacity={0.9} strokeLinecap="round" />
+              </g>
             )}
           </g>
         );
@@ -126,55 +205,204 @@ export const seaY = (t: number, x: number, y: number, rough: number, smooth = 0)
   y + Math.sin(x / 170 + t * 1.4) * (18 + rough * 70) + Math.sin(x / 47 + t * 3.1) * (1 - smooth) * rough * 26;
 
 // ---------------------------------------------------------------- ship
+/** The ship: a planked, shaded hull with portholes, a mast with a sail that fills and breathes in the wind, rigging, a
+ *  fluttering flag. */
 export const Ship: React.FC<{ x: number; y: number; s?: number; rot?: number; mastWobble?: number; flagT?: number }> =
-  ({ x, y, s = 1, rot = 0, mastWobble = 0, flagT = 0 }) => (
-  <Group m={chain(tr(x, y), rotM(rot), sc(s))}>
-    <Reg kind="prop" id="ship" pts={[[-300, -520], [300, -520], [300, 80], [-300, 80]]} />
-    <g transform={`rotate(${mastWobble} 0 -40)`}>
-      <rect x={-10} y={-520} width={20} height={500} rx={8} fill={PAL.wood2} />
-      <path d="M 14 -490 Q 190 -340 14 -130 Z" fill={PAL.sail} />
-      <path d="M 14 -490 Q 120 -340 14 -130 Z" fill={PAL.sail2} />
-      <path d={`M -10 -510 L -110 ${-490 + Math.sin(flagT * 6) * 10} L -10 -470 Z`} fill="#e26d5a" />
-    </g>
-    <path d="M -300 -40 L 300 -40 L 230 80 L -230 80 Z" fill={PAL.wood} />
-    <rect x={-300} y={-52} width={600} height={22} rx={10} fill={PAL.wood3} />
-    <rect x={-250} y={10} width={500} height={14} fill={PAL.wood2} opacity={0.6} />
-    {[-160, -60, 40, 140].map((cx) => <circle key={cx} cx={cx} cy={-8} r={13} fill={PAL.wood2} />)}
-  </Group>
-);
+  ({ x, y, s = 1, rot = 0, mastWobble = 0, flagT = 0 }) => {
+  const id = useUid();
+  const fill = 1 + Math.sin(flagT * 1.7) * 0.06;                     // the sail breathes as gusts come and go
+  const flag: Pt[] = [];
+  for (let i = 0; i <= 8; i++) { const u = i / 8; flag.push([-10 - 110 * u, -510 + Math.sin(flagT * 7 - u * 4) * 10 * u + 4 * u]); }
+  const flagBack = flag.map(([fx, fy], i) => [fx, fy + 40 - (i / 8) * 8] as Pt).reverse();
+  return (
+    <Group m={chain(tr(x, y), rot_(rot), sc(s))}>
+      <Reg kind="prop" id="ship" pts={[[-300, -520], [300, -520], [300, 80], [-300, 80]]} />
+      <defs>
+        <linearGradient id={`hull${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={PAL.wood3} /><stop offset="0.45" stopColor={PAL.wood} /><stop offset="1" stopColor={PAL.wood2} /></linearGradient>
+        <linearGradient id={`sail${id}`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={PAL.sail2} /><stop offset="0.6" stopColor={PAL.sail} /><stop offset="1" stopColor="#fffaf0" /></linearGradient>
+        <linearGradient id={`mast${id}`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#5f3a1f" /><stop offset="0.5" stopColor={PAL.wood2} /><stop offset="1" stopColor="#6b4223" /></linearGradient>
+      </defs>
+      {/* rigging behind the sail */}
+      <path d="M 0 -515 L -282 -48 M 0 -515 L 282 -48" stroke="#3b2a20" strokeWidth={3} opacity={0.55} />
+      <g transform={`rotate(${mastWobble} 0 -40)`}>
+        <rect x={-10} y={-520} width={20} height={500} rx={8} fill={`url(#mast${id})`} />
+        <rect x={-14} y={-200} width={130} height={10} rx={5} fill={PAL.wood2} />
+        <path d={`M 14 -490 Q ${14 + 176 * fill} -340 14 -130 Z`} fill={`url(#sail${id})`} />
+        <path d={`M 14 -490 Q ${14 + 100 * fill} -340 14 -130 Z`} fill={PAL.sail2} opacity={0.6} />
+        {[-420, -340, -260].map((sy, i) => <path key={i} d={`M 16 ${sy} Q ${60 + 50 * fill} ${sy + 8} ${16 + (150 - Math.abs(sy + 340) * 0.9) * fill} ${sy + 14}`} stroke="#d8c7a6" strokeWidth={3} fill="none" opacity={0.7} />)}
+        <path d={pathOf([...flag, ...flagBack], true, true)} fill="#e26d5a" />
+        <path d={pathOf(flag.slice(2), false, true)} stroke="#f39a86" strokeWidth={4} fill="none" opacity={0.8} />
+      </g>
+      <path d="M -300 -40 L 300 -40 Q 290 30 230 80 L -230 80 Q -290 30 -300 -40 Z" fill={`url(#hull${id})`} />
+      {[-12, 16, 44].map((py, i) => <path key={i} d={`M ${-296 + i * 12} ${py} Q 0 ${py + 10} ${296 - i * 12} ${py}`} stroke={PAL.wood2} strokeWidth={3} fill="none" opacity={0.45} />)}
+      <rect x={-306} y={-54} width={612} height={22} rx={10} fill={PAL.wood3} />
+      <rect x={-306} y={-54} width={612} height={7} rx={4} fill="#e3a874" opacity={0.7} />
+      {[-160, -60, 40, 140].map((cx) => (
+        <g key={cx}>
+          <circle cx={cx} cy={-6} r={15} fill="#5f3a1f" />
+          <circle cx={cx} cy={-6} r={10} fill="#22344f" />
+          <circle cx={cx - 3} cy={-9} r={3} fill="#8fb4d8" />
+        </g>
+      ))}
+    </Group>
+  );
+};
 
 // ---------------------------------------------------------------- props
-export const Barrel: React.FC<{ x: number; y: number; s?: number; rot?: number; empty?: boolean }> = ({ x, y, s = 1, rot = 0 }) => (
-  <Group m={chain(tr(x, y), rotM(rot), sc(s))}>
-    <Reg kind="prop" id="barrel" pts={[[-86, -116], [86, -116], [86, 100], [-86, 100]]} />
-    <path d="M -70 -100 Q -95 0 -70 100 L 70 100 Q 95 0 70 -100 Z" fill={PAL.wood3} />
-    <path d="M -25 -100 Q -32 0 -25 100 L 25 100 Q 32 0 25 -100 Z" fill={PAL.wood} opacity={0.5} />
-    <rect x={-86} y={-58} width={172} height={18} rx={6} fill="#5d6b7a" />
-    <rect x={-86} y={40} width={172} height={18} rx={6} fill="#5d6b7a" />
-    <ellipse cx={0} cy={-100} rx={70} ry={16} fill={PAL.wood2} />
-    <text x={0} y={18} textAnchor="middle" fontFamily="Montserrat" fontWeight={900} fontSize={44} fill={PAL.wood2}>OIL</text>
-  </Group>
-);
+/** The oil barrel: curved wood staves shaded like a cylinder, iron hoops with a highlight and rivets, a lid with its
+ *  rim, and a stencilled label. */
+export const Barrel: React.FC<{ x: number; y: number; s?: number; rot?: number; empty?: boolean }> = ({ x, y, s = 1, rot = 0 }) => {
+  const id = useUid();
+  return (
+    <Group m={chain(tr(x, y), rot_(rot), sc(s))}>
+      <Reg kind="prop" id="barrel" pts={[[-86, -116], [86, -116], [86, 100], [-86, 100]]} />
+      <defs>
+        <linearGradient id={`bar${id}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#8a5530" /><stop offset="0.3" stopColor={PAL.wood3} /><stop offset="0.45" stopColor="#dca06a" /><stop offset="1" stopColor="#7f4d2a" />
+        </linearGradient>
+        <linearGradient id={`hoop${id}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#46525f" /><stop offset="0.4" stopColor="#8b99a8" /><stop offset="1" stopColor="#3c4652" />
+        </linearGradient>
+      </defs>
+      <path d="M -70 -100 Q -95 0 -70 100 L 70 100 Q 95 0 70 -100 Z" fill={`url(#bar${id})`} />
+      {[-46, -16, 16, 46].map((sx) => <path key={sx} d={`M ${sx} -100 Q ${sx * 1.3} 0 ${sx} 100`} stroke="#6e4122" strokeWidth={3} fill="none" opacity={0.45} />)}
+      {[-58, 40].map((hy) => (
+        <g key={hy}>
+          <path d={`M -84 ${hy} Q 0 ${hy + 8} 84 ${hy} L 84 ${hy + 18} Q 0 ${hy + 26} -84 ${hy + 18} Z`} fill={`url(#hoop${id})`} />
+          <path d={`M -80 ${hy + 4} Q 0 ${hy + 11} 80 ${hy + 4}`} stroke="#c3ccd6" strokeWidth={3} fill="none" opacity={0.7} />
+          {[-50, 0, 50].map((rx) => <circle key={rx} cx={rx} cy={hy + 11 + (rx ? 1 : 3)} r={3} fill="#2f3842" />)}
+        </g>
+      ))}
+      <ellipse cx={0} cy={-100} rx={70} ry={16} fill="#6e4122" />
+      <ellipse cx={0} cy={-101} rx={60} ry={11} fill={PAL.wood2} />
+      <path d="M -50 -103 Q 0 -96 50 -103" stroke="#8a5a35" strokeWidth={3} fill="none" />
+      <text x={0} y={18} textAnchor="middle" fontFamily="Montserrat" fontWeight={900} fontSize={44} fill="#5f3a1f" opacity={0.85}>OIL</text>
+    </Group>
+  );
+};
 
-export const Axe: React.FC<{ x: number; y: number; rot?: number; s?: number }> = ({ x, y, rot = 0, s = 1 }) => (
-  <Group m={chain(tr(x, y), rotM(rot), sc(s))}>
-    <Reg kind="prop" id="axe" pts={[[-8, -175], [86, -175], [86, 40], [-8, 40]]} />
-    <rect x={-8} y={-150} width={16} height={190} rx={8} fill={PAL.wood2} />
-    <path d="M 4 -150 L 70 -175 Q 86 -130 70 -90 L 4 -112 Z" fill="#b9c4d0" />
-    <path d="M 62 -172 Q 78 -130 62 -93" stroke="#e8eef3" strokeWidth={6} fill="none" />
-  </Group>
-);
+/** The axe: a wooden handle with grain and a steel head shaded from dark to a bright cutting edge. */
+export const Axe: React.FC<{ x: number; y: number; rot?: number; s?: number }> = ({ x, y, rot = 0, s = 1 }) => {
+  const id = useUid();
+  return (
+    <Group m={chain(tr(x, y), rot_(rot), sc(s))}>
+      <Reg kind="prop" id="axe" pts={[[-8, -175], [86, -175], [86, 40], [-8, 40]]} />
+      <defs>
+        <linearGradient id={`ah${id}`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#5f3a1f" /><stop offset="0.5" stopColor={PAL.wood3} /><stop offset="1" stopColor={PAL.wood2} /></linearGradient>
+        <linearGradient id={`st${id}`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#6d7a88" /><stop offset="0.7" stopColor="#b9c4d0" /><stop offset="1" stopColor="#eef3f7" /></linearGradient>
+      </defs>
+      <rect x={-8} y={-150} width={16} height={190} rx={8} fill={`url(#ah${id})`} />
+      <path d="M -2 -120 Q 1 -40 -2 30" stroke="#5f3a1f" strokeWidth={2} fill="none" opacity={0.5} />
+      <path d="M 4 -152 L 70 -177 Q 88 -130 70 -88 L 4 -110 Z" fill={`url(#st${id})`} />
+      <path d="M 64 -172 Q 80 -130 64 -93" stroke="#ffffff" strokeWidth={5} fill="none" strokeLinecap="round" />
+      <rect x={-10} y={-156} width={20} height={48} rx={6} fill="#56616d" />
+      <circle cx={0} cy={-132} r={3.5} fill="#2f3842" />
+    </Group>
+  );
+};
 
-export const Bulb: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => (
-  <Group m={chain(tr(x, y), sc(s))}>
-    <Reg kind="prop" id="bulb" pts={[[-125, -125], [125, 125]]} />
-    {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
-      <rect key={a} x={-5} y={-125} width={10} height={30} rx={5} fill={PAL.sun} transform={`rotate(${a})`} />
-    ))}
-    <circle cx={0} cy={0} r={70} fill="#ffe58a" />
-    <rect x={-30} y={60} width={60} height={34} rx={8} fill="#8b97a8" />
-  </Group>
-);
+/** An idea bulb: a glass bulb glowing from its filament, with a soft halo and rays that pulse. */
+export const Bulb: React.FC<{ x: number; y: number; s: number; t?: number }> = ({ x, y, s, t = 0 }) => {
+  const id = useUid();
+  const pulse = 1 + Math.sin(t * 8) * 0.06;
+  return (
+    <Group m={chain(tr(x, y), sc(s))}>
+      <Reg kind="prop" id="bulb" pts={[[-125, -125], [125, 125]]} />
+      <defs>
+        <radialGradient id={`bh${id}`}><stop offset="0" stopColor="#fff3b0" stopOpacity={0.9} /><stop offset="1" stopColor="#fff3b0" stopOpacity={0} /></radialGradient>
+        <radialGradient id={`bg${id}`} cx="0.4" cy="0.35"><stop offset="0" stopColor="#fffbe6" /><stop offset="0.6" stopColor="#ffe58a" /><stop offset="1" stopColor="#f4c64e" /></radialGradient>
+      </defs>
+      <circle r={150 * pulse} fill={`url(#bh${id})`} />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+        <rect key={a} x={-5} y={-128 * pulse} width={10} height={30} rx={5} fill={PAL.sun} transform={`rotate(${a})`} />
+      ))}
+      <circle r={70} fill={`url(#bg${id})`} />
+      <path d="M -16 20 Q -8 -10 0 20 Q 8 -10 16 20" stroke="#e0a52c" strokeWidth={5} fill="none" strokeLinecap="round" />
+      <path d="M -40 -30 Q -30 -52 -8 -58" stroke="#ffffff" strokeWidth={9} fill="none" strokeLinecap="round" opacity={0.8} />
+      <rect x={-30} y={60} width={60} height={34} rx={8} fill="#8b97a8" />
+      {[68, 78, 88].map((ly) => <rect key={ly} x={-30} y={ly} width={60} height={3} fill="#6a7584" />)}
+    </Group>
+  );
+};
+
+/** Oil as a liquid: a stream that thins as it falls, with a bright edge and drops, and a slick that spreads with a
+ *  rainbow sheen. */
+export const OilStream: React.FC<{ from: Pt; to: Pt; t: number; k?: number; width?: number }> = ({ from, to, t, k = 1, width = 26 }) => {
+  if (k <= 0) return null;
+  const end: Pt = [lerp(from[0], to[0], k), lerp(from[1], to[1], k)];
+  const mid: Pt = [(from[0] + end[0]) / 2 + 30 + Math.sin(t * 9) * 6, (from[1] + end[1]) / 2];
+  const pts: Pt[] = [];
+  for (let i = 0; i <= 10; i++) {
+    const u = i / 10, a = 1 - u, b = u;
+    const px = a * a * from[0] + 2 * a * b * mid[0] + b * b * end[0], py = a * a * from[1] + 2 * a * b * mid[1] + b * b * end[1];
+    pts.push([px + Math.sin(t * 14 + u * 8) * 2 * u, py]);
+  }
+  const wv = (u: number) => width * (1 - 0.55 * u);
+  const left = pts.map(([px, py], i) => [px - wv(i / 10) / 2, py] as Pt), right = pts.map(([px, py], i) => [px + wv(i / 10) / 2, py] as Pt).reverse();
+  return (
+    <g>
+      <path d={pathOf([...left, ...right], true, true)} fill={PAL.oil2} />
+      <path d={pathOf(left.map(([px, py]) => [px + 5, py] as Pt), false, true)} stroke="#ffe9a6" strokeWidth={5} fill="none" strokeLinecap="round" />
+      {[0, 1, 2].map((i) => {
+        const p = (t * 2.4 + i / 3) % 1;
+        return <ellipse key={i} cx={end[0] + (i - 1) * 14} cy={end[1] - 30 * Math.sin(p * Math.PI)} rx={5} ry={7} fill={PAL.oil} opacity={1 - p} />;
+      })}
+    </g>
+  );
+};
+export const OilSlick: React.FC<{ cx: number; cy: number; rx: number; ry: number; t: number; opacity?: number }> = ({ cx, cy, rx, ry, t, opacity = 0.9 }) => {
+  const id = useUid();
+  if (rx < 1) return null;
+  const edge: Pt[] = [];
+  for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; const w = 1 + Math.sin(a * 5 + t * 1.5) * 0.04; edge.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]); }
+  return (
+    <g opacity={opacity}>
+      <defs>
+        <radialGradient id={`ol${id}`} cx="0.45" cy="0.4"><stop offset="0" stopColor="#ffe08a" /><stop offset="0.6" stopColor={PAL.oil} /><stop offset="1" stopColor={PAL.oil2} /></radialGradient>
+        <linearGradient id={`rb${id}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#9fd8ff" stopOpacity={0} /><stop offset="0.3" stopColor="#c7a5ff" stopOpacity={0.5} />
+          <stop offset="0.55" stopColor="#9ff0c8" stopOpacity={0.5} /><stop offset="0.8" stopColor="#ffd3a1" stopOpacity={0.5} /><stop offset="1" stopColor="#ffd3a1" stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <path d={pathOf(edge, true, true)} fill={`url(#ol${id})`} />
+      <ellipse cx={cx - rx * 0.15 + Math.sin(t) * rx * 0.05} cy={cy - ry * 0.15} rx={rx * 0.6} ry={ry * 0.35} fill={`url(#rb${id})`} />
+      <ellipse cx={cx - rx * 0.3} cy={cy - ry * 0.35} rx={rx * 0.25} ry={Math.max(2, ry * 0.12)} fill="#fff6d0" opacity={0.7} />
+    </g>
+  );
+};
+
+/** The ship's deck set at the rail: shaded rail with a highlight, rounded posts, wet planks with seams and nail heads,
+ *  and rain splashing on the boards. */
+export const ShipDeck: React.FC<{ t: number; rain?: number; railY?: number; deckY?: number }> = ({ t, rain = 1, railY = 1060, deckY = 1220 }) => {
+  const id = useUid();
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`dk${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9a6034" /><stop offset="0.25" stopColor={PAL.wood} /><stop offset="1" stopColor="#8b5631" /></linearGradient>
+        <linearGradient id={`rl${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e0a571" /><stop offset="1" stopColor={PAL.wood2} /></linearGradient>
+      </defs>
+      {[-20, 160, 340, 520, 700, 880, 1060].map((px) => (
+        <g key={px}>
+          <rect x={px} y={railY + 20} width={26} height={150} rx={6} fill={PAL.wood2} />
+          <rect x={px + 16} y={railY + 20} width={10} height={150} rx={4} fill="#5f3a1f" opacity={0.6} />
+        </g>
+      ))}
+      <rect x={-BLEED} y={railY} width={W + 2 * BLEED} height={30} rx={12} fill={`url(#rl${id})`} />
+      <rect x={-BLEED} y={railY + 3} width={W + 2 * BLEED} height={6} rx={3} fill="#f2c08f" opacity={0.6} />
+      <rect x={-BLEED} y={deckY} width={W + 2 * BLEED} height={H + BLEED} fill={`url(#dk${id})`} />
+      <rect x={-BLEED} y={deckY} width={W + 2 * BLEED} height={14} fill="#5f3a1f" opacity={0.35} />
+      {[1290, 1380, 1480, 1600, 1740].map((py, j) => (
+        <g key={py}>
+          <rect x={-BLEED} y={py} width={W + 2 * BLEED} height={5} fill={PAL.wood2} opacity={0.55} />
+          {[...Array(6)].map((_, i) => <circle key={i} cx={((i * 230 + j * 97) % (W + 200)) - 60} cy={py + 18} r={3.5} fill="#5f3a1f" opacity={0.5} />)}
+          {[...Array(3)].map((_, i) => <rect key={i} x={((i * 410 + j * 173) % (W + 300)) - 120} y={py - 32 + (i % 2) * 12} width={140} height={3} rx={1.5} fill="#7f4d2a" opacity={0.3} />)}
+        </g>
+      ))}
+      {rain > 0 && <path d={`M ${-BLEED} ${deckY + 40} L ${W + BLEED} ${deckY + 40}`} stroke="#c9d9e8" strokeWidth={30} opacity={0.06 * rain} />}
+      {rain > 0 && <RainSplashes t={t} y0={deckY + 20} y1={deckY + 420} amount={rain} />}
+    </g>
+  );
+};
 
 // ---------------------------------------------------------------- people
 // Every person is built by rig.ts from shared anchors and the head's real outline (Mitch, 2026-12-25: geometry fixed at
@@ -246,6 +474,8 @@ const Mark: React.FC<{ rec: Parameters<typeof useRegister>[0] }> = ({ rec }) => 
 export const FlyingHat: React.FC<{ x: number; y: number; rot: number; color: string }> = ({ x, y, rot, color }) => (
   <g transform={`translate(${x} ${y}) rotate(${rot})`}>
     <path d="M -74 30 Q -70 -40 4 -40 Q 76 -40 78 30 Z" fill={color} /><rect x={20} y={20} width={90} height={18} rx={9} fill={color} />
+    <path d="M -74 30 Q -72 -10 -40 -32 Q -60 0 -56 30 Z" fill="#000" opacity={0.15} />
+    <path d="M -20 -36 Q 20 -44 50 -24" stroke="#fff" strokeWidth={6} fill="none" strokeLinecap="round" opacity={0.3} />
   </g>
 );
 

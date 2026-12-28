@@ -55,6 +55,16 @@ Its 3D look is replaced by flat 2D vector art (drawn in SVG and rendered by Remo
    - Water is drawn as water: `Breaker` (a wave that stands up, curls, throws its lip and floods the deck as white
      water, in a back and a front layer around the people) and `GiantWave` (a swell with a steep front, long back and
      foam lip; anything riding it uses `waveLift` and `waveTilt`). No plain shapes standing in for waves.
+   - **The wave is the quality bar for EVERY element** (Mitch, 2026-12-28, permanent, all current and future shorts):
+     people, props, the ship, the sky, sea, deck and explainer drawings, and most of all the main thing the sentence
+     names, are drawn and animated as carefully as the breaking wave. That means: light and shade in the element's own
+     hue (gradients, a rim shade along the outline, a light edge), a few real details (wood grain and staves, rivets,
+     seams, portholes, catchlights in the eyes, cuffs, beard strands), and secondary motion that follows physics (cloth
+     and flags in the wind, liquid that pours from the real opening and spreads, rain that splashes, foam that forms and
+     breaks, glints on water, sails that breathe). Still flat-vector, simple and modern: no outlines, no noise, no
+     photo textures. New pieces go in `remotion/art.tsx` (sets: `Sky`, `Cloud`, `Rain`, `RainSplashes`, `Sea`,
+     `ShipDeck`; props: `Ship`, `Barrel`, `Axe`, `Bulb`, `OilStream`, `OilSlick`, `Breaker`, `GiantWave`) and must reach
+     this level before a short ships. A plain flat shape standing in for a main element fails review.
    - Placement from anchors, never guessed offsets: `personAnchor` (where a joint or hat spot is in the scene) and
      `reach` (pose an arm so the hand lands on a point, then place the person). Backdrops run `BLEED` px past the frame.
    - Every scene sits under `Cam`; things that matter register their outline (`Reg`, or automatically for people, faces,

@@ -16,6 +16,8 @@ You review bedtime shorts against bedtime/README.md. FAIL on any of:
   nudging its own numbers where a shared rule in rig.ts, geom.ts or validate.mjs was the real cause;
 - a beard that does not follow the whole lower face outline up to beneath the ears, or a shot with wasted space, a cut-off
   key visual or unbalanced spacing that the validator's warnings point to;
+- any element, above all the main one the sentence names, drawn or moving below the breaking wave's level: a plain flat
+  shape with no shading or detail, liquid or cloth that does not move naturally, a pose that snaps;
 - two sentences in a row starting with the same word, or a crutch word repeated;
 - the 1.13x speed-up missing or applied twice;
 - anything that copies an existing character, show or film.

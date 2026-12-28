@@ -4,12 +4,12 @@ import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont as loadMontserrat } from "@remotion/google-fonts/Montserrat";
 import {
-  W, H, SAFE, CX, PAL, BLEED, Reg, LOOKS, Sky, Sea, Ship, Barrel, Axe, Bulb, Person, personAnchor, reach, BARREL_HAT, FlyingHat, Breaker, GiantWave, waveLift, waveTilt, Cloud, seaY,
+  W, H, SAFE, CX, PAL, BLEED, Reg, LOOKS, Sky, Sea, Ship, Barrel, Axe, Bulb, Person, personAnchor, reach, BARREL_HAT, FlyingHat, ShipDeck, OilStream, OilSlick, Breaker, GiantWave, waveLift, waveTilt, Cloud, seaY,
   clamp, ease, easeOut, step, pop, lerp,
 } from "../../remotion/art";
 import timing from "../../remotion/public/barrel/words.json";
 import framing from "./framing.json";
-import { Mat, I, chain, tr, rot, sc } from "../../remotion/geom";
+import { Mat, Pt, I, ap, chain, tr, rot, sc } from "../../remotion/geom";
 import { Group, collect, useRegister } from "../../remotion/stage";
 
 loadMontserrat("normal", { weights: ["800", "900"], subsets: ["latin"] });
@@ -57,14 +57,12 @@ const Deck: React.FC<{ t: number; rough?: number; smooth?: number; rain?: number
     <Sky t={t} mood="storm" rain={rain} flash={flash} />
     <g transform={`rotate(${Math.sin(t * 1.3) * 3 * (1 - smooth) + tilt} ${W / 2} 1300)`}>
       <Sea t={t} y={820} rough={rough} smooth={smooth} oilGlow={oilGlow} />
-      {/* rail and deck */}
-      <rect x={-BLEED} y={1060} width={W + 2 * BLEED} height={30} rx={12} fill={PAL.wood3} />
-      {[-20, 160, 340, 520, 700, 880, 1060].map((px) => <rect key={px} x={px} y={1080} width={26} height={150} fill={PAL.wood2} />)}
-      <rect x={-BLEED} y={1220} width={W + 2 * BLEED} height={H + BLEED} fill={PAL.wood} />
-      {[1290, 1380, 1480, 1600].map((py) => <rect key={py} x={-BLEED} y={py} width={W + 2 * BLEED} height={6} fill={PAL.wood2} opacity={0.5} />)}
+      <ShipDeck t={t} rain={rain} />
     </g>
   </g>
 );
+/** Where a barrel's mouth is, for a barrel at (x, y) turned r degrees and scaled s: liquid pours from the real opening. */
+const barrelMouth = (x: number, y: number, r: number, s: number, side = 1): Pt => ap(chain(tr(x, y), rot(r), sc(s)), [side * 55, -100]);
 
 /** Wide shot of the little ship on the sea. */
 const Wide: React.FC<{ t: number; rough: number; smooth?: number; day?: boolean; rain?: number; foamCut?: number; shipS?: number; lift?: number; mood?: "storm" | "dawn" | "calm" }> =
@@ -92,7 +90,7 @@ const S0: React.FC<SP> = ({ t }) => {
   return (
     <Cam z={lerp(1.05, 1.18, ease(t / 4))} y={980} t={t} shake={flash * 0.6}>
       <Deck t={t} flash={flash} oilGlow={step(t, at(0, "oil"), 0.6)} />
-      {pour > 0 && <path d={`M 690 960 Q 780 1000 800 ${1040 + Math.sin(t * 9) * 8} L 812 ${1060} Q 760 1020 680 990 Z`} fill={PAL.oil} opacity={pour} />}
+      {pour > 0 && (() => { const m = barrelMouth(640, 1000, lerp(0, 105, tip), 0.95); return <OilStream from={m} to={[m[0] + 70, 1120]} t={t} k={pour} />; })()}
       <X x={640} y={1000} r={lerp(0, 105, tip)}><Barrel x={0} y={0} s={0.95} /></X>
       <Person x={430} y={1240} look={LOOKS.boy} t={t} armR={lerp(40, 80, tip)} armL={lerp(30, 70, tip)} mood="scared" lean={-6} />
     </Cam>
@@ -152,7 +150,7 @@ const S3: React.FC<SP> = ({ t }) => {
     <Cam z={1.2} y={900} x={CX} t={t}>
       <Deck t={t} />
       <Person x={CX} y={1260} look={LOOKS.boy} t={t} mood={bulb > 0.3 ? "proud" : "calm"} armR={lerp(10, 150, bulb)} />
-      {bulb > 0.01 && <Bulb x={CX + 10} y={560} s={0.7 * bulb} />}
+      {bulb > 0.01 && <Bulb x={CX + 10} y={560} s={0.7 * bulb} t={t} />}
     </Cam>
   );
 };
@@ -203,7 +201,7 @@ const S6: React.FC<SP> = ({ t }) => {
     <Cam z={1.25} y={1000} x={600} t={t}>
       <Deck t={t} />
       <X x={700} y={1010} r={lerp(0, 100, tip)}><Barrel x={0} y={0} s={0.9} /></X>
-      {tip > 0.6 && <path d={`M 770 990 Q 830 1030 850 ${1080 + Math.sin(t * 9) * 8} L 862 1100 Q 810 1050 750 1010 Z`} fill={PAL.oil} />}
+      {tip > 0.6 && (() => { const m = barrelMouth(700, 1010, lerp(0, 100, tip), 0.9); return <OilStream from={m} to={[m[0] + 70, 1130]} t={t} k={clamp((tip - 0.6) / 0.3)} />; })()}
       <Person x={480} y={1250} look={LOOKS.boy} t={t} mood="proud" armR={lerp(40, 85, tip)} armL={lerp(30, 70, tip)} lean={-8} />
     </Cam>
   );
@@ -218,10 +216,9 @@ const S7: React.FC<SP> = ({ t }) => {
       <Sea t={t} y={700} rough={0.7} />
       <rect {...FULL} fill="#06121c" opacity={0.35} />
       <X x={CX - 90} y={330} r={115}><Barrel x={0} y={0} s={1.0} /></X>
-      <path d={`M ${CX - 10} 420 C ${CX + 40} 600 ${CX - 40} 760 ${CX} 860`} stroke={PAL.oil} strokeWidth={26} fill="none" strokeLinecap="round" />
       <Reg kind="prop" id="oil" pts={[[CX - 440, 420], [CX + 440, 964]]} />
-      <ellipse cx={CX} cy={900} rx={60 + 380 * k} ry={14 + 50 * k} fill={PAL.oil} opacity={0.85} />
-      <ellipse cx={CX - 40} cy={890} rx={30 + 200 * k} ry={6 + 18 * k} fill="#fff3c4" opacity={0.6} />
+      <OilSlick cx={CX} cy={900} rx={60 + 380 * k} ry={14 + 50 * k} t={t} />
+      <OilStream from={barrelMouth(CX - 90, 330, 115, 1.0)} to={[CX, 895]} t={t} width={24} />
     </Cam>
   );
 };
@@ -235,7 +232,7 @@ const S8: React.FC<SP> = ({ t }) => {
       <Sea t={frozen} y={700} rough={0.7} />
       <rect {...FULL} fill="#06121c" opacity={0.45} />
       <Reg kind="prop" id="oil" pts={[[CX - 440, 540], [CX + 440, 964]]} />
-      <ellipse cx={CX} cy={900} rx={440} ry={64} fill={PAL.oil} opacity={0.5} />
+      <OilSlick cx={CX} cy={900} rx={440} ry={64} t={frozen} opacity={0.6} />
       {[0, 1, 2].map((d) => <circle key={d} cx={CX - 70 + d * 70} cy={560} r={18} fill="#fff" opacity={clamp((t - sceneStart(8) - 0.25 * d) / 0.2)} />)}
     </Cam>
   );
@@ -362,8 +359,12 @@ const Lab: React.FC<{ t: number; amp: number; oil: number; windSlide: number; br
   d += ` L ${W + BLEED} ${H + BLEED} Z`;
   return (
     <g>
-      <rect {...FULL} fill="#d9f0e6" /><circle cx={820} cy={430} r={110} fill={PAL.sun} />
-      <path d={d} fill={PAL.daySea} />
+      <Sky t={t} mood="calm" sunY={430} />
+      <defs>
+        <linearGradient id="labSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9fdcd3" /><stop offset="0.2" stopColor={PAL.daySea} /><stop offset="1" stopColor="#3f8585" /></linearGradient>
+      </defs>
+      <path d={d} fill="url(#labSea)" />
+      <path d={crest.map(([x, y], i) => `${i ? "L" : "M"} ${x} ${y + 3}`).join(" ")} stroke="#d6f3ee" strokeWidth={5} fill="none" opacity={0.8} />
       {oil > 0 && <path d={crest.map(([x, y], i) => `${i ? "L" : "M"} ${x} ${y}`).join(" ")} stroke={PAL.oil} strokeWidth={10 + 22 * oil} fill="none" opacity={oil} />}
       {breakK > 0 && crest.filter((_, i) => i % 32 === 10).map(([x, y], i) => (
         <path key={i} d={`M ${x - 60} ${y} Q ${x} ${y - 120 * breakK} ${x + 70} ${y - 30 * breakK} Q ${x + 20} ${y - 40} ${x + 10} ${y}`} fill={PAL.foam} opacity={breakK} />
@@ -439,9 +440,7 @@ const S20: React.FC<SP> = ({ t }) => {
     <Cam z={1.15} y={980} t={t}>
       <Sky t={t} mood="calm" sunY={560} />
       <Sea t={t} y={900} rough={0.15} smooth={1} day />
-      <rect x={-BLEED} y={1060} width={W + 2 * BLEED} height={30} rx={12} fill={PAL.wood3} />
-      {[-20, 160, 340, 520, 700, 880, 1060].map((px) => <rect key={px} x={px} y={1080} width={26} height={150} fill={PAL.wood2} />)}
-      <rect x={-BLEED} y={1220} width={W + 2 * BLEED} height={H + BLEED} fill={PAL.wood} />
+      <ShipDeck t={t} rain={0} />
       <Person x={CX + 60} y={1270} look={hat > 0.5 ? { ...LOOKS.mate, hat: "barrel" } : LOOKS.mate} t={t} mood="angry" hatOff={hat <= 0.5} />
       {/* falls at exactly the size and spot it has as his hat, so it lands without a jump */}
       {hat <= 0.5 && (() => {

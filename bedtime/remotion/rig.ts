@@ -51,6 +51,7 @@ export const ik = (root: Pt, tip: Pt, a: number, b: number, side: 1 | -1): { joi
   const ux = dx / d, uy = dy / d;
   return { joint: [root[0] + ux * along - side * uy * h, root[1] + uy * along + side * ux * h], tip };
 };
+const lerpP = (a: Pt, b: Pt, u: number): Pt => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
 const dir = (deg: number): Pt => { const r = (deg * Math.PI) / 180; return [Math.sin(r), Math.cos(r)]; };   // 0 = down, 90 = forward
 const INK = "#26304a";
 
@@ -74,6 +75,28 @@ export const slab = (poly: Pt[], y0: number, y1: number): Pt[] => {
     return out;
   };
   return clip(clip(poly, (p) => p[1] >= y0, y0), (p) => p[1] <= y1, y1);
+};
+/** A colour made darker (f < 0) or lighter (f > 0) by a fraction, for shading in the same hue. */
+export const tone = (hex: string, f: number) => {
+  const n = parseInt(hex.slice(1), 16), ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const out = ch.map((c) => Math.round(f < 0 ? c * (1 + f) : c + (255 - c) * f));
+  return "#" + out.map((c) => c.toString(16).padStart(2, "0")).join("");
+};
+/** The part of a polygon between two vertical lines (for shading the back side of a shape along its own outline). */
+export const vslab = (poly: Pt[], x0: number, x1: number): Pt[] =>
+  slab(poly.map(([x, y]) => [y, x] as Pt), x0, x1).map(([y, x]) => [x, y] as Pt);
+/** A soft crescent of shade along the back (-x) edge of a convex outline: the outline's own back run, and an inner edge
+ *  that swells to `depth` in the middle and tapers to nothing at both ends, so shading follows the shape's curve. */
+export const rimShade = (poly: Pt[], depth: number, reach = 0.42): Pt[] => {
+  const xs = poly.map((p) => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), lim = x0 + (x1 - x0) * reach;
+  const n = poly.length, idx = poly.map((p, i) => (p[0] <= lim ? i : -1)).filter((i) => i >= 0);
+  if (idx.length < 3) return [];
+  // rotate so the run is contiguous
+  let start = idx.find((i) => !idx.includes((i - 1 + n) % n)) ?? idx[0];
+  const run: Pt[] = [];
+  for (let k = 0, i = start; k < n && poly[i][0] <= lim; k++, i = (i + 1) % n) run.push(poly[i]);
+  const inner = run.map((p, k) => [p[0] + depth * Math.sin((Math.PI * k) / (run.length - 1)), p[1]] as Pt).reverse();
+  return [...run, ...inner];
 };
 const halfWidthAt = (e: Ellipse, y: number) => e.rx * Math.sqrt(Math.max(0, 1 - ((y - e.cy) / e.ry) ** 2));
 
@@ -135,10 +158,12 @@ export function rigPerson(look: Look, pose: Pose): Rig {
     const [ax, ay] = footTargets[side < 0 ? 0 : 1];
     const { joint: knee, tip: ankle } = ik(h, [ax, ay], THIGH, SHIN, 1);
     const id = side < 0 ? "L" : "R";
-    add(`thigh${id}`, capsule(h, knee, LIMB_R), look.pants);
-    add(`shin${id}`, capsule(knee, ankle, LIMB_R), look.pants);
+    const pc = side < 0 ? tone(look.pants, -0.18) : look.pants;     // the far leg sits in shadow
+    add(`thigh${id}`, capsule(h, knee, LIMB_R), pc);
+    add(`shin${id}`, capsule(knee, ankle, LIMB_R), pc);
     // the shoe stays level with the floor (toe forward), its heel under the ankle
-    add(`shoe${id}`, roundRect(ankle[0] - LIMB_R - 3, ankle[1] - 12, LIMB_R * 2 + 30, 24, 12), shoe, true);
+    add(`shoe${id}`, roundRect(ankle[0] - LIMB_R - 3, ankle[1] - 12, LIMB_R * 2 + 30, 24, 12), side < 0 ? tone(shoe, -0.2) : shoe, true);
+    add(`sole${id}`, roundRect(ankle[0] - LIMB_R - 3, ankle[1] + 6, LIMB_R * 2 + 30, 6, 3), tone(shoe, 0.25));
     ankles.push(ankle); knees.push(knee);
     const tdir = Math.atan2(knee[1] - h[1], knee[0] - h[0]) - Math.PI / 2;
     legTops.push([[h[0] - LIMB_R * Math.cos(tdir), h[1] - LIMB_R * Math.sin(tdir)], [h[0] + LIMB_R * Math.cos(tdir), h[1] + LIMB_R * Math.sin(tdir)]]);
@@ -153,11 +178,17 @@ export function rigPerson(look: Look, pose: Pose): Rig {
     return { s: ap(up, s0), e: ap(up, e), h: ap(up, hnd), frame: chain(up, tr(hnd[0], hnd[1]), rot(-a)) };
   };
   const AL = armJoints(sL, armL, pose.elbowL), AR = armJoints(sR, armR, pose.elbowR);
-  const armParts = (A: ReturnType<typeof armJoints>, id: string): Part[] => [
-    { id: `${id}Upper`, d: pathOf(capsule(A.s, A.e, LIMB_R)), fill: look.shirt },
-    { id: `${id}Fore`, d: pathOf(capsule(A.e, A.h, LIMB_R - 1)), fill: look.shirt },
-    { id: `${id}Hand`, d: pathOf(ellipsePoly({ cx: A.h[0], cy: A.h[1], rx: HAND_R, ry: HAND_R }, 32)), fill: look.skin },
-  ];
+  const armParts = (A: ReturnType<typeof armJoints>, id: string): Part[] => {
+    const far = id === "armL", sh = far ? tone(look.shirt, -0.16) : look.shirt;
+    const cuffA: Pt = [lerpP(A.e, A.h, 0.78)[0], lerpP(A.e, A.h, 0.78)[1]];
+    return [
+      { id: `${id}Upper`, d: pathOf(capsule(A.s, A.e, LIMB_R)), fill: sh },
+      { id: `${id}Fore`, d: pathOf(capsule(A.e, A.h, LIMB_R - 1)), fill: sh },
+      { id: `${id}Cuff`, d: pathOf(capsule(cuffA, lerpP(A.e, A.h, 0.86), LIMB_R)), fill: tone(look.shirt2 ?? look.shirt, -0.12) },
+      { id: `${id}Hand`, d: pathOf(ellipsePoly({ cx: A.h[0], cy: A.h[1], rx: HAND_R, ry: HAND_R }, 32)), fill: far ? tone(look.skin, -0.1) : look.skin },
+      { id: `${id}Thumb`, d: pathOf(ellipsePoly({ cx: A.h[0] + 9, cy: A.h[1] - 9, rx: 7, ry: 9 }, 16)), fill: tone(look.skin, -0.08) },
+    ];
+  };
   parts.push(...armParts(AL, "armL"));
 
   // ---------------- neck, torso, stripes and belt clipped to the torso outline
@@ -165,6 +196,11 @@ export function rigPerson(look: Look, pose: Pose): Rig {
   if (look.shirt2) for (let i = 0; i < 3; i++) add(`stripe${i}`, apAll(up, slab(torsoPoly, TORSO.top + 30 + i * 50, TORSO.top + 48 + i * 50)), look.shirt2);
   if (look.buttons) for (let i = 0; i < 3; i++) add(`button${i}`, apAll(up, ellipsePoly({ cx: bw * 0.12, cy: TORSO.top + 30 + i * 45, rx: 7, ry: 7 }, 16)), look.buttons);
   add("belt", apAll(up, slab(torsoPoly, TORSO.top + TORSO.h - 30, TORSO.top + TORSO.h - 4)), "#3b2a20");
+  add("buckle", apAll(up, roundRect(bw * 0.18 - 12, TORSO.top + TORSO.h - 29, 24, 24, 5)), "#c9a24a");
+  // soft form shading: the back of the body turns away from the light, with a light edge on the front
+  add("torsoShade", apAll(up, rimShade(torsoPoly, 30, 0.3)), "#0b1426", true, { opacity: 0.2 });
+  add("torsoLight", apAll(up, vslab(torsoPoly, bw / 2 - 12, bw / 2 + 1)), "#ffffff", false, { opacity: 0.14 });
+  parts.push({ id: "fold", d: pathOf(apAll(up, [[-bw * 0.3, TORSO.top + TORSO.h - 44], [0, TORSO.top + TORSO.h - 38], [bw * 0.25, TORSO.top + TORSO.h - 46]]), false, true), fill: "none", stroke: "#0b1426", sw: 4, opacity: 0.18 });
 
   // the head follows the body a beat late and tilts with the mood, turning about the top of the neck
   const tilt = nod + Math.sin(t * 2.2 - 0.7) * 1.2 + (mood === "laugh" ? -7 + Math.sin(t * 30 - 0.6) * 2.5 : 0)
@@ -174,11 +210,17 @@ export function rigPerson(look: Look, pose: Pose): Rig {
   // ---------------- head: everything follows the face ellipse E
   const facePoly = ellipsePoly(E);
   add("face", apAll(hd, facePoly), look.skin, true);
+  add("faceShade", apAll(hd, rimShade(facePoly, 26, 0.35)), tone(look.skin, -0.18), true, { opacity: 0.75 });
+  add("chinShade", apAll(hd, slab(facePoly, E.cy + E.ry * 0.78, E.cy + E.ry + 1)), tone(look.skin, -0.14), true, { opacity: 0.7 });
+  add("blush", apAll(hd, ellipsePoly({ cx: E.cx + E.rx * 0.52, cy: E.cy + E.ry * 0.2, rx: 15, ry: 9 }, 20)), "#f08a8a", false, { opacity: 0.35 });
+  add("nose", apAll(hd, ellipsePoly({ cx: E.cx + E.rx * 0.36, cy: E.cy + E.ry * 0.1, rx: 11, ry: 9 }, 20)), tone(look.skin, -0.12));
   if (look.hair) {
     // hair cap: upper contour grown 3 px, hairline curve between the temples
     const outer = arc(E, 186, 354, 3);
     const hl = [onEllipse(E, 354, 3), [E.cx + E.rx * 0.5, E.cy - E.ry * 0.5] as Pt, [E.cx, E.cy - E.ry * 0.58] as Pt, [E.cx - E.rx * 0.55, E.cy - E.ry * 0.48] as Pt, onEllipse(E, 186, 3)];
     add("hair", apAll(hd, [...outer, ...hl.slice(1, -1).reverse().reverse()]), look.hair, true);
+    for (const [a0, a1] of [[200, 250], [235, 290]])
+      parts.push({ id: "hairStrand", d: pathOf(apAll(hd, arc(E, a0, a1, -10, 8)), false, true), fill: "none", stroke: tone(look.hair, 0.25), sw: 4, opacity: 0.6 });
   }
   if (look.beard) {
     // A full beard: its outer edge IS the lower face contour (grown 5 px past the silhouette), from sideburn to sideburn just
@@ -193,6 +235,9 @@ export function rigPerson(look: Look, pose: Pose): Rig {
       onEllipse(E, a0, -16),
     ];
     add("beard", apAll(hd, [...outer, ...inner]), look.beard, true);
+    add("beardShade", apAll(hd, rimShade(outer.slice().reverse().filter((p) => p[1] > E.cy - E.ry * 0.2), 24, 0.4)), tone(look.beard, -0.2), true);
+    for (const a of [60, 80, 100, 120])
+      parts.push({ id: "beardStrand", d: pathOf(apAll(hd, [onEllipse(E, a, -24), onEllipse(E, a + 4, -6)]), false), fill: "none", stroke: tone(look.beard, -0.25), sw: 3, opacity: 0.5 });
     const gap = Math.max(...outer.map((p) => Math.abs(dist(p, [E.cx, E.cy]) - dist(onEllipse(E, Math.atan2(p[1] - E.cy, p[0] - E.cx) * 180 / Math.PI), [E.cx, E.cy]))));
     check("beard follows the face contour", gap <= 6, `outer edge within ${gap.toFixed(1)} px of the face outline`);
   }
@@ -218,6 +263,8 @@ export function rigPerson(look: Look, pose: Pose): Rig {
     add("eyeWhiteB", apAll(hd, ellipsePoly({ cx: eyeB[0], cy: eyeB[1], rx: 18, ry: 22 * blink * big }, 32)), "#fff");
     add("pupilF", apAll(hd, ellipsePoly({ cx: eyeF[0] + 6, cy: eyeF[1] + 2, rx: 10, ry: 10 * blink }, 24)), INK);
     add("pupilB", apAll(hd, ellipsePoly({ cx: eyeB[0] + 6, cy: eyeB[1] + 2, rx: 9, ry: 9 * blink }, 24)), INK);
+    if (blink > 0.5) for (const [ex, ey] of [eyeF, eyeB])
+      add("catchlight", apAll(hd, ellipsePoly({ cx: ex + 9, cy: ey - 3, rx: 3.5, ry: 3.5 }, 12)), "#ffffff");
     const by = E.cy - E.ry * 0.56 - (mood === "scared" ? 8 : 0);
     const brow = (cx: number, tilt: number) => [[cx - 20, by + tilt], [cx, by - 8], [cx + 20, by - tilt]] as Pt[];
     const tilt = mood === "angry" ? -8 : 0;
@@ -242,7 +289,17 @@ export function rigPerson(look: Look, pose: Pose): Rig {
     hatBase = [E.cx, yHem];
     if (look.hat === "bandana") {
       const knot = onEllipse(E, aL - 8, 5);
-      add("hatKnot", apAll(hd, [knot, [knot[0] - 46, knot[1] + 22], [knot[0] - 36, knot[1] - 16]]), hc);
+      // two tails that flutter in the wind, each a ribbon whose tip lags behind its root
+      for (const [len, ph, dy] of [[54, 0, 6], [44, 1.3, -10]] as [number, number, number][]) {
+        const seg: Pt[] = [], back2: Pt[] = [];
+        for (let i = 0; i <= 6; i++) {
+          const u = i / 6, wob = Math.sin(t * 11 - u * 3 + ph) * 9 * u;
+          seg.push([knot[0] - len * u, knot[1] + dy * u + wob - 7 * (1 - u)]);
+          back2.push([knot[0] - len * u, knot[1] + dy * u + wob + 7 * (1 - u * 0.6)]);
+        }
+        add("hatTail", apAll(hd, [...seg, ...back2.reverse()]), tone(hc, -0.08), true);
+      }
+      add("hatKnot", apAll(hd, ellipsePoly({ cx: knot[0], cy: knot[1], rx: 11, ry: 10 }, 16)), tone(hc, -0.15));
     } else {
       const front = onEllipse(E, aR, 5);
       add("hatBrim", apAll(hd, [[front[0] - 14, front[1] - 10], [front[0] + 52, front[1] - 8], [front[0] + 56, front[1] + 4], [front[0] - 14, front[1] + 6]]), hc, true);

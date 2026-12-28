@@ -18,4 +18,7 @@ pastel day palette or deep blue storm palette, big white eyes with dark pupils, 
    `reach`, a held prop in `holdR`), wrap every scene in `Cam`, use `X`/`Group` instead of string transforms around
    anything registered, and register new key visuals with `Reg` (`meta={{ bleed: true }}` for things that run past the
    frame on purpose). Fix a shared rule in rig.ts, geom.ts or validate.mjs rather than nudging one drawing.
-6. Render the stills sheet (`bedtime/tools/render.sh <name> --stills`), look at every frame, fix, then the full render.
+6. Quality bar (README rule 9): every element, above all the one the sentence names, is drawn and animated as well as
+   the breaking wave: shading in its own hue, a few real details, and natural secondary motion (wind, gravity, lag).
+   Build new pieces as shared components in art.tsx, never as a quick flat shape inside one scene.
+7. Render the stills sheet (`bedtime/tools/render.sh <name> --stills`), look at every frame, fix, then the full render.
