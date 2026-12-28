@@ -36,6 +36,8 @@ def test_long_draft_is_rejected_with_a_cut_hint(tmp_path, capsys):
     script["scenes"].append({"voiceover": "Analysts had expected record bookings for the "
                              "holiday quarter, and the game sold millions of copies in its "
                              "first week, which made the drop even more surprising to fans."})
+    script["scenes"].append({"voiceover": "Some fans now wonder whether the next update can win back the "
+                             "players who left, and what that could mean for the company's spring."})
     path = tmp_path / "s.json"
     path.write_text(json.dumps(script))
     assert sl.main([str(path)]) == 1
