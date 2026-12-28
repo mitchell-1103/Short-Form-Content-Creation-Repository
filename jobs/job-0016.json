@@ -2,7 +2,7 @@
   "id": "job-0016",
   "topic": "Research 2026-12-26",
   "stage": "research",
-  "status": "failed",
+  "status": "rejected",
   "inputs": {
     "research_date": "2026-12-26"
   },
@@ -12,7 +12,8 @@
       "at": "2026-12-26T17:33:58Z",
       "stage": "research",
       "says": "Claude hit its 5-hour limit (not a bug). It resets at 2 PM Toronto time. Nothing was uploaded. Tap Restart after that and the build runs again."
-    }
+    },
+    "cancelled_at": "2026-12-28T04:55:21Z"
   },
   "logs": [
     {
@@ -23,12 +24,18 @@
       "time": "2026-12-26T17:33:58Z",
       "level": "warn",
       "message": "Paused: Claude usage limit reached. Nothing is broken; retry once your Claude usage resets."
+    },
+    {
+      "time": "2026-12-28T04:55:21Z",
+      "level": "info",
+      "message": "Cancelled from the dashboard after research failed or paused"
     }
   ],
   "checks": [],
   "created_at": "2026-12-26T00:00:00-05:00",
-  "updated_at": "2026-12-26T17:33:58Z",
+  "updated_at": "2026-12-28T04:55:21Z",
   "timestamps": {
-    "research_failed": "2026-12-26T17:33:58Z"
+    "research_failed": "2026-12-26T17:33:58Z",
+    "research_rejected": "2026-12-28T04:55:21Z"
   }
 }
