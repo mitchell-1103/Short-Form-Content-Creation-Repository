@@ -41,6 +41,8 @@ jobs:
         with: { name: voice-samples, path: /tmp/vs/out, retention-days: 14 }
       - name: Commit the samples to the voice-samples branch
         run: |
-          git config user.name "github-actions[bot]"; git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan voice-samples && git rm -rf -q . && mkdir samples && cp /tmp/vs/out/*.mp3 samples/
-          git add samples && git commit -q -m "Voice samples (top 3)" && git push -q -f origin voice-samples
+          # in a separate folder, so this checkout (and the setup action's post step) stays intact
+          rm -rf /tmp/pub && mkdir -p /tmp/pub/samples && cp /tmp/vs/out/*.mp3 /tmp/pub/samples/ && cd /tmp/pub
+          git init -q -b voice-samples && git config user.name "github-actions[bot]" && git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add samples && git commit -q -m "Voice samples (top 3)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" voice-samples
