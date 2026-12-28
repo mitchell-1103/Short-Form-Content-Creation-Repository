@@ -3,67 +3,88 @@
   "title": "The Barrel That Calmed the Storm",
   "scenes": [
     {
-      "voiceover": "He poured the cook's last barrel of oil into a storm to save the ship."
+      "voiceover": "He poured the cook's last barrel of oil into a storm to save the ship.",
+      "means": "A boy pours oil into the sea to save everyone."
     },
     {
-      "voiceover": "You see, they're three days from land, and every wave is taller than a house."
+      "voiceover": "You see, they're three days from land, and every wave is taller than a house.",
+      "means": "Help is far away and the waves are huge."
     },
     {
-      "voiceover": "The captain grabs an axe to chop down the sail, so the wind can't tip them over."
+      "voiceover": "The captain grabs an axe to chop down the sail, so the wind can't tip them over.",
+      "means": "The captain wants to cut the sail so the wind has nothing to push."
     },
     {
-      "voiceover": "But the youngest one on board has another plan."
+      "voiceover": "But the youngest one on board has another plan.",
+      "means": "The boy has a different idea."
     },
     {
-      "voiceover": "He rolls the barrel to the edge, and a sailor laughs so hard his hat flies off."
+      "voiceover": "He rolls the barrel to the edge, and a sailor laughs so hard his hat flies off.",
+      "means": "A sailor finds the idea so funny that his hat comes off."
     },
     {
-      "voiceover": "\"Oil won't stop a storm, kid!\""
+      "voiceover": "\"Oil won't stop a storm, kid!\"",
+      "means": "He thinks oil is useless."
     },
     {
-      "voiceover": "The boy pours it in anyway."
+      "voiceover": "The boy pours it in anyway.",
+      "means": "He does it even though they laughed."
     },
     {
-      "voiceover": "A thin gold line of oil slides onto the dark water."
+      "voiceover": "A thin gold line of oil slides onto the dark water.",
+      "means": "The oil goes onto the sea."
     },
     {
-      "voiceover": "And nothing happens."
+      "voiceover": "And nothing happens.",
+      "means": "It does not seem to work."
     },
     {
-      "voiceover": "A wave crashes over the side and knocks him flat."
+      "voiceover": "A wave crashes over the side and knocks him flat.",
+      "means": "A wave hits the boy."
     },
     {
-      "voiceover": "The crew turns back to their axes."
+      "voiceover": "So the crew picks up the axes again.",
+      "means": "They give up on his idea and go back to the captain's."
     },
     {
-      "voiceover": "Seconds later, the roaring stops."
+      "voiceover": "Seconds later, the roaring stops.",
+      "means": "The storm noise suddenly ends."
     },
     {
-      "voiceover": "Around the ship, the white water goes smooth, flat as glass."
+      "voiceover": "Around the ship, the white water goes smooth, flat as glass.",
+      "means": "The rough water becomes flat."
     },
     {
-      "voiceover": "When the biggest wave yet rises, three times taller than the ship, it rolls under them without breaking."
+      "voiceover": "When the biggest wave yet rises, three times taller than the ship, it rolls under them without breaking.",
+      "means": "Even the biggest wave does not hurt them."
     },
     {
-      "voiceover": "So how can a bit of oil beat the ocean?"
+      "voiceover": "So how can a bit of oil calm the ocean?",
+      "means": "The big question: why did oil work?"
     },
     {
-      "voiceover": "Well, wind can't push smooth water."
+      "voiceover": "Well, wind can't push smooth water.",
+      "means": "Wind cannot get hold of flat water."
     },
     {
-      "voiceover": "It grabs the tiny ripples on top and pulls them into bigger waves until they break."
+      "voiceover": "It grabs the tiny ripples on top and pulls them into bigger waves until they break.",
+      "means": "Wind makes big waves out of small ones."
     },
     {
-      "voiceover": "Oil spreads into a layer thinner than a soap bubble and presses those ripples flat."
+      "voiceover": "Oil spreads into a layer thinner than a soap bubble and presses those ripples flat.",
+      "means": "Oil makes the small waves disappear."
     },
     {
-      "voiceover": "With nothing to grab, the wind slides off, and the waves roll by like hills, not cliffs."
+      "voiceover": "With nothing to grab, the wind slides off, and the waves roll by without crashing.",
+      "means": "So the wind cannot build dangerous waves."
     },
     {
-      "voiceover": "By morning the sea is calm, the sail still stands, and the captain puts his axe away."
+      "voiceover": "By morning the sea is calm, the sail still stands, and the captain puts his axe away.",
+      "means": "The storm is over and the sail did not need cutting."
     },
     {
-      "voiceover": "And the sailor who laughed has a new hat: the empty oil barrel."
+      "voiceover": "And the sailor who laughed has a new hat: the empty oil barrel.",
+      "means": "The man who laughed now wears the barrel."
     }
   ],
   "voice": {
