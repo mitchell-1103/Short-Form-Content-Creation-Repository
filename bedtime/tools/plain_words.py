@@ -3,9 +3,13 @@
 Every word of a short must be easy for almost anyone: a 10-year-old, someone whose first language is not English, a
 viewer with zero context. More people understand, so more people stay. This checks the script's narration:
 
-  ERROR  a rare word: wordfreq's Zipf frequency under RARE (3.6, roughly "not in everyday talk"), e.g. mast, overboard,
-         hissing, ironed. Fix it with an everyday word ("the pole that holds the sail", "into the sea"). A rare word the
-         story truly needs may stay only if the script explains it in plain words and lists it in script.json "plain_ok".
+  FIND THE LINE (Mitch, 2026-12-28): plain, not dumbed down. Words everyone knows stay ("ripples", "storm", "barrel"):
+  do not swap them for clumsier ones. If unsure, lean to the clearer word.
+  ERROR  a very rare word: Zipf frequency under RARE (3.0), e.g. hissing, flattens.
+  ERROR  a niche or insider term from NICHE (mast, overboard, first mate...), however common it is in books.
+  warn   an uncommon word (Zipf RARE-CHECK, 3.0-3.6): decide by ear. Keep it if any 10-year-old knows it (ripples,
+         cliffs); replace it if it belongs to one hobby or job (mast). Words that passed the human check go in
+         script.json "plain_ok" so the warning goes away.
   ERROR  a sentence over MAX_WORDS (18) words.
   warn   a long word (4+ syllables) or a sentence over 14 words: say it simpler if you can.
 
@@ -20,7 +24,10 @@ from pathlib import Path
 
 from wordfreq import zipf_frequency
 
-RARE = 3.6
+RARE, CHECK = 3.0, 3.6
+# niche/insider words that frequency alone lets through: always say the everyday thing instead
+NICHE = {"mast", "overboard", "starboard", "hull", "deckhand", "helm", "galley", "aft",
+         "mate", "rigging", "keel", "bosun", "squall", "leeward", "windward"}
 MAX_WORDS, LONG_SENTENCE = 18, 14
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -59,8 +66,12 @@ def check(story: str) -> int:
             if base in ok or len(base) <= 2:
                 continue
             z = frequency(base)
-            if z < RARE:
+            if base in NICHE or (base.endswith("s") and base[:-1] in NICHE):
+                print(f"ERROR line {i}: niche word \"{w}\": say the everyday thing"); errors += 1
+            elif z < RARE:
                 print(f"ERROR line {i}: rare word \"{w}\" (frequency {z:.2f} < {RARE}): use an everyday word"); errors += 1
+            elif z < CHECK:
+                print(f"warn  line {i}: uncommon word \"{w}\" ({z:.2f}): keep it only if any 10-year-old knows it"); warns += 1
             elif syllables(base) >= 4:
                 print(f"warn  line {i}: long word \"{w}\""); warns += 1
     print(f"plain words: {errors} errors, {warns} warnings")

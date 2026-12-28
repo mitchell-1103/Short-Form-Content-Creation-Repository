@@ -1,6 +1,6 @@
 // The character rig: one function builds every part of a person from shared anchors and the head's real outline.
-// Nothing is placed by a separate guess: shoulders come from the torso's width, the neck joins torso and head, the ear sits
-// on the face contour, the beard and hair are bands of the head ellipse, hats are fitted to the head's width at the height
+// Nothing is placed by a separate guess: shoulders come from the torso's width, the neck joins torso and head (no ears, ever),
+// the beard and hair are bands of the head ellipse, hats are fitted to the head's width at the height
 // they sit, shoes are drawn in their leg's frame, held things hang from the hand anchor. The rig also checks itself.
 import {
   Pt, Mat, Ellipse, I, tr, rot, chain, ap, apAll, arc, onEllipse, ellipsePoly, ellipseYAt, roundRect, capsule, pathOf, dist,
@@ -224,7 +224,7 @@ export function rigPerson(look: Look, pose: Pose): Rig {
   }
   if (look.beard) {
     // A full beard: its outer edge IS the lower face contour (grown 5 px past the silhouette), from sideburn to sideburn just
-    // above the ears; its inner edge runs from the sideburns along the cheeks and over the upper lip.
+    // up the sides of the head (no ears are drawn); its inner edge runs from the sideburns along the cheeks and over the upper lip.
     const a0 = -12, a1 = 192;
     const outer = arc(E, a0, a1, 5, 60);
     const inner: Pt[] = [
@@ -241,10 +241,8 @@ export function rigPerson(look: Look, pose: Pose): Rig {
     const gap = Math.max(...outer.map((p) => Math.abs(dist(p, [E.cx, E.cy]) - dist(onEllipse(E, Math.atan2(p[1] - E.cy, p[0] - E.cx) * 180 / Math.PI), [E.cx, E.cy]))));
     check("beard follows the face contour", gap <= 6, `outer edge within ${gap.toFixed(1)} px of the face outline`);
   }
-  // ear: centred ON the face contour, below the sideburn
-  const earAt = onEllipse(E, 8);
-  add("ear", apAll(hd, ellipsePoly({ cx: earAt[0], cy: earAt[1], rx: 14, ry: 20 }, 24)), skin2);
-  check("ear sits on the face outline", Math.abs(((earAt[0] - E.cx) / E.rx) ** 2 + ((earAt[1] - E.cy) / E.ry) ** 2 - 1) < 1e-6, "ear centre on the contour");
+  // NO EARS on any character, ever (Mitch, 2026-12-28): a side ear read as "a nose on the side of the head" when the face
+  // turned. The head is a clean oval; beard and hair end on the contour without one.
 
   // eyes, brows, mouth: positions are fractions of the face ellipse
   const eyeF: Pt = [E.cx + E.rx * 0.24, E.cy - E.ry * 0.15], eyeB: Pt = [E.cx - E.rx * 0.38, E.cy - E.ry * 0.15];
@@ -337,6 +335,7 @@ export function rigPerson(look: Look, pose: Pose): Rig {
     headCentre: ap(up, [E.cx, E.cy]), headTop: ap(up, headTop), ...(hatBase ? { hatBase: ap(up, hatBase) } : {}),
   };
   const outline: Pt[] = [...apAll(hd, facePoly), ...apAll(up, torsoPoly), anchors.handL, anchors.handR, ...ankles, [-60, 0], [60, 0]];
+  check("no ears on any character", !parts.some((p) => /^ear/i.test(p.id)), "Mitch 2026-12-28: never draw ears");
   return { parts, anchors, outline, face: apAll(hd, facePoly), upper: [...apAll(hd, facePoly), ...apAll(up, torsoPoly)], holdR: AR.frame, checks, local: anchors };
 }
 

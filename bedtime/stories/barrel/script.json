@@ -51,10 +51,10 @@
       "voiceover": "Well, wind can't push smooth water."
     },
     {
-      "voiceover": "It grabs the tiny bumps on top and pulls them into bigger waves until they break."
+      "voiceover": "It grabs the tiny ripples on top and pulls them into bigger waves until they break."
     },
     {
-      "voiceover": "Oil spreads into a layer thinner than a soap bubble and presses those bumps flat."
+      "voiceover": "Oil spreads into a layer thinner than a soap bubble and presses those ripples flat."
     },
     {
       "voiceover": "With nothing to grab, the wind slides off, and the waves roll by like hills, not cliffs."
@@ -106,5 +106,8 @@
       19,
       20
     ]
-  }
+  },
+  "plain_ok": [
+    "ripples"
+  ]
 }

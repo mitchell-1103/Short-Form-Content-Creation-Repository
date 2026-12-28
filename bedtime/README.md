@@ -44,7 +44,7 @@ Its 3D look is replaced by flat 2D vector art (drawn in SVG and rendered by Remo
    - `remotion/geom.ts`: matrices, ellipse outlines, arcs, capsules, boxes. `remotion/stage.tsx`: `Group` (every transform is
      a matrix in one parent-to-child hierarchy, so anything can know where it really is) and the registry the checks read.
    - `remotion/rig.ts`: every person is built by `rigPerson` from shared anchors. Shoulders come from the torso's width, the
-     neck joins torso and head, the ear sits on the face outline, the beard's outer edge IS the lower face outline from
+     neck joins torso and head, no ears on any character, ever (Mitch, 2026-12-28: they read as a nose on the side of the head; the rig fails if one is drawn), the beard's outer edge IS the lower face outline from
      sideburn to sideburn (under the ears, 5 px past the silhouette), hair and hats are fitted to the head's real width
      at the height they sit, shoes are drawn in their leg's frame, the upper body leans about the hips with the feet
      planted, held things hang from the hand's frame. The rig checks itself every frame.
@@ -88,6 +88,9 @@ Its 3D look is replaced by flat 2D vector art (drawn in SVG and rendered by Remo
    as "mast", "overboard", "first mate", "her" for a ship), no rare or fancy words, no idioms that only work in one
    language, sentences of 18 words at most. Say the everyday thing ("taller than a house", "the sail", "his hat flies
    off"). Strategy wins any clash, but there is always a plain way to say the strong line: find it.
+   **Find the line** (Mitch, 2026-12-28): plain, not dumbed down. Words everyone knows stay ("ripples" is fine, never
+   swap it for a clumsier word like "bumps"); only words that belong to one hobby, job or place go. If unsure, lean to the
+   clearer word.
    `python bedtime/tools/plain_words.py <name>` (needs `pip install wordfreq`) fails a rare word or an over-long sentence
    before the voice is recorded; the writer and the reviewer also read every line as a stranger would.
 
