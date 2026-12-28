@@ -13,7 +13,13 @@ viewer with zero context. More people understand, so more people stay. This chec
   ERROR  a sentence over MAX_WORDS (18) words.
   warn   a long word (4+ syllables) or a sentence over 14 words: say it simpler if you can.
 
-Idioms, figures of speech and words used in an unusual sense ("her" for a ship, "feeding the sea") cannot be found by
+CLEAR ON FIRST LISTEN (Mitch, 2026-12-28: "smiling with pink gums" used easy words, yet he had to stop and guess what it
+meant). Easy words are not enough: the MEANING must land the moment the line is heard.
+  ERROR  a line without "means" in script.json: one plain sentence saying what the viewer should understand. If the line
+         does not say that by itself, rewrite the line (say "he can walk again", not a clue such as "pink gums").
+  ERROR  a phrase from IDIOMS that says one thing and means another ("back on their feet" = healthy).
+
+Other idioms, figures of speech and words used in an unusual sense ("her" for a ship, "feeding the sea") cannot be found by
 counting: the writer and the reviewer read every line as a stranger would (README rule 12).
 Needs: pip install wordfreq
 """
@@ -30,6 +36,11 @@ NICHE = {"mast", "overboard", "starboard", "hull", "deckhand", "helm", "galley",
          "mate", "rigging", "keel", "bosun", "squall", "leeward", "windward"}
 MAX_WORDS, LONG_SENTENCE = 18, 14
 ROOT = Path(__file__).resolve().parents[1]
+
+
+IDIOMS = ["back on their feet", "back on his feet", "back on her feet", "under the weather", "at sea about", "pink gums",
+          "turns the tide", "on thin ice", "in the same boat", "a drop in the ocean", "bite the bullet", "falls on deaf ears",
+          "keeps at bay", "out of the woods", "the last straw", "pays off", "pulls through", "on board with", "takes its toll"]
 
 
 def syllables(word: str) -> int:
@@ -56,6 +67,11 @@ def check(story: str) -> int:
     for i, sc in enumerate(script["scenes"]):
         line = sc["voiceover"]
         words = re.findall(r"[A-Za-z']+", line)
+        if not sc.get("means", "").strip():
+            print(f"ERROR line {i}: no \"means\" (what a stranger should understand at once): {line}"); errors += 1
+        for idiom in IDIOMS:
+            if idiom in line.lower():
+                print(f"ERROR line {i}: \"{idiom}\" says one thing and means another: say what happened"); errors += 1
         if len(words) > MAX_WORDS:
             print(f"ERROR line {i}: {len(words)} words, keep sentences to {MAX_WORDS} or fewer: {line}"); errors += 1
         elif len(words) > LONG_SENTENCE:

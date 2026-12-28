@@ -3,67 +3,88 @@
   "title": "The Limes That Saved the Crew",
   "scenes": [
     {
-      "voiceover": "She poured lime juice into every sick sailor's water, and the captain called it poison."
+      "voiceover": "She poured lime juice into every sick sailor's water, and the captain called it poison.",
+      "means": "A girl puts lime juice in sick sailors' drinking water; the captain thinks it will kill them."
     },
     {
-      "voiceover": "You see, half the crew can't stand, their gums are bleeding, and land is weeks away."
+      "voiceover": "You see, half the crew is too sick to stand, their teeth are falling out, and land is weeks away.",
+      "means": "The sailors are very ill and help is far away."
     },
     {
-      "voiceover": "The captain blames bad air, so he locks the sick men below deck."
+      "voiceover": "The captain thinks it will spread, so he locks the sick men in the bottom of the ship.",
+      "means": "He shuts them away so nobody else catches it."
     },
     {
-      "voiceover": "But the cook's daughter has noticed something strange."
+      "voiceover": "But the cook's daughter has noticed something strange.",
+      "means": "The girl has spotted a clue."
     },
     {
-      "voiceover": "The only sailors who never get sick steal fruit from her kitchen."
+      "voiceover": "The sailors who steal fruit from her kitchen never get sick.",
+      "means": "People who eat fruit stay healthy."
     },
     {
-      "voiceover": "An old sailor laughs: \"Fruit can't fix a dying man!\""
+      "voiceover": "An old sailor laughs: \"Fruit can't save a dying man!\"",
+      "means": "He thinks her idea is silly."
     },
     {
-      "voiceover": "She cuts the limes open anyway."
+      "voiceover": "She cuts the limes open anyway.",
+      "means": "She ignores him and cuts limes."
     },
     {
-      "voiceover": "Every night, she sneaks lime water to the six sickest men."
+      "voiceover": "Every night, she secretly gives lime juice to the six sickest men.",
+      "means": "She treats six men without telling anyone."
     },
     {
-      "voiceover": "And for three days, nothing changes."
+      "voiceover": "And for three days, nothing changes.",
+      "means": "It does not seem to work."
     },
     {
-      "voiceover": "On the fourth day, the captain catches her and throws the limes into the sea."
+      "voiceover": "On the fourth day, the captain catches her and throws the limes into the sea.",
+      "means": "He finds out and throws her limes away."
     },
     {
-      "voiceover": "The crew says she wasted the last fresh food on board."
+      "voiceover": "Now the whole crew is angry, because that was the last fresh food on the ship.",
+      "means": "Everyone blames her for losing the food."
     },
     {
-      "voiceover": "But that night, someone climbs the ladder from below deck."
+      "voiceover": "But that night, someone climbs up the ladder.",
+      "means": "A mystery person comes up from where the sick men are."
     },
     {
-      "voiceover": "It's one of her six sailors, standing on his own, smiling with pink gums."
+      "voiceover": "It's one of the sick men, and he can walk again.",
+      "means": "The lime juice worked: he got better."
     },
     {
-      "voiceover": "By morning, all six are back on their feet."
+      "voiceover": "By morning, all six of them are healthy again.",
+      "means": "All the men she treated got better."
     },
     {
-      "voiceover": "So how can a sour fruit beat a sickness that killed more sailors than storms and battles?"
+      "voiceover": "So how can a sour fruit cure a sickness that killed more sailors than storms and battles?",
+      "means": "The big question: why did limes work?"
     },
     {
-      "voiceover": "Well, your body needs vitamin C to hold itself together."
+      "voiceover": "Well, your body needs vitamin C to hold itself together.",
+      "means": "Vitamin C is something the body cannot do without."
     },
     {
-      "voiceover": "It's the glue that keeps your skin and gums strong."
+      "voiceover": "It helps make the glue that holds your skin and teeth in place.",
+      "means": "Vitamin C keeps the body's parts stuck together."
     },
     {
-      "voiceover": "Sailors ate dry bread and salted meat for months, with almost no vitamin C."
+      "voiceover": "But sailors ate only dry bread and salty meat for months, with almost no vitamin C.",
+      "means": "Their food was missing it."
     },
     {
-      "voiceover": "Without it, the glue falls apart, and a little lime juice puts it back."
+      "voiceover": "Without vitamin C, that glue falls apart, and a little lime juice fixes it.",
+      "means": "No vitamin C makes you ill; lime juice makes you well."
     },
     {
-      "voiceover": "Years later, every navy ship carried limes, and nobody laughed at fruit again."
+      "voiceover": "Years later, every navy ship carried limes, and nobody laughed at fruit again.",
+      "means": "Everyone learned she was right."
     },
     {
-      "voiceover": "And the captain who called it poison? He eats a lime every morning."
+      "voiceover": "And the captain who called it poison? Now he eats a lime every morning.",
+      "means": "The man who was most wrong now does it himself."
     }
   ],
   "voice": "chatterbox default (exaggeration 0.5, cfg 0.5), 1.13x final speed",
