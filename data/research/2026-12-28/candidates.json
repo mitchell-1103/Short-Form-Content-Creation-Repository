@@ -1,0 +1,747 @@
+{
+  "generated_as_of_et": "2026-12-28T16:00:00-05:00",
+  "news_available": true,
+  "note": "Prices: yfinance daily close Dec 28 2026 (as of 16:00 ET); news: Finnhub (Reuters, Yahoo, Benzinga, ChartMill).",
+  "candidates": [
+    {
+      "rank": 1,
+      "company": "Royal Caribbean (cruise lines: also Carnival, Norwegian)",
+      "ticker": "RCL",
+      "move_percent": -2.3,
+      "price": 302.33,
+      "as_of_et": "2026-12-28T16:00:00-05:00",
+      "cause": "Cruise stocks dipped after the US struck Havana, Cuba, early Monday; oil-price worry faded quickly (oil settled lower, per Reuters). Same day chip-export worries also hit markets.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "US attack on Cuba pressures world stocks, lifts dollar",
+          "outlet": "Reuters"
+        },
+        {
+          "headline": "RCL, CCH, NCLH Stocks Dip: US Cruise Liner Stocks Suffer Amid US Strike On Cuba, But Oil Supply Concerns Quickly Fade",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Oil prices settle lower, shaking off US strike on Cuba",
+          "outlet": "Reuters"
+        }
+      ],
+      "hook_idea": "Cruise ships sail to the Caribbean, and today the US bombed Cuba: Royal Caribbean fell 2.3% and Norwegian almost 3%.",
+      "visual_idea": "Three-bar comparison (RCL -2.30%, NCLH -2.98%, CCL -1.93%) over a one-day price line; headline cutout with source.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Direct question fits a dip with a clear one-day cause (US strike on Cuba) and three stocks to compare; hook: 'Why did cruise stocks fall when the US bombed Cuba?'",
+      "story_type": "unexplained_move",
+      "scores": {
+        "hook": 21,
+        "recency": 19,
+        "curiosity": 12,
+        "audience": 8,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 84,
+      "risks": "Geopolitical and military: state facts neutrally, no stance, no war footage. Yahoo says cruise stocks ROSE after the Jan Venezuela strike (single outlet, unverified: leave out unless confirmed). Never use the 'should you sell' framing. Jargon to translate: none. Dip is small (-2.3%).",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "inventory": {
+        "price_chart": true,
+        "headlines": 3,
+        "numbers": 4,
+        "comparison_pair": true
+      },
+      "facts": [
+        "US military struck a site in Havana early Monday Dec 28 (Reuters)",
+        "RCL -2.30% to $302.33, NCLH -2.98%, CCL -1.93% (yfinance, close Dec 28)",
+        "Oil settled lower, so fuel worry faded (Reuters)",
+        "Analysts: 28 of 34 rate RCL buy or strong buy, same as a month ago (Finnhub, 2026-12-01)"
+      ],
+      "returning_viewer_angle": "Series: 'what the world news did to stocks today'; follow-up on whether cruise stocks recover this week.",
+      "search_keyword": "cruise stocks Cuba",
+      "unverified": [
+        "Cruise stocks rose after the January Venezuela strike (one Yahoo article)"
+      ],
+      "helpful_data": {
+        "analyst_ratings": {
+          "now": {
+            "strongBuy": 10,
+            "buy": 18,
+            "hold": 6,
+            "sell": 0,
+            "strongSell": 0,
+            "period": "2026-12-01"
+          },
+          "month_ago": {
+            "strongBuy": 10,
+            "buy": 18,
+            "hold": 6,
+            "sell": 0,
+            "strongSell": 0,
+            "period": "2026-11-01"
+          },
+          "source": "Finnhub recommendation trends"
+        },
+        "price_target_change": "unverified (Finnhub price-target endpoint not available)",
+        "valuation_vs_own_average": "unverified",
+        "similar_past_moves": "unverified"
+      },
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "company": "Super Micro Computer",
+      "ticker": "SMCI",
+      "move_percent": -3.43,
+      "price": 26.73,
+      "as_of_et": "2026-12-28T16:00:00-05:00",
+      "cause": "President Trump said he will let a bill tightening AI-chip exports to China become law; its location checks, remote-access rules and tougher penalties hit server makers like Super Micro (Yahoo). Separately, Super Micro asked shareholders to approve 750 million more shares (vote Feb 4), which sent it down about 6% premarket.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Super Micro Falls 4% as Trump Lets Chip Bill Become Law: 'Bad and Dangerous'",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Super Micro Seeks Approval for 750 Million More Shares as Its Headroom Runs Low",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "S&P 500 Premarket Losers for Dec. 28: Super Micro Leads Declines",
+          "outlet": "ChartMill"
+        }
+      ],
+      "hook_idea": "A company that builds the computers behind AI fell today for two reasons at once: a new chip law and a plan to print 750 million more shares.",
+      "visual_idea": "Price line from the premarket -6% to the -3.43% close, two headline cards (law, share plan).",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "story_type": "unexplained_move",
+      "scores": {
+        "hook": 18,
+        "recency": 18,
+        "curiosity": 12,
+        "audience": 5,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 4
+      },
+      "total_score": 78,
+      "risks": "Two overlapping causes; 'dilution' and 'export controls' are jargon (say: more shares means each existing share is a smaller slice). Chip-export story is large but Super Micro is a name few 15-30 year olds know. Premarket -6% vs close -3.43%: show only the close.",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 36,
+      "inventory": {
+        "price_chart": true,
+        "headlines": 3,
+        "numbers": 3
+      },
+      "facts": [
+        "Close $26.73, -3.43% on Dec 28 (yfinance)",
+        "Premarket about -6% to $26.02 (Yahoo/ChartMill)",
+        "Asking approval for 750 million more shares; vote Feb 4 (Yahoo)",
+        "Jargon: dilution, export controls, server builder"
+      ],
+      "returning_viewer_angle": "Follow-up: Feb 4 shareholder vote; the Jan 1 chip-export deadline.",
+      "search_keyword": "Super Micro stock",
+      "helpful_data": {
+        "analyst_ratings": {
+          "now": {
+            "strongBuy": 0,
+            "buy": 4,
+            "hold": 14,
+            "sell": 4,
+            "strongSell": 3,
+            "period": "2026-12-01"
+          },
+          "month_ago": {
+            "strongBuy": 0,
+            "buy": 4,
+            "hold": 14,
+            "sell": 5,
+            "strongSell": 2,
+            "period": "2026-11-01"
+          },
+          "source": "Finnhub recommendation trends"
+        },
+        "price_target_change": "unverified",
+        "valuation_vs_own_average": "unverified",
+        "similar_past_moves": "unverified"
+      },
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F10-three-numbers-today",
+          "ok": false,
+          "issues": [
+            "story needs about 36 s, format wants 25-32 s",
+            "comparison split beats need a second company or period with its own sourced numbers"
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "company": "Strategy (Michael Saylor's Bitcoin company)",
+      "ticker": "MSTR",
+      "move_percent": -3.49,
+      "price": 63.6,
+      "as_of_et": "2026-12-28T16:00:00-05:00",
+      "cause": "Bitcoin slid below $50,000 after the Cuba strikes, and Strategy bought no Bitcoin last week, ending an eight-week buying streak, using $242.6M from share sales to buy back its own preferred shares instead (SEC filing reported by Yahoo/Investing.com). Its Bitcoin is about $23 billion under what it paid.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Strategy Falls 4% as Bitcoin Slides Below $50K",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Strategy buys no Bitcoin for a week, spends $242.6M on STRC buyback",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Strategy Ends Eight-Week Bitcoin Buying Streak",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "The company that bought Bitcoin eight weeks in a row just stopped, and its stock fell 3.5%.",
+      "visual_idea": "Streak counter (8 weeks then 0) next to a price line, $23B paper-loss number card.",
+      "format_id": "F03-good-news-bad-stock",
+      "format_reason": "Contradiction: the company kept buying Bitcoin eight weeks straight, then paused and the stock fell; hook template: contradiction.",
+      "story_type": "good_news_bad_stock",
+      "scores": {
+        "hook": 17,
+        "recency": 18,
+        "curiosity": 11,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 6,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 73,
+      "risks": "Crypto-linked, close to yesterday's Coinbase video (job-0017) and MSTR job-0004: freshness reduced. Jargon: STRC preferred shares, buyback, paper loss (translate or drop). Bitcoin price comes from Yahoo text, not our feed: verify with yfinance BTC-USD before use.",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 34,
+      "inventory": {
+        "price_chart": true,
+        "headlines": 3,
+        "numbers": 4
+      },
+      "facts": [
+        "MSTR $63.60, -3.49% close Dec 28 (yfinance)",
+        "Bought no Bitcoin week to Dec 27, first pause after 8 straight weeks (Yahoo/Investing.com)",
+        "$242.6M used to buy back STRC preferred shares; $57.4M to cash",
+        "About 855,000 BTC, roughly $23B below cost (Yahoo, unverified number)"
+      ],
+      "returning_viewer_angle": "Series: weekly Strategy Bitcoin check (Mondays).",
+      "search_keyword": "Strategy MSTR Bitcoin",
+      "helpful_data": {
+        "analyst_ratings": "unverified",
+        "price_target_change": "unverified",
+        "similar_past_moves": "unverified"
+      },
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "company": "Take-Two Interactive (maker of GTA 6)",
+      "ticker": "TTWO",
+      "move_percent": -0.5,
+      "price": 210.2,
+      "as_of_et": "2026-12-28T16:00:00-05:00",
+      "cause": "Unconfirmed link: Yahoo says Take-Two sits below its July high (down 19% as of Dec 21) despite GTA 6's record $3.79 billion first day. Today's move is small and no news explains it.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Take-Two Is Down 19% From Its July High Despite GTA VI's Record Launch",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Take-Two Stock Is Lower Than the Day Before GTA 6 Launch Despite It Making $3.79 Billion on Day One",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "GTA 6 made 3.79 billion dollars in one day, so why is its maker's stock still down from July?",
+      "visual_idea": "Day-one sales number card and a July-to-now price line; GTA VI key art only from Rockstar's official page.",
+      "format_id": "F04-hype-tie-in",
+      "format_reason": "GTA 6 hype is the sourced tie-in; bold claim hook ('GTA 6 made 3.79 billion dollars in a day and its maker's stock is still down'). Check against feed before use.",
+      "story_type": "good_news_bad_stock",
+      "scores": {
+        "hook": 17,
+        "recency": 14,
+        "curiosity": 11,
+        "audience": 10,
+        "visual": 6,
+        "freshness": 7,
+        "competition": 3,
+        "followup": 5
+      },
+      "total_score": 73,
+      "risks": "Hype tie-in sourced (Yahoo), but the 'lower than the day before launch' claim is not borne out by our feed (Dec 17 close $205.49 vs $210.20 now; launch date unverified), so only July-high framing is usable after yfinance check. Today -0.5% is tiny. Same story type as COIN yesterday.",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 33,
+      "inventory": {
+        "price_chart": true,
+        "headlines": 2,
+        "numbers": 3
+      },
+      "facts": [
+        "TTWO $210.20 close Dec 28, -0.50% (yfinance)",
+        "$3.79B first-day sales record (Yahoo, 12-19)",
+        "A February earnings report could settle the debate (Yahoo)"
+      ],
+      "returning_viewer_angle": "Follow-up: Take-Two's February report.",
+      "search_keyword": "GTA 6 Take-Two stock",
+      "unverified": [
+        "Stock below pre-launch level (feed disagrees)",
+        "Exact launch date"
+      ],
+      "helpful_data": {
+        "analyst_ratings": {
+          "now": {
+            "strongBuy": 12,
+            "buy": 25,
+            "hold": 2,
+            "sell": 0,
+            "strongSell": 0,
+            "period": "2026-12-01"
+          },
+          "month_ago": {
+            "strongBuy": 12,
+            "buy": 24,
+            "hold": 3,
+            "sell": 0,
+            "strongSell": 0,
+            "period": "2026-11-01"
+          },
+          "source": "Finnhub recommendation trends"
+        },
+        "price_target_change": "unverified",
+        "similar_past_moves": "unverified"
+      },
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "company": "lululemon",
+      "ticker": "LULU",
+      "move_percent": 3.02,
+      "price": 99.08,
+      "as_of_et": "2026-12-28T16:00:00-05:00",
+      "cause": "No news explains today's move. Context: lululemon plans to exit footwear in 2027 (Yahoo/Zacks); stock is up 9.3% in five days but down about 11% over a month.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Can LULU's 2027 Footwear Exit Sharpen Its Focus on Technical Apparel?",
+          "outlet": "Yahoo Finance (Zacks)"
+        },
+        {
+          "headline": "LULU Stock Falls 11% in a Month",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Lululemon is quitting shoes in 2027, and the stock is up 9% this week.",
+      "visual_idea": "Five-day price line with a shoe-to-leggings headline card.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "story_type": "unexplained_move",
+      "scores": {
+        "hook": 14,
+        "recency": 12,
+        "curiosity": 8,
+        "audience": 7,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "total_score": 64,
+      "risks": "Cause of today's rise unconfirmed. Footwear-exit detail is from one article.",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 30,
+      "inventory": {
+        "price_chart": true,
+        "headlines": 2,
+        "numbers": 3
+      },
+      "facts": [
+        "LULU $99.08, +3.02% (yfinance)",
+        "Up about 9.3% over 5 trading days (yfinance)"
+      ],
+      "returning_viewer_angle": "Follow-up on retail year-end.",
+      "search_keyword": "lululemon stock",
+      "helpful_data": {
+        "analyst_ratings": {
+          "now": {
+            "strongBuy": 1,
+            "buy": 1,
+            "hold": 32,
+            "sell": 6,
+            "strongSell": 3,
+            "period": "2026-12-01"
+          },
+          "source": "Finnhub"
+        },
+        "similar_past_moves": "unverified"
+      },
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "company": "Micron Technology",
+      "ticker": "MU",
+      "move_percent": -1.83,
+      "price": 746.26,
+      "as_of_et": "2026-12-28T16:00:00-05:00",
+      "cause": "Micron is down about 37% from its June high; Morgan Stanley cut its target to $1,000 from $1,080 on Dec 18 and kept Overweight (Yahoo). Chip stocks also slid on China export-rule worry.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Micron Is Down 37% From Its June High. Morgan Stanley Still Sees $1,000",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Why Nvidia, Intel, and crypto stocks are sliding as chip standoff 'gets ugly'",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Micron is down 37% from its high, but Morgan Stanley still says it could hit 1,000 dollars.",
+      "visual_idea": "High-to-now drop chart with the target as a line.",
+      "format_id": "F03-good-news-bad-stock",
+      "format_reason": "Analysts still bullish while the stock is down 37% from its high: contradiction hook.",
+      "story_type": "good_news_bad_stock",
+      "scores": {
+        "hook": 15,
+        "recency": 14,
+        "curiosity": 8,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 3,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 60,
+      "risks": "Micron covered twice (job-0007, job-0009): low freshness. Price-target talk must stay information, never advice. Today's move is only -1.83% (-7.5% in 5 days).",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 33,
+      "inventory": {
+        "price_chart": true,
+        "headlines": 2,
+        "numbers": 3
+      },
+      "facts": [
+        "MU $746.26 (yfinance)",
+        "Analysts: 52 of 57 buy or strong buy (Finnhub, 2026-12-01)"
+      ],
+      "returning_viewer_angle": "Third Micron story; consider skipping.",
+      "search_keyword": "Micron stock",
+      "helpful_data": {
+        "analyst_ratings": {
+          "now": {
+            "strongBuy": 18,
+            "buy": 34,
+            "hold": 5,
+            "sell": 0,
+            "strongSell": 0,
+            "period": "2026-12-01"
+          },
+          "month_ago": {
+            "strongBuy": 18,
+            "buy": 35,
+            "hold": 4,
+            "sell": 0,
+            "strongSell": 0,
+            "period": "2026-11-01"
+          },
+          "source": "Finnhub"
+        },
+        "similar_past_moves": "unverified"
+      },
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "company": "Robinhood",
+      "ticker": "HOOD",
+      "move_percent": -3.67,
+      "price": 73.83,
+      "as_of_et": "2026-12-28T16:00:00-05:00",
+      "cause": "Yahoo groups it with Strategy, Coinbase and chip stocks sliding, but no Robinhood-specific cause; link is loose.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Why Nvidia, Intel, and crypto stocks are sliding as chip standoff 'gets ugly'",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "-",
+      "visual_idea": "-",
+      "format_id": null,
+      "format_reason": null,
+      "story_type": "unexplained_move",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "risks": "Biggest faller of the list but only a vague shared cause.",
+      "rejected": true,
+      "rejected_reason": "Fails filter a/b: no reliable source tying the move to a Robinhood-specific cause; crypto theme already used yesterday (Coinbase)."
+    },
+    {
+      "rank": 8,
+      "company": "Roblox",
+      "ticker": "RBLX",
+      "move_percent": 1.12,
+      "price": 78.48,
+      "as_of_et": "2026-12-28T16:00:00-05:00",
+      "cause": "A SeekingAlpha opinion piece says 'now is the time to sell' after a 38% monthly rally.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Roblox: Audience Growth Has Moderated, Now Is The Time To Sell (Rating Downgrade)",
+          "outlet": "Seeking Alpha"
+        }
+      ],
+      "hook_idea": "-",
+      "visual_idea": "-",
+      "format_id": null,
+      "format_reason": null,
+      "story_type": "hype",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "risks": "Opinion piece is advice-like.",
+      "rejected": true,
+      "rejected_reason": "Fails filter c: story only works as a sell call (opinion), and the move is +1.12% with no news cause."
+    },
+    {
+      "rank": 9,
+      "company": "Tesla",
+      "ticker": "TSLA",
+      "move_percent": -1.95,
+      "price": 385.83,
+      "as_of_et": "2026-12-28T16:00:00-05:00",
+      "cause": "Headlines ('20 EVs disappear', pricing pressure) are opinion pieces; nothing confirms today's move.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Tesla (TSLA) Sentiment Weakens on Pricing Pressure and Chinese EV Rivalry",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "-",
+      "visual_idea": "-",
+      "format_id": null,
+      "format_reason": null,
+      "story_type": "unexplained_move",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "risks": "Vague.",
+      "rejected": true,
+      "rejected_reason": "Fails filter a/b: no reliable source for the cause; Tesla already covered (job-0005)."
+    },
+    {
+      "rank": 10,
+      "company": "Rivian",
+      "ticker": "RIVN",
+      "move_percent": -3.35,
+      "price": 12.71,
+      "as_of_et": "2026-12-28T16:00:00-05:00",
+      "cause": "'Why Rivian Fell Even As Sales Rose' dated Dec 26 does not explain Dec 28.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Why Rivian Automotive (RIVN) Fell Even As Sales Rose",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "-",
+      "visual_idea": "-",
+      "format_id": null,
+      "format_reason": null,
+      "story_type": "unexplained_move",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "risks": "Low-priced, small-cap-like name.",
+      "rejected": true,
+      "rejected_reason": "Fails filter a: the source is from Dec 26 and does not cover today's move; cause unconfirmed with no reliable source."
+    }
+  ]
+}
