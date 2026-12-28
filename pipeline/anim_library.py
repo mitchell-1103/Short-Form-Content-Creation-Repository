@@ -509,7 +509,7 @@ def previous_video_kind(root: Path, job_id: str) -> str | None:
 
 
 def scene_data(kind: str, voice_say_s: float | None, topic: dict, voice: str, price: float | None,
-               closes: list[float] | None = None, look: str = "slam") -> tuple[dict, list[str]]:
+               closes: list[float] | None = None, look: str = "slam", hold: bool = False) -> tuple[dict, list[str]]:
     """(data for the page, numbers the editor registers as on screen once `reach` is hit)."""
     company = (topic or {}).get("company") or (topic or {}).get("ticker", "")
     reach = 1.4 if voice_say_s is None else voice_say_s
@@ -518,11 +518,11 @@ def scene_data(kind: str, voice_say_s: float | None, topic: dict, voice: str, pr
         sb = stat_block(topic, voice)
         text = f"{'+' if sb['move'] >= 0 else '-'}{sb['spoken']:.{sb['decimals']}f}%"
         label = "price move"
-        return hyperframes_scene.stat_data(sb["company"], sb["move"], sb["spoken"], sb["decimals"], reach, label, look), [text]
+        return {**hyperframes_scene.stat_data(sb["company"], sb["move"], sb["spoken"], sb["decimals"], reach, label, look), "hold": hold}, [text]
     if kind == "hf_price":
         import hyperframes_scene
         pb = price_block(topic, voice, price)
-        return hyperframes_scene.price_data(pb["company"], pb["spoken"], pb["decimals"], reach, look), [f"${pb['spoken']:,.{pb['decimals']}f}"]
+        return {**hyperframes_scene.price_data(pb["company"], pb["spoken"], pb["decimals"], reach, look), "hold": hold}, [f"${pb['spoken']:,.{pb['decimals']}f}"]
     if kind in CHAR_CHART:
         import char_scene
         mv = (topic or {}).get("move_percent")

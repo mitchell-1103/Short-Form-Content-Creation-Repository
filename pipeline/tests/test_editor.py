@@ -1199,3 +1199,25 @@ def test_a_light_picture_behind_text_is_darkened_after_pictures_are_drawn(tmp_pa
     img = e.scene_frame(sc, sc.start + sc.length - 0.1).convert("L")
     around = np.asarray(img.crop((x0 - 12, y0 - 12, x1 + 12, y0 - 2)), dtype=float)   # just above the line, inside the pad
     assert around.max() <= editor.TEXT_BEHIND_MAX_LUMA + 2
+
+
+def test_hyperframes_scene_never_repeats_a_number_the_card_shows_and_is_not_cropped(tmp_path):
+    """Nike job-0012 (2026-12-28): the hook card said -6.65% and the HyperFrames panel said -6.65% again, and the panel's bottom
+    edge was cut off (it has no source strip to crop)."""
+    jid = _novo_job(tmp_path)
+    e = editor_for(tmp_path, jid)
+    e.topic = {**(e.topic or {}), "company": "Nike", "ticker": "NKE", "move_percent": -6.65}
+    assert e.card_already_shows({"on_screen_text": "-6.65%", "card": {"big": "-6.65%"}}, "hf_stat", "Nike fell 6.65 percent today.", None)
+    assert not e.card_already_shows({"on_screen_text": "SALES -11%", "card": {"big": "-11%"}}, "hf_stat", "Nike fell 6.65 percent today.", None)
+    import editor
+    assert editor.CAPTION_BEHIND_MAX_LUMA < editor.TEXT_BEHIND_MAX_LUMA
+
+
+def test_caption_band_darkens_dim_ghost_words_more_than_other_text():
+    import numpy as np
+    from PIL import Image
+    import editor
+    im = Image.new("RGBA", (600, 300), (20, 20, 30, 255))
+    im.paste(Image.new("RGBA", (400, 60), (62, 62, 70, 255)), (100, 120))     # a dim grey ghost word, under the old 70 clamp
+    editor.darken_behind_text(im, [(100.0, 100.0, 500.0, 200.0)], editor.CAPTION_BEHIND_MAX_LUMA)
+    assert np.asarray(im.convert("L").crop((120, 125, 480, 175)), dtype=float).max() <= editor.CAPTION_BEHIND_MAX_LUMA + 2

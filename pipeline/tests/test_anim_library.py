@@ -235,3 +235,15 @@ def test_cutout_entrance_stays_inside_the_cutout_and_lands_on_it(look):
     fr = hf.cutout_intro(im, box, look)
     assert len(fr) >= 8 and np.array_equal(np.asarray(fr[-1]), np.asarray(im))   # ends exactly on the real cutout
     assert np.asarray(fr[0])[..., 3].max() < 255                                   # starts not fully shown
+
+
+def test_hf_hook_page_starts_on_the_exact_number_with_nothing_blank():
+    """Nike job-0012 (2026-12-28): the hook's HyperFrames panel was blank at 0.0 s and showed -3.62% at 0.5 s before landing on
+    -6.65%. In the hook the page starts in its final state (no count-up, nothing hidden)."""
+    import hyperframes_scene as hf
+    d, shown = lib.scene_data("hf_stat", 0.0, HF_TOPIC, "Nike fell 6.65 percent today.", None, hold=True)
+    page = hf.stat_page({**d, "total": 2.0})
+    assert d["hold"] is True and "o.v=target; show();" in page and "count(" not in page.split("const count")[1].split("\n", 1)[1]
+    assert "opacity:0" not in page.split("o.v=target; show();")[1]          # nothing starts hidden
+    d2, _ = lib.scene_data("hf_stat", 1.2, HF_TOPIC, "Nike fell 6.65 percent today.", None)
+    assert "o.v=target; show();" not in hf.stat_page({**d2, "total": 2.0})   # later scenes still count up to the spoken number
