@@ -413,7 +413,7 @@ export function rigPerson(look: Look, pose: Pose): Rig {
     shoulderL: AL.s, shoulderR: AR.s, elbowL: AL.e, elbowR: AR.e, handL: AL.h, handR: AR.h,
     hipL: hipW(hipL), hipR: hipW(hipR), kneeL: knees[0], kneeR: knees[1], ankleL: ankles[0], ankleR: ankles[1],
     neckTop: ap(hd, neckTop), neckBot: ap(up, neckBot),
-    headCentre: ap(up, [E.cx, E.cy]), headTop: ap(up, headTop), ...(hatBase ? { hatBase: ap(up, hatBase) } : {}),
+    mouth: ap(hd, mc), headCentre: ap(up, [E.cx, E.cy]), headTop: ap(up, headTop), ...(hatBase ? { hatBase: ap(up, hatBase) } : {}),
   };
   const outline: Pt[] = [...apAll(hd, facePoly), ...apAll(up, torsoPoly), anchors.handL, anchors.handR, ...ankles, [-60, 0], [60, 0]];
   check("no ears on any character", !parts.some((p) => /^ear/i.test(p.id)), "Mitch 2026-12-28: never draw ears");

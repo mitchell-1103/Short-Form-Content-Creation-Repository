@@ -18,7 +18,7 @@ export const Group: React.FC<{ m: Mat; opacity?: number; children?: React.ReactN
 };
 
 export type Rec = {
-  kind: "actor" | "face" | "upper" | "prop" | "subject" | "caption" | "check" | "label" | "grip" | "surface" | "rests";
+  kind: "actor" | "face" | "upper" | "prop" | "subject" | "caption" | "check" | "label" | "grip" | "surface" | "rests" | "act" | "effect";
   id: string;
   box?: Box;
   anchors?: Record<string, Pt>;

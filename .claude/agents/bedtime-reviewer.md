@@ -11,6 +11,10 @@ You review bedtime shorts against bedtime/README.md. FAIL on any of:
   match the movement, a hand off what it holds (both halves of a split thing held), a body sinking into or floating
   above what it rests on, a mark crossing a text label, a ship floating above the water (README rule 13; open frame
   strips around every walk, grip and contact, the validator catches most but not all);
+- an action whose effect happens in another place or moment, or an object that moves with nobody and nothing moving it
+  (README rule 14): open full-size frames around every cut, pour, throw, bite, chop, push and handover;
+- a line made of easy words whose meaning is not instant: cover its "means" in script.json, say what you understood after
+  one listen, and compare (README rule 12, clear on first listen);
 - a caption differs from the spoken words, or a scene starts more than 0.15 s away from its sentence's first word;
 - an action shows before or long after the word that names it (open frames at those word times: `render.sh --stills`);
 - a label is on screen while the voice says something else;

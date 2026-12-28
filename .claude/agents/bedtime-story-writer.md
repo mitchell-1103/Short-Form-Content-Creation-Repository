@@ -15,5 +15,8 @@ rules, except the universal ones it repeats) and bedtime/kit/references/script.m
 4. Strategy first, then plain words (README rule 12, permanent): build the dopamine loop first, then say every line in
    everyday words a 10-year-old or a non-native speaker gets on first listen (no sailing or insider terms, no fancy words,
    18 words a sentence at most). Run `python bedtime/tools/plain_words.py <name>` until it shows 0 errors. Stranger test on sentence 1. One big exaggeration, marked in a "notes" field.
+   Then the meaning (Mitch, 2026-12-28, permanent): easy words can still make an unclear line ("smiling with pink gums").
+   Give every scene `"means"`, what a stranger should understand at once, and read the line without it: if anyone would
+   have to stop and work it out, say plainly what happened ("he can walk again"). No clues to decode, no expressions.
 5. Also write "packaging": title, a 1-2 line description, 3-5 hashtags with #shorts, and one pinned comment question that
    splits viewers ("Would you have poured it?"). No call to action in the voice.

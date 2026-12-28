@@ -4,13 +4,14 @@ import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont as loadMontserrat } from "@remotion/google-fonts/Montserrat";
 import {
-  W, H, SAFE, CX, PAL, BLEED, Reg, LOOKS, restOnFloor, reachBoth, Sky, Sea, Ship, Barrel, Axe, Bulb, Person, personAnchor, reach, BARREL_HAT, FlyingHat, ShipDeck, OilStream, OilSlick, Breaker, GiantWave, waveLift, waveTilt, Cloud, seaY,
+  W, H, SAFE, CX, PAL, BLEED, Reg, LOOKS, restOnFloor, reachBoth, hold, handsTo, Sky, Sea, Ship, Barrel, Axe, Bulb, Person, personAnchor, reach, BARREL_HAT, FlyingHat, ShipDeck, OilStream, OilSlick, Breaker, GiantWave, waveLift, waveTilt, Cloud, seaY,
   clamp, ease, easeOut, step, pop, lerp,
 } from "../../remotion/art";
 import timing from "../../remotion/public/barrel/words.json";
 import framing from "./framing.json";
 import { Mat, Pt, I, ap, chain, tr, rot, sc } from "../../remotion/geom";
 import { Group, collect, useRegister } from "../../remotion/stage";
+import { WORK, workAt, strike, Act, Pour, tipBarrel, fallTime } from "../../remotion/action";
 import { Chip } from "../../remotion/galley";
 
 loadMontserrat("normal", { weights: ["800", "900"], subsets: ["latin"] });
@@ -53,19 +54,76 @@ const DECK_FLOOR = 1262;
 const FULL = { x: -BLEED, y: -BLEED, width: W + 2 * BLEED, height: H + 2 * BLEED };
 
 // ---------------------------------------------------------------- shared sets
-/** On deck, at the ship's side, in the storm. The sea is behind the rail. */
-const Deck: React.FC<{ t: number; rough?: number; smooth?: number; rain?: number; flash?: number; oilGlow?: number; tilt?: number }> =
-  ({ t, rough = 0.9, smooth = 0, rain = 1, flash = 0, oilGlow = 0, tilt = 0 }) => (
+/** On deck, at the ship's side, in the storm. The sea is behind the rail. The whole ship rocks: `sea` is drawn out on the
+ *  water behind the rail, and children stand on the deck or the rail and rock with it, so nothing slides off what it rests on. */
+const Deck: React.FC<{ sea?: React.ReactNode; children?: React.ReactNode; t: number; rough?: number; smooth?: number; rain?: number; flash?: number; oilGlow?: number; tilt?: number }> =
+  ({ t, rough = 0.9, smooth = 0, rain = 1, flash = 0, oilGlow = 0, tilt = 0, sea, children }) => (
   <g>
     <Sky t={t} mood="storm" rain={rain} flash={flash} />
-    <g transform={`rotate(${Math.sin(t * 1.3) * 3 * (1 - smooth) + tilt} ${W / 2} 1300)`}>
+    <Group m={chain(tr(W / 2, 1300), rot(Math.sin(t * 1.3) * 3 * (1 - smooth) + tilt), tr(-W / 2, -1300))}>
       <Sea t={t} y={820} rough={rough} smooth={smooth} oilGlow={oilGlow} />
+      {sea}
       <ShipDeck t={t} rain={rain} />
-    </g>
+      {children}
+    </Group>
   </g>
 );
-/** Where a barrel's mouth is, for a barrel at (x, y) turned r degrees and scaled s: liquid pours from the real opening. */
+/** Where a barrel\'s mouth is, for a barrel at (x, y) turned r degrees and scaled s. */
 const barrelMouth = (x: number, y: number, r: number, s: number, side = 1): Pt => ap(chain(tr(x, y), rot(r), sc(s)), [side * 55, -100]);
+
+/** The boy tips the oil barrel over the rail: its lower edge stays on the rail, both his hands lift its low side, and the
+ *  oil leaves the barrel's real lip and falls into the sea behind the rail. r = how far it is tipped (86 = lying down). */
+const RAIL: Pt = [600, 1062], SEA_Y = 1186;
+const TipOil: React.FC<{ t: number; r: number; pourAt: number; mood: "scared" | "proud"; part: "sea" | "deck" }> = ({ t, r, pourAt, mood, part }) => {
+  const b = tipBarrel(RAIL, r, 0.95);
+  if (part === "sea") {
+    const T = pourAt + fallTime(SEA_Y - b.lip[1]), k = ease((t - T) / 1.2);
+    return (
+      <>
+        {t > T && <OilSlick cx={b.lip[0]} cy={SEA_Y} rx={20 + 150 * k} ry={4 + 12 * k} t={t} />}
+        <Reg kind="prop" id="oil in the sea" pts={[[b.lip[0] - 60, b.lip[1]], [b.lip[0] + 60, SEA_Y + 14]]} />
+        <Pour id="oil" from={b.lip} into={{ x0: RAIL[0] + 60, x1: RAIL[0] + 420, y: SEA_Y }} t={t} at={pourAt} width={30} />
+      </>
+    );
+  }
+  return (
+    <>
+      <Group m={b.m}><Barrel x={0} y={0} /></Group>
+      <Person {...reachBoth({ x: 0, y: 1245, look: LOOKS.boy, t, mood, lean: lerp(4, 12, r / 86) }, b.handR, b.handL)} id="boy" />
+    </>
+  );
+};
+
+/** The mast with its sail, standing on the deck; notch: how deep the axe has cut into it (0..1), at MAST_CUT. */
+const MAST_CUT: Pt = [741, 905];
+const mastM = (wob: number) => chain(tr(762, 1230), rot(wob), tr(-762, -1230));
+const Mast: React.FC<{ notch: number; wob?: number }> = ({ notch, wob = 0 }) => (
+  <Group m={mastM(wob)}>
+    <Reg kind="prop" id="mast" pts={[[740, 300], [1010, 1240]]} />
+    <rect x={740} y={300} width={44} height={940} rx={16} fill={PAL.wood2} />
+    <rect x={748} y={310} width={9} height={920} rx={4} fill={PAL.wood3} opacity={0.7} />
+    <path d="M 780 360 Q 1010 640 780 980 Z" fill={PAL.sail} />
+    {notch > 0 && <path d={`M 738 ${MAST_CUT[1] - 15 * notch} L ${741 + 20 * notch} ${MAST_CUT[1]} L 738 ${MAST_CUT[1] + 13 * notch} Z`} fill="#e9c795" stroke="#6e4122" strokeWidth={2} />}
+  </Group>
+);
+/** Splinters that fly out of the wood where and when the axe bites, and drop. */
+const Chips: React.FC<{ at: number; t: number; x: number; y: number }> = ({ at: T, t, x, y }) => {
+  const a = t - T;
+  if (a <= 0 || a > 0.7) return null;
+  return <g>{[0, 1, 2, 3, 4].map((k) => (
+    <rect key={k} x={-9} y={-3} width={18} height={6} rx={2} fill={k % 2 ? "#e9c795" : PAL.wood3} opacity={1 - a / 0.7}
+      transform={`translate(${x - (120 + k * 70) * a} ${y - (260 - k * 60) * a + 900 * a * a}) rotate(${k * 50 + a * 700})`} />
+  ))}</g>;
+};
+/** An axe standing on its head on the deck, and where a hand takes it. */
+const AXE_S = 1.1;
+const axeStand = (x: number): Mat => chain(tr(x, 1246), rot(180), sc(AXE_S), tr(0, 177));
+const AXE_GRIP: Pt = [0, 0];
+/** The axe for one person: standing on the deck until T, then lifted in their hand (k 0..1), its head low in front. side: 1 faces right. */
+const axeUp = (x: number, side: 1 | -1, k: number): Mat => {
+  const g = ap(axeStand(x), AXE_GRIP);
+  return chain(tr(g[0] - side * 24 * k, g[1] - 105 * k), rot(180 - side * 48 * k), sc(AXE_S), tr(-AXE_GRIP[0], -AXE_GRIP[1]));
+};
 
 /** Wide shot of the little ship on the sea. */
 const Wide: React.FC<{ t: number; rough: number; smooth?: number; day?: boolean; rain?: number; foamCut?: number; shipS?: number; lift?: number; mood?: "storm" | "dawn" | "calm" }> =
@@ -88,20 +146,19 @@ type SP = { t: number; i: number };
 
 // 0  He poured the cook's last barrel of oil into a storm to save the ship.
 const S0: React.FC<SP> = ({ t }) => {
-  const tip = step(t, at(0, "poured"), 0.5);
+  // the barrel is already going over in the first frame, and the oil leaves its lip on "poured"
+  const T = at(0, "poured"), r = lerp(58, 86, step(t, 0, T + 0.1));
   const flash = Math.max(0, 1 - Math.abs(t - at(0, "storm")) * 5);
-  const pour = clamp((t - at(0, "poured") - 0.3) / 0.4);
   return (
-    <Cam z={lerp(1.05, 1.18, ease(t / 4))} y={980} t={t} shake={flash * 0.6}>
-      <Deck t={t} flash={flash} oilGlow={step(t, at(0, "oil"), 0.6)} />
-      {pour > 0 && (() => { const m = barrelMouth(640, 1000, lerp(0, 105, tip), 0.95); return <OilStream from={m} to={[m[0] + 70, 1120]} t={t} k={pour} />; })()}
-      <X x={640} y={1000} r={lerp(0, 105, tip)}><Barrel x={0} y={0} s={0.95} /></X>
-      <Person x={430} y={1240} look={LOOKS.boy} t={t} armR={lerp(40, 80, tip)} armL={lerp(30, 70, tip)} mood="scared" lean={-6} />
+    <Cam z={lerp(1.05, 1.14, ease(t / 4))} y={1060} t={t} shake={flash * 0.6}>
+      <Deck t={t} flash={flash} sea={<TipOil part="sea" t={t} r={r} pourAt={T} mood="scared" />}>
+        <TipOil part="deck" t={t} r={r} pourAt={T} mood="scared" />
+      </Deck>
     </Cam>
   );
 };
 
-// 1  You see, the little ship is three days from land, and every wave is taller than her mast.
+// 1  You see, they're three days from land, and every wave is taller than a house.
 const S1: React.FC<SP> = ({ t }) => {
   const days = pop(t, at(1, "three"));
   const wave = step(t, at(1, "taller") - 0.2, 0.9);
@@ -118,27 +175,32 @@ const S1: React.FC<SP> = ({ t }) => {
   );
 };
 
-// 2  The captain grabs an axe to cut down the mast.
+// 2  The captain grabs an axe to chop down the sail, so the wind can't tip them over.
 const S2: React.FC<SP> = ({ t }) => {
-  const grab = step(t, at(2, "grabs"), 0.4);
-  const raise = step(t, at(2, "chop"), 0.4);
-  const wob = Math.sin(t * 7) * 2.5 * step(t, at(2, "sail"), 0.3);
+  // two chops, each landing its edge in the same notch in the mast: on "chop" and on "wind"
+  const A = at(2, "chop"), B = Math.max(at(2, "wind"), A + 1);
+  const wobble = (T: number) => (t > T ? 1.6 * Math.exp(-(t - T) * 3) * Math.sin((t - T) * 22) : 0);
+  const wob = wobble(A) + wobble(B);
+  const h = t < A + 0.45 ? strike(t, A, { lift: 0.5, from: 0.35 }) : strike(t, B, { lift: B - A - 0.6, fall: 0.14, from: 0 });
+  const hit = ap(mastM(wob), [MAST_CUT[0] + 10, MAST_CUT[1]]);
+  // in contact the edge is on the notch; raised, the whole axe swings back over his shoulder
+  const c = workAt(WORK.axeEdge, hit, 30, AXE_S), hand = ap(c, [0, 0]);
+  const m = chain(tr(lerp(hand[0], 588, h), lerp(hand[1], 800, h)), rot(lerp(30, -14, h)), sc(AXE_S));
   return (
     <Cam z={1.12} y={1000} t={t}>
-      <Deck t={t} />
-      <Group m={chain(tr(760, 1230), rot(wob), tr(-760, -1230))}>
-        <Reg kind="prop" id="mast" pts={[[740, 300], [1010, 1240]]} />
-        <rect x={740} y={300} width={44} height={940} rx={16} fill={PAL.wood2} />
-        <path d="M 780 360 Q 1010 640 780 980 Z" fill={PAL.sail} />
-      </Group>
-      {/* the axe never leaves his hand: "grabs" lifts it, "chop" raises it high */}
-      <Person x={400} y={1260} look={LOOKS.captain} t={t} mood="angry" armR={lerp(4, lerp(60, 160, raise), grab)}
-        holdR={<Axe x={0} y={0} rot={lerp(-170, -90, grab)} s={1.1} />} />
+      <Deck t={t}>
+        <Mast wob={wob} notch={t < A ? 0 : t < B ? 0.6 : 1} />
+        <Person {...hold({ x: 474, y: 1262, look: LOOKS.captain, t, mood: "angry", lean: lerp(14, 0, h) }, ap(m, [0, -10]), ap(m, [0, 14]))} id="captain" />
+        <Group m={m}><Axe x={0} y={0} /></Group>
+        <Chips t={t} at={A} x={hit[0]} y={hit[1]} /><Chips t={t} at={B} x={hit[0]} y={hit[1]} />
+        <Act id="chop 1" effect="chop" t={t} at={A} until={A + 0.2} tool={ap(m, WORK.axeEdge)} target={hit} k={clamp((t - A) / 0.05)} />
+        <Act id="chop 2" effect="chop" t={t} at={B} until={B + 0.2} tool={ap(m, WORK.axeEdge)} target={hit} k={clamp((t - B) / 0.05)} />
+      </Deck>
     </Cam>
   );
 };
 
-// 3  But the cabin boy has a different plan.
+// 3  But the youngest one on board has another plan.
 const S3: React.FC<SP> = ({ t }) => {
   const bulb = pop(t, at(3, "plan"), 0.4);
   return (
@@ -150,7 +212,7 @@ const S3: React.FC<SP> = ({ t }) => {
   );
 };
 
-// 4  He rolls the barrel to the edge, and the first mate laughs so hard his hat flies overboard.
+// 4  He rolls the barrel to the edge, and a sailor laughs so hard his hat flies off.
 const S4: React.FC<SP> = ({ t }) => {
   const roll = step(t, at(4, "rolls"), (at(4, "edge", 0, "end") - at(4, "rolls")) || 1);
   const laughK = step(t, at(4, "laughs") - 0.1, 0.35);
@@ -177,7 +239,7 @@ const S4: React.FC<SP> = ({ t }) => {
   );
 };
 
-// 5  "Feeding the sea won't calm it, boy!"
+// 5  "Oil won't stop a storm, kid!"
 const S5: React.FC<SP> = ({ t, i }) => {
   const L = LINES[i];
   const talking = L.words.some((w) => t >= w.start && t <= w.end);
@@ -190,20 +252,19 @@ const S5: React.FC<SP> = ({ t, i }) => {
   );
 };
 
-// 6  The boy tips it anyway.
+// 6  The boy pours it in anyway.
 const S6: React.FC<SP> = ({ t }) => {
-  const tip = step(t, at(6, "pours"), 0.5);
+  const T = at(6, "pours"), r = 86 * step(t, T - 0.5, 0.58);
   return (
-    <Cam z={1.25} y={1000} x={600} t={t}>
-      <Deck t={t} />
-      <X x={700} y={1010} r={lerp(0, 100, tip)}><Barrel x={0} y={0} s={0.9} /></X>
-      {tip > 0.6 && (() => { const m = barrelMouth(700, 1010, lerp(0, 100, tip), 0.9); return <OilStream from={m} to={[m[0] + 70, 1130]} t={t} k={clamp((tip - 0.6) / 0.3)} />; })()}
-      <Person x={480} y={1250} look={LOOKS.boy} t={t} mood="proud" armR={lerp(40, 85, tip)} armL={lerp(30, 70, tip)} lean={-8} />
+    <Cam z={1.15} y={1070} x={600} t={t}>
+      <Deck t={t} sea={<TipOil part="sea" t={t} r={r} pourAt={T} mood="proud" />}>
+        <TipOil part="deck" t={t} r={r} pourAt={T} mood="proud" />
+      </Deck>
     </Cam>
   );
 };
 
-// 7  A thin golden ribbon slides onto the black water.
+// 7  A thin gold line of oil slides onto the dark water.
 const S7: React.FC<SP> = ({ t }) => {
   const k = step(t, at(7, "slides"), 1.4);
   return (
@@ -219,7 +280,7 @@ const S7: React.FC<SP> = ({ t }) => {
   );
 };
 
-// 8  And nothing happens.  (head fake: the world holds still)
+// 8  And nothing happens.
 const S8: React.FC<SP> = ({ t }) => {
   const frozen = sceneStart(8) + 0.2;
   return (
@@ -234,7 +295,7 @@ const S8: React.FC<SP> = ({ t }) => {
   );
 };
 
-// 9  A wave smashes over the side and knocks him flat.
+// 9  A wave crashes over the side and knocks him flat.
 const S9: React.FC<SP> = ({ t }) => {
   // the wave stands up from the scene's start, its lip falls on "crashes ... over", the water hits him on "knocks"
   const key: [number, number][] = [[sceneStart(9), 0], [at(9, "crashes"), 0.4], [at(9, "side", 0, "end"), 0.58], [at(9, "knocks"), 0.66], [at(9, "flat", 0, "end") + 0.9, 1]];
@@ -259,52 +320,52 @@ const S9: React.FC<SP> = ({ t }) => {
   );
 };
 
-// 10  The crew turns back to their axes.
-const S10: React.FC<SP> = ({ t }) => {
-  const turnK = step(t, at(10, "turns"), 0.3);
-  const ax = step(t, at(10, "axes"), 0.4);
+/** The captain and the mate with their axes: standing on the deck until T, each taken by the handle at T, then carried. */
+const Crew: React.FC<{ t: number; T: number; scared?: boolean; turn?: number }> = ({ t, T, scared, turn = 1 }) => {
+  const k = step(t, T + 0.04, 0.5), u = step(t, T - 0.4, 0.4);
+  const mood = scared ? "scared" as const : "angry" as const;
+  const a = axeUp(365, 1, k), b = axeUp(690, -1, k);
+  const cap = handsTo({ x: 232, y: 1254, look: LOOKS.captain, t, face: 1, mood }, u, ap(a, AXE_GRIP));
+  const mate = handsTo({ x: 835, y: 1262, look: LOOKS.mate, t, face: -1, hatOff: true, mood }, u, ap(b, AXE_GRIP));
   return (
-    <Cam z={1.0} y={1000} t={t}>
-      <Deck t={t} />
-      <Person {...restOnFloor({ x: 480, y: 1262, look: LOOKS.boy, t, mood: "dizzy", lie: 1, scale: 0.8, armR: 170, armL: 160, id: "boy" }, DECK_FLOOR)} />
-      <Person x={330} y={1250} look={LOOKS.captain} t={t} face={lerp(1, -1, turnK)} armR={lerp(10, 150, ax)} mood="angry" holdR={<Axe x={0} y={0} rot={-90} s={1.1} />} />
-      <Person x={760} y={1260} look={LOOKS.mate} t={t} face={lerp(1, -1, turnK)} hatOff armR={lerp(10, 150, ax)} mood="angry" holdR={<Axe x={0} y={0} rot={-90} s={1.2} />} />
-    </Cam>
+    <>
+      <Person {...cap} id="captain" /><Group m={a}><Axe x={0} y={0} /></Group>
+      <Person {...mate} id="mate" /><Group m={b}><Axe x={0} y={0} /></Group>
+      {T > 0 && <Act id="captain takes his axe" effect="axe lifting" t={t} at={T} tool={personAnchor(cap, "handR")} target={ap(axeUp(365, 1, k), AXE_GRIP)} k={k} />}
+      {T > 0 && <Act id="mate takes his axe" effect="axe lifting" t={t} at={T} tool={personAnchor(mate, "handR")} target={ap(axeUp(690, -1, k), AXE_GRIP)} k={k} />}
+    </>
   );
 };
 
-// 11  Then the hissing stops.
+// 10  So the crew picks up the axes again.
+const S10: React.FC<SP> = ({ t }) => (
+  <Cam z={1.0} y={1000} t={t}>
+    <Deck t={t}>
+      <Crew t={t} T={at(10, "picks")} />
+      <Person {...restOnFloor({ x: 640, y: 1262, look: LOOKS.boy, t, mood: "dizzy", lie: 1, scale: 0.8, armR: 170, armL: 160, id: "boy" }, DECK_FLOOR + 50)} />
+    </Deck>
+  </Cam>
+);
+
+// 11  Seconds later, the roaring stops.
 const S11: React.FC<SP> = ({ t }) => {
   const stop = step(t, at(11, "stops"), 0.5);
   return (
     <Cam z={1.0} y={1000} t={t}>
-      <Deck t={t} rain={1 - stop} rough={lerp(0.9, 0.6, stop)} smooth={stop * 0.4} oilGlow={0.6} />
-      <Person x={330} y={1250} look={LOOKS.captain} t={t} face={-1} armR={150} mood={stop > 0.5 ? "scared" : "angry"} holdR={<Axe x={0} y={0} rot={-90} s={1.1} />} />
-      <Person x={760} y={1260} look={LOOKS.mate} t={t} face={-1} hatOff armR={150} mood={stop > 0.5 ? "scared" : "angry"} holdR={<Axe x={0} y={0} rot={-90} s={1.2} />} />
+      <Deck t={t} rain={1 - stop} rough={lerp(0.9, 0.6, stop)} smooth={stop * 0.4}>
+        <Crew t={t} T={-1} scared={stop > 0.5} />
+      </Deck>
     </Cam>
   );
 };
 
-// 12  Then the white foam around the ship goes smooth, like a sheet being ironed.
+// 12  Around the ship, the white water goes smooth, flat as glass.
 const S12: React.FC<SP> = ({ t }) => {
   const sm = step(t, at(12, "smooth") - 0.2, 0.8);
-  const iron = clamp((t - at(12, "glass") + 0.5) / 1.1);
-  return (
-    <g>
-      <Cam z={1.0} t={t}>
-        <Wide t={t} rough={0.8} smooth={sm} foamCut={iron} />
-      </Cam>
-      {iron > 0 && iron < 1 && (
-        <g transform={`translate(${lerp(-120, 1200, iron)} 1250)`}>
-          <path d="M -130 40 L 130 40 Q 150 -20 60 -50 L -100 -50 Z" fill="#e9eef3" />
-          <path d="M -70 -50 Q -60 -120 40 -110 L 70 -50" stroke="#6b7c8f" strokeWidth={22} fill="none" strokeLinecap="round" />
-        </g>
-      )}
-    </g>
-  );
+  return <Cam z={1.0} t={t}><Wide t={t} rough={0.8} smooth={sm} foamCut={step(t, at(12, "smooth"), 1.0)} /></Cam>;
 };
 
-// 13  Then the biggest wave of the night rises, three masts tall, and rolls under them without breaking.
+// 13  When the biggest wave yet rises, three times taller than the ship, it rolls under them without breaking.
 const S13: React.FC<SP> = ({ t }) => {
   const rise = step(t, at(13, "rises") - 0.1, 1.0);
   const under = clamp((t - at(13, "rolls")) / Math.max(0.8, at(13, "breaking", 0, "end") - at(13, "rolls")));
@@ -330,7 +391,7 @@ const S13: React.FC<SP> = ({ t }) => {
   );
 };
 
-// 14  But how can oil stop the ocean?   (the question said aloud)
+// 14  So how can a bit of oil calm the ocean?
 const S14: React.FC<SP> = ({ t }) => (
   <Cam t={t}>
     <rect {...FULL} fill={PAL.stormSky} />
@@ -417,22 +478,26 @@ const S18: React.FC<SP> = ({ t }) => {
   return <Cam z={1.0} fill={0.8} t={t}><Lab t={t} amp={0.35 + 0.2 * hills} oil={1} windSlide={1} breakK={0} /></Cam>;
 };
 
-// 19  By sunrise the sea is calm, the mast still stands, and the captain puts his axe away.
+// 19  By morning the sea is calm, the sail still stands, and the captain puts his axe away.
 const S19: React.FC<SP> = ({ t }) => {
-  const sun = step(t, sceneStart(19), 1.4);
-  const away = step(t, at(19, "away") - 0.4, 0.6);
+  // the sail still stands, with the axe's notch in the mast; he sets the axe down on the deck on "puts" and lets go of it
+  const sun = step(t, sceneStart(19), 1.4), T = at(19, "puts") + 0.15;
+  const k = 1 - step(t, T - 0.5, 0.5), m = axeUp(500, 1, k), u = 1 - step(t, T + 0.15, 0.4);
+  const cap = handsTo({ x: 365, y: 1262, look: LOOKS.captain, t, mood: "proud", armR: 12 }, u, ap(t < T ? m : axeUp(500, 1, 0), AXE_GRIP));
   return (
-    <Cam t={t}>
+    <Cam y={1000} t={t}>
       <Sky t={t} mood="calm" sunY={lerp(900, 560, sun)} />
-      <Sea t={t} y={1100} rough={0.15} smooth={1} day />
-      <Ship x={CX + 230} y={seaY(t, CX + 230, 1100, 0.15, 1) + 20} s={0.55} flagT={t} />
-      <Person x={330} y={1300} look={LOOKS.captain} t={t} mood="proud" armR={lerp(120, 10, away)}
-        holdR={away < 0.9 ? <Axe x={0} y={0} rot={-90 + away * 90} s={1.1} /> : undefined} />
+      <Sea t={t} y={900} rough={0.15} smooth={1} day />
+      <ShipDeck t={t} rain={0} />
+      <Mast notch={1} />
+      <Person {...cap} id="captain" />
+      <Group m={m}><Axe x={0} y={0} /></Group>
+      <Act id="axe down" effect="letting go" t={t} at={T} until={T + 0.1} tool={ap(m, [0, -177])} target={[500, 1246]} k={t < T ? 0 : clamp((t - T) / 0.55)} />
     </Cam>
   );
 };
 
-// 20  And the first mate has a new hat: the empty oil barrel.   (ends on the hook's barrel, so the short loops)
+// 20  And the sailor who laughed has a new hat: the empty oil barrel.
 const S20: React.FC<SP> = ({ t }) => {
   const hat = pop(t, at(20, "hat"), 0.35);
   return (
@@ -445,6 +510,11 @@ const S20: React.FC<SP> = ({ t }) => {
       {hat <= 0.5 && (() => {
         const [lx, ly] = personAnchor({ x: CX + 60, y: 1270, look: { ...LOOKS.mate, hat: "barrel" }, t }, "hatTop");
         return <Barrel x={lx} y={lerp(120, ly, Math.min(1, hat * 2))} s={BARREL_HAT.scale * (LOOKS.mate.size ?? 1)} />;
+      })()}
+      {(() => {
+        const [lx, ly] = personAnchor({ x: CX + 60, y: 1270, look: { ...LOOKS.mate, hat: "barrel" }, t }, "hatTop");
+        const T = at(20, "hat") + 0.18;
+        return <Act id="barrel hat" effect="wearing it" t={t} at={T} tool={[lx, hat > 0.5 ? ly : lerp(120, ly, Math.min(1, hat * 2))]} target={[lx, ly]} k={hat > 0.5 && t >= T ? 1 : 0} />;
       })()}
       <Person x={200} y={1280} look={LOOKS.boy} t={t} mood="laugh" scale={0.85} />
     </Cam>

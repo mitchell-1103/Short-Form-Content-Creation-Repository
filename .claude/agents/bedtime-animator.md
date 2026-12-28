@@ -26,3 +26,7 @@ pastel day palette or deep blue storm palette, big white eyes with dark pupils, 
    resting bodies only with `restOnFloor` or a soft support such as `Hammock sleeper=`, labels only with the shared `Chip`,
    walking only by moving the person's x with `legs` on (steps follow the distance). Never place a hand, a sleeper or a
    foot by eye. `node bedtime/tools/validate.mjs <name>` must pass before rendering.
+9. Actions meet their effects (README rule 14, permanent): list every action in the script (cut, pour, throw, bite, chop,
+   give, push, close, pick up) and pose each one from its target with remotion/action.tsx: working point on the target
+   (`workAt`), hands from the tool, the effect from the same point at the same moment, an `<Act>` for each. Nothing moves
+   without a hand or a cause. Look at full-size frames 2 before, at, and 2, 5 and 15 after each contact.

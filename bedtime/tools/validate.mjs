@@ -182,11 +182,65 @@ function fit(s, cur = [1, 0, 0, 1, 0, 0]) {
   return [k, 0, 0, k, c[0] + dx - k * c[0], c[1] + dy - k * c[1]];
 }
 
+// ---------------------------------------------------------------- actions meet their effects (Mitch, 2026-12-28, permanent)
+// Every action registers its working point, its target, the moment they meet and how far the effect has come. Around that
+// moment every single frame is measured. Errors: the tool is off the target when it should touch it, the effect starts
+// before the contact or long after it, or a cut, bite, pour or splash happens in a scene where nothing did it.
+const TOUCH = 14, EFFECT_WAIT = 0.2;
+const actFrames = (frames, fps) => {
+  const out = [];
+  for (const { recs } of frames) for (const r of recs) if (r.kind === "act") {
+    const f = Math.round(r.meta.at * fps);
+    for (let k = -2; k <= Math.ceil(EFFECT_WAIT * fps) + 1; k++) out.push(f + k);
+  }
+  return out;
+};
+function measureActs(frames, fps) {
+  const errors = [], happened = new Map(), acts = new Map();
+  const say = (scene, frame, msg) => errors.push({ scene, t: +(frame / fps).toFixed(2), msg });
+  for (const { frame, scene, recs } of frames) {
+    for (const r of recs) {
+      if (r.kind === "act") {
+        const { t, at, until, k, effect, scale, wpts } = r.meta, [tool, target] = wpts;
+        const a = acts.get(`${scene}|${r.id}`) ?? { scene, frame, id: r.id, effect, met: false, started: false, seen: -1, at };
+        acts.set(`${scene}|${r.id}`, a);
+        a.seen = Math.max(a.seen, t);
+        if (t < at - 0.5 / fps && k > 0.02) say(scene, frame, `${r.id}: the ${effect} starts ${(at - t).toFixed(2)} s before anything touches it`);
+        if (t >= at && t <= until) {
+          a.met = true;
+          const d = Math.hypot(tool[0] - target[0], tool[1] - target[1]) / (scale || 1);
+          if (d > TOUCH) say(scene, frame, `${r.id}: ${d.toFixed(0)} px away from where the ${effect} happens`);
+        }
+        if (k > 0) a.started = true;
+        else if (t > at + EFFECT_WAIT) say(scene, frame, `${r.id}: the ${effect} still has not started ${EFFECT_WAIT} s after contact`);
+      }
+      if (r.kind === "effect") {
+        const key = `${scene}|${r.id}`, k = r.meta.k, h = happened.get(key) ?? { scene, frame, id: r.id, lo: 1, hi: 0 };
+        h.hi = Math.max(h.hi, k);
+        happened.set(key, h);
+      }
+    }
+    // the most advanced one per frame, so a scene that starts with an already cut lime is not a cut happening
+    for (const [key, h] of happened) if (h.scene === scene) {
+      const ks = recs.filter((r) => r.kind === "effect" && r.id === h.id).map((r) => r.meta.k);
+      if (ks.length) h.lo = Math.min(h.lo, h.id === "pour" || h.id === "splash" ? 0 : Math.max(...ks));
+    }
+  }
+  for (const a of acts.values()) if (!a.met && a.seen > a.at) say(a.scene, a.frame, `${a.id}: never touches its target`);
+  for (const h of happened.values()) if (h.hi - h.lo > 0.05 && ![...acts.values()].some((a) => a.scene === h.scene && a.effect === h.id))
+    say(h.scene, h.frame, `a ${h.id} happens with no action doing it: pose it from its target with remotion/action.tsx (<Act>)`);
+  return { errors, count: acts.size };
+}
+
 const framing = fs.existsSync(framingPath) ? JSON.parse(fs.readFileSync(framingPath, "utf8")) : {};
 let result, first;
 for (let pass = 1; pass <= 3; pass++) {
-  const { fps, frames } = await collectFrames(id, { every: EVERY });
-  result = measure(frames, fps);
+  const { fps, frames } = await collectFrames(id, { every: EVERY, moments: actFrames });
+  // the framing is measured on the even sample; the actions on every frame around their moment as well
+  result = measure(frames.filter((f) => f.frame % EVERY === 0), fps);
+  const acts = measureActs(frames, fps);
+  result.errors.push(...acts.errors, ...measure(frames.filter((f) => f.frame % EVERY !== 0), fps).errors.filter((e) => !/safe zone|cut off|caption/.test(e.msg)));
+  console.log(`actions: ${acts.count} checked frame by frame at their moment of contact, ${acts.errors.length} errors`);
   first ??= result;
   let changed = 0;
   if (pass < 3) for (const [scene, s] of result.scenes) {

@@ -2,9 +2,9 @@
 // Crew"). Same rules as art.tsx: drawn from code, shaded in each element's own hue, small real details, and secondary
 // motion that follows physics (a lantern that sways and flickers, hammocks that rock with the ship, juice that drips).
 import React from "react";
-import { Pt, chain, tr, rot, sc } from "./geom";
+import { Mat, Pt, ap, chain, tr, rot, sc } from "./geom";
 import { Group } from "./stage";
-import { W, H, BLEED, PAL, Reg, clamp, lerp, easeOut, Person, restOnFloor, personBody, lowerEdge } from "./art";
+import { W, H, BLEED, PAL, Reg, clamp, lerp, easeOut, Person, restOnFloor, personAnchor, personBody, lowerEdge } from "./art";
 import type { PersonProps } from "./art";
 import { tone } from "./rig";
 
@@ -85,8 +85,12 @@ export const Lantern: React.FC<{ x: number; y: number; t: number; sway: number; 
  *  (Mitch, 2026-12-28): the sleeper is lowered by gravity until their back rests at the hammock's lowest point, and the
  *  soft canvas takes the shape of the body under them (it follows the body's own lower outline), running taut from the
  *  body's ends up to the hooks. The near edge wraps a little over the body's lower side, as cloth does. */
+/** The sleeper as the hammock lays them (resting on its canvas), and any of their anchors in the hammock's parent's space:
+ *  whoever feeds or touches them aims at this, not at a guessed spot. */
+const hammockM = (x: number, y: number, t: number): Mat => chain(tr(x, y), rot(Math.sin(t * 1.3 + x * 0.01) * 3));
+export const sleeperAnchor = (x: number, y: number, t: number, sleeper: PersonProps, name: string): Pt =>
+  ap(hammockM(x, y, t), personAnchor(restOnFloor({ ...sleeper, lie: 1 }, 0), name));
 export const Hammock: React.FC<{ x: number; y: number; w?: number; t: number; sleeper?: PersonProps; id?: string }> = ({ x, y, w = 440, t, sleeper, id = "hammock" }) => {
-  const a = Math.sin(t * 1.3 + x * 0.01) * 3;
   const hookY = -120, hx = w / 2 + 40;
   let canvasTop: Pt[] = [[-w / 2, 0], [0, 40], [w / 2, 0]];
   let sl: PersonProps | undefined;
@@ -103,7 +107,7 @@ export const Hammock: React.FC<{ x: number; y: number; w?: number; t: number; sl
   const lip: Pt[] = top.map(([px, py], i) => [px, py - (i === 0 || i === top.length - 1 ? 0 : 18)] as Pt);
   const path = (pts: Pt[]) => "M " + pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L ") + " Z";
   return (
-    <Group m={chain(tr(x, y), rot(a))}>
+    <Group m={hammockM(x, y, t)}>
       <Reg kind="prop" id={id} pts={[[-hx, hookY], [hx, Math.max(...under.map((p) => p[1]))]]} />
       <Reg kind="surface" id={id + ":canvas"} pts={canvasTop} meta={{ keep: true }} />
       <path d={`M ${-hx} ${hookY} L ${cL[0]} ${cL[1]} M ${hx} ${hookY} L ${cR[0]} ${cR[1]}`} stroke="#d9c7a0" strokeWidth={5} />
@@ -133,13 +137,15 @@ export const Ladder: React.FC<{ x: number; top: number; bottom: number; glow?: n
 );
 
 /** A square hatch in the deck: open (dark hole with a ladder top) or slammed shut with an iron bolt. */
+/** How far the lid stands up: 1 flat and shut, below 0 raised on its hinge. */
+export const lidK = (open: number) => lerp(1, -1.2, open);
 export const Hatch: React.FC<{ x: number; y: number; open: number; bolt?: number; s?: number }> = ({ x, y, open, bolt = 0, s = 1 }) => (
   <Group m={chain(tr(x, y), sc(s))}>
     <Reg kind="prop" id="hatch" pts={[[-150, -250], [150, 60]]} />
     <path d="M -140 0 L 140 0 L 120 50 L -120 50 Z" fill="#1a110b" />
     <path d="M -60 50 L -60 10 M 60 50 L 60 10 M -60 30 L 60 30" stroke={PAL.wood} strokeWidth={10} opacity={0.8} />
     {/* the lid swings up on its hinge at the back edge */}
-    <g transform={`translate(0 0) scale(1 ${lerp(1, -0.9, open)})`}>
+    <g transform={`translate(0 0) scale(1 ${lidK(open)})`}>
       <path d="M -150 0 L 150 0 L 132 52 L -132 52 Z" fill={PAL.wood3} />
       {[-90, -30, 30, 90].map((px) => <path key={px} d={`M ${px} 2 L ${px * 0.88} 50`} stroke="#7f4d2a" strokeWidth={4} opacity={0.6} />)}
       <rect x={-136} y={20} width={272} height={8} fill="#56616d" />
@@ -150,7 +156,7 @@ export const Hatch: React.FC<{ x: number; y: number; open: number; bolt?: number
 
 // ---------------------------------------------------------------- kitchen
 /** The ship's kitchen: shelves with jars, pots hanging from hooks that swing with the ship, and a sturdy table. */
-export const Galley: React.FC<{ t: number; tableY?: number }> = ({ t, tableY = 1120 }) => {
+export const Galley: React.FC<{ t: number; tableY?: number; /** false: draw <GalleyTable/> yourself, in front of whoever stands behind it */ table?: boolean }> = ({ t, tableY = 1120, table = true }) => {
   const id = useUid();
   const swing = Math.sin(t * 1.3);
   return (
@@ -178,7 +184,16 @@ export const Galley: React.FC<{ t: number; tableY?: number }> = ({ t, tableY = 1
           </g>
         </g>
       ))}
-      {/* table */}
+      {table && <GalleyTable y={tableY} />}
+    </g>
+  );
+};
+/** The kitchen's work table: someone working at it stands behind it, so it is drawn after them. */
+export const GalleyTable: React.FC<{ y?: number }> = ({ y: tableY = 1120 }) => {
+  const id = useUid();
+  return (
+    <g>
+      <defs><linearGradient id={`tb${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c98a52" /><stop offset="1" stopColor="#8b5631" /></linearGradient></defs>
       <rect x={-BLEED} y={tableY} width={W + 2 * BLEED} height={40} rx={8} fill={`url(#tb${id})`} />
       <rect x={-BLEED} y={tableY} width={W + 2 * BLEED} height={6} fill="#f2c08f" opacity={0.5} />
       <rect x={-BLEED} y={tableY + 40} width={W + 2 * BLEED} height={H} fill="#5a3a26" />
@@ -190,21 +205,30 @@ export const Galley: React.FC<{ t: number; tableY?: number }> = ({ t, tableY = 1
 // ---------------------------------------------------------------- limes
 /** A lime: whole (a glossy round fruit with a stem dimple, pores and a glint) or cut (a half showing pith and segments).
  *  cut: 0 whole, 1 two halves apart. squeeze: drops of juice falling from the half. */
-export const Lime: React.FC<{ x: number; y: number; s?: number; r?: number; cut?: number; t?: number; drip?: number }> =
-  ({ x, y, s = 1, r = 0, cut = 0, t = 0, drip = 0 }) => {
+export const Lime: React.FC<{ x: number; y: number; s?: number; r?: number; cut?: number; /** 0..1: a bite taken out of its right side (turn it with r) */ bite?: number }> =
+  ({ x, y, s = 1, r = 0, cut = 0, bite = 0 }) => {
   const id = useUid();
   const gap = easeOut(cut) * 46;
   return (
     <Group m={chain(tr(x, y), rot(r), sc(s))}>
       <Reg kind="prop" id="lime" pts={[[-60 - gap, -50], [60 + gap, 50]]} />
+      <Reg kind="effect" id="cut" meta={{ k: cut }} />
+      <Reg kind="effect" id="bite" meta={{ k: bite }} />
       <defs>
         <radialGradient id={`lm${id}`} cx="0.35" cy="0.3"><stop offset="0" stopColor="#c8ec7a" /><stop offset="0.55" stopColor={LIME.skin} /><stop offset="1" stopColor={LIME.skin2} /></radialGradient>
         <radialGradient id={`lf${id}`} cx="0.5" cy="0.5"><stop offset="0" stopColor="#e6f7a8" /><stop offset="1" stopColor={LIME.flesh2} /></radialGradient>
       </defs>
       {cut < 0.02 ? (
-        <g>
+        <g mask={bite > 0 ? `url(#bm${id})` : undefined}>
+          {bite > 0 && (
+            <mask id={`bm${id}`}><rect x={-80} y={-70} width={160} height={140} fill="#fff" />
+              {[[50, -15], [52, 12], [42, 0]].map(([bx, by], i) => <circle key={i} cx={bx + 26 * (1 - bite)} cy={by} r={17} fill="#000" />)}
+            </mask>
+          )}
           <ellipse cx={0} cy={0} rx={56} ry={46} fill={`url(#lm${id})`} />
-          <ellipse cx={52} cy={-2} rx={8} ry={6} fill={LIME.skin2} />
+          {bite > 0 && <clipPath id={`bc${id}`}><ellipse cx={0} cy={0} rx={56} ry={46} /></clipPath>}
+          {bite > 0 ? <g clipPath={`url(#bc${id})`}>{[[50, -15], [52, 12], [42, 0]].map(([bx, by], i) => <circle key={i} cx={bx + 26 * (1 - bite)} cy={by} r={29} fill={i < 2 ? LIME.pith : `url(#lf${id})`} />)}</g>
+            : <ellipse cx={52} cy={-2} rx={8} ry={6} fill={LIME.skin2} />}
           {[[-20, 10], [6, 22], [24, -6], [-30, -14], [10, -24]].map(([px, py], i) => <circle key={i} cx={px} cy={py} r={2.2} fill={LIME.skin2} opacity={0.5} />)}
           <path d="M -34 -24 Q -20 -36 -2 -36" stroke="#fff" strokeWidth={7} strokeLinecap="round" fill="none" opacity={0.7} />
         </g>
@@ -219,10 +243,6 @@ export const Lime: React.FC<{ x: number; y: number; s?: number; r?: number; cut?
           </g>
         ))
       )}
-      {drip > 0 && [0, 1, 2].map((k) => {
-        const ph = ((t * 1.6 + k / 3) % 1);
-        return <ellipse key={k} cx={gap + 6} cy={50 + ph * 160} rx={6} ry={9} fill="#d8f08a" opacity={drip * (1 - ph)} />;
-      })}
     </Group>
   );
 };
@@ -298,8 +318,8 @@ export const ShipFood: React.FC<{ x: number; y: number; s?: number }> = ({ x, y,
 // ---------------------------------------------------------------- the science, as a picture
 /** The body's "glue", drawn close up: round cells held together by rope-like strands. strength 1 = every strand tight and
  *  bright; 0 = strands snapped and drooping, cells drifting apart. vitC: little green dots flowing in to repair it. */
-export const GlueMesh: React.FC<{ t: number; strength: number; vitC?: number; cx?: number; cy?: number; s?: number; tint?: string }> =
-  ({ t, strength, vitC = 0, cx = 497, cy = 760, s = 1, tint = "#f3b3a6" }) => {
+export const GlueMesh: React.FC<{ t: number; strength: number; vitC?: number; /** where the vitamin C comes in (its dots flow from there to every cell); without it they flow in from all around */ vitFrom?: Pt; cx?: number; cy?: number; s?: number; tint?: string }> =
+  ({ t, strength, vitC = 0, vitFrom, cx = 497, cy = 760, s = 1, tint = "#f3b3a6" }) => {
   const id = useUid();
   const cells: Pt[] = [];
   for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) cells.push([(c - 1) * 230 + (r % 2 ? 115 : 0) - 57, (r - 1.5) * 190]);
@@ -348,6 +368,10 @@ export const GlueMesh: React.FC<{ t: number; strength: number; vitC?: number; cx
         const ph = (t * 0.35 + k / 18) % 1;
         const ang = k * 2.4;
         const r = lerp(430, 60, ph);
+        if (vitFrom) {
+          const [fx, fy] = [(vitFrom[0] - cx) / s, (vitFrom[1] - cy) / s], [px, py] = pos[(k * 5) % pos.length];
+          return <circle key={k} cx={lerp(fx, px, ph)} cy={lerp(fy, py, ph)} r={13} fill="#9ad94a" stroke="#eaffc0" strokeWidth={4} opacity={vitC * Math.min(1, (1 - ph) * 3)} />;
+        }
         return <circle key={k} cx={Math.cos(ang) * r} cy={Math.sin(ang) * r} r={13} fill="#9ad94a" stroke="#eaffc0" strokeWidth={4} opacity={vitC * Math.min(1, (1 - ph) * 3)} />;
       })}
     </Group>

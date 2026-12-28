@@ -91,6 +91,12 @@ Its 3D look is replaced by flat 2D vector art (drawn in SVG and rendered by Remo
    **Find the line** (Mitch, 2026-12-28): plain, not dumbed down. Words everyone knows stay ("ripples" is fine, never
    swap it for a clumsier word like "bumps"); only words that belong to one hobby, job or place go. If unsure, lean to the
    clearer word.
+   **Clear on first listen** (Mitch, 2026-12-28, PERMANENT): easy words are not enough, the MEANING must land the moment the
+   line is heard. "Smiling with pink gums" is made of easy words, yet he had to stop and guess ("I think it means he's
+   smiling a lot"). Say what happened and why it matters ("he can walk again"), never a clue the viewer has to decode, an
+   expression that says one thing and means another ("back on their feet"), or a "he/it" that could be two things. Each
+   scene in script.json carries `"means"`: what a stranger should understand, in one plain sentence. If the line does not
+   say that by itself, rewrite the line. The strategy still decides what each line has to do.
    `python bedtime/tools/plain_words.py <name>` (needs `pip install wordfreq`) fails a rare word or an over-long sentence
    before the voice is recorded; the writer and the reviewer also read every line as a stranger would.
 
@@ -113,6 +119,20 @@ Its 3D look is replaced by flat 2D vector art (drawn in SVG and rendered by Remo
    - **Text labels stay clean.** Callouts use the shared Chip (one rounded label, nothing drawn inside it); anything that
      crosses a label, or a label outside the safe zone, fails the render. Things that float sit IN the water (a ship's keel
      below the front wave's surface).
+
+14. **Actions meet their effects** (Mitch, 2026-12-28, PERMANENT, every action, object and story). He saw the girl cut in one
+   place and the lime split in another. An action is posed FROM its target, never placed next to it. Solved in
+   `remotion/action.tsx`, checked by tools/validate.mjs, never patched shot by shot:
+   - **Working points.** Each tool has the point that does the work (`WORK`: knife tip, axe edge, cup lip). `workAt` puts
+     that point on the target; the hands follow from where that leaves the handle (`hold`, `handsTo`, `reachBoth`).
+   - **Same instant.** `strike` lands exactly on the word; the effect starts from the same point at that moment: the cut
+     opens along the blade and as deep as it has gone, the bite is taken at the mouth, splinters fly from the notch.
+   - **Things that fall or fly.** `Pour` and `Drops` leave the real lip or underside and fall by gravity into what catches
+     them; `thrown` leaves the hands and lands where and when `Splash` starts. Nothing moves by itself: a lid, a barrel, a
+     crate or a lime moves because a hand is on it (`tipBarrel`, `climb`).
+   - **Checked.** Every action registers an `<Act>` (tool, target, moment, effect). Around that moment the validator
+     measures every single frame: tool over 14 px off its target, an effect before contact or 0.2 s late, or a cut, bite,
+     pour or splash that no action caused refuses the render. A new kind of effect registers `kind="effect"` too.
 
 ## How a short is made
 1. `bedtime-story-writer` agent: idea table, then `stories/<name>/script.json` (one sentence per scene).

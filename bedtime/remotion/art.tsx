@@ -6,7 +6,7 @@ const rotM = rot;
 const rot_ = rot;
 import { Group, useRegister, Rec } from "./stage";
 /** Registers a drawn thing's outline (local points) for the automatic checks; draws nothing. */
-export const Reg: React.FC<{ kind: Rec["kind"]; id: string; pts: Pt[]; meta?: Rec["meta"] }> = (p) => { useRegister(p); return null; };
+export const Reg: React.FC<{ kind: Rec["kind"]; id: string; pts?: Pt[]; meta?: Rec["meta"] }> = (p) => { useRegister(p); return null; };
 import { rigPerson, Look, Mood } from "./rig";
 
 export const W = 1080, H = 1920;
@@ -425,6 +425,8 @@ export type PersonProps = {
   restsOn?: string;
   /** hand targets in the parent's space (set by reach/reachBoth): the rig solves each arm to land exactly there */
   handAtL?: Pt; handAtR?: Pt;
+  /** seen from behind (climbing a ladder, walking away): the face is not drawn */
+  back?: boolean;
   /** knees bend and the hips drop this far (rig units) to reach low; set by reach when a target is below arm's length */
   crouch?: number;
   /** set by restOnFloor: the floor height in the parent's space (registered as that floor's surface) */
@@ -486,6 +488,28 @@ export const reachBoth = (p: PersonProps, targetR: Pt, targetL: Pt): PersonProps
   return { ...q, handAtL: targetL, grips: [{ hand: "handR", at: targetR }, { hand: "handL", at: targetL }] };
 };
 
+/** One or both hands on points while the feet stay where they are (reach and reachBoth choose where to stand; this does
+ *  not): for a swing, a lift or a handover. The knees bend if a point is too low. A point out of reach fails the grip check. */
+export const hold = (p: PersonProps, targetR?: Pt, targetL?: Pt): PersonProps => {
+  const L = armReach(p), S = (p.look.size ?? 1) * (p.scale ?? 1);
+  let crouch = p.crouch ?? 0;
+  for (const [tg, sh] of [[targetR, "shoulderR"], [targetL, "shoulderL"]] as [Pt | undefined, string][]) {
+    if (!tg) continue;
+    const s0 = personAnchor({ ...p, crouch: 0 }, sh), dx = tg[0] - s0[0], dy = tg[1] - s0[1];
+    const can = Math.sqrt(Math.max(0, (L * 0.97) ** 2 - dx * dx));
+    if (dy > can) crouch = Math.max(crouch, Math.min(80, (dy - can) / S));
+  }
+  return { ...p, crouch, handAtR: targetR, handAtL: targetL, grips: [...(targetR ? [{ hand: "handR" as const, at: targetR }] : []), ...(targetL ? [{ hand: "handL" as const, at: targetL }] : [])] };
+};
+
+/** Hands on their way to (u 0..1) or back from something: from where the pose itself puts them to the target, then held
+ *  exactly on it at u = 1. The body stays where it stands. */
+export const handsTo = (p: PersonProps, u: number, targetR?: Pt, targetL?: Pt): PersonProps => {
+  if (u <= 0.001) return p;
+  const mix = (name: string, tg?: Pt): Pt | undefined => { if (!tg) return undefined; const a = personAnchor(p, name); return [lerp(a[0], tg[0], u), lerp(a[1], tg[1], u)]; };
+  return hold(p, mix("handR", targetR), mix("handL", targetL));
+};
+
 // ---------------------------------------------------------------- contact (Mitch, 2026-12-28, permanent, every object)
 // Things that rest on something touch it the way they would under gravity: no sinking through, no floating. Contact is
 // computed from the real outlines (never guessed by eye), and soft supports (hammocks, mattresses, cushions) take the
@@ -534,7 +558,7 @@ export const Person: React.FC<PersonProps> = (p) => {
     {(p.grips ?? []).map((g, i) => <Reg key={i} kind="grip" id={`${p.id ?? p.look.hat ?? "person"}:${g.hand}`} pts={[g.at]} meta={{ actor: p.id ?? (p.look.hat ?? "person"), hand: g.hand }} />)}
     <Group m={m}>
       <ellipse cx={8} cy={4} rx={90} ry={16} fill="#000" opacity={0.15 * (1 - (p.lie ?? 0))} />
-      {r.parts.map((q, i) => (
+      {r.parts.filter((q) => !p.back || !/^(eye|pupil|catch|brow|mouth|teeth|cheek|blush|nose|beard)/i.test(q.id)).map((q, i) => (
         <path key={i} d={q.d} fill={q.fill} stroke={q.stroke} strokeWidth={q.sw} strokeLinecap="round" strokeLinejoin="round" opacity={q.opacity} />
       ))}
       {p.look.hat === "barrel" && (() => { const c = barrelHatFrame(r.anchors.headTop); return <Barrel x={c[0]} y={c[1]} s={BARREL_HAT_SCALE} />; })()}

@@ -13,7 +13,7 @@
     {"kind": "timpani", "at": [0, "poison"]},
     {"kind": "timpani", "at": [9, "throws"]},
     {"kind": "bell", "at": [3, "strange"]},
-    {"kind": "bell", "at": [12, "smiling"]},
+    {"kind": "bell", "at": [12, "walk"]},
     {"kind": "bell", "at": [20, "lime"]}
   ]
 }
