@@ -77,7 +77,7 @@ const SickInHammock: React.FC<{ x: number; y: number; k: number; t: number; well
 // ---------------------------------------------------------------- scenes (one per sentence)
 type SP = { t: number; i: number };
 
-// 0  She poured sour limes into the sick sailors' water, and the captain called it poison.
+// 0  She poured lime juice into every sick sailor's water, and the captain called it poison.
 const S0: React.FC<SP> = ({ t }) => {
   const pour = step(t, at(0, "poured"), 0.5);
   const capIn = step(t, at(0, "captain") - 0.3, 0.6);
