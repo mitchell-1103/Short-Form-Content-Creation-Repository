@@ -95,6 +95,14 @@ tl.fromTo("#lab",{opacity:0,scale:.5},{opacity:1,scale:1,duration:.4,ease:"back.
 }
 LOOK_NAMES = tuple(LOOKS)
 
+# The hook (Mitch, 2026-12-16/26, permanent): the number is on screen and exact from the very first frame, never blank and
+# never counting through other values (Nike job-0012: "-3.62% at 0.5 s" in the hook, then -6.65%). So in the hook the
+# page starts in its final state; the only motion is a quick scale punch on the number.
+HOLD = dict(bg="background:linear-gradient(160deg,#1b2250 0%,#0f1328 70%)", css="", js="""
+o.v=target; show();
+tl.set(["#co","#val","#lab","#bar"],{opacity:1,x:0,y:0,scale:1,scaleX:1},0);
+tl.fromTo("#val",{scale:1.1},{scale:1,duration:.35,ease:"power3.out"},0);""")
+
 
 def binary() -> list[str]:
     local = TOOL / "node_modules" / ".bin" / "hyperframes"
@@ -115,7 +123,7 @@ def _gsap() -> Path:
 
 def stat_page(data: dict, source: str = "") -> str:
     """One page for every HyperFrames number scene: name, number counting to the spoken value, label."""
-    look = LOOKS[data.get("look", "slam")]
+    look = HOLD if data.get("hold") else LOOKS[data.get("look", "slam")]
     big = len(f"{data['pre']}{data['target']}{data['suf']}") > 7
     rep = {"__BG__": look["bg"], "__CSS__": look["css"], "__JS__": look["js"], "__COLOR__": data["color"],
            "__VALPX__": "170" if big else "220", "__DUR__": f"{data['total']:.3f}", "__COMPANY__": html.escape(data["company"]),

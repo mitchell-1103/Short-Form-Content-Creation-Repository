@@ -364,6 +364,7 @@ def backdrop_dim_for_contrast(im: Image.Image, bg, dim: float, max_luma: float =
     return dim
 
 
+CAPTION_BEHIND_MAX_LUMA = 38   # the caption band is stricter: white captions over dim grey ghost words (Nike job-0012, 2026-12-28) still read as text on text
 TEXT_BEHIND_MAX_LUMA = 70  # 0-255: nothing directly behind a text box may be lighter than this (text is white or near it)
 
 
@@ -2204,6 +2205,12 @@ class Editor:
         kind = anim_library.choose(vo, self.topic, closes[-1] if closes else None, closes is not None and room,
                                    self.last_anim(), salt=f"{self.p.job_id}-{scene.index}", analyst_used=self.analyst_used(),
                                    used=list(self.anim_kinds))
+        if kind in anim_library.HF_KINDS and self.card_already_shows(sc, kind, vo, closes[-1] if closes else None):
+            # Nike job-0012 (2026-12-28): the hook card said -6.65% and the HyperFrames panel under it said -6.65% again.
+            # A number the card already shows is never repeated by a second picture; the next best scene runs instead.
+            kind = anim_library.choose(vo, self.topic, closes[-1] if closes else None, closes is not None and room,
+                                       self.last_anim(), salt=f"{self.p.job_id}-{scene.index}", analyst_used=self.analyst_used(),
+                                       used=list(self.anim_kinds) + [kind])
         if kind == "price_line" and self.anim_kinds.count("price_line") >= MAX_PRICE_LINES:
             return None  # Mitch, 2026-12-19: no repetition in visuals; the other scenes get cards, photos or other scenes
         if kind == "price_line" and self.anim_kinds.count("price_line") >= MAX_PRICE_LINES:
@@ -2227,6 +2234,16 @@ class Editor:
         if closes is None or not room or "price_line" in self.anim_kinds or not anim_library.voice_is_about_price(vo, self.topic):
             return None   # the glowing price line never runs twice in a video (Mitch, 2026-12-24); no chart over the cap or while the voice is not about the price
         return {"file": "", "auto": "pulse", "role": "spotlight", "source": "generated", "license": "own work"}
+
+    def card_already_shows(self, sc: dict, kind: str, vo: str, price: float | None) -> bool:
+        """True when this scene's own card or on-screen words already show the number a HyperFrames scene would show."""
+        try:
+            _, shown = anim_library.scene_data(kind, 1.0, self.topic, vo, price)
+        except Exception:
+            return False
+        card = sc.get("card") or {}
+        have = set(re.findall(r"\d+(?:\.\d+)?", " ".join([str(sc.get("on_screen_text") or "")] + [str(v) for v in card.values()])))
+        return any(n in have for t in shown for n in re.findall(r"\d+(?:\.\d+)?", t))
 
     def chart_room(self) -> bool:
         """False once the video already holds anim_library.MAX_CHART_VISUALS chart pictures: the script's own chart scenes plus
@@ -2286,7 +2303,8 @@ class Editor:
         g0, g1 = g
         # The page's own source strip (bottom 7 percent) is cropped away: the source is on screen in its own line,
         # and the space goes to a bigger picture (Mitch, 2026-12-19).
-        aspect = 1.5 / LIB_KEEP_H
+        keep = 1.0 if kind in anim_library.HF_KINDS else LIB_KEEP_H   # HyperFrames pages have no source strip: never crop their panel
+        aspect = 1.5 / keep
         h = min(g1 - g0, float(m.get("spotlight_max_px", 620)))
         w = min(f.col[1] - f.col[0] - 12, h * aspect)
         h = min(h, w / aspect)
@@ -2301,9 +2319,12 @@ class Editor:
         reach = 1.4 if say is None else min(3.0, max(0.7, say - appear))
         if say is not None and say - 1.5 > appear:
             appear, reach = say - 1.5, 1.5
+        hold = kind in anim_library.HF_KINDS and scene.start < 0.3   # the hook: exact number from frame 1, no count-up
+        if hold:
+            appear, reach = 0.0, 0.0
         try:
             data, shown = anim_library.scene_data(kind, reach, self.topic, vo, price, closes=closes,
-                                                  look=anim_library.hf_look(f"{self.p.job_id}-{scene.index}", self.anim_kinds))
+                                                  look=anim_library.hf_look(f"{self.p.job_id}-{scene.index}", self.anim_kinds), hold=hold)
             source = {"target_gauge": "Finnhub price target", "past_moves": "Yahoo Finance price history"}.get(kind, "Yahoo Finance price history" if kind in anim_library.CHAR_CHART or kind in anim_library.HF_KINDS else "Yahoo Finance analyst ratings")
             total = min(reach + 1.2, max(1.0, scene.length - appear))
             if kind in anim_library.CHAR_CHART:   # the character walks up, points, the chart draws: it needs the scene's time
@@ -2319,7 +2340,7 @@ class Editor:
                 return None   # no chart animation twice in a video, and none over the cap
             self._last_anim = "price_line"
             return self.pulse_element(scene, top, {"auto": "pulse"}, bottom, alone) if closes else None
-        frames = [fr.crop((0, 0, fr.width, int(fr.height * LIB_KEEP_H))).resize((int(w), int(h)), Image.LANCZOS) for fr in frames]
+        frames = [fr.crop((0, 0, fr.width, int(fr.height * keep))).resize((int(w), int(h)), Image.LANCZOS) for fr in frames]
         self._last_anim = kind
         self.anim_kinds.append(kind)
         return AnimElement(f"{kind} animation", "", frames[0], f.cx - w / 2, g0 + ((g1 - g0) - h) / 2,
@@ -3091,8 +3112,9 @@ class Editor:
         boxes = [el.max_box() for el in sc.elements
                  if el.text and not el.name.startswith(("spotlight", "divider", "spacer"))
                  and rel >= el.appear and (el.until is None or rel < el.until)]
-        boxes.append((self.frame.safe[0], self.frame.band[0], self.frame.safe[2], self.frame.band[1]))  # captions
         darken_behind_text(img, boxes, float(self.style["media"].get("text_behind_max_luma", TEXT_BEHIND_MAX_LUMA)))
+        darken_behind_text(img, [(self.frame.safe[0], self.frame.band[0], self.frame.safe[2], self.frame.band[1])],   # captions
+                           float(self.style["media"].get("caption_behind_max_luma", CAPTION_BEHIND_MAX_LUMA)))
 
     def _intro_credit(self, credit: str):
         """Credit line for a chart-intro clip, in the source_line box (nothing else is there then)."""
