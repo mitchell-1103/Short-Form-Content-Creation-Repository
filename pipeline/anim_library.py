@@ -339,17 +339,13 @@ def job_number(salt: str) -> int:
     return int(m.group(1)) if m else int(hashlib.sha256((salt or "").encode()).hexdigest(), 16) % 1000
 
 
-def analyst_variant(salt: str) -> str:
-    """Mitch, 2026-12-20: flat vector and glow sketch are EQUALS and the most-used visuals whenever the script allows.
-    The analyst scene is always one of them, flat and glow alternating by job number; the classic analyst animation
-    stays only as the fallback when a character scene cannot render."""
-    return ("flat", "glow")[job_number(salt) % 2]
-
-
-def char_look(salt: str, used: list[str] | None = None) -> str:
-    """'flat' or 'glow' for a character chart scene: even rotation over videos and within one video."""
-    n = job_number(salt) + sum(1 for k in (used or []) if k.startswith("char_"))
-    return "flat" if n % 2 == 0 else "glow"
+def char_look(used: list[str] | None = None) -> str:
+    """'flat' or 'glow' for the next character scene (chart or analyst). Mitch, 2026-12-28, permanent: the flat vector goes
+    first, and the glow sketch only comes in when the flat vector already ran in this video, so it is not repetitive.
+    `used` is this video's animations so far; what the previous video showed does not count."""
+    ran = [k for k in (used or []) if k in CHAR_CHART or k in CHAR_ANALYST]
+    flat = sum(k.endswith("_flat") for k in ran)
+    return "flat" if flat <= len(ran) - flat else "glow"
 
 
 def eligible(voice: str, topic: dict | None, price: float | None, have_closes: bool) -> list[str]:
@@ -414,17 +410,17 @@ def stat_block(topic: dict | None, voice: str) -> dict | None:
 MAX_CHART_VISUALS = 3   # Mitch, 2026-12-25: 4 chart pictures was acceptable, 5 too many; 3 is the cap (script chart scenes count)
 
 
-def chart_pick(salt: str, prev: str | None, used: list[str]) -> str | None:
+def chart_pick(used: list[str]) -> str | None:
     """Mitch, 2026-12-24, permanent: no chart animation twice in a video. The three chart animations are the flat vector
     chart, the glow sketch chart and the original glowing price line. The first chart of a video is a character chart
-    (they lead); the next one is the other family so a video with two charts shows two different ones; a third takes the
+    (they lead), flat vector before glow sketch (char_look, 2026-12-28); the next one is the other family so a video with two charts shows two different ones; a third takes the
     one still unused. None when all three ran (the scene gets a card or photo instead)."""
     ran = [u for u in used if u in CHAR_CHART or u == "price_line"]
-    look = char_look(salt, used)
+    look = char_look(used)
     flat_glow = [f"char_chart_{look}", f"char_chart_{'glow' if look == 'flat' else 'flat'}"]
     last = ran[-1] if ran else None
     order = ["price_line", *flat_glow] if last in CHAR_CHART else [*flat_glow, "price_line"]
-    return next((c for c in order if c not in ran and c != prev), None)
+    return next((c for c in order if c not in ran), None)
 
 
 PRICE_TALK = re.compile(r"\b(?:stock|shares?|price|closed|trading|traded|dollars?|market value)\b|\$\s?\d", re.I)
@@ -455,14 +451,14 @@ def choose(voice: str, topic: dict | None, price: float | None, have_closes: boo
            salt: str = "", analyst_used: bool = False, used: list[str] | None = None) -> str | None:
     used = list(used or [])
     k = _choose(voice, topic, price, have_closes, prev, salt, analyst_used, used)
-    # Mitch, 2026-12-20: the character looks are the most-used visuals. A classic analyst scene becomes the flat vector or
-    # glow sketch analyst; chart scenes rotate through the three chart animations (variety, 2026-12-24).
+    # Mitch, 2026-12-20: the character looks are the most-used visuals. A classic analyst scene becomes the flat vector
+    # analyst (glow sketch when flat already ran, 2026-12-28); chart scenes rotate through the three chart animations (variety, 2026-12-24).
     if k in CLASSIC_ANALYST and any(e in eligible(voice, topic, price, have_closes) for e in CHAR_ANALYST):
-        cand = f"char_analyst_{analyst_variant(salt)}"
-        if cand != prev and cand not in used:
+        cand = f"char_analyst_{char_look(used)}"
+        if cand not in used:
             return cand
     if k == "price_line":
-        return chart_pick(salt, prev, used) if have_closes and voice_is_about_price(voice, topic) else None
+        return chart_pick(used) if have_closes and voice_is_about_price(voice, topic) else None
     return k
 
 
