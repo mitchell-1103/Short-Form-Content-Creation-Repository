@@ -267,12 +267,12 @@ class Engine:
                                     exaggeration=EXAGGERATION, cfg_weight=CFG_WEIGHT)
         return w.squeeze(0).numpy().astype(np.float32)
 
-    def speak_checked(self, text: str, tries: int = MAX_TRIES) -> dict:
+    def speak_checked(self, text: str, tries: int = MAX_TRIES, first_seed: int = SEED_BASE) -> dict:
         """Speak one sentence until it passes check_piece (or tries run out: best last try is kept
         and marked unverified, so the run still finishes and the reviewer sees the warning)."""
         last = None
         for t in range(tries):
-            audio = self.say(text, SEED_BASE + t)
+            audio = self.say(text, first_seed + t)
             heard, words = self.transcribe(audio)
             ok, why = check_piece(text, audio, heard)
             if ok:
@@ -344,6 +344,92 @@ def trim(audio, sr: int = SAMPLE_RATE, floor_db: float = TRIM_FLOOR_DB, keep: fl
         out[:n] *= np.linspace(0, 1, n, dtype=np.float32)
         out[-n:] *= np.linspace(1, 0, n, dtype=np.float32)
     return out, s / sr
+
+
+# ---------------------------------------------------------------------------
+# One steady pace (Mitch, 2026-12-28, permanent: "At the beginning, speaker is so fast, and then it gets slow. It needs
+# to be consistent."). Chatterbox picks its own speed for every sentence: on job-0013 (Novo Nordisk) the first two
+# sentences ran at 6.8 and 6.3 syllables a second and the rest at 4.4-5.3, about 40 percent apart. Each sentence's
+# speaking rate is measured (syllables over voiced seconds, pauses inside it left out), a sentence far off the video's
+# own pace is spoken again, and every sentence is then time-stretched (pitch kept) onto that pace.
+PACE_MIN_SYLLABLES = 6      # shorter sentences are too short to measure; they keep the video's average stretch
+PACE_TOLERANCE = 0.03       # within 3 percent is left untouched
+PACE_REROLL = 0.15          # 15 percent or more off the pace: spoken again first (up to PACE_REROLLS more takes)
+PACE_REROLLS = 2
+PACE_STRETCH = (0.72, 1.30)  # the most a sentence is slowed down / sped up
+PACE_WARN = 0.08            # after the fix, a measured sentence more than 8 percent off the pace is written down
+PACE_SILENCE_DB = 35.0      # 10 ms frames this far under the sentence's loudest are silence...
+PACE_SILENCE_S = 0.12       # ...when they last this long (a pause, not a stop consonant)
+
+
+def syllables(text: str) -> int:
+    """Rough spoken syllables of a sentence, numbers read as words (good enough to compare sentences)."""
+    total = 0
+    for w in re.findall(r"[a-z]+", spell_numbers(text).lower().replace("%", " percent")):
+        n = len(re.findall(r"[aeiouy]+", w))
+        if w.endswith("e") and not w.endswith(("le", "ee")) and n > 1:
+            n -= 1
+        total += max(1, n)
+    return total
+
+
+def speech_seconds(audio, sr: int = SAMPLE_RATE) -> float:
+    """Seconds of the audio that are speech: pauses of PACE_SILENCE_S or longer are left out."""
+    import numpy as np
+    a = np.asarray(audio, dtype=np.float64)
+    f = max(1, int(sr * 0.01))
+    n = len(a) // f
+    if not n:
+        return 0.0
+    db = 20 * np.log10(np.sqrt((a[:n * f].reshape(n, f) ** 2).mean(1)) + 1e-9)
+    quiet = db < db.max() - PACE_SILENCE_DB
+    silent, run = 0, 0
+    for q in list(quiet) + [False]:
+        if q:
+            run += 1
+        else:
+            if run * 0.01 >= PACE_SILENCE_S:
+                silent += run
+            run = 0
+    return (n - silent) * 0.01
+
+
+def speech_rate(text: str, audio, sr: int = SAMPLE_RATE) -> float | None:
+    """Syllables per voiced second, or None when the sentence is too short to measure."""
+    syl, secs = syllables(text), speech_seconds(audio, sr)
+    if syl < PACE_MIN_SYLLABLES or secs <= 0.2:
+        return None
+    return syl / secs
+
+
+def pace_target(rates) -> float | None:
+    """The video's own pace: the median of its measured sentences."""
+    import numpy as np
+    r = [x for x in rates if x]
+    return float(np.median(r)) if r else None
+
+
+def pace_factor(rate: float | None, target: float | None, fallback: float = 1.0) -> float:
+    """atempo factor that brings `rate` to `target` (above 1 = faster), clamped to PACE_STRETCH."""
+    if not rate or not target:
+        return fallback
+    f = target / rate
+    if abs(f - 1) <= PACE_TOLERANCE:
+        return 1.0
+    return min(max(f, PACE_STRETCH[0]), PACE_STRETCH[1])
+
+
+def stretch(audio, factor: float, sr: int = SAMPLE_RATE):
+    """Time-stretch with the pitch kept (ffmpeg atempo, as for Aiden). factor > 1 is faster."""
+    import subprocess
+    import numpy as np
+    a = np.asarray(audio, dtype=np.float32)
+    if abs(factor - 1) < 1e-3 or not len(a):
+        return a
+    out = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "pipe:0",
+                          "-af", f"atempo={factor:.4f}", "-f", "f32le", "-ar", str(sr), "-ac", "1", "pipe:1"],
+                         input=a.tobytes(), capture_output=True, check=True).stdout
+    return np.frombuffer(out, dtype=np.float32).copy()
 
 
 def piece_word_times(words: list[str], heard_words: list[dict], trimmed_from: float, length: float,

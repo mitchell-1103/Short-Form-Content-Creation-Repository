@@ -1076,29 +1076,73 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
     kokoro_files = ensure_models(download)
     ref = cb.make_reference(settings.voice, MODEL_DIR.parent / "chatterbox", kokoro_files)
     engine = cb.Engine(settings.voice, ref)
-    out = []
-    for line in lines:
+
+    def take(piece: str, first_seed: int = cb.SEED_BASE) -> dict:
+        spent = time.monotonic() - start
+        if spent > budget:
+            raise TimeoutError(f"Chatterbox took over {budget // 60} min")
+        r = engine.speak_checked(piece, tries=cb.MAX_TRIES if spent < soft else 1, first_seed=first_seed)
+        hw = r["heard_words"]
+        audio, lead = cb.trim(r["audio"], first_start=hw[0]["start"] if hw else None,
+                              last_end=hw[-1]["end"] if hw else None)  # Whisper's times are on the untrimmed audio
+        # word times on the trimmed audio, so they can follow a stretch
+        r["heard_words"] = [{**h, "start": h["start"] - lead, "end": h["end"] - lead} for h in hw]
+        r["audio"], r["rate"] = audio, cb.speech_rate(piece, audio)
+        return r
+
+    # 1. Speak every sentence (checked and re-rolled as before).
+    pieces = []  # [line index, piece, pause after, take]
+    tries_by_line = [0] * len(lines)
+    for li, line in enumerate(lines):
+        for piece, after in split_pieces(spoken(line)):
+            r = take(piece)
+            tries_by_line[li] += r["tries"]
+            pieces.append([li, piece, after, r])
+
+    # 2. One steady pace (Mitch, 2026-12-28): a sentence far off the video's pace is spoken again, keeping the take
+    #    nearest the pace that still passes every check; then every sentence is stretched onto the pace.
+    target = cb.pace_target(p[3]["rate"] for p in pieces)
+    if target:
+        for p in pieces:
+            r = p[3]
+            for extra in range(cb.PACE_REROLLS):
+                if not r["rate"] or abs(r["rate"] / target - 1) < cb.PACE_REROLL or not r["ok"]:
+                    break
+                if time.monotonic() - start > soft:
+                    break
+                again = take(p[1], first_seed=cb.SEED_BASE + 50 + 10 * extra)
+                tries_by_line[p[0]] += again["tries"]
+                if again["ok"] and again["rate"] and abs(again["rate"] / target - 1) < abs(r["rate"] / target - 1):
+                    r = again
+            p[3] = r
+        target = cb.pace_target(p[3]["rate"] for p in pieces)
+    factors = [cb.pace_factor(p[3]["rate"], target) for p in pieces]
+    measured = [f for f, p in zip(factors, pieces) if p[3]["rate"]]
+    usual = float(np.median(measured)) if measured else 1.0  # short sentences follow the video's usual stretch
+
+    # 3. Stretch, check the edges again and put each line together.
+    out, per_line = [], {li: [] for li in range(len(lines))}
+    for f, p in zip(factors, pieces):
+        per_line[p[0]].append((f if p[3]["rate"] else usual, p))
+    for li, line in enumerate(lines):
         text = spoken(line)
-        parts, times, t0, tries, bad = [], [], 0.0, 0, []
-        edge_fails: list[str] = []
-        for piece, after in split_pieces(text):
-            spent = time.monotonic() - start
-            if spent > budget:
-                raise TimeoutError(f"Chatterbox took over {budget // 60} min")
-            r = engine.speak_checked(piece, tries=cb.MAX_TRIES if spent < soft else 1)
-            tries += r["tries"]
+        parts, times, t0, bad, edge_fails, pace = [], [], 0.0, [], [], []
+        for f, (_li, piece, after, r) in per_line[li]:
             if not r["ok"]:
                 bad.append(f"{piece!r}: {r['why']}")
-            hw = r["heard_words"]
-            audio, lead = cb.trim(r["audio"], first_start=hw[0]["start"] if hw else None,
-                                  last_end=hw[-1]["end"] if hw else None)  # Whisper's times are on the untrimmed audio
+            audio = cb.stretch(r["audio"], f) if f != 1.0 else r["audio"]
+            hw = [{**h, "start": h["start"] / f, "end": h["end"] / f} for h in r["heard_words"]]
+            rate_after = cb.speech_rate(piece, audio)
+            pace.append({"piece": piece, "rate": round(r["rate"], 2) if r["rate"] else None,
+                         "stretch": round(f, 3), "rate_after": round(rate_after, 2) if rate_after else None})
+            if rate_after and target and abs(rate_after / target - 1) > cb.PACE_WARN:
+                bad.append(f"{piece!r}: pace {rate_after:.1f} syllables/s, video pace {target:.1f}")
             clipped = cb.edge_clipped(audio)  # Mitch, 2026-12-19: no sentence may start or end mid-sound
             if clipped:
                 bad.append(f"{piece!r}: {clipped}")
                 edge_fails.append(f"{piece!r}: {clipped}")
             words = WORD_RE.findall(piece)
-            times += cb.piece_word_times(words, r["heard_words"], lead, len(audio) / SAMPLE_RATE, t0,
-                                         estimate_word_times)
+            times += cb.piece_word_times(words, hw, 0.0, len(audio) / SAMPLE_RATE, t0, estimate_word_times)
             parts.append(audio)
             t0 += len(audio) / SAMPLE_RATE
             gap = {"sentence": settings.sentence_pause, "beat": settings.beat_pause}.get(after, 0.0) if after else 0.0
@@ -1106,7 +1150,9 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
                 parts.append(np.zeros(int(round(gap * SAMPLE_RATE)), dtype=np.float32))
                 t0 += gap
         audio = np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
-        out.append((audio, WORD_RE.findall(text), times, {"tries": tries, "unverified": bad, "clipped": edge_fails}))
+        out.append((audio, WORD_RE.findall(text), times,
+                    {"tries": tries_by_line[li], "unverified": bad, "clipped": edge_fails,
+                     "pace": {"video_syllables_per_s": round(target, 2) if target else None, "sentences": pace}}))
     all_clipped = [f for _a, _w, _t, i in out for f in i["clipped"]]
     # A changed or missing word OR number never ships (Mitch, 2026-12-20): job-0014's "155" heard as "55" only warned.
     # Failing here makes voice #1 hand over to Aiden (narrate.py --engine auto), written into narration.json.

@@ -108,7 +108,7 @@ def _fake_engine(monkeypatch, clock):
         def __init__(self, voice, ref):
             pass
 
-        def speak_checked(self, text, tries=cb.MAX_TRIES):
+        def speak_checked(self, text, tries=cb.MAX_TRIES, first_seed=cb.SEED_BASE):
             calls.append(tries)
             clock[0] += 60 * tries
             return {"audio": np.zeros(2400, dtype=np.float32), "heard_words": [], "ok": False, "why": "x", "tries": tries}
@@ -177,3 +177,55 @@ def test_built_in_voice_reads_numbers_as_words():
     assert cb.spell_numbers("from 1,234 to 98, in 2026") == \
         "from one thousand two hundred thirty-four to ninety-eight, in two thousand twenty-six"
     assert cb.spell_numbers("No numbers here.") == "No numbers here."
+
+
+def _spoken_at(text, rate, sr=cb.SAMPLE_RATE):
+    """Fake speech: one 50 ms-gapped vowel burst per syllable, at `rate` syllables a second, with soft edges."""
+    n = cb.syllables(text)
+    per = 1.0 / rate
+    burst = (np.sin(2 * np.pi * 160 * np.arange(int(sr * per * 0.75)) / sr) * 0.4).astype(np.float32)
+    ramp = min(len(burst) // 2, int(sr * 0.02))
+    burst[:ramp] *= np.linspace(0, 1, ramp, dtype=np.float32)
+    burst[-ramp:] *= np.linspace(1, 0, ramp, dtype=np.float32)
+    gap = np.zeros(int(sr * per) - len(burst), dtype=np.float32)
+    pad = np.zeros(int(sr * 0.2), dtype=np.float32)
+    return np.concatenate([pad] + [np.concatenate([burst, gap]) for _ in range(n)] + [pad])
+
+
+def test_pace_is_measured_without_the_pauses():
+    a = _spoken_at("The shares ended the day at their lowest price this year.", 5.0)
+    assert abs(cb.speech_rate("The shares ended the day at their lowest price this year.", a) - 5.0) < 0.5
+    long_pause = np.concatenate([a, np.zeros(cb.SAMPLE_RATE), a])
+    two = "The shares ended the day at their lowest price this year. " * 2
+    assert abs(cb.speech_rate(two, long_pause) - 5.0) < 0.5      # a one-second pause is not "slow speech"
+    assert cb.speech_rate("Will it?", a) is None                   # too short to measure
+
+
+@pytest.mark.skipif(not __import__("shutil").which("ffmpeg"), reason="ffmpeg needed")
+def test_fast_start_slow_end_comes_out_at_one_steady_pace(monkeypatch):
+    """Mitch, 2026-12-28 (Novo Nordisk, built-in voice): "At the beginning, speaker is so fast, and then it gets slow.
+    It needs to be consistent." The first sentences ran at 6.8 and 6.3 syllables a second, the rest at 4.4-5.3."""
+    rates = {"The Food and Drug Administration approved the new weight-loss shot.": [6.8, 6.7, 6.6],
+             "Investors had expected the approval for many months already.": [6.3],
+             "The shares ended the day lower than where they started out.": [5.0],
+             "Analysts say the lead of its rival looks far too big to close.": [4.8],
+             "In the main trial, patients lost almost a quarter of their weight.": [4.4]}
+
+    class FakeEngine:
+        def __init__(self, voice, ref):
+            pass
+
+        def speak_checked(self, text, tries=cb.MAX_TRIES, first_seed=cb.SEED_BASE):
+            options = rates[text]
+            r = options[min((first_seed - cb.SEED_BASE) // 50, len(options) - 1)]
+            return {"audio": _spoken_at(text, r), "heard_words": [], "ok": True, "why": "", "tries": 1}
+
+    monkeypatch.setattr(cb, "Engine", FakeEngine)
+    monkeypatch.setattr(cb, "make_reference", lambda *a: None)
+    monkeypatch.setattr(nr, "ensure_models", lambda download=False: ("m", "v"))
+    out = nr.synthesize_chatterbox(list(rates), nr.Settings(engine="chatterbox", voice="default"))
+    after = [cb.speech_rate(text, audio) for text, (audio, *_rest) in zip(rates, out)]
+    assert max(after) / min(after) < 1.10, after                    # was 6.8 / 4.4 = 1.55
+    paces = [s for *_x, info in out for s in info["pace"]["sentences"]]
+    assert paces[0]["stretch"] < 0.85 and paces[-1]["stretch"] > 1.05
+    assert not [b for *_x, info in out for b in info["unverified"]]
