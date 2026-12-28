@@ -1,0 +1,123 @@
+{
+  "id": "limes",
+  "title": "The Limes That Saved the Crew",
+  "scenes": [
+    {
+      "voiceover": "She poured sour limes into the sick sailors' water, and the captain called it poison."
+    },
+    {
+      "voiceover": "You see, half the crew can't stand, their gums are bleeding, and land is weeks away."
+    },
+    {
+      "voiceover": "The captain blames bad air, so he locks the sick men below deck."
+    },
+    {
+      "voiceover": "But the cook's daughter has noticed something strange."
+    },
+    {
+      "voiceover": "The only sailors who never get sick steal fruit from her kitchen."
+    },
+    {
+      "voiceover": "An old sailor laughs: \"Fruit can't fix a dying man!\""
+    },
+    {
+      "voiceover": "She cuts the limes open anyway."
+    },
+    {
+      "voiceover": "Every night, she sneaks lime water to the six sickest men."
+    },
+    {
+      "voiceover": "And for three days, nothing changes."
+    },
+    {
+      "voiceover": "On the fourth day, the captain catches her and throws the limes into the sea."
+    },
+    {
+      "voiceover": "The crew says she wasted the last fresh food on board."
+    },
+    {
+      "voiceover": "But that night, someone climbs the ladder from below deck."
+    },
+    {
+      "voiceover": "It's one of her six sailors, standing on his own, smiling with pink gums."
+    },
+    {
+      "voiceover": "By morning, all six are back on their feet."
+    },
+    {
+      "voiceover": "So how can a sour fruit beat a sickness that killed more sailors than storms and battles?"
+    },
+    {
+      "voiceover": "Well, your body needs vitamin C to hold itself together."
+    },
+    {
+      "voiceover": "It's the glue that keeps your skin and gums strong."
+    },
+    {
+      "voiceover": "Old ships carried dry bread and salted meat, with almost no vitamin C."
+    },
+    {
+      "voiceover": "Without it, the glue falls apart, and a little lime juice puts it back."
+    },
+    {
+      "voiceover": "Years later, every navy ship carried limes, and sailors got a nickname: limeys."
+    },
+    {
+      "voiceover": "And the captain who called it poison? He eats a lime every morning."
+    }
+  ],
+  "voice": "chatterbox default (exaggeration 0.5, cfg 0.5), 1.13x final speed",
+  "plain_ok": [
+    "limes",
+    "limeys",
+    "lime"
+  ],
+  "strategy": {
+    "note": "Content strategy first (dopamine loop), then plain words (README rules 1 and 12).",
+    "stakes_hook": [
+      0,
+      1,
+      2
+    ],
+    "big_question": [
+      3,
+      4,
+      5
+    ],
+    "head_fake": [
+      8,
+      9,
+      10
+    ],
+    "rehook": [
+      11,
+      12,
+      13
+    ],
+    "rehook_question": [
+      14
+    ],
+    "answer": [
+      15,
+      16,
+      17,
+      18
+    ],
+    "loop_ending": [
+      19,
+      20
+    ]
+  },
+  "notes": "True core: scurvy (lack of vitamin C) killed more sailors than storms and battles combined in the age of sail; James Lind's 1747 test on HMS Salisbury showed citrus cured it in days; the Royal Navy issued lemon then lime juice, hence 'limeys' (USNI Naval History 2021; PMC535077). The cook's daughter, the six sailors and recovery overnight are invented; the overnight recovery is the one big exaggeration.",
+  "packaging": {
+    "title": "The Limes That Saved the Crew",
+    "description": "A ship's crew was dying, and the only cure everyone laughed at was a crate of sour fruit.",
+    "hashtags": [
+      "#shorts",
+      "#bedtimestory",
+      "#history",
+      "#animation"
+    ],
+    "pinned_comment": "Would you have drunk the lime water?"
+  }
+}
