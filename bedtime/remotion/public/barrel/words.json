@@ -33,11 +33,11 @@
     {
      "w": "barrel",
      "start": 0.98,
-     "end": 1.24
+     "end": 1.26
     },
     {
      "w": "of",
-     "start": 1.24,
+     "start": 1.26,
      "end": 1.46
     },
     {
@@ -120,7 +120,7 @@
     {
      "w": "land,",
      "start": 5.02,
-     "end": 5.24
+     "end": 5.26
     },
     {
      "w": "and",
@@ -130,21 +130,21 @@
     {
      "w": "every",
      "start": 5.66,
-     "end": 5.88
+     "end": 5.86
     },
     {
      "w": "wave",
-     "start": 5.88,
-     "end": 6.18
+     "start": 5.86,
+     "end": 6.16
     },
     {
      "w": "is",
-     "start": 6.18,
-     "end": 6.34
+     "start": 6.16,
+     "end": 6.36
     },
     {
      "w": "taller",
-     "start": 6.34,
+     "start": 6.36,
      "end": 6.56
     },
     {
@@ -177,11 +177,11 @@
     {
      "w": "captain",
      "start": 8.1,
-     "end": 8.32
+     "end": 8.34
     },
     {
      "w": "grabs",
-     "start": 8.32,
+     "start": 8.34,
      "end": 8.64
     },
     {
@@ -221,7 +221,7 @@
     },
     {
      "w": "so",
-     "start": 10.5,
+     "start": 10.52,
      "end": 10.54
     },
     {
@@ -331,11 +331,11 @@
     {
      "w": "barrel",
      "start": 15.323,
-     "end": 15.483
+     "end": 15.463
     },
     {
      "w": "to",
-     "start": 15.483,
+     "start": 15.463,
      "end": 15.703
     },
     {
@@ -408,11 +408,11 @@
     {
      "w": "\"Oil",
      "start": 18.803,
-     "end": 19.063
+     "end": 19.083
     },
     {
      "w": "won't",
-     "start": 19.063,
+     "start": 19.083,
      "end": 19.403
     },
     {
@@ -432,7 +432,7 @@
     },
     {
      "w": "kid!\"",
-     "start": 19.923,
+     "start": 20.083,
      "end": 20.203
     }
    ]
@@ -618,7 +618,7 @@
   {
    "text": "The crew turns back to their axes.",
    "start": 30.167,
-   "end": 31.547,
+   "end": 31.567,
    "words": [
     {
      "w": "The",
@@ -653,7 +653,7 @@
     {
      "w": "axes.",
      "start": 31.247,
-     "end": 31.547
+     "end": 31.567
     }
    ]
   },
@@ -754,7 +754,7 @@
   {
    "text": "When the biggest wave yet rises, three times taller than the ship, it rolls under them without breaking.",
    "start": 37.827,
-   "end": 42.787,
+   "end": 42.807,
    "words": [
     {
      "w": "When",
@@ -789,11 +789,11 @@
     {
      "w": "three",
      "start": 39.707,
-     "end": 39.827
+     "end": 39.807
     },
     {
      "w": "times",
-     "start": 39.827,
+     "start": 39.807,
      "end": 40.127
     },
     {
@@ -809,16 +809,16 @@
     {
      "w": "the",
      "start": 40.687,
-     "end": 40.767
+     "end": 40.787
     },
     {
      "w": "ship,",
-     "start": 40.767,
+     "start": 40.787,
      "end": 40.987
     },
     {
      "w": "it",
-     "start": 41.407,
+     "start": 41.387,
      "end": 41.467
     },
     {
@@ -844,7 +844,7 @@
     {
      "w": "breaking.",
      "start": 42.367,
-     "end": 42.787
+     "end": 42.807
     }
    ]
   },
@@ -943,18 +943,18 @@
    ]
   },
   {
-   "text": "It grabs the tiny bumps on top and pulls them into bigger waves until they break.",
+   "text": "It grabs the tiny ripples on top and pulls them into bigger waves until they break.",
    "start": 48.007,
-   "end": 51.787,
+   "end": 51.907,
    "words": [
     {
      "w": "It",
      "start": 48.007,
-     "end": 48.147
+     "end": 48.127
     },
     {
      "w": "grabs",
-     "start": 48.147,
+     "start": 48.127,
      "end": 48.347
     },
     {
@@ -968,407 +968,407 @@
      "end": 48.847
     },
     {
-     "w": "bumps",
+     "w": "ripples",
      "start": 48.847,
-     "end": 49.147
+     "end": 49.207
     },
     {
      "w": "on",
-     "start": 49.147,
-     "end": 49.387
+     "start": 49.207,
+     "end": 49.447
     },
     {
      "w": "top",
-     "start": 49.387,
-     "end": 49.667
+     "start": 49.447,
+     "end": 49.687
     },
     {
      "w": "and",
-     "start": 49.667,
-     "end": 49.907
+     "start": 49.687,
+     "end": 49.967
     },
     {
      "w": "pulls",
-     "start": 49.907,
-     "end": 50.127
+     "start": 49.967,
+     "end": 50.167
     },
     {
      "w": "them",
-     "start": 50.127,
-     "end": 50.347
+     "start": 50.167,
+     "end": 50.427
     },
     {
      "w": "into",
-     "start": 50.347,
-     "end": 50.547
+     "start": 50.427,
+     "end": 50.627
     },
     {
      "w": "bigger",
-     "start": 50.547,
-     "end": 50.787
+     "start": 50.627,
+     "end": 50.847
     },
     {
      "w": "waves",
-     "start": 50.787,
-     "end": 51.047
+     "start": 50.847,
+     "end": 51.127
     },
     {
      "w": "until",
-     "start": 51.047,
-     "end": 51.367
+     "start": 51.127,
+     "end": 51.527
     },
     {
      "w": "they",
-     "start": 51.367,
-     "end": 51.587
+     "start": 51.527,
+     "end": 51.707
     },
     {
      "w": "break.",
-     "start": 51.587,
-     "end": 51.787
+     "start": 51.707,
+     "end": 51.907
     }
    ]
   },
   {
-   "text": "Oil spreads into a layer thinner than a soap bubble and presses those bumps flat.",
-   "start": 52.307,
-   "end": 55.687,
+   "text": "Oil spreads into a layer thinner than a soap bubble and presses those ripples flat.",
+   "start": 52.347,
+   "end": 55.747,
    "words": [
     {
      "w": "Oil",
-     "start": 52.307,
-     "end": 52.507
+     "start": 52.347,
+     "end": 52.527
     },
     {
      "w": "spreads",
-     "start": 52.507,
-     "end": 52.787
+     "start": 52.527,
+     "end": 52.827
     },
     {
      "w": "into",
-     "start": 52.787,
-     "end": 53.067
+     "start": 52.827,
+     "end": 53.087
     },
     {
      "w": "a",
-     "start": 53.067,
-     "end": 53.187
+     "start": 53.087,
+     "end": 53.207
     },
     {
      "w": "layer",
-     "start": 53.187,
-     "end": 53.367
+     "start": 53.207,
+     "end": 53.407
     },
     {
      "w": "thinner",
-     "start": 53.367,
-     "end": 53.667
+     "start": 53.407,
+     "end": 53.647
     },
     {
      "w": "than",
-     "start": 53.667,
+     "start": 53.647,
      "end": 53.887
     },
     {
      "w": "a",
      "start": 53.887,
-     "end": 53.947
+     "end": 53.967
     },
     {
      "w": "soap",
-     "start": 53.947,
-     "end": 54.107
+     "start": 53.967,
+     "end": 54.147
     },
     {
      "w": "bubble",
-     "start": 54.107,
-     "end": 54.327
+     "start": 54.147,
+     "end": 54.447
     },
     {
      "w": "and",
-     "start": 54.327,
-     "end": 54.647
+     "start": 54.447,
+     "end": 54.667
     },
     {
      "w": "presses",
-     "start": 54.647,
+     "start": 54.667,
      "end": 54.847
     },
     {
      "w": "those",
      "start": 54.847,
-     "end": 55.107
+     "end": 55.127
     },
     {
-     "w": "bumps",
-     "start": 55.107,
-     "end": 55.307
+     "w": "ripples",
+     "start": 55.127,
+     "end": 55.387
     },
     {
      "w": "flat.",
-     "start": 55.307,
-     "end": 55.687
+     "start": 55.387,
+     "end": 55.747
     }
    ]
   },
   {
    "text": "With nothing to grab, the wind slides off, and the waves roll by like hills, not cliffs.",
-   "start": 56.287,
-   "end": 60.247,
+   "start": 56.373,
+   "end": 60.333,
    "words": [
     {
      "w": "With",
-     "start": 56.287,
-     "end": 56.567
+     "start": 56.373,
+     "end": 56.653
     },
     {
      "w": "nothing",
-     "start": 56.567,
-     "end": 56.807
+     "start": 56.653,
+     "end": 56.893
     },
     {
      "w": "to",
-     "start": 56.807,
-     "end": 57.007
+     "start": 56.893,
+     "end": 57.093
     },
     {
      "w": "grab,",
-     "start": 57.007,
-     "end": 57.187
+     "start": 57.093,
+     "end": 57.273
     },
     {
      "w": "the",
-     "start": 57.547,
-     "end": 57.567
+     "start": 57.633,
+     "end": 57.653
     },
     {
      "w": "wind",
-     "start": 57.567,
-     "end": 57.707
+     "start": 57.653,
+     "end": 57.793
     },
     {
      "w": "slides",
-     "start": 57.707,
-     "end": 57.887
+     "start": 57.793,
+     "end": 57.973
     },
     {
      "w": "off,",
-     "start": 57.887,
-     "end": 58.267
+     "start": 57.973,
+     "end": 58.353
     },
     {
      "w": "and",
-     "start": 58.267,
-     "end": 58.567
+     "start": 58.353,
+     "end": 58.653
     },
     {
      "w": "the",
-     "start": 58.567,
-     "end": 58.647
+     "start": 58.653,
+     "end": 58.733
     },
     {
      "w": "waves",
-     "start": 58.647,
-     "end": 58.827
+     "start": 58.733,
+     "end": 58.913
     },
     {
      "w": "roll",
-     "start": 58.827,
-     "end": 59.067
+     "start": 58.913,
+     "end": 59.153
     },
     {
      "w": "by",
-     "start": 59.067,
-     "end": 59.267
+     "start": 59.153,
+     "end": 59.353
     },
     {
      "w": "like",
-     "start": 59.267,
-     "end": 59.427
+     "start": 59.353,
+     "end": 59.513
     },
     {
      "w": "hills,",
-     "start": 59.427,
-     "end": 59.647
+     "start": 59.513,
+     "end": 59.733
     },
     {
      "w": "not",
-     "start": 59.947,
-     "end": 60.027
+     "start": 60.033,
+     "end": 60.113
     },
     {
      "w": "cliffs.",
-     "start": 60.027,
-     "end": 60.247
+     "start": 60.113,
+     "end": 60.333
     }
    ]
   },
   {
    "text": "By morning the sea is calm, the sail still stands, and the captain puts his axe away.",
-   "start": 60.902,
-   "end": 64.342,
+   "start": 60.987,
+   "end": 64.447,
    "words": [
     {
      "w": "By",
-     "start": 60.902,
-     "end": 61.082
+     "start": 60.987,
+     "end": 61.167
     },
     {
      "w": "morning",
-     "start": 61.082,
-     "end": 61.302
+     "start": 61.167,
+     "end": 61.387
     },
     {
      "w": "the",
-     "start": 61.302,
-     "end": 61.482
+     "start": 61.387,
+     "end": 61.567
     },
     {
      "w": "sea",
-     "start": 61.482,
-     "end": 61.602
+     "start": 61.567,
+     "end": 61.687
     },
     {
      "w": "is",
-     "start": 61.602,
-     "end": 61.722
+     "start": 61.687,
+     "end": 61.807
     },
     {
      "w": "calm,",
-     "start": 61.722,
-     "end": 61.962
+     "start": 61.807,
+     "end": 62.047
     },
     {
      "w": "the",
-     "start": 62.262,
-     "end": 62.322
+     "start": 62.347,
+     "end": 62.407
     },
     {
      "w": "sail",
-     "start": 62.322,
-     "end": 62.462
+     "start": 62.407,
+     "end": 62.547
     },
     {
      "w": "still",
-     "start": 62.462,
-     "end": 62.702
+     "start": 62.547,
+     "end": 62.787
     },
     {
      "w": "stands,",
-     "start": 62.702,
-     "end": 63.022
+     "start": 62.787,
+     "end": 63.107
     },
     {
      "w": "and",
-     "start": 63.022,
-     "end": 63.322
+     "start": 63.107,
+     "end": 63.407
     },
     {
      "w": "the",
-     "start": 63.322,
-     "end": 63.402
+     "start": 63.407,
+     "end": 63.487
     },
     {
      "w": "captain",
-     "start": 63.402,
-     "end": 63.582
+     "start": 63.487,
+     "end": 63.687
     },
     {
      "w": "puts",
-     "start": 63.582,
-     "end": 63.842
+     "start": 63.687,
+     "end": 63.927
     },
     {
      "w": "his",
-     "start": 63.842,
-     "end": 63.962
+     "start": 63.927,
+     "end": 64.047
     },
     {
      "w": "axe",
-     "start": 63.962,
-     "end": 64.102
+     "start": 64.047,
+     "end": 64.187
     },
     {
      "w": "away.",
-     "start": 64.102,
-     "end": 64.342
+     "start": 64.187,
+     "end": 64.447
     }
    ]
   },
   {
    "text": "And the sailor who laughed has a new hat: the empty oil barrel.",
-   "start": 64.842,
-   "end": 67.762,
+   "start": 64.927,
+   "end": 67.847,
    "words": [
     {
      "w": "And",
-     "start": 64.842,
-     "end": 65.062
+     "start": 64.927,
+     "end": 65.147
     },
     {
      "w": "the",
-     "start": 65.062,
-     "end": 65.142
+     "start": 65.147,
+     "end": 65.227
     },
     {
      "w": "sailor",
-     "start": 65.142,
-     "end": 65.342
+     "start": 65.227,
+     "end": 65.427
     },
     {
      "w": "who",
-     "start": 65.342,
-     "end": 65.602
+     "start": 65.427,
+     "end": 65.687
     },
     {
      "w": "laughed",
-     "start": 65.602,
-     "end": 65.782
+     "start": 65.687,
+     "end": 65.867
     },
     {
      "w": "has",
-     "start": 65.782,
-     "end": 66.022
+     "start": 65.867,
+     "end": 66.107
     },
     {
      "w": "a",
-     "start": 66.022,
-     "end": 66.142
+     "start": 66.107,
+     "end": 66.227
     },
     {
      "w": "new",
-     "start": 66.142,
-     "end": 66.242
+     "start": 66.227,
+     "end": 66.327
     },
     {
      "w": "hat:",
-     "start": 66.242,
-     "end": 66.482
+     "start": 66.327,
+     "end": 66.567
     },
     {
      "w": "the",
-     "start": 66.842,
-     "end": 67.042
+     "start": 66.967,
+     "end": 67.127
     },
     {
      "w": "empty",
-     "start": 67.042,
-     "end": 67.202
+     "start": 67.127,
+     "end": 67.307
     },
     {
      "w": "oil",
-     "start": 67.202,
-     "end": 67.522
+     "start": 67.307,
+     "end": 67.607
     },
     {
      "w": "barrel.",
-     "start": 67.522,
-     "end": 67.762
+     "start": 67.607,
+     "end": 67.847
     }
    ]
   }
  ],
- "duration": 68.112,
+ "duration": 68.197,
  "voice": "default",
  "engine": "chatterbox"
 }

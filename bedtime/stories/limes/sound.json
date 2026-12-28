@@ -20,6 +20,6 @@
   {"kind": "whoosh", "at": [18, "falls"], "seconds": 0.8, "db": -8},
   {"kind": "chime", "at": [18, "back"], "seconds": 1.6, "db": -8},
   {"kind": "calm_sea", "at": [19, "Years"], "seconds": 9, "db": -12},
-  {"kind": "pop", "at": [19, "limeys"], "seconds": 0.3, "db": -4},
+  {"kind": "pop", "at": [19, "laughed"], "seconds": 0.3, "db": -4},
   {"kind": "pop", "at": [20, "lime"], "seconds": 0.3, "db": -4}
 ]

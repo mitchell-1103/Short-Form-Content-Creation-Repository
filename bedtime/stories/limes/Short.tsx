@@ -322,7 +322,7 @@ const S16: React.FC<SP> = ({ t }) => (
   </Cam>
 );
 
-// 17  Old ships carried dry bread and salted meat, with almost no vitamin C.
+// 17  Sailors ate dry bread and salted meat for months, with almost no vitamin C.
 const S17: React.FC<SP> = ({ t }) => (
   <Cam fill={0.8} t={t}>
     <LabBg t={t} />
@@ -345,7 +345,7 @@ const S18: React.FC<SP> = ({ t }) => {
   );
 };
 
-// 19  Years later, every navy ship carried limes, and sailors got a nickname: limeys.
+// 19  Years later, every navy ship carried limes, and nobody laughed at fruit again.
 const S19: React.FC<SP> = ({ t }) => (
   <Cam z={1.0} t={t}>
     <Sky t={t} mood="calm" sunY={520} />
@@ -355,8 +355,10 @@ const S19: React.FC<SP> = ({ t }) => (
         <Ship x={x} y={y + Math.sin(t * 1.2 + k) * 6} s={s} rot={Math.sin(t * 1.2 + k) * 3} flagT={t + k} />
       </g>
     ))}
-    <Crate x={CX} y={1300} s={0.7 * pop(t, at(19, "carried") - 0.05, 0.4)} />
-    <Chip x={CX} y={380} text="LIMEYS" color="#d9f2b0" k={pop(t, at(19, "limeys") - 0.05, 0.35)} s={1.3} />
+    <Crate x={CX - 180} y={1300} s={0.7 * pop(t, at(19, "carried") - 0.05, 0.4)} />
+    {/* the old sailor who laughed, now holding a lime himself */}
+    <Person x={CX + 200} y={1330} look={OLD} t={t} face={-1} mood="proud" scale={0.7} armR={lerp(10, 80, step(t, at(19, "laughed") - 0.1, 0.4))}
+      holdR={<Lime x={0} y={-20} s={0.7} />} id="old" />
   </Cam>
 );
 

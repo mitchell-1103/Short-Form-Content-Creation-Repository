@@ -54,13 +54,13 @@
       "voiceover": "It's the glue that keeps your skin and gums strong."
     },
     {
-      "voiceover": "Old ships carried dry bread and salted meat, with almost no vitamin C."
+      "voiceover": "Sailors ate dry bread and salted meat for months, with almost no vitamin C."
     },
     {
       "voiceover": "Without it, the glue falls apart, and a little lime juice puts it back."
     },
     {
-      "voiceover": "Years later, every navy ship carried limes, and sailors got a nickname: limeys."
+      "voiceover": "Years later, every navy ship carried limes, and nobody laughed at fruit again."
     },
     {
       "voiceover": "And the captain who called it poison? He eats a lime every morning."
@@ -69,7 +69,6 @@
   "voice": "chatterbox default (exaggeration 0.5, cfg 0.5), 1.13x final speed",
   "plain_ok": [
     "limes",
-    "limeys",
     "lime"
   ],
   "strategy": {
@@ -108,7 +107,7 @@
       20
     ]
   },
-  "notes": "True core: scurvy (lack of vitamin C) killed more sailors than storms and battles combined in the age of sail; James Lind's 1747 test on HMS Salisbury showed citrus cured it in days; the Royal Navy issued lemon then lime juice, hence 'limeys' (USNI Naval History 2021; PMC535077). The cook's daughter, the six sailors and recovery overnight are invented; the overnight recovery is the one big exaggeration.",
+  "notes": "True core: scurvy (lack of vitamin C) killed more sailors than storms and battles combined in the age of sail; James Lind's 1747 test on HMS Salisbury showed citrus cured it in days; the Royal Navy issued lemon then lime juice (USNI Naval History 2021; PMC535077). The cook's daughter, the six sailors and recovery overnight are invented; the overnight recovery is the one big exaggeration.",
   "packaging": {
     "title": "The Limes That Saved the Crew",
     "description": "A ship's crew was dying, and the only cure everyone laughed at was a crate of sour fruit.",
