@@ -24,8 +24,13 @@ runs:
       if: inputs.full == 'true'
       shell: bash
       run: |
+        # Chatterbox's own pins first; the pipeline's small libraries then fit around them (pip cannot satisfy both sets of
+        # exact pins at once, which stopped the first try), with --no-deps as the last resort.
+        V="$RUNNER_TEMP/cbvenv/bin/pip"
         if python -m venv "$RUNNER_TEMP/cbvenv" \
-          && "$RUNNER_TEMP/cbvenv/bin/pip" install -q -r pipeline/requirements.txt -r pipeline/requirements-voice-chatterbox.txt; then
+          && "$V" install -q -r pipeline/requirements-voice-chatterbox.txt \
+          && { "$V" install -q kokoro-onnx soundfile scipy praat-parselmouth faster-whisper "av>=14,<17" numpy \
+               || "$V" install -q --no-deps kokoro-onnx==0.6.1 praat-parselmouth==0.4.7 faster-whisper==1.2.1 "av>=14,<17"; }; then
           echo "SHORTS_CHATTERBOX_PYTHON=$RUNNER_TEMP/cbvenv/bin/python" >> "$GITHUB_ENV"
         else
           echo "::warning::Chatterbox (voice #1) could not be installed; Aiden will be used and the video says so"
