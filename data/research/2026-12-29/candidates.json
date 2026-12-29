@@ -1,0 +1,671 @@
+{
+  "generated_as_of_et": "2026-12-29T14:48:00-05:00",
+  "date": "2026-12-29",
+  "news_note": "FINNHUB_KEY not set: Finnhub unavailable. News from yfinance headlines only; causes outside clear outlet headlines are marked unconfirmed.",
+  "data_note": "Prices are intraday reads at 2:48 pm ET on 2026-12-29 (yfinance), not closes.",
+  "candidates": [
+    {
+      "company": "Moderna",
+      "ticker": "MRNA",
+      "move_percent": 6.3,
+      "price": 249.38,
+      "as_of_et": "2026-12-29T14:48:00-05:00",
+      "cause": "A federal appeals court ruled Moderna does not owe Arbutus and Genevant an extra $1.3 billion over COVID vaccine doses sold to the US government.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Moderna stock jumps 7% after court ruling spares $1.3B patent payout",
+          "outlet": "Investing.com"
+        },
+        {
+          "headline": "Moderna Soars 7% as Appeals Court Spares It $1.3 Billion COVID Vaccine Patent Payment",
+          "outlet": "TIKR"
+        },
+        {
+          "headline": "Court Win Spares Moderna $1.3B Contingent Payment",
+          "outlet": "Stocktwits"
+        }
+      ],
+      "hook_idea": "A court just saved Moderna 1.3 billion dollars, and the stock jumped 6% a day after it fell 6%.",
+      "visual_idea": "Two-day chart: -6.4% Monday then +6.3% today, with the court headline card and a 1-year +701% price line.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type big_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 21,
+        "recency": 19,
+        "curiosity": 13,
+        "audience": 8,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 86,
+      "risks": "Intraday price (feed read 2:48 pm ET), may change by the close. Monday's -6.4% cause is not in our sources: say only the move. Legal terms (patent, appeals court) need plain words. Hype tie-in: 'best year of any S&P 500 stock this century' is from Moby (low-quality outlet), keep unconfirmed.",
+      "story_type": "big_move",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 36,
+      "facts": [
+        "Dec 28 close 234.82 (-6.4% per Trefis), Dec 29 intraday 249.38 (+6.30% per yfinance)",
+        "Up 701% over the last year per yfinance (31.15 to 249.61)",
+        "Court: US Court of Appeals for the Federal Circuit, overturned a Delaware federal court ruling, per Investing.com/Stocktwits",
+        "Arbutus (ABUS) fell sharply on the same ruling per Stocktwits",
+        "Unknown to most viewers: 'contingent payment', 'patent infringement claim'; say 'a lawsuit over vaccine technology'"
+      ],
+      "returning_viewer_angle": "Series fit: 'big biotech winner of 2026' and a follow-up on what the next court or earnings date means.",
+      "search_keyword": "Moderna stock",
+      "helpful_data": {
+        "analyst_ratings": {
+          "now": "1 strong buy, 3 buy, 15 hold, 3 sell, 1 strong sell",
+          "month_ago": "1 strong buy, 3 buy, 16 hold, 2 sell, 1 strong sell",
+          "source": "Yahoo recommendations_summary via yfinance, 2026-12-29"
+        },
+        "price_target": "mean 169.89, median 175, high 305, low 45 vs price 249.7 (Yahoo via yfinance, 2026-12-29); change vs a month ago: unverified",
+        "valuation_vs_average": "unverified",
+        "similar_moves": "Over 5 years, 87 days with a gain of 6% or more: 1 day later 43 up, median -0.1%; 5 days later 35 up, median -3.2%; 20 days later 44 up, median 0.0% (yfinance history, computed 2026-12-29)",
+        "extra": "Trefis 2026-12-29: Moderna moved 6%+ up or down on 41 days in the past year"
+      },
+      "rank": 1,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": false,
+          "issues": [
+            "story needs about 36 s, format wants 27-34 s"
+          ]
+        }
+      ]
+    },
+    {
+      "company": "IonQ",
+      "ticker": "IONQ",
+      "move_percent": 7.29,
+      "price": 31.73,
+      "as_of_et": "2026-12-29T14:48:00-05:00",
+      "cause": "S&P Dow Jones Indices said IonQ will join the S&P MidCap 400; index funds must buy it from Jan 4.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "IonQ to join S&P MidCap 400, lifting quantum stocks",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "S&P Adds IonQ Stock to MidCap 400, and Shares Jump 13%",
+          "outlet": "GuruFocus.com"
+        },
+        {
+          "headline": "Why IonQ Stock Jumped Today",
+          "outlet": "Motley Fool"
+        }
+      ],
+      "hook_idea": "Index funds will have to buy this quantum computing stock on January 4, and it jumped 7% just on the news.",
+      "visual_idea": "Price line with a date marker for Jan 4 and a card: 'index funds must buy'.",
+      "format_id": "F04-hype-tie-in",
+      "format_reason": "Hype tie-in fits: 30-40 s window, story type hype, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 17,
+        "recency": 18,
+        "curiosity": 10,
+        "audience": 6,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 75,
+      "risks": "Intraday move was +13% earlier (GuruFocus) vs +7.29% in our feed: use the feed number and as-of time. 'Index inclusion' needs a plain explanation. The stock is still -30% over the year, which is the contrast. Only 14 analysts.",
+      "story_type": "hype",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 34,
+      "facts": [
+        "Joins S&P MidCap 400, funds buy from Jan 4 (GuruFocus), brings the company no cash",
+        "Stock -30% over 1 year per yfinance (45.25 to 31.73)",
+        "Quantum Computing Inc rose 4% and Rigetti 7% with it (TIKR, 24/7 Wall St)",
+        "Unknown terms: 'index inclusion', 'MidCap 400'; say 'a list of mid-sized companies that big funds copy'"
+      ],
+      "returning_viewer_angle": "Follow-up on Jan 4 when the funds buy: what happened to the price.",
+      "search_keyword": "IonQ stock",
+      "helpful_data": {
+        "analyst_ratings": {
+          "now": "1 strong buy, 12 buy, 2 hold",
+          "month_ago": "1 strong buy, 11 buy, 2 hold",
+          "source": "Yahoo recommendations_summary via yfinance, 2026-12-29"
+        },
+        "price_target": "mean 53.46, median 50, high 70, low 40 vs 31.76 (Yahoo, 2026-12-29); change vs month ago unverified",
+        "valuation_vs_average": "unverified",
+        "similar_moves": "137 days with a gain of 7%+ in 5 years: 1 day later 65 up, median -0.3%; 5 days later 76 up, median +1.3%; 20 days later 63 up, median -0.7% (yfinance, 2026-12-29)"
+      },
+      "rank": 2,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Arm Holdings",
+      "ticker": "ARM",
+      "move_percent": -3.69,
+      "price": 180.22,
+      "as_of_et": "2026-12-29T14:48:00-05:00",
+      "cause": "Cause of today's drop is not in our sources. Sourced context: down 59% from its June high after the AI chip trade unwound, a short seller's claims about SoftBank's role, and weak smartphone royalties.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Arm Is Up 63% in 2026 but Still 59% Below Its High",
+          "outlet": "TIKR"
+        },
+        {
+          "headline": "Arm Holdings Is Down 59% From Its June High",
+          "outlet": "TIKR"
+        }
+      ],
+      "hook_idea": "This chip company is up 63% this year and still 59% below its high: how?",
+      "visual_idea": "Chart of the year with the June peak and today's price marked, two numbers side by side.",
+      "format_id": "F04-hype-tie-in",
+      "format_reason": "Hype tie-in fits: 30-40 s window, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 18,
+        "recency": 12,
+        "curiosity": 12,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 72,
+      "risks": "Today's -3.69% has no confirmed cause: label unconfirmed. Chip-company jargon (royalties, short seller) needs plain words. TIKR is the only source for both figures.",
+      "story_type": "explainer",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 38,
+      "facts": [
+        "Up 63.1% in 2026 and 59% below June high (TIKR, Dec 29)",
+        "Revenue grew 27% in the September quarter (TIKR)",
+        "Unknown to most viewers: 'short seller', 'royalties'"
+      ],
+      "returning_viewer_angle": "Series 'up on the year, down from the peak'.",
+      "search_keyword": "Arm stock",
+      "helpful_data": {
+        "note": "Not gathered for this candidate; all items unverified"
+      },
+      "rank": 3,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F07-one-word-explainer",
+          "ok": false,
+          "issues": [
+            "comparison split beats need a second company or period with its own sourced numbers"
+          ]
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": false,
+          "issues": [
+            "story needs about 38 s, format wants 28-36 s"
+          ]
+        },
+        {
+          "format_id": "F10-three-numbers-today",
+          "ok": false,
+          "issues": [
+            "story needs about 38 s, format wants 25-32 s",
+            "comparison split beats need a second company or period with its own sourced numbers",
+            "rapid-response format needs a confirmed cause"
+          ]
+        }
+      ]
+    },
+    {
+      "company": "Take-Two Interactive",
+      "ticker": "TTWO",
+      "move_percent": -1.48,
+      "price": 207.09,
+      "as_of_et": "2026-12-29T14:48:00-05:00",
+      "cause": "No news explains today's -1.5%; the story is the GTA VI hype versus the company's real cash flow. Link to the GTA VI hype is sourced to headlines only.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "GTA VI Hype vs. Real Cash Flow: Own Take-Two Interactive or Hide in Visa's Tollbooth?",
+          "outlet": "24/7 Wall St."
+        },
+        {
+          "headline": "Take-Two's GTA VI Bet: Can It Drive Sustainable Revenue Growth?",
+          "outlet": "Zacks"
+        }
+      ],
+      "hook_idea": "Everyone is hyped for GTA VI, so why is the company that makes it down today?",
+      "visual_idea": "GTA VI key art card (official, credited) over a small red price line.",
+      "format_id": "F04-hype-tie-in",
+      "format_reason": "Hype tie-in fits: 30-40 s window, story type hype, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 14,
+        "recency": 14,
+        "curiosity": 9,
+        "audience": 9,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 2,
+        "followup": 5
+      },
+      "total_score": 69,
+      "risks": "Move is small; no confirmed cause for the drop. Do not state a GTA VI release date (not in our data). Take-Two appeared in the 2026-12-28 batch but was not picked, so no video yet.",
+      "story_type": "hype",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 33,
+      "facts": [
+        "Price 207.09, -1.48% intraday (yfinance)",
+        "Headlines frame GTA VI hype versus cash flow (24/7 Wall St, Zacks, Dec 29)"
+      ],
+      "returning_viewer_angle": "GTA VI series, easy sequel on every news beat.",
+      "search_keyword": "GTA 6 Take-Two stock",
+      "helpful_data": {
+        "note": "Not gathered; unverified"
+      },
+      "rank": 4,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Netflix",
+      "ticker": "NFLX",
+      "move_percent": -2.01,
+      "price": 63.3,
+      "as_of_et": "2026-12-29T14:48:00-05:00",
+      "cause": "No news explains today's move. Sourced context: shares down about 31% (Josh Brown, via TIKR) because it 'just doesn't have the shows'; Bill Ackman sold at $22.62 in 2022 (24/7 Wall St).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Netflix Fell 31% Because They \"Just Don't Have the Shows,\" per Josh Brown",
+          "outlet": "TIKR"
+        },
+        {
+          "headline": "Bill Ackman Dumped Netflix at $22.62 in 2022. It's $64.60 Now",
+          "outlet": "24/7 Wall St."
+        }
+      ],
+      "hook_idea": "Netflix is down 31% and an investor says the reason is simple: not enough hit shows.",
+      "visual_idea": "Price chart with the Ackman $22.62 sell price marker and a quote card.",
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 15,
+        "recency": 11,
+        "curiosity": 10,
+        "audience": 9,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 68,
+      "risks": "Cause is one commentator's opinion: label unconfirmed. Prices differ between headline ($64.60) and feed ($63.30). A 31% window is not defined in the source.",
+      "story_type": "explainer",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 36,
+      "facts": [
+        "Feed price 63.30, -2.01% (yfinance)",
+        "Ackman sold at 22.62 in 2022 (24/7 Wall St, Dec 29)"
+      ],
+      "returning_viewer_angle": "Series on well-known apps and their stocks.",
+      "search_keyword": "Netflix stock",
+      "helpful_data": {
+        "note": "Not gathered; unverified"
+      },
+      "rank": 5,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F07-one-word-explainer",
+          "ok": false,
+          "issues": [
+            "comparison split beats need a second company or period with its own sourced numbers"
+          ]
+        }
+      ]
+    },
+    {
+      "company": "Micron Technology",
+      "ticker": "MU",
+      "move_percent": -4.28,
+      "price": 714.29,
+      "as_of_et": "2026-12-29T14:48:00-05:00",
+      "cause": "Cause of the fifth losing day is not confirmed. Sourced context: new US chip export curbs hit chip stocks (Motley Fool, 24/7 Wall St) and TrendForce expects NAND memory prices to fall 3% to 8% next quarter (Benzinga).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "5 Memory Stocks Are Down 39% to 70% From Their Highs",
+          "outlet": "TIKR"
+        },
+        {
+          "headline": "NAND Prices Could Fall 8% Next Quarter",
+          "outlet": "Benzinga"
+        },
+        {
+          "headline": "SanDisk Nearly Tripled in 2026. Can It Survive the New Chip Curbs?",
+          "outlet": "24/7 Wall St."
+        }
+      ],
+      "hook_idea": "This memory chip stock is down five days in a row and 41% from its high.",
+      "visual_idea": "Price line from the 1,212.94 peak to 714.29 with the five red days marked.",
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 18,
+        "recency": 13,
+        "curiosity": 10,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 5,
+        "competition": 2,
+        "followup": 4
+      },
+      "total_score": 66,
+      "risks": "Micron was the job-0009 video on 2026-12-17 (12 days ago, inside the 14-day window): freshness cut, same company. Cause unconfirmed. 'Memory chip' and 'NAND' need plain words.",
+      "story_type": "big_move",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 35,
+      "facts": [
+        "Closes 770.88, 760.04, 746.26, 714.27 (yfinance); 52-week high 1,212.94; up 143% over 1 year"
+      ],
+      "returning_viewer_angle": "Continues the Micron story from Dec 17.",
+      "search_keyword": "Micron stock",
+      "helpful_data": {
+        "note": "Not gathered; unverified"
+      },
+      "rank": 6,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Lucid Group",
+      "ticker": "LCID",
+      "move_percent": -3.32,
+      "price": 2.77,
+      "as_of_et": "2026-12-29T14:48:00-05:00",
+      "cause": "Lucid dropped after a major airbag recall and executive departures (GuruFocus, Dec 28); today's extra -3.3% has no separate cause in our sources.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Lucid Stock Plunges. A Major Airbag Recall Adds to the EV Maker's Problems",
+          "outlet": "GuruFocus.com"
+        }
+      ],
+      "hook_idea": "This electric car maker is down 75% in a year, and now a safety recall.",
+      "visual_idea": "Price line to a 52-week low with a recall headline card.",
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 14,
+        "recency": 12,
+        "curiosity": 9,
+        "audience": 5,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 2
+      },
+      "total_score": 61,
+      "risks": "Feed shows 2.86 three days in a row (possible stale data): verify before use. Only one source. Cause for today unconfirmed. Small share price, easy to misread.",
+      "story_type": "big_move",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 34,
+      "facts": [
+        "-75% over 1 year (11.11 to 2.77, yfinance)"
+      ],
+      "returning_viewer_angle": "EV series with Rivian and Tesla.",
+      "search_keyword": "Lucid stock",
+      "helpful_data": {
+        "note": "Not gathered; unverified"
+      },
+      "rank": 7,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Strategy (MicroStrategy)",
+      "ticker": "MSTR",
+      "move_percent": -3.41,
+      "price": 61.43,
+      "as_of_et": "2026-12-29T14:48:00-05:00",
+      "cause": "Unconfirmed for today. Context: it spent about 10x more buying back its own preferred stock than buying Bitcoin (24/7 Wall St).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Saylor's Strategy Spent 10 Times More Buying Back Preferred Stock Than Buying Bitcoin",
+          "outlet": "24/7 Wall St."
+        }
+      ],
+      "hook_idea": "The biggest corporate Bitcoin buyer spent 10 times more on something else.",
+      "visual_idea": "Two bars: Bitcoin purchases vs preferred stock buybacks.",
+      "format_id": null,
+      "format_reason": null,
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "risks": "Needs jargon (preferred stock, dilution, STRC) to tell; Peter Schiff quotes are opinions.",
+      "story_type": "explainer",
+      "rejected": true,
+      "rejected_reason": "Fails 'explainable in 25-45 s' (d): the story needs preferred-stock and dilution jargon most 15-30 year olds do not know; cause of the move unconfirmed. Also in the 2026-12-28 batch.",
+      "rank": 8
+    },
+    {
+      "company": "Reddit",
+      "ticker": "RDDT",
+      "move_percent": -4.41,
+      "price": 107.14,
+      "as_of_et": "2026-12-29T14:48:00-05:00",
+      "cause": "No sourced cause found for today's drop.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Reddit's US Users Fell 2% While Revenue per User Jumped 53%",
+          "outlet": "TIKR (via SNAP/RDDT news feed, Dec 28)"
+        }
+      ],
+      "hook_idea": "Reddit fell 4% today and nothing explains it.",
+      "visual_idea": "Price line with a question mark.",
+      "format_id": null,
+      "format_reason": null,
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "risks": "No reliable source for the cause.",
+      "story_type": "unexplained_move",
+      "rejected": true,
+      "rejected_reason": "Fails (a)/(b): no reliable source for the cause of today's move; the only related headline is a general valuation piece.",
+      "rank": 9
+    },
+    {
+      "company": "Advanced Micro Devices",
+      "ticker": "AMD",
+      "move_percent": -1.49,
+      "price": 476.93,
+      "as_of_et": "2026-12-29T14:48:00-05:00",
+      "cause": "A report that OpenAI burned $13.5 billion last quarter and missed its revenue target raises funding questions for suppliers like AMD (TIKR, 'reportedly').",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "OpenAI Reportedly Burned $13.5 Billion and \"They Need the Money.\"",
+          "outlet": "TIKR"
+        }
+      ],
+      "hook_idea": "OpenAI reportedly burned 13.5 billion dollars and AMD may feel it.",
+      "visual_idea": "Number card plus AMD line.",
+      "format_id": null,
+      "format_reason": null,
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "risks": "Rumor-level link between a report and AMD's small move.",
+      "story_type": "hype",
+      "rejected": true,
+      "rejected_reason": "Fails (c): an unconfirmed report presented as the reason for a -1.5% move would be a rumor shown as fact; no direct source ties the two.",
+      "rank": 10
+    }
+  ]
+}
