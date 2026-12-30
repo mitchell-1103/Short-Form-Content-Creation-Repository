@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Install numpy
+        run: pip install -q numpy
       - name: One tiny request
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
