@@ -82,6 +82,11 @@ const SCEN = [
     workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 4, of: 8, label: "Preview ready", who: "you", next: "Watch", allowed: ["approve", "reject"], issue: 61, stage: "review", status: "awaiting", mode: "instant"}], thread61: [PICK, BUILD, c("github-actions[bot]", "**job-0003 is ready for your review.**\n\nhttps://www.youtube.com/shorts/LIVEPREV01\n**Title:** Why did Tesla", 5)]},
   {name: "DAILY + LIVE both present, Live is building, Daily selected: Daily keeps its own newest video", snap: SNAP4, thread: [PICK, BUILD, READY], sel: "job-0002", pv: {min: 12}, video: "video", expect: 4, approve: "enabled",
     workflows: ["CUR", {job: "job-0003", title: "Why did Tesla", step: 3, of: 8, label: "Building", who: "pipeline", next: "Wait", allowed: ["cancel"], issue: 61, stage: "assets", status: "running", mode: "instant"}], thread61: [PICK, BUILD]},
+  // ---- AUTO video (Mitch, 2026-12-30): purple, no pick, no approve, still shows its current step ----
+  {name: "AUTO video choosing its story (step 2): nothing to pick", snap: {step: 2, stage: "research", status: "awaiting", allowed: [], who: "pipeline", label: "Choosing the story by itself", mode: "auto", issue: null, issue_url: null}, thread: [], expect: 2, approve: "none", barColor: "auto"},
+  {name: "AUTO video building (step 3): purple bar", snap: {step: 3, stage: "assets", status: "running", allowed: [], who: "pipeline", label: "Building video (assets)", mode: "auto", issue: null, issue_url: null}, thread: [], expect: 3, approve: "none", barColor: "auto"},
+  {name: "AUTO video checked and publishing by itself (step 4): no approve button", snap: {step: 4, stage: "review", status: "awaiting", allowed: [], who: "pipeline", label: "Checking, then publishing by itself", mode: "auto", issue: null, issue_url: null}, thread: [], expect: 4, approve: "none", barColor: "auto"},
+  {name: "AUTO video scheduled for noon (step 6)", snap: {step: 6, stage: "publish", status: "done", allowed: [], who: "pipeline", label: "Scheduled", mode: "auto", issue: null, issue_url: null, publish_at: new Date(now + 3600000).toISOString()}, thread: [], expect: 6, approve: "none", barColor: "auto"},
 ];
 (async () => {
   const b = await chromium.launch(); let bad = 0;

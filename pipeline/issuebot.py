@@ -406,7 +406,7 @@ def active_jobs(root: Path, skip: str | None = None) -> list:
     import flowstep
     out = []
     for j in jobrecord.list_jobs(root):
-        if j.get("id") == skip:
+        if j.get("id") == skip or jobrecord.mode(j) == "auto":   # the automatic daily video never uses a workflow slot
             continue
         d = flowstep.daily_step(j)
         if d["who"] != "ended" and 1 <= d["step"] <= 5:
@@ -711,12 +711,134 @@ def failure_text(root: Path, job_id: str, stage: str) -> str:
     return f"The {stage} step failed for {job_id}.{last}{run}\n\n{retry}".strip()
 
 
+# --------------------------------------------------------------------------
+# Auto daily (Mitch, 2026-12-30): ONE fully automatic video a day, no pick and no approve. Builds from 11 AM New York,
+# goes public at noon. Only one can be on its way at a time. templates/automation.json "auto_daily" holds the numbers.
+
+AUTO_DEFAULTS = {"enabled": True, "start_hour": 11, "start_until_hour": 15, "max_attempts_a_day": 2, "publish_hour": 12}
+
+
+def auto_config(root: Path) -> dict:
+    try:
+        cfg = jobrecord.read_json(root / "templates" / "automation.json").get("auto_daily") or {}
+    except (OSError, ValueError):
+        cfg = {}
+    return {**AUTO_DEFAULTS, **cfg}
+
+
+def auto_jobs(root: Path, today: str) -> list:
+    return [j for j in jobrecord.list_jobs(root)
+            if jobrecord.mode(j) == "auto" and (j.get("inputs") or {}).get("research_date") == today]
+
+
+def auto_start(root: Path, force: bool = False, now=None) -> dict:
+    """Reserve today's automatic video. Result "reserved" (job, file, avoid) or "skip" (why). Skips when: it is off, it is
+    before 11 AM or after the start window (a late timer start still builds until 3 PM), a video of this type is already
+    on its way (only one at a time) or already went out today, or two attempts failed today. `force` (a manual run from
+    the dashboard) ignores the time window, an earlier success and the attempt limit, but never an active video."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    cfg = auto_config(root)
+    now = now or datetime.now(ZoneInfo("America/New_York"))
+    today = now.strftime("%Y-%m-%d")
+    if not cfg["enabled"]:
+        return {"result": "skip", "why": "the automatic daily video is switched off (templates/automation.json auto_daily.enabled)"}
+    import flowstep
+    mine = auto_jobs(root, today)
+    for j in jobrecord.list_jobs(root):   # only one on its way, whatever day it started
+        if jobrecord.mode(j) == "auto" and flowstep.daily_step(j)["who"] not in ("ended", "failed") and flowstep.daily_step(j)["step"] in range(1, 6):
+            return {"result": "skip", "why": f"{j['id']} (automatic) is already on its way: only one can exist"}
+    if not force:
+        if now.hour < cfg["start_hour"]:
+            return {"result": "skip", "why": f"too early: it starts at {cfg['start_hour']}:00 New York time"}
+        if now.hour >= cfg["start_until_hour"]:
+            return {"result": "skip", "why": f"too late to start today (after {cfg['start_until_hour']}:00 New York time)"}
+        ok = [j for j in mine if flowstep.daily_step(j)["who"] != "failed" and (j.get("status") != "rejected")]
+        if ok:
+            return {"result": "skip", "why": f"today's automatic video already exists: {ok[0]['id']}"}
+        if len(mine) >= int(cfg["max_attempts_a_day"]):
+            return {"result": "skip", "why": f"{len(mine)} attempts already failed today; it tries again tomorrow"}
+    why = budget_refusal(root)
+    if why:
+        return {"result": "skip", "why": why}
+    job_id = jobrecord.next_id(root)
+    file = f"data/research/{today}/{job_id}.json"
+    avoid = sorted(taken_stories(root, today))
+    job = {"id": job_id, "topic": f"Research {today}", "stage": "research", "status": "running",
+           "inputs": {"research_date": today, "candidates_file": file, "started_as": "auto daily", "mode": "auto",
+                      "avoid_tickers": avoid, "attempt": len(mine) + 1},
+           "outputs": {"candidates": file}, "logs": [], "checks": [], "created_at": jobrecord.now()}
+    jobrecord.log(job, "Auto daily: research started by itself" + (f" (skipping {', '.join(avoid)}, already being made)" if avoid else ""))
+    jobrecord.save(root, job)
+    return {"result": "reserved", "job": job_id, "file": file, "avoid": " ".join(avoid)}
+
+
+def auto_pick(root: Path, job_id: str) -> dict:
+    """The researcher's best story that no other video already took (candidates are ranked best first)."""
+    import server
+    job = jobrecord.load(root, job_id)
+    if (job.get("stage"), job.get("status")) != ("research", "awaiting"):
+        return {"result": "fail", "why": f"{job_id} is {job.get('stage')}/{job.get('status')}, so there is nothing to pick"}
+    date = (job.get("inputs") or {}).get("research_date")
+    try:
+        data = server.load_candidates(root, date, jobrecord.candidates_file(job))
+    except server.ActionError as e:
+        return {"result": "fail", "why": str(e)}
+    cands = data.get("candidates", []) if isinstance(data, dict) else data
+    taken = taken_stories(root, date, skip=job_id)
+    for c in sorted([c for c in cands if not c.get("rejected")], key=lambda c: c.get("rank", 99)):
+        ticker = str(c.get("ticker", "")).upper()
+        if ticker in taken:
+            continue
+        try:
+            server.pick(root, date, rank=c.get("rank"), job_id=job_id, via="automatically (Auto daily: the researcher's best story)")
+        except server.ActionError as e:
+            return {"result": "fail", "why": str(e)}
+        return {"result": "picked", "why": f"picked #{c.get('rank')} {ticker} for {job_id}"}
+    return {"result": "fail", "why": "every story on the list was rejected or already taken by another video"}
+
+
+def review_fail_names(job: dict) -> list:
+    import status_check
+    return status_check.review_fails(job)
+
+
+def auto_approve(root: Path, job_id: str) -> dict:
+    """Approve the finished video by itself (Mitch's permission for this workflow only, 2026-12-30), unless the reviewer
+    lists a FAIL: a video with a real fault is not published without Mitch seeing it."""
+    import server
+    job = jobrecord.load(root, job_id)
+    if jobrecord.mode(job) != "auto":
+        return {"result": "refused", "why": f"{job_id} is not an automatic video; only Mitch approves those"}
+    if (job.get("stage"), job.get("status")) != ("review", "awaiting"):
+        return {"result": "refused", "why": f"{job_id} is {job.get('stage')}/{job.get('status')}; not ready to approve"}
+    fails = review_fail_names(job)
+    if fails:
+        jobrecord.set_state(job, "review", "failed", "Auto daily did not publish: the reviewer lists " + "; ".join(fails[:3]), "error")
+        jobrecord.save(root, job)
+        return {"result": "blocked", "why": "reviewer FAIL: " + "; ".join(fails[:3])}
+    server.approve(root, job_id, via="automatically (Auto daily, the reviewer found no fail)")
+    return {"result": "approved", "why": f"{job_id} approved automatically"}
+
+
+def auto_failure(root: Path, job_id: str, stage: str) -> None:
+    """The dashboard's why + fix for a failed automatic video (there is no issue to comment on)."""
+    job = jobrecord.load(root, job_id)
+    errs = [l.get("message") for l in job.get("logs") or [] if isinstance(l, dict) and l.get("level") == "error"]
+    info = failure_info(root, job_id, errs)
+    info["fix"] = "Nothing to press: it tries again once today, then tomorrow. The run log has the details."
+    job.setdefault("outputs", {})["failure"] = info
+    jobrecord.save(root, job)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["research-issue", "handle-comment", "cancel-check", "cancel-comment", "preview-comment",
-                                        "published-comment", "failure-comment", "runs-to-stop", "new-workflow"])
+                                        "published-comment", "failure-comment", "runs-to-stop", "new-workflow",
+                                        "auto-start", "auto-pick", "auto-approve", "auto-failure"])
     ap.add_argument("--job")
     ap.add_argument("--stage", default="build")
+    ap.add_argument("--force", action="store_true", help="auto-start: ignore the start window and the daily attempt limit")
     ap.add_argument("--root", default=str(REPO), help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     root = Path(a.root)
@@ -725,6 +847,20 @@ def main(argv=None) -> int:
         print(f"new workflow {res['job']}: researching into {res['file']}" if res["result"] == "reserved"
               else f"no new workflow: {res.get('why')}")
         set_output(result=res["result"], job=res.get("job", ""), file=res.get("file", ""), avoid=res.get("avoid", ""))
+        return 0
+    if a.command in ("auto-start", "auto-pick", "auto-approve", "auto-failure"):   # no GitHub token needed
+        if a.command == "auto-start":
+            res = auto_start(root, force=a.force)
+            print(f"auto daily {res['result']}: {res.get('job') or res.get('why', '')}")
+            set_output(result=res["result"], job=res.get("job", ""), file=res.get("file", ""), avoid=res.get("avoid", ""))
+        elif a.command == "auto-pick":
+            res = auto_pick(root, a.job)
+            print(res["why"]); set_output(result=res["result"])
+        elif a.command == "auto-approve":
+            res = auto_approve(root, a.job)
+            print(res["why"]); set_output(result=res["result"])
+        else:
+            auto_failure(root, a.job, a.stage)
         return 0
     if a.command == "runs-to-stop":   # stdin: JSON list of {id, display_title}; prints the ids that are this job's
         for rid in runs_to_stop(json.load(sys.stdin), a.job or ""):

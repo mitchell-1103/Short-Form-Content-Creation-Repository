@@ -740,3 +740,20 @@ def test_instant_preview_body_stays_private(tmp_path):
     r = rec(tmp_path); r["inputs"]["mode"] = "instant"; (tmp_path / "jobs/job-0001.json").write_text(json.dumps(r))
     cfg = publish.settings(tmp_path); cfg["schedule"] = {"enabled": False}; cfg["privacy"] = "private"; cfg["preview"] = True
     assert publish.build_metadata(tmp_path, "job-0001", cfg)["status"]["privacyStatus"] == "private"
+
+
+def test_auto_daily_video_is_scheduled_for_noon_today_or_a_few_minutes_out(tmp_path):
+    """Mitch, 2026-12-30: the automatic daily video goes public at noon New York, through publishAt (never a direct public upload)."""
+    setup_job(tmp_path)
+    j = json.loads((tmp_path / "jobs/job-0001.json").read_text())
+    j["inputs"] = {"mode": "auto"}
+    (tmp_path / "jobs/job-0001.json").write_text(json.dumps(j))
+    cfg = real_cfg(tmp_path)
+    early = dt.datetime(2026, 12, 30, 16, 40, tzinfo=UTC)          # 11:40 AM New York
+    body = publish.build_metadata(tmp_path, "job-0001", cfg, now=early)
+    assert body["status"]["privacyStatus"] == "private" and body["status"]["publishAt"] == "2026-12-30T17:00:00Z"
+    late = dt.datetime(2026, 12, 30, 18, 10, tzinfo=UTC)           # 1:10 PM: noon has passed, still today
+    body = publish.build_metadata(tmp_path, "job-0001", cfg, now=late)
+    assert body["status"]["privacyStatus"] == "private" and body["status"]["publishAt"].startswith("2026-12-30T18:1")
+    cfg["preview"], cfg["schedule"] = True, {"enabled": False}      # a preview (how preview_job calls it) is never scheduled
+    assert "publishAt" not in publish.build_metadata(tmp_path, "job-0001", cfg, now=early)["status"]

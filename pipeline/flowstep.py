@@ -34,6 +34,14 @@ def _t(text):
 
 
 def daily_step(job: dict, now: dt.datetime | None = None, privacy: str | None = None) -> dict:
+    """Same as _daily_step; the automatic daily video (inputs.mode auto) never offers a button."""
+    d = _daily_step(job, now, privacy)
+    if (job.get("inputs") or {}).get("mode") == "auto":
+        d["allowed"] = []
+    return d
+
+
+def _daily_step(job: dict, now: dt.datetime | None = None, privacy: str | None = None) -> dict:
     """{step 1-8, label, who: you|pipeline|failed|done|ended, next, allowed: [commands that make sense now]}"""
     now = now or dt.datetime.now(dt.timezone.utc)
     stage, status = job.get("stage"), job.get("status")
@@ -62,12 +70,17 @@ def daily_step(job: dict, now: dt.datetime | None = None, privacy: str | None = 
         return out(3, f"Build failed ({stage})", "failed", (f"{f['why']} {f['fix']}" if f.get("why") else "Tap Restart. The reason is in the run log (link below)."), ["retry"] + STOP)
     if stage == "research" and status in ("queued", "running"):
         return out(1, "Finding stories", "pipeline", "Research usually takes 5 to 10 minutes. Your story list will show up here.")
+    auto = (job.get("inputs") or {}).get("mode") == "auto"
+    if stage == "research" and status == "awaiting" and auto:
+        return out(2, "Choosing the story by itself", "pipeline", "Nothing to do. The best story is picked automatically.")
     if stage == "research" and status == "awaiting":
         return out(2, "Pick a story", "you", "Tap Pick on one story.", ["pick", "cancel", "restart_all"])
     if (stage == "research" and status == "done") or (stage in BUILD_STAGES and stage != "review" and status in ("queued", "running", "done")) \
             or (stage == "review" and status in ("queued", "running")):
         return out(3, "Building video" + (f" ({stage})" if stage in BUILD_STAGES else ""), "pipeline",
                    "Wait about 10 to 20 minutes. The preview will show up here.", STOP)
+    if stage == "review" and status == "awaiting" and auto:
+        return out(4, "Checking, then publishing by itself", "pipeline", "Nothing to do. It is approved automatically when the checks pass.")
     if stage == "review" and status == "awaiting":
         return out(4, "Watch, then approve", "you", "Watch it. Then tap Approve or Reject.", ["approve", "reject"] + STOP)
     if status == "approved" or (stage == "publish" and status in ("queued", "running")):
@@ -88,6 +101,8 @@ def daily_step(job: dict, now: dt.datetime | None = None, privacy: str | None = 
 
 def refusal(job: dict, command: str, now: dt.datetime | None = None) -> str | None:
     """Plain reason a command is out of step now, or None if it is fine."""
+    if (job.get("inputs") or {}).get("mode") == "auto":
+        return "This is the automatic daily video: it picks, approves and publishes by itself, so there is nothing to press."
     d = daily_step(job, now)
     if command in d["allowed"]:
         return None

@@ -109,6 +109,8 @@ def todays_job(jobs: list, now: dt.datetime) -> dict | None:
         start -= dt.timedelta(days=1)
     for j in sorted(jobs, key=lambda j: j.get("created_at") or "", reverse=True):
         made = parse(j.get("created_at"))
+        if jobrecord.mode(j) == "auto":
+            continue   # the automatic video has its own light (auto_check); it is not the Daily's research
         if made and made >= start and (j.get("stage") != "research" or j.get("status") in ("awaiting", "done")):
             return j
     return None
@@ -246,6 +248,27 @@ def issue_check(repo, token, now, runs, fetch, job: dict | None = None) -> dict:
                  "GitHub API", now, url, fix="Tap 'Start research now' (top bar) to get today's pick list")
 
 
+def auto_check(jobs: list, now: dt.datetime) -> dict:
+    """The automatic daily video (Mitch, 2026-12-30): is today's one on its way or out? Read from the job records, so
+    indirect (never red). Before 11:20 AM New York nothing is due; after it, no automatic video today is a warning."""
+    from zoneinfo import ZoneInfo
+    local = now.astimezone(ZoneInfo("America/New_York"))
+    today = local.strftime("%Y-%m-%d")
+    mine = [j for j in jobs if jobrecord.mode(j) == "auto" and (j.get("inputs") or {}).get("research_date") == today]
+    label = "Auto daily video"
+    if mine:
+        j = sorted(mine, key=lambda j: j.get("created_at") or "")[-1]
+        d = flowstep.daily_step(j, now)
+        if d["who"] == "failed":
+            return check("auto_daily", "Daily run", label, "warn", f"{j['id']}: {d['label']}. {d['next']}", "job record", now,
+                         fix="Nothing to press: it tries once more today, then tomorrow", confidence="indirect")
+        return check("auto_daily", "Daily run", label, "ok", f"{j['id']} is at step {d['step']} of 8: {d['label']}", "job record", now, confidence="indirect")
+    if local.hour < 11 or (local.hour == 11 and local.minute < 20):
+        return check("auto_daily", "Daily run", label, "ok", "Not due yet: it starts building at 11 AM New York time", "job record", now, confidence="indirect")
+    return check("auto_daily", "Daily run", label, "warn", "No automatic video has started today (it should start at 11 AM New York time)",
+                 "job record", now, fix="Start it from the video menu, or check the 11 AM starter", confidence="indirect")
+
+
 def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_get, jobs: list | None = None) -> tuple[list, list]:
     out, runs = [], []
     try:
@@ -263,6 +286,7 @@ def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_g
                      fix=TIMER_FIX[timer_word(st, detail)] if timer_word(st, detail) in TIMER_FIX else TIMER_FIX["MISSED"],
                      word=timer_word(st, detail)))
     out.append(issue_check(repo, token, now, runs, fetch, today))
+    out.append(auto_check(jobs or [], now))
     r = last_real_run(runs)
     if runs and r:
         st = ("warn" if r["status"] != "completed" else "ok" if r["conclusion"] == "success" else "fail")
@@ -470,6 +494,8 @@ def review_fails(job: dict) -> list[str]:
 
 def needs_you(job: dict, repo: str) -> str | None:
     o, stage, status = job.get("outputs") or {}, job.get("stage"), job.get("status")
+    if jobrecord.mode(job) == "auto":
+        return None   # automatic: nothing waits on Mitch
     if stage == "review" and status == "awaiting" and review_fails(job):
         names = review_fails(job)
         return f"Preview has {len(names)} reviewer fail(s) ({'; '.join(names[:3])}): read them before you approve"
@@ -554,6 +580,8 @@ def pick_candidates(root: Path, job: dict) -> list:
 def job_actions(job: dict) -> list:
     """Which buttons make sense now: the same replies the issue bot understands."""
     stage, status = job.get("stage"), job.get("status")
+    if jobrecord.mode(job) == "auto":
+        return []   # automatic: nothing to press (Mitch, 2026-12-30)
     if stage == "research" and status == "awaiting":
         return ["pick"]
     if (stage == "review" and status == "awaiting") or (stage == "publish" and status == "failed"):
@@ -702,13 +730,29 @@ def workflows(jobs: list, rows: list, privacy_of: dict | None = None, now=None) 
 def scheduled_daily(wfs: list, now) -> dict | None:
     """The Daily video that has no job yet (today's ended, or tomorrow's research hasn't run). The menu always lists
     a Daily entry: the live one in `workflows`, otherwise this scheduled one (Mitch, 2026-12-17: never "no Daily")."""
-    if any(w.get("mode") != "instant" for w in wfs):
+    if any(w.get("mode") == "daily" for w in wfs):
         return None
     now = now or dt.datetime.now(dt.timezone.utc)
     t = now.replace(hour=CRON_UTC_HOUR, minute=0, second=0, microsecond=0)
     if t <= now:
         t += dt.timedelta(days=1)
     return {"mode": "daily", "at": iso(t), "et": _et(t), "in": _left(t, now)}
+
+
+def scheduled_auto(wfs: list, jobs: list, now) -> dict | None:
+    """The automatic daily video's next start (11:00 New York), shown in the video menu when none is on its way."""
+    from zoneinfo import ZoneInfo
+    if any(w.get("mode") == "auto" for w in wfs):
+        return None
+    tz = ZoneInfo("America/New_York")
+    local = now.astimezone(tz)
+    t = local.replace(hour=11, minute=0, second=0, microsecond=0)
+    done_today = any(jobrecord.mode(j) == "auto" and (j.get("inputs") or {}).get("research_date") == local.strftime("%Y-%m-%d")
+                     and flowstep.daily_step(j)["who"] != "failed" for j in jobs)
+    if t <= local or done_today:
+        t += dt.timedelta(days=1)
+    t = t.astimezone(dt.timezone.utc)
+    return {"mode": "auto", "at": iso(t), "et": _et(t), "in": _left(t, now)}
 
 
 def _limits(root: Path, jobs: list, privacy_of: dict, now) -> dict:
@@ -766,6 +810,13 @@ def upcoming(jobs: list, now: dt.datetime, count: int = 3) -> list:
             t = dt.datetime(d.year, d.month, d.day, hh, mm, tzinfo=dt.timezone.utc)
             if t > now and len([e for e in out if e["kind"] == "run"]) < count * 2 - 1:
                 out.append({"kind": "run", "at": iso(t), "et": _et(t), "in": _left(t, now), "what": what})
+    from zoneinfo import ZoneInfo
+    ny = ZoneInfo("America/New_York")
+    for k in range(count):   # the automatic daily video builds from 11 AM New York (an outside starter, then GitHub's timer)
+        d = now.astimezone(ny).date() + dt.timedelta(days=k)
+        t = dt.datetime(d.year, d.month, d.day, 11, 0, tzinfo=ny).astimezone(dt.timezone.utc)
+        if t > now:
+            out.append({"kind": "run", "at": iso(t), "et": _et(t), "in": _left(t, now), "what": "Auto daily video starts building (public at noon)"})
     for j in jobs:
         o = j.get("outputs") or {}
         at = parse(o.get("youtube_publish_at"))
@@ -898,7 +949,7 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
         c["fix"] = guard_fix(c.get("fix"), cur, rtj)
     return {"generated_at": iso(now), "build": {"sha": os.environ.get("GITHUB_SHA", "")[:12]}, "repo": repo, "overall": overall(checks), "checks": checks,
             "current": cur, "last_video": last, "chat": chat,
-            "workflows": (wfs := workflows(live_jobs, rows, privacy_map, now)), "scheduled_daily": scheduled_daily(wfs, now), "limits": _limits(root, live_jobs, privacy_map, now),
+            "workflows": (wfs := workflows(live_jobs, rows, privacy_map, now)), "scheduled_daily": scheduled_daily(wfs, now), "scheduled_auto": scheduled_auto(wfs, live_jobs, now), "limits": _limits(root, live_jobs, privacy_map, now),
             "youtube_limit": youtube_limit_part(root, now, checks), "runs": runs[:8], "jobs": rows,
             "todo_done": todo_done(root, repo, token, now, runs, jobs + todo_window_jobs(root, jobs), privacy_map, fetch),
             "research_today": ({"job": rt.get("id"), "created_at": rt.get("created_at")} if (rt := todays_job(jobs, now)) else None),
