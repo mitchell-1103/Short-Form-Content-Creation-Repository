@@ -12,7 +12,15 @@ from pathlib import Path
 
 KEY = os.environ.get("GEMINI_API_KEY", "")
 API = "https://generativelanguage.googleapis.com/v1beta"
-PREFER = ["gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"]  # newest first; the list below shows what exists
+import re
+
+
+def newest(tts):
+    """The newest full Flash TTS model the key can see (3.8 Flash TTS if listed, then 3.1, then 2.5); Lite and Pro come last."""
+    def key(n):
+        v = tuple(int(x) for x in re.findall(r"\d+", n.split("tts")[0])[:3])
+        return ("flash" in n and "lite" not in n, v)
+    return max(tts, key=key) if tts else None
 VOICE = "Charon"  # one prebuilt voice for every sample, so only the model and direction differ
 SETS = {
     "nike": ("Read this like a confident, natural social-media news narrator talking to friends: punchy and energetic on the "
@@ -45,7 +53,7 @@ def main(out: Path) -> int:
     names = [m["name"].split("/")[-1] for m in call(f"{API}/models?pageSize=200").get("models", [])]
     tts = [n for n in names if "tts" in n]
     print("TTS models this key can see:", tts)
-    model = next((m for m in PREFER if m in tts), tts[0] if tts else None)
+    model = newest(tts)
     if not model:
         print("no TTS model is listed for this key")
         return 3
@@ -64,7 +72,7 @@ def main(out: Path) -> int:
         with wave.open(str(out / f"{name}-gemini.wav"), "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
         print(f"{name}: {len(pcm) / 48000:.1f} s")
-    (out / "gemini-model.txt").write_text(model)
+    (out / "gemini-model.txt").write_text(model + "\nlisted: " + ", ".join(tts))
     return 0
 
 

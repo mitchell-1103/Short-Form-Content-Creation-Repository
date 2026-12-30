@@ -31,18 +31,19 @@ jobs:
       - name: Ming probe (what it needs; not run yet)
         continue-on-error: true
         run: |
-          git clone -q --depth 1 https://github.com/inclusionAI/Ming-omni-tts /tmp/ming && cd /tmp/ming
-          ls; echo ---requirements; cat requirements.txt | head -60; echo ---test.py; sed -n 1,120p cookbooks/test.py
+          git clone -q --depth 1 https://github.com/inclusionAI/Ming-3.0-tts /tmp/ming && cd /tmp/ming
+          ls; echo ---requirements; cat requirements.txt | head -60; echo ---README; sed -n 1,140p README.md; ls cookbooks 2>/dev/null
       - name: Level, speed up and name the files
         run: |
           mkdir -p /tmp/vc/out
           conv() { [ -f "$1" ] && ffmpeg -v error -y -i "$1" -af "loudnorm=I=-16:TP=-1.5:LRA=7,atempo=1.13" -b:a 192k "/tmp/vc/out/$2.mp3" || echo "::warning::missing $1"; }
           conv /tmp/vc/nike-A-as-now.wav nike-1-chatterbox-default-as-now
           conv /tmp/vc/nike-B-directed.wav nike-2-chatterbox-default-directed
-          conv /tmp/vc/nike-gemini.wav nike-4-gemini
+          GM=$(head -1 /tmp/vc/gemini-model.txt 2>/dev/null || echo gemini-not-run)
+          conv /tmp/vc/nike-gemini.wav "nike-4-$GM"
           conv /tmp/vc/horror-A-as-now.wav horror-1-chatterbox-default-as-now
           conv /tmp/vc/horror-B-directed.wav horror-2-chatterbox-default-directed
-          conv /tmp/vc/horror-gemini.wav horror-4-gemini
+          conv /tmp/vc/horror-gemini.wav "horror-4-$GM"
           ls -la /tmp/vc/out
       - uses: actions/upload-artifact@v4
         with: { name: voice-compare, path: /tmp/vc/out, retention-days: 14 }
