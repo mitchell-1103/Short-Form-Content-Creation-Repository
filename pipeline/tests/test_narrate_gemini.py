@@ -183,3 +183,11 @@ def test_the_cut_between_lines_is_the_quietest_point_not_the_middle():
     raw = np.concatenate([tone(1), silence(0.1), tone(1)])
     t = gm.quiet_point(raw, 0.9, 1.3)
     assert 1.0 <= t <= 1.1
+
+
+def test_two_lines_spoken_with_no_gap_are_cut_without_a_clipped_start_error():
+    raw = np.concatenate([silence(0.3), tone(4), silence(0.3)])
+    heard = [{"word": "Stock", "start": 0.4, "end": 1.0}, {"word": "fell.", "start": 1.1, "end": 2.0},
+             {"word": "Then", "start": 2.05, "end": 2.5}, {"word": "recovered.", "start": 2.6, "end": 4.2}]
+    out = gm.cut_lines(["Stock fell.", "Then recovered."], raw, heard, narrate.estimate_word_times, lambda t: t)
+    assert len(out) == 2

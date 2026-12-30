@@ -31,6 +31,8 @@ TAIL_KEEP = 0.16          # s kept after a line's last word (the end-of-audio bu
 FADE_IN, FADE_OUT = 0.012, 0.09
 TAIL_LOUD_DB = 4.0        # a line's last 100 ms may not be louder than its median speech by this much
 CLIP_PEAK = 0.985
+TIGHT_GAP = 0.10          # s between two lines' words under which the cut is inside continuous speech
+TIGHT_FADE = 0.03
 MAX_WAIT_S = 60           # a 429 that names a wait this short is a per-minute limit: wait once, ask again
 
 STYLES = {
@@ -292,13 +294,17 @@ def cut_lines(lines: list[str], raw, heard: list[dict], estimate, spoken_text) -
         ok, why = cb.words_match(line, heard_text)
         if not ok:
             problems.append(f"line {li + 1}: {why}")
-        audio = fade(seg)
+        # two lines spoken with almost no gap are cut inside continuous speech: a longer fade, and the "starts mid-sound" test
+        # (made for a model clipping a word) does not apply to that cut
+        tight = (li > 0 and w0["start"] - heard[spans[li - 1][1]]["end"] < TIGHT_GAP) or \
+                (li + 1 < len(lines) and heard[spans[li + 1][0]]["start"] - w1["end"] < TIGHT_GAP)
+        audio = fade(seg, TIGHT_FADE, TIGHT_FADE) if tight else fade(seg)
         if float(np.abs(seg).max()) >= CLIP_PEAK:
             problems.append(f"line {li + 1}: the audio clips")
         tail = finished_tail_ok(audio)
         if tail:
             problems.append(f"line {li + 1}: {tail}")
-        clipped = cb.edge_clipped(audio)
+        clipped = None if tight else cb.edge_clipped(audio)
         if clipped:
             problems.append(f"line {li + 1}: {clipped}")
         rel = [{**h, "start": h["start"] - start, "end": h["end"] - start} for h in words_in]
