@@ -448,9 +448,9 @@ def voice_is_about_price(voice: str, topic: dict | None = None) -> bool:
 
 
 def choose(voice: str, topic: dict | None, price: float | None, have_closes: bool, prev: str | None,
-           salt: str = "", analyst_used: bool = False, used: list[str] | None = None) -> str | None:
+           salt: str = "", analyst_used: bool = False, used: list[str] | None = None, hook: bool = False) -> str | None:
     used = list(used or [])
-    k = _choose(voice, topic, price, have_closes, prev, salt, analyst_used, used)
+    k = _choose(voice, topic, price, have_closes, prev, salt, analyst_used, used, hook)
     # Mitch, 2026-12-20: the character looks are the most-used visuals. A classic analyst scene becomes the flat vector
     # analyst (glow sketch when flat already ran, 2026-12-28); chart scenes rotate through the three chart animations (variety, 2026-12-24).
     if k in CLASSIC_ANALYST and any(e in eligible(voice, topic, price, have_closes) for e in CHAR_ANALYST):
@@ -463,7 +463,7 @@ def choose(voice: str, topic: dict | None, price: float | None, have_closes: boo
 
 
 def _choose(voice: str, topic: dict | None, price: float | None, have_closes: bool, prev: str | None,
-            salt: str = "", analyst_used: bool = False, used: list[str] | None = None) -> str | None:
+            salt: str = "", analyst_used: bool = False, used: list[str] | None = None, hook: bool = False) -> str | None:
     """The scene to show. Never the one just shown (prev); among the rest the voice decides first (a price target
     line gets the target gauge, "up from" the rating shift), otherwise the job id picks, so videos differ."""
     ok = [k for k in eligible(voice, topic, price, have_closes) if k not in CHAR_ANALYST]   # they only come in by rotation (choose)
@@ -472,6 +472,11 @@ def _choose(voice: str, topic: dict | None, price: float | None, have_closes: bo
         ok = [k for k in ok if k not in ANALYST_KINDS]
     if not ok:
         return None
+    if hook and "price_line" in ok and not any(k in ANALYST_KINDS for k in ok):
+        # Mitch, 2026-12-30: openers that are only text get skipped. When the hook is about the price and nothing better
+        # (the analyst scene) is possible, the opener is the animated chart (a character chart, via choose), whose number
+        # is on screen from frame 1, never a plain number card. The script still leads: no chart unless the voice is about the price.
+        return "price_line"
     pool = [k for k in ok if k != prev] or ok
     if len(pool) > 1:
         specific = [k for k in pool if k in ("target_gauge", "rating_shift", "past_moves")]
