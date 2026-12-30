@@ -1,0 +1,28 @@
+# Gemini end-noise diagnosis (Mitch, 2026-12-30). Two Gemini requests, then Whisper + level analysis of the raw wavs.
+# Raw wavs go to the branch gemini-diag. The key is the secret GEMINI_API_KEY and is never printed.
+name: Gemini diag
+run-name: "Gemini end-noise diagnosis"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: "gemini-diag", cancel-in-progress: false }
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Make the raw Gemini wavs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python tools/gemini_tts_sample.py /tmp/gd
+      - name: Analyse
+        run: python tools/gemini_diag.py /tmp/gd
+      - name: Commit the raw wavs
+        run: |
+          rm -rf /tmp/pub && mkdir -p /tmp/pub/raw && cp /tmp/gd/*.wav /tmp/pub/raw/ && cd /tmp/pub
+          git init -q -b gemini-diag && git config user.name "github-actions[bot]" && git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add raw && git commit -q -m "Gemini raw"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gemini-diag
