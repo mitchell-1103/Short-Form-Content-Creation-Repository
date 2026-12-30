@@ -98,10 +98,22 @@ LOOK_NAMES = tuple(LOOKS)
 # The hook (Mitch, 2026-12-16/26, permanent): the number is on screen and exact from the very first frame, never blank and
 # never counting through other values (Nike job-0012: "-3.62% at 0.5 s" in the hook, then -6.65%). So in the hook the
 # page starts in its final state; the only motion is a quick scale punch on the number.
-HOLD = dict(bg="background:linear-gradient(160deg,#1b2250 0%,#0f1328 70%)", css="", js="""
+HOLD = dict(bg="background:radial-gradient(circle at 50% 42%,#2a2f6a 0%,#10142e 60%,#0b0e22 100%)", css="""
+.fx{position:absolute;pointer-events:none}
+.ring{left:600px;top:392px;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;border:5px solid #5a67d8;opacity:0}
+.bar{bottom:0;width:30px;border-radius:8px 8px 0 0;background:__COLOR__;opacity:.2}
+.bar.t{bottom:auto;top:0;border-radius:0 0 8px 8px}""", js="""
 o.v=target; show();
 tl.set(["#co","#val","#lab","#bar"],{opacity:1,x:0,y:0,scale:1,scaleX:1},0);
-tl.fromTo("#val",{scale:1.1},{scale:1,duration:.35,ease:"power3.out"},0);""")
+tl.fromTo("#val",{scale:1.1},{scale:1,duration:.35,ease:"power3.out"},0);
+/* epic but quiet: the number never moves after frame 1; only dark, low-opacity decoration behind it breathes */
+const root=document.getElementById("root"), mk=(c)=>{const e=document.createElement("div");e.className="fx "+c;root.insertBefore(e,root.firstChild);return e};
+for(let i=0;i<3;i++){const r=mk("ring");
+  tl.fromTo(r,{scale:.35,opacity:.28},{scale:1.9,opacity:0,duration:1.5,ease:"power1.out",repeat:2,repeatDelay:0},i*.5);}
+const N=24;
+for(let i=0;i<N;i++){const t=i%2===0, b=mk("bar"+(t?" t":"")), h=24+((i*37)%52);
+  b.style.left=(24+i*47)+"px"; b.style.height=h+"px";
+  tl.fromTo(b,{height:h*.4},{height:h*1.6,duration:.7+((i*13)%5)/10,ease:"sine.inOut",yoyo:true,repeat:3},((i*7)%10)/20);}""")
 
 
 def binary() -> list[str]:
