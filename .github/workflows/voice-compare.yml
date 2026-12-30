@@ -1,0 +1,54 @@
+# Voice compare (Mitch, 2026-12-30): samples only, nothing is published or used by a build. Two short scripts (the Nike lines, and
+# an original horror/storytime opening) read by 1 Chatterbox default as it is now, 2 Chatterbox default written and directed
+# for speech, 3 Ming (probe only until it is known to run on this CPU runner), 4 Gemini TTS (free tier, repository secret
+# GEMINI_API_KEY). Every file is levelled to the same loudness (-16 LUFS), then played at the finished video's speed (1.13x).
+# The mp3s are committed to the branch voice-compare.
+name: Voice compare
+run-name: "Voice compare (Chatterbox now / directed, Ming probe, Gemini)"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: "voice-compare", cancel-in-progress: false }
+env:
+  TQDM_DISABLE: "1"
+  HF_HUB_DISABLE_PROGRESS_BARS: "1"
+  TRANSFORMERS_VERBOSITY: error
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Chatterbox default, as now and directed (both scripts)
+        run: '"$SHORTS_CHATTERBOX_PYTHON" tools/voice_directed_sample.py /tmp/vc'
+      - name: Gemini TTS (free tier)
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python tools/gemini_tts_sample.py /tmp/vc
+      - name: Ming probe (what it needs; not run yet)
+        continue-on-error: true
+        run: |
+          git clone -q --depth 1 https://github.com/inclusionAI/Ming-omni-tts /tmp/ming && cd /tmp/ming
+          ls; echo ---requirements; cat requirements.txt | head -60; echo ---test.py; sed -n 1,120p cookbooks/test.py
+      - name: Level, speed up and name the files
+        run: |
+          mkdir -p /tmp/vc/out
+          conv() { [ -f "$1" ] && ffmpeg -v error -y -i "$1" -af "loudnorm=I=-16:TP=-1.5:LRA=7,atempo=1.13" -b:a 192k "/tmp/vc/out/$2.mp3" || echo "::warning::missing $1"; }
+          conv /tmp/vc/nike-A-as-now.wav nike-1-chatterbox-default-as-now
+          conv /tmp/vc/nike-B-directed.wav nike-2-chatterbox-default-directed
+          conv /tmp/vc/nike-gemini.wav nike-4-gemini
+          conv /tmp/vc/horror-A-as-now.wav horror-1-chatterbox-default-as-now
+          conv /tmp/vc/horror-B-directed.wav horror-2-chatterbox-default-directed
+          conv /tmp/vc/horror-gemini.wav horror-4-gemini
+          ls -la /tmp/vc/out
+      - uses: actions/upload-artifact@v4
+        with: { name: voice-compare, path: /tmp/vc/out, retention-days: 14 }
+      - name: Commit the samples to the voice-compare branch
+        run: |
+          rm -rf /tmp/pub && mkdir -p /tmp/pub/samples && cp /tmp/vc/out/*.mp3 /tmp/pub/samples/ && cd /tmp/pub
+          git init -q -b voice-compare && git config user.name "github-actions[bot]" && git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add samples && git commit -q -m "Voice compare samples"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" voice-compare
