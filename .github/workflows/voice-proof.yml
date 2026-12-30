@@ -9,6 +9,7 @@ permissions:
   contents: write
 concurrency: { group: "voice-proof", cancel-in-progress: false }
 env:
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
   TQDM_DISABLE: "1"
   HF_HUB_DISABLE_PROGRESS_BARS: "1"
   TRANSFORMERS_VERBOSITY: error
@@ -19,10 +20,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - name: Narrate like a build does
+      - name: Fix the two Gemini clips Mitch heard (offline, no Gemini request)
         run: |
           mkdir -p /tmp/vp/out
-          cat > /tmp/vp/proof.json <<'JSON'
+          git fetch -q origin gemini-diag
+          mkdir -p /tmp/vp/raw && git archive origin/gemini-diag raw | tar -x -C /tmp/vp
+          python tools/gemini_refix.py /tmp/vp/raw /tmp/vp/fixed
+          for s in nike horror; do
+            ffmpeg -v error -y -i /tmp/vp/fixed/$s-fixed.wav -af "loudnorm=I=-16:TP=-1.5:LRA=7,atempo=1.13" -b:a 192k /tmp/vp/out/$s-4-gemini-3.8-flash-tts-FIXED.mp3
+          done
+      - name: Narrate like a build does (Nike and horror), then listen for noise
+        run: |
+          mkdir -p /tmp/vp/out
+          cat > /tmp/vp/nike.json <<'JSON'
           {"scenes": [
             {"voiceover": "Nike admitted it's losing customers, and the stock fell 6.65%.", "delivery": "excited"},
             {"voiceover": "It's the sneaker brand everyone knows, so this one stings. Nike's finance chief told staff last week, and rivals are winning in every single market."},
@@ -30,17 +40,37 @@ jobs:
             {"voiceover": "Is this a dip worth watching? Sales fell 11% last quarter, and rivals picked up 5 billion dollars of business."}
           ]}
           JSON
-          python pipeline/narrate.py /tmp/vp/proof.json --out /tmp/vp/narr
-          python - <<'PY'
-          import json
-          n = json.load(open("/tmp/vp/narr/narration.json"))
-          print({k: n.get(k) for k in ("engine", "voice", "voice_backup", "duration")})
+          cat > /tmp/vp/horror.json <<'JSON'
+          {"voice_style": "horror", "scenes": [
+            {"voiceover": "The ringing in your ears stops."},
+            {"voiceover": "Now you can hear something breathing. It is inside the wall, right behind your head."},
+            {"voiceover": "You reach for your phone, and the screen lights up on its own. Three words. Typed from your own number."},
+            {"voiceover": "Do not turn around."}
+          ]}
+          JSON
+          for s in nike horror; do
+            python pipeline/narrate.py /tmp/vp/$s.json --out /tmp/vp/$s-narr
+            python - "$s" <<'PY'
+          import json, sys, wave
+          import numpy as np
+          s = sys.argv[1]
+          n = json.load(open(f"/tmp/vp/{s}-narr/narration.json"))
+          print(s, {k: n.get(k) for k in ("engine", "voice", "voice_backup", "duration")})
           print("warnings:", n.get("warnings"))
-          assert not n.get("voice_backup"), "fell back to a backup voice"
+          for i, sc in enumerate(n["scenes"]):
+              print(" scene", i + 1, sc.get("checks"))
+          assert n.get("engine") == "gemini" and not n.get("voice_backup"), "Gemini was not used: " + str(n.get("warnings"))
+          print(" model:", n["scenes"][0]["checks"].get("model"), n["scenes"][0]["checks"].get("fallback_model"))
+          with wave.open(f"/tmp/vp/{s}-narr/narration.wav") as w:
+              a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+          sr = 24000
+          print(" last 1.0 s, rms dB per 100 ms:", [round(20 * np.log10(np.sqrt(np.mean(a[i:i + 2400] ** 2)) + 1e-9)) for i in range(len(a) - 24000, len(a) - 2400, 2400)])
+          assert np.abs(a[-int(0.4 * sr):]).max() < 0.6, "loud tail"
           PY
-          ls /tmp/vp/narr
-          ffmpeg -v error -y -i /tmp/vp/narr/narration.wav -af atempo=1.13 -b:a 192k /tmp/vp/out/production-directed.mp3
+            ffmpeg -v error -y -i /tmp/vp/$s-narr/narration.wav -af "loudnorm=I=-16:TP=-1.5:LRA=7,atempo=1.13" -b:a 192k /tmp/vp/out/$s-production-path.mp3
+          done
       - name: Commit the mp3 to the voice-proof branch
+        if: always()
         run: |
           rm -rf /tmp/pub && mkdir -p /tmp/pub/samples && cp /tmp/vp/out/*.mp3 /tmp/pub/samples/ && cd /tmp/pub
           git init -q -b voice-proof && git config user.name "github-actions[bot]" && git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
