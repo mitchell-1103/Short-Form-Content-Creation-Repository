@@ -204,7 +204,9 @@ def test_pace_is_measured_without_the_pauses():
 @pytest.mark.skipif(not __import__("shutil").which("ffmpeg"), reason="ffmpeg needed")
 def test_fast_start_slow_end_comes_out_at_one_steady_pace(monkeypatch):
     """Mitch, 2026-12-28 (Novo Nordisk, built-in voice): "At the beginning, speaker is so fast, and then it gets slow.
-    It needs to be consistent." The first sentences ran at 6.8 and 6.3 syllables a second, the rest at 4.4-5.3."""
+    It needs to be consistent." The first sentences ran at 6.8 and 6.3 syllables a second, the rest at 4.4-5.3.
+    This is the flattening path; since 2026-12-30 the directed delivery is the default and SHORTS_NO_DIRECTED=1 gives this."""
+    monkeypatch.setenv("SHORTS_NO_DIRECTED", "1")
     rates = {"The Food and Drug Administration approved the new weight-loss shot.": [6.8, 6.7, 6.6],
              "Investors had expected the approval for many months already.": [6.3],
              "The shares ended the day lower than where they started out.": [5.0],

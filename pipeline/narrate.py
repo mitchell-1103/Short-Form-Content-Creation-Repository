@@ -1063,6 +1063,48 @@ CHATTERBOX_SOFT_S = int(os.environ.get("CHATTERBOX_SOFT_S", "900"))
 CHATTERBOX_BUDGET_S = int(os.environ.get("CHATTERBOX_BUDGET_S", "1800"))
 
 
+# Directed delivery (Mitch, 2026-12-30: Nike sample "2" beat "as now"). The setup threw the drama away: one flat
+# expressiveness for every sentence, and every sentence stretched onto one pace. Now each sentence is directed from its own
+# words: the hook and numbers push harder, questions rise, the last sentence of a line drops and slows, long sentences
+# break at a comma, and the pauses are real. Same voice, same word checks. SHORTS_NO_DIRECTED=1 returns to the old path.
+DIRECT_COMMA_MIN_WORDS = 7   # a clause this long on each side of a comma becomes its own take
+
+
+def directed_enabled() -> bool:
+    return os.environ.get("SHORTS_NO_DIRECTED") != "1"
+
+
+def direct_piece(piece: str, first_line: bool, last_in_line: bool) -> dict:
+    """(exaggeration, cfg_weight, pitch semitones, pause after in s) for one spoken sentence, from its own words."""
+    exag, cfg, st, pause = 0.55, 0.45, 0.0, 0.40
+    has_number = bool(re.search(r"\d|percent|dollar", piece, re.I))
+    if first_line:
+        exag, cfg = 0.70, 0.35
+    if has_number:
+        exag, cfg, st = max(exag, 0.72), 0.30, -0.5
+    if piece.rstrip().endswith("?"):
+        exag, cfg, st, pause = max(exag, 0.65), 0.35, 0.0, 0.45
+    if piece.rstrip().endswith("!"):
+        exag = max(exag, 0.75)
+    if piece.rstrip().endswith(","):
+        pause = 0.25
+    elif last_in_line:
+        exag, cfg, st, pause = max(exag, 0.65), min(cfg, 0.30), min(st, -1.0), 0.55
+    return {"exag": round(exag, 2), "cfg": round(cfg, 2), "pitch": st, "pause": pause}
+
+
+def split_clauses(piece: str) -> list[str]:
+    """Break a long sentence at one comma so each half is a take of its own (a real breath between)."""
+    parts = piece.split(", ")
+    if len(parts) < 2:
+        return [piece]
+    for i in range(1, len(parts)):
+        head, tail = ", ".join(parts[:i]), ", ".join(parts[i:])
+        if len(head.split()) >= DIRECT_COMMA_MIN_WORDS and len(tail.split()) >= DIRECT_COMMA_MIN_WORDS:
+            return [head + ",", tail]
+    return [piece]
+
+
 def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool = False):
     """Chatterbox engine: [(audio, words, word times relative to the line, info)] per line.
     Each sentence is spoken and checked (narrate_chatterbox.check_piece), spoken again on a fail.
@@ -1077,7 +1119,10 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
     ref = cb.make_reference(settings.voice, MODEL_DIR.parent / "chatterbox", kokoro_files)
     engine = cb.Engine(settings.voice, ref)
 
-    def take(piece: str, first_seed: int = cb.SEED_BASE) -> dict:
+    directed = directed_enabled()
+
+    def take(piece: str, first_seed: int = cb.SEED_BASE, direction: dict | None = None) -> dict:
+        engine.params = (direction["exag"], direction["cfg"]) if direction else None
         spent = time.monotonic() - start
         if spent > budget:
             raise TimeoutError(f"Chatterbox took over {budget // 60} min")
@@ -1087,21 +1132,33 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
                               last_end=hw[-1]["end"] if hw else None)  # Whisper's times are on the untrimmed audio
         # word times on the trimmed audio, so they can follow a stretch
         r["heard_words"] = [{**h, "start": h["start"] - lead, "end": h["end"] - lead} for h in hw]
+        if direction and direction["pitch"]:
+            audio = cb.pitch_shift(audio, direction["pitch"])
         r["audio"], r["rate"] = audio, cb.speech_rate(piece, audio)
         return r
 
     # 1. Speak every sentence (checked and re-rolled as before).
     pieces = []  # [line index, piece, pause after, take]
     tries_by_line = [0] * len(lines)
+    directions = {}  # id(take) -> direction, for the pause after each piece
     for li, line in enumerate(lines):
-        for piece, after in split_pieces(spoken(line)):
-            r = take(piece)
+        base = split_pieces(spoken(line))
+        todo = []  # (text, pause kind after, forced pause in s or None)
+        for piece, after in base:
+            clauses = split_clauses(piece) if directed else [piece]
+            for ci, c in enumerate(clauses):
+                todo.append((c, after if ci == len(clauses) - 1 else "clause", ci == 0))
+        for ti, (piece, after, _first) in enumerate(todo):
+            d = direct_piece(piece, li == 0, ti == len(todo) - 1) if directed else None
+            r = take(piece, direction=d)
             tries_by_line[li] += r["tries"]
             pieces.append([li, piece, after, r])
+            if d:
+                directions[id(r)] = d
 
     # 2. One steady pace (Mitch, 2026-12-28): a sentence far off the video's pace is spoken again, keeping the take
     #    nearest the pace that still passes every check; then every sentence is stretched onto the pace.
-    target = cb.pace_target(p[3]["rate"] for p in pieces)
+    target = None if directed else cb.pace_target(p[3]["rate"] for p in pieces)
     if target:
         for p in pieces:
             r = p[3]
@@ -1116,7 +1173,7 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
                     r = again
             p[3] = r
         target = cb.pace_target(p[3]["rate"] for p in pieces)
-    factors = [cb.pace_factor(p[3]["rate"], target) for p in pieces]
+    factors = [1.0 if directed else cb.pace_factor(p[3]["rate"], target) for p in pieces]
     measured = [f for f, p in zip(factors, pieces) if p[3]["rate"]]
     usual = float(np.median(measured)) if measured else 1.0  # short sentences follow the video's usual stretch
 
@@ -1146,6 +1203,8 @@ def synthesize_chatterbox(lines: list[str], settings: Settings, download: bool =
             parts.append(audio)
             t0 += len(audio) / SAMPLE_RATE
             gap = {"sentence": settings.sentence_pause, "beat": settings.beat_pause}.get(after, 0.0) if after else 0.0
+            if directed and after:  # the director's pause, never shorter than the script's own punctuation pause
+                gap = max(gap, directions.get(id(r), {}).get("pause", 0.0)) if after != "clause" else directions.get(id(r), {}).get("pause", 0.25)
             if gap > 0:
                 parts.append(np.zeros(int(round(gap * SAMPLE_RATE)), dtype=np.float32))
                 t0 += gap

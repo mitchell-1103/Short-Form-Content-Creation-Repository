@@ -27,6 +27,26 @@ jobs:
             ffmpeg -v error -y -i /tmp/vt/$f.wav -af atempo=1.13 -b:a 192k /tmp/vt/out/$f.mp3
           done
           ls -la /tmp/vt/out
+      - name: Proof of the production path (narrate.py --engine auto, directed delivery on)
+        run: |
+          mkdir -p /tmp/vt/proof
+          cat > /tmp/vt/proof.json <<'JSON'
+          {"scenes": [
+            {"voiceover": "Nike admitted it's losing customers, and the stock fell 6.65%.", "delivery": "excited"},
+            {"voiceover": "It's the sneaker brand everyone knows, so this one stings. Nike's finance chief told staff last week, and rivals are winning in every single market."},
+            {"voiceover": "The shares slid from 34.01 to 31.75 dollars."},
+            {"voiceover": "Is this a dip worth watching? Sales fell 11% last quarter, and rivals picked up 5 billion dollars of business."}
+          ]}
+          JSON
+          python pipeline/narrate.py /tmp/vt/proof.json --out /tmp/vt/proof
+          python - <<'PY'
+          import json
+          n = json.load(open("/tmp/vt/proof/narration.json"))
+          print({k: n.get(k) for k in ("engine", "voice", "voice_backup", "duration")})
+          print("warnings:", n.get("warnings"))
+          assert not n.get("voice_backup"), "fell back to a backup voice"
+          PY
+          ffmpeg -v error -y -i /tmp/vt/proof/narration.wav -af atempo=1.13 -b:a 192k /tmp/vt/out/C-production-directed.mp3
       - uses: actions/upload-artifact@v4
         with: { name: voice-script-test, path: /tmp/vt/out, retention-days: 14 }
       - name: Commit the samples to the voice-script-test branch
