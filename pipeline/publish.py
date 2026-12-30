@@ -220,6 +220,31 @@ def next_slot(sched: dict, now: dt.datetime, taken: set) -> dt.datetime:
                        f"add slots in {SCHEDULE_FILE}")
 
 
+def auto_publish_hour(root: Path | None = None) -> int:
+    try:
+        return int((jobrecord.read_json(root / "templates" / "automation.json").get("auto_daily") or {}).get("publish_hour", 12))
+    except (OSError, ValueError, AttributeError, TypeError):
+        return 12
+
+
+def auto_publish_time(sched: dict, now: dt.datetime, taken: set, hour: int = 12, late_minutes: int = 4) -> dt.datetime:
+    """When the automatic daily video goes public (UTC): today at `hour`:00 New York (stacking 15 minutes later when
+    another video holds that time), if that is at least 5 minutes away; otherwise `late_minutes` from now, moved off any
+    other video's time by less than slot_minutes."""
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo(sched["timezone"])
+    gap = dt.timedelta(minutes=max(1, int(sched.get("slot_minutes", 15))))
+    today = now.astimezone(tz).date()
+    for i in range(int(sched.get("max_per_anchor", 4))):
+        t = (dt.datetime(today.year, today.month, today.day, hour, 0, tzinfo=tz) + i * gap).astimezone(dt.timezone.utc)
+        if t >= now + dt.timedelta(minutes=5) and not any(abs(t - o) < gap for o in taken):
+            return t
+    t = (now + dt.timedelta(minutes=late_minutes)).replace(second=0, microsecond=0)
+    while any(abs(t - o) < gap for o in taken):
+        t += gap
+    return t
+
+
 # --------------------------------------------------------------------------
 # Metadata from the script and sources
 # --------------------------------------------------------------------------
@@ -503,7 +528,14 @@ def build_metadata(root: Path, job_id: str, cfg: dict, now: dt.datetime | None =
         # or moves the Daily video's publish time (Mitch, 2026-12-17).
         status["privacyStatus"] = "public"
         sched = {}
-    if sched.get("enabled"):
+    if not cfg.get("preview") and jobrecord.mode(job_now) == "auto" and not demo and sched.get("enabled"):
+        # The automatic daily video (Mitch, 2026-12-30): noon New York, today. Always the proven publishAt route (a direct
+        # public upload of an unaudited API project may be locked private): noon when it is at least 5 minutes away,
+        # else a few minutes from now, so a late build still goes out the same day instead of waiting for tomorrow.
+        now = now or dt.datetime.now(dt.timezone.utc)
+        status["privacyStatus"] = "private"
+        status["publishAt"] = auto_publish_time(sched, now, taken_slots(root, job_id, now), hour=auto_publish_hour(root)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    elif sched.get("enabled"):
         now = now or dt.datetime.now(dt.timezone.utc)
         chosen = ((jobrecord.load(root, job_id).get("inputs") or {}).get("publish_time"))   # from "approve 6pm"
         if chosen and re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(chosen)):
