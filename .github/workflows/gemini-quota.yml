@@ -1,0 +1,30 @@
+# Gemini quota probe (Mitch, 2026-12-30): sends ONE tiny TTS request and prints Google's own answer (a quota refusal names the
+# limit and how long to wait). The key is the secret GEMINI_API_KEY and is never printed.
+name: Gemini quota probe
+run-name: "Gemini quota probe (1 tiny request)"
+on:
+  workflow_dispatch:
+concurrency: { group: "gemini-quota", cancel-in-progress: false }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: One tiny request
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, "pipeline")
+          import narrate_gemini as gm, os
+          k = os.environ["GEMINI_API_KEY"]
+          m = gm.pick_model(k)
+          print("model:", m)
+          try:
+              a = gm.request_audio(m, "Say: hello there.", k)
+              print("OK, got", len(a) / 24000, "s of audio: quota is not used up right now")
+          except gm.GeminiFailed as e:
+              print("REFUSED:", e)
+          PY

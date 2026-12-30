@@ -77,10 +77,18 @@ def pick_model(key: str) -> str:
 
 
 def _why(e: urllib.error.HTTPError) -> str:
+    """Google's own words for a refusal, with the quota name and retry delay when it says them (no key is ever in it)."""
     try:
-        return json.load(e).get("error", {}).get("message", "")[:200]
+        err = json.load(e).get("error", {})
     except Exception:
         return ""
+    extra = []
+    for d in err.get("details", []):
+        for v in d.get("violations", []) or []:
+            extra.append(f"{v.get('quotaMetric', '')} {v.get('quotaId', '')} {v.get('quotaDimensions', '')}".strip())
+        if d.get("retryDelay"):
+            extra.append(f"retry in {d['retryDelay']}")
+    return (err.get("message", "").split(" For more information")[0][:160] + " [" + "; ".join(extra) + "]")[:420]
 
 
 def build_prompt(lines: list[str], style: str, variant: int) -> str:
