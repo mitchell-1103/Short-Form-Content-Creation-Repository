@@ -244,6 +244,16 @@ def test_hf_hook_page_starts_on_the_exact_number_with_nothing_blank():
     d, shown = lib.scene_data("hf_stat", 0.0, HF_TOPIC, "Nike fell 6.65 percent today.", None, hold=True)
     page = hf.stat_page({**d, "total": 2.0})
     assert d["hold"] is True and "o.v=target; show();" in page and "count(" not in page.split("const count")[1].split("\n", 1)[1]
-    assert "opacity:0" not in page.split("o.v=target; show();")[1]          # nothing starts hidden
+    tail = page.split("o.v=target; show();")[1]
+    assert 'tl.set(["#co","#val","#lab","#bar"],{opacity:1' in tail and 'fromTo("#co"' not in tail and 'fromTo("#lab"' not in tail   # nothing of the text starts hidden
     d2, _ = lib.scene_data("hf_stat", 1.2, HF_TOPIC, "Nike fell 6.65 percent today.", None)
     assert "o.v=target; show();" not in hf.stat_page({**d2, "total": 2.0})   # later scenes still count up to the spoken number
+
+
+def test_hook_panel_keeps_the_number_still_with_quiet_decoration():
+    import hyperframes_scene as hf
+    d = {**hf.stat_data("Nike", -6.65, 6.65, 2, 1.4, "price move"), "hold": True, "total": 3.0}
+    page = hf.stat_page(d)
+    assert "__" not in page.replace("__timelines", "")
+    assert "o.v=target; show();" in page          # exact number from the first frame (hook rule)
+    assert "border:5px solid #5a67d8" in page     # rings are blue, never the number's colour (no same-colour overlap)
