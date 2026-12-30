@@ -17,6 +17,7 @@ import base64
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from difflib import SequenceMatcher
@@ -30,6 +31,7 @@ TAIL_KEEP = 0.16          # s kept after a line's last word (the end-of-audio bu
 FADE_IN, FADE_OUT = 0.012, 0.09
 TAIL_LOUD_DB = 4.0        # a line's last 100 ms may not be louder than its median speech by this much
 CLIP_PEAK = 0.985
+MAX_WAIT_S = 60           # a 429 that names a wait this short is a per-minute limit: wait once, ask again
 
 STYLES = {
     "stocks": ("a confident, natural social-media news narrator talking to friends: punchy and energetic on the first sentence, "
@@ -78,17 +80,25 @@ def pick_model(key: str) -> str:
 
 def _why(e: urllib.error.HTTPError) -> str:
     """Google's own words for a refusal, with the quota name and retry delay when it says them (no key is ever in it)."""
+    return _parse(e)[0]
+
+
+def _parse(e: urllib.error.HTTPError) -> tuple[str, float | None]:
+    """(text, retry delay in seconds when Google names one)."""
     try:
         err = json.load(e).get("error", {})
     except Exception:
-        return ""
+        return "", None
+    delay = None
     extra = []
     for d in err.get("details", []):
         for v in d.get("violations", []) or []:
             extra.append(f"{v.get('quotaMetric', '')} {v.get('quotaId', '')} {v.get('quotaDimensions', '')}".strip())
         if d.get("retryDelay"):
             extra.append(f"retry in {d['retryDelay']}")
-    return (err.get("message", "").split(" For more information")[0][:160] + " [" + "; ".join(extra) + "]")[:420]
+            m = re.match(r"([\d.]+)s", str(d["retryDelay"]))
+            delay = float(m.group(1)) if m else delay
+    return (err.get("message", "").split(" For more information")[0][:160] + " [" + "; ".join(extra) + "]")[:420], delay
 
 
 def build_prompt(lines: list[str], style: str, variant: int) -> str:
@@ -115,10 +125,16 @@ def request_audio(model: str, prompt: str, key: str):
                 raise GeminiFailed("Gemini returned under one second of audio")
             return pcm
         except urllib.error.HTTPError as e:
+            text, delay = _parse(e)
             if e.code == 429:
-                raise GeminiFailed(f"Gemini quota or rate limit reached (HTTP 429): {_why(e)}")
+                # a per-minute limit names a short wait: wait once and ask again; a daily limit (long or no wait) moves on
+                if attempt == 0 and delay is not None and delay <= MAX_WAIT_S:
+                    time.sleep(delay + 1)
+                    last = "HTTP 429, waited"
+                    continue
+                raise GeminiFailed(f"Gemini quota or rate limit reached (HTTP 429): {text}")
             if e.code in (400, 401, 403):
-                raise GeminiFailed(f"Gemini refused the request or the key (HTTP {e.code}): {_why(e)}")
+                raise GeminiFailed(f"Gemini refused the request or the key (HTTP {e.code}): {text}")
             last = f"HTTP {e.code}"
         except (KeyError, IndexError):
             last = "no audio in the answer"  # the model sometimes answers with text only

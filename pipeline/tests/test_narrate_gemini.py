@@ -104,3 +104,34 @@ def test_good_take_passes_on_the_first_request(monkeypatch):
 def test_newest_prefers_the_highest_flash_tts_and_skips_lite():
     assert gm.newest(["gemini-2.5-flash-preview-tts", "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview",
                       "gemini-3.9-flash-lite-tts"]) == "gemini-3.8-flash-tts"
+
+
+def test_a_short_rate_limit_waits_once_then_asks_again(monkeypatch):
+    import io
+    import json
+    import urllib.error
+    body = json.dumps({"error": {"message": "slow down", "details": [{"retryDelay": "12s", "violations": [{"quotaId": "PerMinute"}]}]}}).encode()
+    calls, slept = [], []
+
+    def fake(url, b, key):
+        calls.append(1)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError(url, 429, "x", {}, io.BytesIO(body))
+        import base64
+        pcm = (np.zeros(SR * 2, dtype=np.int16)).tobytes()
+        return {"candidates": [{"content": {"parts": [{"inlineData": {"data": base64.b64encode(pcm).decode()}}]}}]}
+    monkeypatch.setattr(gm, "_call", fake)
+    monkeypatch.setattr(gm.time, "sleep", lambda s: slept.append(s))
+    assert len(gm.request_audio("m", "p", "k")) == SR * 2
+    assert slept == [13.0] and len(calls) == 2
+
+
+def test_a_daily_limit_does_not_wait(monkeypatch):
+    import io
+    import json
+    import urllib.error
+    body = json.dumps({"error": {"message": "quota", "details": [{"retryDelay": "40000s"}]}}).encode()
+    monkeypatch.setattr(gm, "_call", lambda u, b, k: (_ for _ in ()).throw(urllib.error.HTTPError(u, 429, "x", {}, io.BytesIO(body))))
+    monkeypatch.setattr(gm.time, "sleep", lambda s: (_ for _ in ()).throw(AssertionError("must not wait")))
+    with pytest.raises(gm.GeminiFailed, match="429"):
+        gm.request_audio("m", "p", "k")
