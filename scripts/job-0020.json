@@ -1,0 +1,155 @@
+{
+  "id": "job-0020",
+  "format": "F02-why-did-it-move",
+  "hooks": [
+    {
+      "rank": 1,
+      "text": "Oracle wants 16 billion dollars for chips.",
+      "reason": "Names who (Oracle), the amount and currency, and what it's for; scene 2 adds that it's a report."
+    },
+    {
+      "rank": 2,
+      "text": "Oracle stock is down 54%, and it's reportedly borrowing 16 billion dollars.",
+      "reason": "Contradiction: a falling stock and a huge loan."
+    },
+    {
+      "rank": 3,
+      "text": "Oracle stock fell 1.23% today, as a 16 billion dollar loan was reported.",
+      "reason": "Moment first; the small move is weaker."
+    },
+    {
+      "rank": 4,
+      "text": "Why is Oracle reportedly borrowing 16 billion dollars for chips?",
+      "reason": "Direct question; the answer is not in the hook."
+    },
+    {
+      "rank": 5,
+      "text": "70% of analysts rate Oracle a buy, but its stock is down 54%.",
+      "reason": "Analyst-led contradiction; the loan story is missing from the hook."
+    }
+  ],
+  "scenes": [
+    {
+      "beat": "hook",
+      "voiceover": "Oracle wants 16 billion dollars for chips.",
+      "on_screen_text": "$16 BILLION FOR CHIPS",
+      "visual": "price chart",
+      "source": "Reuters; Yahoo Finance (yfinance)",
+      "delivery": "excited",
+      "chart": {
+        "ticker": "ORCL",
+        "start": "2026-06-01",
+        "end": "2026-12-30"
+      }
+    },
+    {
+      "beat": "context",
+      "voiceover": "The cloud company is down 1.23% today.",
+      "on_screen_text": "-1.23% TODAY",
+      "visual": "stat card",
+      "source": "Yahoo Finance (yfinance), 11:30 ET",
+      "card": {
+        "kicker": "ORACLE TODAY",
+        "big": "-1.23%",
+        "sub": "stock move"
+      }
+    },
+    {
+      "beat": "reason1",
+      "voiceover": "OpenAI, the ChatGPT company, designed the chips this loan is for, and Oracle hasn't confirmed the report.",
+      "on_screen_text": "NOT CONFIRMED",
+      "visual": "headline card",
+      "source": "Reuters, Dec 30",
+      "card": {
+        "kicker": "AS REPORTED",
+        "title": "NOT CONFIRMED",
+        "headline": {
+          "text": "Oracle borrowing up to $16 billion to buy OpenAI's Jalapeno chips, the Information reports",
+          "source": "Reuters, Dec 30"
+        }
+      }
+    },
+    {
+      "beat": "number",
+      "voiceover": "Still, 70% of the analysts on Wall Street rate Oracle a buy.",
+      "on_screen_text": "70% RATE IT A BUY",
+      "visual": "stat card",
+      "source": "Yahoo Finance analyst ratings",
+      "card": {
+        "kicker": "ANALYSTS",
+        "big": "70%",
+        "sub": "rate Oracle a buy"
+      }
+    },
+    {
+      "beat": "reaction",
+      "voiceover": "Meanwhile, the stock is down 54% from its June high, and it's down again today.",
+      "on_screen_text": "-54% / SINCE JUNE",
+      "visual": "price chart",
+      "source": "Yahoo Finance (yfinance)",
+      "chart": {
+        "ticker": "ORCL",
+        "start": "2026-06-01",
+        "end": "2026-12-30"
+      }
+    },
+    {
+      "beat": "payoff",
+      "voiceover": "So, for now the loan is a report, not a fact. Will Oracle confirm it? So the real question is",
+      "on_screen_text": "LOAN: UNCONFIRMED",
+      "visual": "headline card",
+      "source": "Reuters, Dec 30",
+      "card": {
+        "kicker": "THE ANSWER",
+        "title": "LOAN: UNCONFIRMED",
+        "headline": {
+          "text": "Broadcom reportedly lending Oracle $15.7B to buy OpenAI chips",
+          "source": "Yahoo Finance"
+        }
+      }
+    }
+  ],
+  "title": "Oracle reportedly borrows $16B for OpenAI chips",
+  "description": "Oracle is reportedly borrowing up to 16 billion dollars to buy chips OpenAI designed. The report is not confirmed by Oracle, and the cause of today's 1.23% dip is unknown.\n\nThe stock is down 54% from its June high.\n\nA new stock story every weekday. Follow for tomorrow's biggest mover.\n\n#Oracle #ORCL #stockmarket #shorts",
+  "hashtags": [
+    "#Oracle",
+    "#ORCL",
+    "#stockmarket",
+    "#shorts"
+  ],
+  "packaging": {
+    "keyword": "Oracle",
+    "title_pattern": "bold_claim",
+    "hook_type": "bold claim",
+    "hashtag_set": "mover",
+    "cta_type": "end_question",
+    "cta_text": "Will Oracle confirm it?",
+    "first_comment": "Will Oracle confirm the reported loan, or is the report wrong?",
+    "comment_type": "prediction_not_advice",
+    "voice": "set at narration time",
+    "series": null,
+    "returning_viewer_angle": "Follow-up: did Oracle confirm the reported loan? A new stock story every weekday.",
+    "title_alternatives": [
+      {
+        "title": "Oracle stock is down 54%, and a $16B loan is reported",
+        "reason": "Contradiction, number first."
+      },
+      {
+        "title": "Why is Oracle reportedly borrowing $16B?",
+        "reason": "Direct question."
+      }
+    ]
+  },
+  "retention_notes_avoided": "No retention notes exist yet (no posted video has a curve), so none to avoid.",
+  "advice_risk": [
+    "The 70% analyst line is information only; no buy wording beyond the rating share."
+  ],
+  "unverified": [
+    "The loan, lender (Broadcom) and amount: reported by Reuters/The Information, not confirmed by Oracle; said as 'reportedly' and 'report'.",
+    "Cause of today's -1.23%: unknown, not claimed.",
+    "Valuation and past similar moves: not available, left out.",
+    "Format F02 prefers a confirmed cause; the script labels it as a report.",
+    "Analyst ratings are as of 2026-12-01; 70% is 30 buy ratings of 43 (topic.json helpful_data), the biggest step. 86% counts buy plus strong buy and is no longer said.",
+    "Price in scene 5 is no longer spoken: the chart's last close ($115.26, Dec 29) differs from the 11:30 ET price ($113.85), so the voice avoids a price the screen would contradict."
+  ]
+}

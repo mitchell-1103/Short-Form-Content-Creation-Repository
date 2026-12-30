@@ -1,8 +1,8 @@
 {
   "id": "job-0020",
   "topic": "Oracle (ORCL) -1.23%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "approved",
   "inputs": {
     "research_date": "2026-12-30",
     "candidates_file": "data/research/2026-12-30/job-0020.json",
@@ -34,9 +34,34 @@
           "claude-sonnet-5-5"
         ],
         "is_error": false
+      },
+      {
+        "label": "build",
+        "job": "job-0020",
+        "at": "2026-12-30T17:24:26Z",
+        "run_id": "52790845863",
+        "input_tokens": 30,
+        "cache_creation_input_tokens": 47090,
+        "cache_read_input_tokens": 727041,
+        "output_tokens": 5878,
+        "total_tokens": 780039,
+        "num_turns": 15,
+        "duration_s": 3135,
+        "cost_usd_equiv": 3.1429,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
       }
     ],
-    "topic": "data/job-0020/topic.json"
+    "topic": "data/job-0020/topic.json",
+    "script": "scripts/job-0020.json",
+    "video": "output/job-0020.mp4",
+    "animations": [
+      "char_analyst_flat",
+      "char_chart_glow"
+    ],
+    "cover": "assets/job-0020/cover.jpg"
   },
   "logs": [
     {
@@ -68,13 +93,390 @@
       "time": "2026-12-30T16:28:35Z",
       "level": "info",
       "message": "Script stage queued"
+    },
+    {
+      "time": "2026-12-30T16:33:07Z",
+      "level": "info",
+      "message": "script done (F02, cause unconfirmed so 'reportedly'). Retention notes avoided: none exist yet (no posted video has a curve)."
+    },
+    {
+      "time": "2026-12-30T16:39:58Z",
+      "level": "error",
+      "message": "assets: narration failed in all voices (Chatterbox/Aiden/bm_george/am_michael). Scene 3 line 'OpenAI, the ChatGPT company, ...' word check fails because Whisper hears 'Open AI' and 'chat GPT' (words differ 0.79-0.84). Cards and analyst scale made; no narration.json, no music."
+    },
+    {
+      "time": "2026-12-30T16:40:26Z",
+      "level": "info",
+      "message": "assets re-run: word check now normalises Open AI/chat GPT; reusing existing cards"
+    },
+    {
+      "time": "2026-12-30T16:51:41Z",
+      "level": "warn",
+      "message": "assets done: narration by Aiden (VOICE BACKUP USED: Chatterbox failed on a NumPy/Numba import error), 29.6 s; music Pamgaea (Kevin MacLeod, CC BY 4.0); fixed qwen3 check_words _tok to merge Open AI/chat GPT"
+    },
+    {
+      "time": "2026-12-30T16:51:50Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T16:52:33Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 5: big number '$248.15 > $113.85' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-30T16:52:43Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T16:53:28Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 5: big number '-54% SINCE JUNE' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-30T16:53:31Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T16:55:01Z",
+      "stage": "edit",
+      "message": "rendered output/job-0020.mp4 (29.7 s); warnings: card-oracle-loan.png: a cover-crop would have cut 7% off the picture; shown whole instead (730x486 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (410x273 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (443x295 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (489x326 px); card-openai-chips.png: a cover-crop would have cut 13% off the picture; shown whole instead (637x424 px); card-openai-chips.png: a cover-crop would have cut 6% off the picture; shown whole instead (684x456 px)"
+    },
+    {
+      "time": "2026-12-30T16:55:04Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.50 s (score 0.88, from the hook)"
+    },
+    {
+      "time": "2026-12-30T16:57:41Z",
+      "stage": "script",
+      "level": "info",
+      "message": "Script revised after review: hook now 'Oracle wants 16 billion dollars for chips.' (currency and purpose, 2.7 s; 'reportedly' stays in scene 3 and on the loan card); analyst scene says '70% of analysts rate Oracle a buy' (30 of 43, the biggest step the board shows) instead of 86%; scene 5 voice no longer says a price (chart last close $115.26 vs $113.85 live), only the 54% from the June high; payoff stays a headline card on the unconfirmed loan, the editor must not add a price line there. Retention notes avoided: none existed. Narration to be redone."
+    },
+    {
+      "time": "2026-12-30T17:03:32Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T17:04:14Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 1: hook text '$16 BILLION FOR CHIPS' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-30T17:04:38Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T17:06:09Z",
+      "stage": "edit",
+      "message": "rendered output/job-0020.mp4 (29.9 s); warnings: card-oracle-loan.png: a cover-crop would have cut 7% off the picture; shown whole instead (730x486 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (410x273 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (443x295 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (489x326 px); card-openai-chips.png: a cover-crop would have cut 13% off the picture; shown whole instead (637x424 px); card-openai-chips.png: a cover-crop would have cut 6% off the picture; shown whole instead (684x456 px)"
+    },
+    {
+      "time": "2026-12-30T17:06:14Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 1.75 s (score 0.77, from the hook)"
+    },
+    {
+      "time": "2026-12-30T17:07:05Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T17:08:33Z",
+      "stage": "edit",
+      "message": "rendered output/job-0020.mp4 (29.9 s); warnings: card-oracle-loan.png: a cover-crop would have cut 7% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 10% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 11% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (410x273 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (443x295 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (489x326 px); card-openai-chips.png: a cover-crop would have cut 13% off the picture; shown whole instead (637x424 px); card-openai-chips.png: a cover-crop would have cut 6% off the picture; shown whole instead (684x456 px)"
+    },
+    {
+      "time": "2026-12-30T17:08:43Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T17:10:12Z",
+      "stage": "edit",
+      "message": "rendered output/job-0020.mp4 (29.9 s); warnings: card-oracle-loan.png: a cover-crop would have cut 7% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 10% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 11% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (410x273 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (443x295 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (489x326 px); card-openai-chips.png: a cover-crop would have cut 13% off the picture; shown whole instead (637x424 px); card-openai-chips.png: a cover-crop would have cut 6% off the picture; shown whole instead (684x456 px)"
+    },
+    {
+      "time": "2026-12-30T17:10:19Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T17:11:47Z",
+      "stage": "edit",
+      "message": "rendered output/job-0020.mp4 (29.9 s); warnings: card-oracle-loan.png: a cover-crop would have cut 7% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 10% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 11% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (410x273 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (443x295 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (489x326 px); card-openai-chips.png: a cover-crop would have cut 13% off the picture; shown whole instead (637x424 px); card-openai-chips.png: a cover-crop would have cut 6% off the picture; shown whole instead (684x456 px)"
+    },
+    {
+      "time": "2026-12-30T17:12:10Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T17:13:41Z",
+      "stage": "edit",
+      "message": "rendered output/job-0020.mp4 (29.9 s); warnings: card-oracle-loan.png: a cover-crop would have cut 7% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 10% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 11% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (410x273 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (443x295 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (489x326 px); card-openai-chips.png: a cover-crop would have cut 13% off the picture; shown whole instead (637x424 px); card-openai-chips.png: a cover-crop would have cut 6% off the picture; shown whole instead (684x456 px)"
+    },
+    {
+      "time": "2026-12-30T17:13:43Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 1.75 s (score 0.80, from the hook)"
+    },
+    {
+      "time": "2026-12-30T17:13:50Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T17:14:30Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 6: title 2 'UNCONFIRMED' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-30T17:14:35Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T17:15:14Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 6: title 2 'UNCONFIRMED' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-30T17:15:20Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T17:16:00Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 6: title 2 'UNCONFIRMED' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2026-12-30T17:16:16Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T17:17:39Z",
+      "stage": "edit",
+      "message": "rendered output/job-0020.mp4 (29.9 s); warnings: card-oracle-loan.png: a cover-crop would have cut 7% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 10% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 11% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (415x277 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (448x299 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (494x329 px); card-openai-chips.png: a cover-crop would have cut 12% off the picture; shown whole instead (642x428 px); card-openai-chips.png: a cover-crop would have cut 6% off the picture; shown whole instead (684x456 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (474x316 px)"
+    },
+    {
+      "time": "2026-12-30T17:17:45Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T17:19:08Z",
+      "stage": "edit",
+      "message": "rendered output/job-0020.mp4 (29.9 s); warnings: card-oracle-loan.png: a cover-crop would have cut 7% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 10% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 11% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (415x277 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (448x299 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (494x329 px); card-openai-chips.png: a cover-crop would have cut 12% off the picture; shown whole instead (642x428 px); card-openai-chips.png: a cover-crop would have cut 6% off the picture; shown whole instead (684x456 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (474x316 px)"
+    },
+    {
+      "time": "2026-12-30T17:19:11Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T17:20:34Z",
+      "stage": "edit",
+      "message": "rendered output/job-0020.mp4 (29.9 s); warnings: card-oracle-loan.png: a cover-crop would have cut 7% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 10% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 11% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (415x277 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (448x299 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (494x329 px); card-openai-chips.png: a cover-crop would have cut 12% off the picture; shown whole instead (642x428 px); card-openai-chips.png: a cover-crop would have cut 6% off the picture; shown whole instead (684x456 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (474x316 px)"
+    },
+    {
+      "time": "2026-12-30T17:20:44Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2026-12-30T17:22:08Z",
+      "stage": "edit",
+      "message": "rendered output/job-0020.mp4 (29.9 s); warnings: card-oracle-loan.png: a cover-crop would have cut 7% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 10% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 11% off the picture; shown whole instead (730x486 px); card-oracle-loan.png: a cover-crop would have cut 17% off the picture; shown whole instead (730x486 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (415x277 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (448x299 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (494x329 px); card-openai-chips.png: a cover-crop would have cut 12% off the picture; shown whole instead (642x428 px); card-openai-chips.png: a cover-crop would have cut 6% off the picture; shown whole instead (684x456 px); card-openai-chips.png: a cover-crop would have cut 17% off the picture; shown whole instead (474x316 px)"
+    },
+    {
+      "time": "2026-12-30T17:22:10Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 1.75 s (score 0.80, from the hook)"
+    },
+    {
+      "time": "2026-12-30T17:22:33Z",
+      "stage": "edit",
+      "message": "Re-rendered after script revision (Aiden backup voice, 29.9 s, music Pamgaea logged). Remade card-oracle-analysts.png (86% -> 70% SAY BUY). Editor fixes: hook text starts low enough for its slam to stay in the safe zone; a late-landing number no longer leaves a hole in the first second (text steps down; even_gaps and grow_text respect it; scene 2 gap 21.7% -> 15.9%); voice_is_about_price ignores 1-2 word lead-ins and treats loan/report/confirm talk as not price talk (no price line over scene 6); one long title word shrinks to fit at pop size. Analyst counter 70% lands at 13.8 s (voice 13.82 s); voice-and-screen check passes; space_check OK; yt-shorts check ok. Warning left: '70' not literally in topic.json (derived 30/43, the Buy step)."
+    },
+    {
+      "time": "2026-12-30T17:24:09Z",
+      "stage": "review",
+      "message": "Review round 2: 0 FAIL, warns: hook thin (no 'reportedly'/stock link), analyst 70% derived, chart readout $115 vs 113.85, scene 6 source line mismatch, backup voice, faint ghost text."
+    },
+    {
+      "time": "2026-12-30T17:24:27Z",
+      "level": "info",
+      "message": "Approved automatically (Auto daily, the reviewer found no fail)"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "name": "1 hook text on screen 0/0.5/1.5 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "'$16 BILLION FOR CHIPS' above the chart from frame 1 (yellow), 'ORCL' and chart below, voice at 0.0 s; chart line is still drawing at 0.0 s but a real visual is there"
+    },
+    {
+      "name": "2 safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor layout check passed; frames at 0.0/4.2/5.5/8.6/13.6/18.3/19.5/23.7/26 s show all content inside"
+    },
+    {
+      "name": "3 captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": "white/yellow word-pop captions on dark band in every frame"
+    },
+    {
+      "name": "4 no black/empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": "none seen"
+    },
+    {
+      "name": "5 visual change every 3 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "longest gap 2.2 s (edit check)"
+    },
+    {
+      "name": "6 length 25-45 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "26.5 s finished (shorts.py ok; 29.9 s before the 1.13 speed-up)"
+    },
+    {
+      "name": "7 voice above music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "music.py --check ok (Pamgaea, CC BY 4.0); master -15.2 LUFS, LRA 2.1"
+    },
+    {
+      "name": "8 numbers match data",
+      "stage": "review",
+      "result": "warn",
+      "detail": "hook $16B, -1.23%, -54% (from 248.15 high), $113.85 all trace to topic.json. Warns: chart readouts show $115.26/$115 (Dec 29 close) while voice/topic price is 113.85 and the chart pill shows today's -1.23%; '70%' is derived (Buy step 30 of 43 = 69.8%), not literally in topic.json, and Yahoo's buy-or-strong-buy figure is 86%, so 'rate Oracle a buy' is the narrow Buy step only"
+    },
+    {
+      "name": "9 format F02 layout",
+      "stage": "review",
+      "result": "pass",
+      "detail": "edit check pass: 6 beats, 29.9 s, layout boxes applied; animations at least 88% of column"
+    },
+    {
+      "name": "10 publish.py --check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "ok, no errors or warnings; title 'Oracle reportedly borrows $16B for OpenAI chips' (first 40 chars carry the hook); first comment is a prediction question, not advice"
+    },
+    {
+      "name": "10a/10a2 hook universal + stranger test",
+      "stage": "review",
+      "result": "warn",
+      "detail": "'Oracle wants 16 billion dollars for chips.' Cold read: who = Oracle, what = wants $16B, for chips, with currency and purpose, so much better than round 1. Still thin: no 'reportedly' (it is an unconfirmed report), no link to the stock, and 'wants' leaves 'from whom, to do what' open. Clear and plain but only moderately strong; judgment call for Mitch. Title says 'reportedly borrows', hook says 'wants': same promise, softer wording"
+    },
+    {
+      "name": "10b content rules",
+      "stage": "review",
+      "result": "pass",
+      "detail": "script_rules.py: content rules ok; spoken grammar natural; OpenAI explained as 'the ChatGPT company'; no ticker spoken, no source spoken"
+    },
+    {
+      "name": "10b cryptic hook / text-on-text",
+      "stage": "review",
+      "result": "warn",
+      "detail": "no same-colour text-on-text. Faint ghosts: grey ghost 'ORACLE' behind pink '-1.23%' (scene 2, ~5.5 s) and mustard ghost 'REPORTED LOAN' behind the grey source line; both dim and different colour, not a fail"
+    },
+    {
+      "name": "10c helpful and plain",
+      "stage": "review",
+      "result": "pass",
+      "detail": "no advice wording; analyst line is information only; Mitch to note 'Still, 70% rate Oracle a buy' sits after a 54% fall"
+    },
+    {
+      "name": "10d voice and screen same number",
+      "stage": "review",
+      "result": "pass",
+      "detail": "edit check: 4 numbers checked; analyst counter 70% shown at 13.6-13.8 s, voice says 70 at 13.82 s; -54% and -1.23% on screen when said"
+    },
+    {
+      "name": "10e yt_checks",
+      "stage": "review",
+      "result": "pass",
+      "detail": "3 titles ok on a phone, 4 tags, nothing flagged"
+    },
+    {
+      "name": "11 cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "cover.jpg and cover_wide.jpg (1280x720, ok) exist, from the hook frame"
+    },
+    {
+      "name": "11b space_check / yt-shorts",
+      "stage": "review",
+      "result": "pass",
+      "detail": "worst scene 2 at 15.9% (warn band, gap between the '-1.23%' block and the card), scene 6 14.2%; no top blank; shorts.py ok 1080x1920 26.5 s. Scene 2 fix confirmed: number is on screen from the cut region and the first-second hole is gone"
+    },
+    {
+      "name": "12 centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "axis x=535 px"
+    },
+    {
+      "name": "13 empty band",
+      "stage": "review",
+      "result": "pass",
+      "detail": "no band over 191 px"
+    },
+    {
+      "name": "13b variety",
+      "stage": "review",
+      "result": "pass",
+      "detail": "char_analyst_flat, char_chart_glow; flat before glow; no repeat. Minor: card-openai-chips.png backdrop/cutout is reused in scenes 3 and 6"
+    },
+    {
+      "name": "13c chart cap, nothing touches",
+      "stage": "review",
+      "result": "pass",
+      "detail": "2 chart pictures (hook chart, glow sketch chart in scene 5), cap 3; scene 6 no longer has a price line and the voice talks about the loan, not a chart. Glow figure and board whole, pill and price not touching, flat analyst character whole"
+    },
+    {
+      "name": "14 retention / loop",
+      "stage": "review",
+      "result": "pass",
+      "detail": "loop_check ok; seam 'So the real question is | Oracle wants 16 billion dollars for chips.' reads as one sentence; comment question 'Will Oracle confirm it?' in payoff"
+    },
+    {
+      "name": "voice / audio edges",
+      "stage": "review",
+      "result": "warn",
+      "detail": "VOICE BACKUP USED: Chatterbox failed, Aiden narrated (every sentence word-checked, unverified lists empty, scene 4 took 2 tries). Edges: every sentence starts in digital silence and ends at -44 to -94 dB, no clipped word. Line 6 ends 'So the real question is' by design for the loop"
+    },
+    {
+      "name": "source line scene 6",
+      "stage": "review",
+      "result": "warn",
+      "detail": "scene 6 headline card quotes Yahoo Finance ('Broadcom reportedly lending Oracle $15.7B...') but the source line under it says 'Reuters, Dec 30'; Broadcom is never explained in the voice"
+    }
+  ],
   "created_at": "2026-12-30T16:23:20Z",
-  "updated_at": "2026-12-30T16:28:35Z",
+  "updated_at": "2026-12-30T17:24:27Z",
   "timestamps": {
     "research_done": "2026-12-30T16:28:35Z",
-    "script_queued": "2026-12-30T16:28:35Z"
+    "script_queued": "2026-12-30T16:28:35Z",
+    "build_started": "2026-12-30T16:32:10Z",
+    "edit_running": "2026-12-30T17:20:44Z",
+    "edit_failed": "2026-12-30T17:16:00Z",
+    "edit_done": "2026-12-30T17:22:08Z",
+    "review_approved": "2026-12-30T17:24:27Z"
   }
 }

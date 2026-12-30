@@ -1,0 +1,238 @@
+[
+  {
+    "file": "assets/job-0020/card-analyst-scale.png",
+    "role": "spotlight",
+    "source": "generated",
+    "license": "own work",
+    "data_source": "Yahoo Finance analyst ratings",
+    "scene": 4,
+    "downloaded_at": "2026-12-30T16:35:53Z"
+  },
+  {
+    "file": "assets/job-0020/card-oracle-loan.png",
+    "scene": 2,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Oracle_logo.svg",
+    "author": "Own work; logo by Oracle",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Oracle_logo.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Oracle",
+    "modified": "Pillow card, logo recolored white",
+    "real_person": null,
+    "date_taken": null,
+    "data_source": "data/job-0020/topic.json (Reuters, Yahoo Finance)",
+    "downloaded_at": "2026-12-30T16:35:53Z"
+  },
+  {
+    "file": "assets/job-0020/card-oracle-loan.png",
+    "scene": 2,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Oracle_logo.svg",
+    "author": "Own work; logo by Oracle",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Oracle_logo.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Oracle",
+    "modified": "Pillow card, logo recolored white",
+    "real_person": null,
+    "date_taken": null,
+    "data_source": "data/job-0020/topic.json (Reuters, Yahoo Finance)",
+    "downloaded_at": "2026-12-30T16:35:53Z"
+  },
+  {
+    "file": "assets/job-0020/card-openai-chips.png",
+    "scene": 3,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:OpenAI_wordmark_2017.svg",
+    "author": "Own work; logo by OpenAI",
+    "license": "own work; logo: public domain (Wikimedia Commons File:OpenAI_wordmark_2017.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: OpenAI",
+    "modified": "Pillow card, logo recolored white",
+    "real_person": null,
+    "date_taken": null,
+    "data_source": "data/job-0020/topic.json (Reuters, Yahoo Finance)",
+    "downloaded_at": "2026-12-30T16:35:53Z"
+  },
+  {
+    "file": "assets/job-0020/card-openai-chips.png",
+    "scene": 3,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:OpenAI_wordmark_2017.svg",
+    "author": "Own work; logo by OpenAI",
+    "license": "own work; logo: public domain (Wikimedia Commons File:OpenAI_wordmark_2017.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: OpenAI",
+    "modified": "Pillow card, logo recolored white",
+    "real_person": null,
+    "date_taken": null,
+    "data_source": "data/job-0020/topic.json (Reuters, Yahoo Finance)",
+    "downloaded_at": "2026-12-30T16:35:53Z"
+  },
+  {
+    "file": "assets/job-0020/card-oracle-analysts.png",
+    "scene": 4,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Oracle_logo.svg",
+    "author": "Own work; logo by Oracle",
+    "license": "own work; logo: public domain (Wikimedia Commons File:Oracle_logo.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: Oracle",
+    "modified": "Pillow card, logo recolored white; text remade 2026-12-30 to '70% SAY BUY' (30 of 43 analysts rate Oracle a Buy, topic.json helpful_data.analysts, Yahoo Finance)",
+    "real_person": null,
+    "date_taken": null,
+    "data_source": "data/job-0020/topic.json (Reuters, Yahoo Finance)",
+    "downloaded_at": "2026-12-30T16:35:53Z"
+  },
+  {
+    "file": "assets/job-0020/card-openai-chips.png",
+    "scene": 6,
+    "role": "backdrop",
+    "source": "generated",
+    "source_url": "https://commons.wikimedia.org/wiki/File:OpenAI_wordmark_2017.svg",
+    "author": "Own work; logo by OpenAI",
+    "license": "own work; logo: public domain (Wikimedia Commons File:OpenAI_wordmark_2017.svg), news commentary",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": "Logo: OpenAI",
+    "modified": "Pillow card, logo recolored white",
+    "real_person": null,
+    "date_taken": null,
+    "data_source": "data/job-0020/topic.json (Reuters, Yahoo Finance)",
+    "downloaded_at": "2026-12-30T16:35:53Z"
+  },
+  {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0020/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Pamgaea.mp3",
+    "title": "Pamgaea",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Pamgaea\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 29.6 s from 0.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1300036",
+    "feels": [
+      "bouncy",
+      "grooving",
+      "relaxed"
+    ],
+    "collection": "Medium Electronic",
+    "bpm": 94.0,
+    "instruments": "synths",
+    "mood": "neutral",
+    "track_seconds": 169.0,
+    "seconds": 29.564,
+    "start_in_track": 0.0,
+    "modified": "cut to 29.6 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2026-12-30T16:51:37Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Qwen3-TTS 1.7B CustomVoice (built-in speaker, not a clone)",
+    "source": "https://github.com/QwenLM/Qwen3-TTS",
+    "license": "Apache-2.0 (code and weights)",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "aiden",
+    "engine": "qwen3"
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0020.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 2,
+        "visual": "stat",
+        "data_source": "Yahoo Finance (yfinance), 11:30 ET"
+      },
+      {
+        "scene": 3,
+        "visual": "headline",
+        "data_source": "Reuters, Dec 30"
+      },
+      {
+        "scene": 4,
+        "visual": "stat",
+        "data_source": "Yahoo Finance analyst ratings"
+      },
+      {
+        "scene": 5,
+        "visual": "stat",
+        "data_source": "Yahoo Finance (yfinance)"
+      },
+      {
+        "scene": 6,
+        "visual": "headline",
+        "data_source": "Reuters, Dec 30"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 3.097,
+        "sound": "whoosh"
+      },
+      {
+        "time": 4.755,
+        "sound": "hit"
+      },
+      {
+        "time": 6.461,
+        "sound": "whoosh"
+      },
+      {
+        "time": 13.039,
+        "sound": "whoosh"
+      },
+      {
+        "time": 13.739,
+        "sound": "hit"
+      },
+      {
+        "time": 17.774,
+        "sound": "whoosh"
+      },
+      {
+        "time": 19.354,
+        "sound": "hit"
+      },
+      {
+        "time": 23.661,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]
