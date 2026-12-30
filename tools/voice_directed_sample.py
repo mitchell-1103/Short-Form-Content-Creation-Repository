@@ -33,6 +33,24 @@ DIRECTED = [
 ]
 
 
+HORROR_NOW = ["The ringing in your ears stops. Now you can hear something breathing. It is inside the wall behind your head. "
+              "You reach for your phone and the screen lights up on its own. There are three words on it, typed from your own number. "
+              "Do not turn around."]
+HORROR_DIRECTED = [
+    ("The ringing in your ears stops.", 0.60, 0.30, -0.5, 0.80),
+    ("And now,", 0.55, 0.30, -0.5, 0.30),
+    ("you can hear something breathing.", 0.70, 0.25, -1.0, 0.90),
+    ("It's not in the room.", 0.60, 0.30, -1.0, 0.55),
+    ("It's inside the wall,", 0.65, 0.25, -1.0, 0.35),
+    ("right behind your head.", 0.75, 0.20, -1.5, 0.95),
+    ("You reach for your phone,", 0.55, 0.40, -0.5, 0.30),
+    ("and the screen lights up on its own.", 0.65, 0.30, -0.5, 0.70),
+    ("Three words.", 0.70, 0.25, -1.0, 0.55),
+    ("Typed from your own number.", 0.75, 0.25, -1.0, 0.95),
+    ("Do not turn around.", 0.85, 0.15, -2.0, 0.0),
+]
+
+
 def pitch(audio, st):
     if not st:
         return audio
@@ -44,25 +62,34 @@ def pitch(audio, st):
     return sf.read(dst, dtype="float32")[0]
 
 
+SETS = {"nike": (NOW, DIRECTED), "horror": (HORROR_NOW, HORROR_DIRECTED)}
+
+
 def main(out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    script = out / "now.json"
-    script.write_text(json.dumps({"scenes": [{"voiceover": t, "delivery": "excited" if i == 0 else None}
-                                             for i, t in enumerate(NOW)]}))
-    subprocess.run([sys.executable, str(REPO / "pipeline/narrate.py"), str(script), "--engine", "chatterbox",
-                    "--voice", "default", "--out", str(out / "now")], check=True)
-    sf.write(out / "A-as-now.wav", sf.read(out / "now" / "narration.wav", dtype="float32")[0], SR)
-
     eng = cb.Engine("default", None)
+    for name, (now, directed) in SETS.items():
+        one_set(out, name, now, directed, eng)
+
+
+def one_set(out: Path, name: str, now: list, directed: list, eng) -> None:
+    script = out / f"{name}-now.json"
+    script.write_text(json.dumps({"scenes": [{"voiceover": t, "delivery": "excited" if (i == 0 and name == "nike") else None}
+                                             for i, t in enumerate(now)]}))
+    subprocess.run([sys.executable, str(REPO / "pipeline/narrate.py"), str(script), "--engine", "chatterbox",
+                    "--voice", "default", "--out", str(out / f"{name}-now")], check=True)
+    sf.write(out / f"{name}-A-as-now.wav", sf.read(out / f"{name}-now" / "narration.wav", dtype="float32")[0], SR)
     parts = []
-    for text, exag, cfg, st, pause in DIRECTED:
+    eng.params = None
+    for text, exag, cfg, st, pause in directed:
         eng.params = (exag, cfg)
         r = eng.speak_checked(text)
         hw = r["heard_words"]
         a, _ = cb.trim(r["audio"], first_start=hw[0]["start"] if hw else None, last_end=hw[-1]["end"] if hw else None)
         parts += [pitch(a, st), np.zeros(int(SR * pause), dtype=np.float32)]
         print(f"{text!r}: {r['tries']} tries, ok={r['ok']}", flush=True)
-    sf.write(out / "B-directed.wav", np.concatenate(parts), SR)
+    eng.params = None
+    sf.write(out / f"{name}-B-directed.wav", np.concatenate(parts), SR)
 
 
 if __name__ == "__main__":
