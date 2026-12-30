@@ -712,10 +712,10 @@ def failure_text(root: Path, job_id: str, stage: str) -> str:
 
 
 # --------------------------------------------------------------------------
-# Auto daily (Mitch, 2026-12-30): ONE fully automatic video a day, no pick and no approve. Builds from 11 AM New York,
+# Auto daily (Mitch, 2026-12-30): ONE fully automatic video a day, no pick and no approve. Builds from 10 AM New York,
 # goes public at noon. Only one can be on its way at a time. templates/automation.json "auto_daily" holds the numbers.
 
-AUTO_DEFAULTS = {"enabled": True, "start_hour": 11, "start_until_hour": 15, "max_attempts_a_day": 2, "publish_hour": 12}
+AUTO_DEFAULTS = {"enabled": True, "start_hour": 10, "start_until_hour": 15, "max_attempts_a_day": 2, "publish_hour": 12}
 
 
 def auto_config(root: Path) -> dict:
@@ -733,7 +733,7 @@ def auto_jobs(root: Path, today: str) -> list:
 
 def auto_start(root: Path, force: bool = False, now=None) -> dict:
     """Reserve today's automatic video. Result "reserved" (job, file, avoid) or "skip" (why). Skips when: it is off, it is
-    before 11 AM or after the start window (a late timer start still builds until 3 PM), a video of this type is already
+    before 10 AM or after the start window (a late timer start still builds until 3 PM), a video of this type is already
     on its way (only one at a time) or already went out today, or two attempts failed today. `force` (a manual run from
     the dashboard) ignores the time window, an earlier success and the attempt limit, but never an active video."""
     from datetime import datetime

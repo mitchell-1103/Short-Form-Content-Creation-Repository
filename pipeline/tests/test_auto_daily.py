@@ -1,4 +1,4 @@
-"""The automatic daily video (Mitch, 2026-12-30): one at a time, 11 AM New York start, picks and approves by itself,
+"""The automatic daily video (Mitch, 2026-12-30): one at a time, 10 AM New York start, picks and approves by itself,
 public at noon, purple on the dashboard, nothing to press."""
 import datetime as dt
 import json
@@ -34,15 +34,15 @@ def fresh(tmp_path):
 
 def test_start_window_and_one_a_day(tmp_path):
     root = fresh(tmp_path)
-    assert issuebot.auto_start(root, now=at(10, 59))["result"] == "skip"          # too early
+    assert issuebot.auto_start(root, now=at(9, 59))["result"] == "skip"          # too early
     assert issuebot.auto_start(root, now=at(15, 0))["result"] == "skip"           # too late to start
-    r = issuebot.auto_start(root, now=at(11, 3))
+    r = issuebot.auto_start(root, now=at(10, 3))
     assert r["result"] == "reserved"
     job = jobrecord.load(root, r["job"])
     assert jobrecord.mode(job) == "auto" and job["stage"] == "research"
-    again = issuebot.auto_start(root, now=at(11, 20))                             # a second timer start skips itself
+    again = issuebot.auto_start(root, now=at(10, 20))                             # a second timer start skips itself
     assert again["result"] == "skip" and "only one" in again["why"]
-    assert issuebot.auto_start(root, force=True, now=at(11, 25))["result"] == "skip"   # even forced: never two at once
+    assert issuebot.auto_start(root, force=True, now=at(10, 25))["result"] == "skip"   # even forced: never two at once
 
 
 def test_late_start_still_allowed_and_two_failures_stop_the_day(tmp_path):
@@ -73,7 +73,7 @@ def test_the_auto_video_has_nothing_to_press():
 
 def test_auto_approves_only_without_a_reviewer_fail(tmp_path, monkeypatch):
     root = fresh(tmp_path)
-    r = issuebot.auto_start(root, now=at(11, 3))
+    r = issuebot.auto_start(root, now=at(10, 3))
     j = jobrecord.load(root, r["job"])
     jobrecord.set_state(j, "review", "awaiting")
     jobrecord.save(root, j)
