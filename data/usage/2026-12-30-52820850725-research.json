@@ -1,0 +1,18 @@
+{
+  "label": "research",
+  "job": "",
+  "at": "2026-12-30T19:18:18Z",
+  "run_id": "52820850725",
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 43915,
+  "cache_read_input_tokens": 41117,
+  "output_tokens": 1006,
+  "total_tokens": 86042,
+  "num_turns": 2,
+  "duration_s": 94,
+  "cost_usd_equiv": 0.4767,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "is_error": false
+}

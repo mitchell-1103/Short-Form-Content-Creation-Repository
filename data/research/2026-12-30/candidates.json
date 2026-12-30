@@ -1,0 +1,550 @@
+{
+  "generated_as_of_et": "2026-12-30T14:17-05:00",
+  "data_note": "Prices from yfinance (daily closes through 2026-12-30, intraday last print). FINNHUB_KEY not set: news came from yfinance headlines only, causes not independently confirmed.",
+  "candidates": [
+    {
+      "company": "Snap (Snapchat)",
+      "ticker": "SNAP",
+      "move_percent": 1.97,
+      "price": 5.69,
+      "as_of_et": "2026-12-30T14:17-05:00",
+      "cause": "Snap agreed to pay up to $500 million and add in-app protections to settle US claims that its app is addictive for teens (Reuters; MediaPost reports $350M, so the amount is stated as 'up to $500 million' per Reuters). Stock rose anyway ('investors shrug off').",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Snap to pay up to $500 million, overhaul platform to settle US teen addiction claims",
+          "outlet": "Reuters"
+        },
+        {
+          "headline": "Investors shrug off Snapchat's settlement of up to $500 million",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Snap To Pay $350M, Launch In-App Protections In Teen Addiction Settlement",
+          "outlet": "MediaPost"
+        }
+      ],
+      "hook_idea": "Snapchat just agreed to pay up to 500 million dollars, and its stock went UP.",
+      "visual_idea": "Price line for the day with a Reuters headline card; contrast 'pays $500M' vs +1.97%.",
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 21,
+        "recency": 19,
+        "curiosity": 13,
+        "audience": 10,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 86,
+      "risks": "Amounts differ across outlets ($500M vs $350M): use Reuters 'up to' wording. Legal story: no blame language. Settlement terms jargon ('settle claims') needs plain words.",
+      "story_type": "good_news_bad_stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "returning_viewer_angle": "Series: 'bad news, stock up' sequel to Coinbase/Nike style stories",
+      "search_keyword": "Snapchat settlement stock",
+      "inventory": {
+        "price_chart": true,
+        "headlines": 3,
+        "numbers": 3
+      },
+      "rank": 1,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Take-Two Interactive (GTA VI maker)",
+      "ticker": "TTWO",
+      "move_percent": -1.45,
+      "price": 205.78,
+      "as_of_et": "2026-12-30T14:17-05:00",
+      "cause": "Fifth straight lower close (212.19 to 205.78, -3.0%) while GTA VI hype is huge. Cause of the slide not stated in any headline: UNCONFIRMED.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "GTA 6 Is 'Bigger Than Any Movie in History.' Is Take-Two's Guide Too Cautious?",
+          "outlet": "TIKR"
+        },
+        {
+          "headline": "Take Two Interactive Software (TTWO) After GTA VI Launch, Is The Valuation Already Priced In?",
+          "outlet": "Simply Wall St."
+        }
+      ],
+      "hook_idea": "The most hyped game ever is coming, so why has Take-Two's stock dropped five days in a row?",
+      "visual_idea": "Five red daily closes on a chart over a GTA VI card (official key art, credited).",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 19,
+        "recency": 17,
+        "curiosity": 13,
+        "audience": 10,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 5
+      },
+      "total_score": 85,
+      "risks": "Cause unconfirmed; must say so. Hype link is from headlines only. 'Priced in' and 'guide' are jargon. Do not state a GTA VI release date unless verified.",
+      "story_type": "unexplained_move",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "returning_viewer_angle": "Recurring GTA VI hype watch",
+      "search_keyword": "Take-Two stock GTA 6",
+      "inventory": {
+        "price_chart": true,
+        "headlines": 2,
+        "numbers": 3
+      },
+      "rank": 2,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Coinbase",
+      "ticker": "COIN",
+      "move_percent": -3.12,
+      "price": 93.39,
+      "as_of_et": "2026-12-30T14:17-05:00",
+      "cause": "Coinbase confirmed a Christmas Day hack costing it $87.5 million (Decrypt); it also paused TAO deposits and a judge halted stock perpetual futures. Link to today's -3.12% not confirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Coinbase Confirms Christmas Day Hack Cost It $87.5 Million, Blames It on Solana Bug",
+          "outlet": "Decrypt"
+        },
+        {
+          "headline": "Coinbase's Estimated $86 Million Theft Is A Small Bill",
+          "outlet": "Trefis"
+        },
+        {
+          "headline": "Coinbase, Kraken single-stock perpetual futures temporarily blocked",
+          "outlet": "Yahoo Finance Video"
+        }
+      ],
+      "hook_idea": "Coinbase just admitted hackers took 87.5 million dollars, and the stock fell 3% today.",
+      "visual_idea": "Hack headline card, price line, $87.5M number slam.",
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 21,
+        "recency": 19,
+        "curiosity": 12,
+        "audience": 9,
+        "visual": 6,
+        "freshness": 2,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 76,
+      "risks": "Covered 3 days ago (job-0017): freshness low. Hack amount differs by outlet ($86M est. vs $87.5M confirmed). Link of move to hack is unconfirmed. 'Perpetual futures' is jargon: skip.",
+      "story_type": "big_move",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "returning_viewer_angle": "Follow-up to the Dec 27 Coinbase video",
+      "search_keyword": "Coinbase hack",
+      "inventory": {
+        "price_chart": true,
+        "headlines": 3,
+        "numbers": 3
+      },
+      "rank": 3,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Meta",
+      "ticker": "META",
+      "move_percent": -2.82,
+      "price": 701.72,
+      "as_of_et": "2026-12-30T14:17-05:00",
+      "cause": "Meta's AI chief Alexandr Wang apologized for 'dumb and wrong' comments (Yahoo Finance); what the comments were is not in the headlines. Link to the stock drop UNCONFIRMED (tech stocks also fell Wednesday, MT Newswires).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Alexandr Wang apologizes for 'dumb and wrong' comments. For Meta investors, his AI results speak louder.",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Sector Update: Tech Stocks Fall Wednesday Afternoon",
+          "outlet": "MT Newswires"
+        }
+      ],
+      "hook_idea": "Meta's AI boss just apologized for saying something 'dumb and wrong'.",
+      "visual_idea": "Quote card with headline cutout, price line.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 16,
+        "recency": 18,
+        "curiosity": 10,
+        "audience": 9,
+        "visual": 5,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 74,
+      "risks": "Content of the comments unverified: cannot cover until found. Stock move probably broad tech, not this. Rumor risk.",
+      "story_type": "unexplained_move",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "returning_viewer_angle": "Meta AI story watch",
+      "search_keyword": "Meta AI chief apology",
+      "inventory": {
+        "price_chart": true,
+        "headlines": 2,
+        "numbers": 2
+      },
+      "rank": 4,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Broadcom",
+      "ticker": "AVGO",
+      "move_percent": -1.35,
+      "price": 392.68,
+      "as_of_et": "2026-12-30T14:17-05:00",
+      "cause": "Reported (not confirmed by the companies) that Broadcom will lend Oracle $15.7 billion to buy OpenAI chips, not Nvidia (Yahoo Finance, Moby).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Broadcom, not Nvidia, is financing Oracle's $15.7 billion AI chip deal: Report",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Broadcom Will Lend Oracle $15.7 Billion to Buy Broadcom's Own Chips",
+          "outlet": "Moby"
+        }
+      ],
+      "hook_idea": "Broadcom is reportedly lending 15.7 billion dollars so a customer can buy Broadcom's own chips.",
+      "visual_idea": "Arrow diagram Broadcom to Oracle to OpenAI with money amount.",
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 18,
+        "recency": 18,
+        "curiosity": 13,
+        "audience": 6,
+        "visual": 5,
+        "freshness": 6,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 72,
+      "risks": "Report only, unconfirmed; Oracle covered today (job-0020) so freshness reduced; circular-financing idea is jargon-heavy for 15-30.",
+      "story_type": "explainer",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "returning_viewer_angle": "AI money-loop explainer series",
+      "search_keyword": "Broadcom Oracle loan",
+      "inventory": {
+        "price_chart": true,
+        "headlines": 2,
+        "numbers": 2
+      },
+      "rank": 5,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Robinhood",
+      "ticker": "HOOD",
+      "move_percent": -2.48,
+      "price": 70.28,
+      "as_of_et": "2026-12-30T14:17-05:00",
+      "cause": "A judge temporarily halted stock perpetuals, finding the CFTC likely overstepped (Yahoo Finance, Dec 29). Link to Robinhood's move unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Judge temporarily halts stock perpetuals, finding Trump's CFTC likely overstepped",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "A judge just froze a product Robinhood wanted to sell.",
+      "visual_idea": "Court headline card plus price line.",
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 12,
+        "recency": 16,
+        "curiosity": 9,
+        "audience": 8,
+        "visual": 5,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 66,
+      "risks": "Requires jargon (perpetuals, CFTC); Robinhood's tie to the ruling not shown in sources.",
+      "story_type": "explainer",
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "inventory": {
+        "price_chart": true,
+        "headlines": 1,
+        "numbers": 2
+      },
+      "rank": 6,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Nike",
+      "ticker": "NKE",
+      "move_percent": -2.5,
+      "price": 32.58,
+      "as_of_et": "2026-12-30T14:17-05:00",
+      "cause": "No specific cause today; generic analyst pieces on sneaker clearance (TIKR).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "'Too Much Clearance in the Wholesale Channel' for Sneakers. That's a Drag on Nike's Margins",
+          "outlet": "TIKR"
+        }
+      ],
+      "hook_idea": "",
+      "visual_idea": "",
+      "format_id": null,
+      "format_reason": null,
+      "scores": null,
+      "total_score": 0,
+      "risks": "",
+      "story_type": "unexplained_move",
+      "rejected": true,
+      "rejected_reason": "Failed filter b/d: no clear cause for today's move; Nike covered 11 days ago (job-0012). Wholesale and margin jargon.",
+      "est_spoken_s": 32,
+      "rank": 7
+    },
+    {
+      "company": "Nvidia",
+      "ticker": "NVDA",
+      "move_percent": -2.98,
+      "price": 135.93,
+      "as_of_et": "2026-12-30T14:17-05:00",
+      "cause": "No cause found in the feed for today's drop.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "In a record year for inflows, who were 2026's biggest ETF winners?",
+          "outlet": "Yahoo Finance Video"
+        }
+      ],
+      "hook_idea": "",
+      "visual_idea": "",
+      "format_id": null,
+      "format_reason": null,
+      "scores": null,
+      "total_score": 0,
+      "risks": "",
+      "story_type": "unexplained_move",
+      "rejected": true,
+      "rejected_reason": "Failed filter a/b: no reliable source for a cause; Nvidia covered in job-0002 and job-0010.",
+      "est_spoken_s": 32,
+      "rank": 8
+    },
+    {
+      "company": "Lucid",
+      "ticker": "LCID",
+      "move_percent": -4.21,
+      "price": 2.7,
+      "as_of_et": "2026-12-30T14:17-05:00",
+      "cause": "Penny stock down about 75% in 2026 (headlines); no event today.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Penny Stock Lucid Had A Disasterous Year",
+          "outlet": "24/7 Wall St."
+        }
+      ],
+      "hook_idea": "",
+      "visual_idea": "",
+      "format_id": null,
+      "format_reason": null,
+      "scores": null,
+      "total_score": 0,
+      "risks": "",
+      "story_type": "unexplained_move",
+      "rejected": true,
+      "rejected_reason": "Failed filter b/d: no event behind today's move; low audience familiarity; year-in-review story would not fit 25-45 s with a clear payoff.",
+      "est_spoken_s": 32,
+      "rank": 9
+    },
+    {
+      "company": "Micron Technology",
+      "ticker": "MU",
+      "move_percent": -1.83,
+      "price": 699.29,
+      "as_of_et": "2026-12-30T14:17-05:00",
+      "cause": "Five-day slide from 773.77 to 699.29 (-9.6%); no cause in sources, tech stocks fell today.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Sector Update: Tech Stocks Fall Wednesday Afternoon",
+          "outlet": "MT Newswires"
+        }
+      ],
+      "hook_idea": "",
+      "visual_idea": "",
+      "format_id": null,
+      "format_reason": null,
+      "scores": null,
+      "total_score": 0,
+      "risks": "",
+      "story_type": "unexplained_move",
+      "rejected": true,
+      "rejected_reason": "Failed filter a/b: no reliable cause; Micron covered twice already (job-0007, job-0009).",
+      "est_spoken_s": 32,
+      "rank": 10
+    }
+  ]
+}

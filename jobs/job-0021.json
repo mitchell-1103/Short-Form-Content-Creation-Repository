@@ -1,0 +1,35 @@
+{
+  "id": "job-0021",
+  "topic": "Research 2026-12-30",
+  "stage": "research",
+  "status": "awaiting",
+  "inputs": {
+    "research_date": "2026-12-30"
+  },
+  "outputs": {
+    "candidates": "data/research/2026-12-30/candidates.json",
+    "github_issue": 232
+  },
+  "logs": [
+    {
+      "time": "14:16:59",
+      "message": "Research started (step 1: gathering movers via yfinance; FINNHUB_KEY not set, news unavailable)"
+    },
+    {
+      "time": "14:17:59",
+      "message": "Gathered 10 candidates, filtered (4 rejected), scored, formats fitted; saved candidates.json"
+    },
+    {
+      "time": "14:17:59",
+      "message": "Research stage awaiting the user's pick"
+    },
+    {
+      "time": "2026-12-30T19:18:19Z",
+      "level": "info",
+      "message": "Pick requested on GitHub issue #232"
+    }
+  ],
+  "checks": [],
+  "created_at": "2026-12-30T14:16:59-05:00",
+  "updated_at": "2026-12-30T19:18:19Z"
+}
