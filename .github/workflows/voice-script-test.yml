@@ -1,0 +1,37 @@
+# Voice script test (Mitch, 2026-12-30): does the way the script is written and directed change how natural Chatterbox's default
+# voice sounds? Makes two mp3s of the same Nike lines (A as the pipeline writes them now, B written and directed for speech),
+# both at the finished video's speed (1.13x), and commits them to the branch voice-script-test. No upload, nothing published.
+name: Voice script test
+run-name: "Voice script test (A as now, B directed)"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: "voice-script-test", cancel-in-progress: false }
+env:
+  TQDM_DISABLE: "1"
+  HF_HUB_DISABLE_PROGRESS_BARS: "1"
+  TRANSFORMERS_VERBOSITY: error
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Make A and B
+        run: |
+          "$SHORTS_CHATTERBOX_PYTHON" tools/voice_directed_sample.py /tmp/vt
+          mkdir -p /tmp/vt/out
+          for f in A-as-now B-directed; do
+            ffmpeg -v error -y -i /tmp/vt/$f.wav -af atempo=1.13 -b:a 192k /tmp/vt/out/$f.mp3
+          done
+          ls -la /tmp/vt/out
+      - uses: actions/upload-artifact@v4
+        with: { name: voice-script-test, path: /tmp/vt/out, retention-days: 14 }
+      - name: Commit the samples to the voice-script-test branch
+        run: |
+          rm -rf /tmp/pub && mkdir -p /tmp/pub/samples && cp /tmp/vt/out/*.mp3 /tmp/pub/samples/ && cd /tmp/pub
+          git init -q -b voice-script-test && git config user.name "github-actions[bot]" && git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add samples && git commit -q -m "Voice script test samples"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" voice-script-test
