@@ -70,7 +70,7 @@ def test_no_key_or_a_quota_error_raises_geminifailed(monkeypatch):
     with pytest.raises(gm.GeminiFailed, match="not set"):
         gm.synthesize(["Hello there."], lambda t: t, narrate.estimate_word_times)
     monkeypatch.setenv("GEMINI_API_KEY", "x")
-    monkeypatch.setattr(gm, "pick_model", lambda k: "gemini-3.8-flash-tts")
+    monkeypatch.setattr(gm, "pick_models", lambda k: ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"])
 
     def quota(model, prompt, key):
         raise gm.GeminiFailed("Gemini quota or rate limit reached (HTTP 429)")
@@ -81,7 +81,7 @@ def test_no_key_or_a_quota_error_raises_geminifailed(monkeypatch):
 
 def test_a_bad_take_is_requested_again_at_most_three_times(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "x")
-    monkeypatch.setattr(gm, "pick_model", lambda k: "gemini-3.8-flash-tts")
+    monkeypatch.setattr(gm, "pick_models", lambda k: ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"])
     calls = []
     raw, heard = take_with_burst()
     monkeypatch.setattr(gm, "request_audio", lambda m, p, k: calls.append(p) or raw)
@@ -93,7 +93,7 @@ def test_a_bad_take_is_requested_again_at_most_three_times(monkeypatch):
 
 def test_good_take_passes_on_the_first_request(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "x")
-    monkeypatch.setattr(gm, "pick_model", lambda k: "gemini-3.8-flash-tts")
+    monkeypatch.setattr(gm, "pick_models", lambda k: ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"])
     raw, heard = take_with_burst()
     n = []
     monkeypatch.setattr(gm, "request_audio", lambda m, p, k: n.append(1) or raw)
@@ -135,3 +135,35 @@ def test_a_daily_limit_does_not_wait(monkeypatch):
     monkeypatch.setattr(gm.time, "sleep", lambda s: (_ for _ in ()).throw(AssertionError("must not wait")))
     with pytest.raises(gm.GeminiFailed, match="429"):
         gm.request_audio("m", "p", "k")
+
+
+def test_a_used_up_daily_limit_moves_to_the_next_model_and_says_so(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setattr(gm, "pick_models", lambda k: ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"])
+    raw, heard = take_with_burst()
+    used = []
+
+    def req(model, prompt, key):
+        used.append(model)
+        if model.startswith("gemini-3.8"):
+            e = gm.GeminiFailed("429 GenerateRequestsPerDayPerProjectPerModel-FreeTier")
+            e.daily = True
+            raise e
+        return raw
+    monkeypatch.setattr(gm, "request_audio", req)
+    out = gm.synthesize(["Stock fell hard.", "Then it recovered."], lambda t: t, narrate.estimate_word_times, transcribe=lambda a: ("", heard))
+    assert used == ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"]
+    assert out[0][3]["model"] == "gemini-3.1-flash-tts-preview" and "used up" in out[0][3]["fallback_model"]
+
+
+def test_when_every_model_is_used_up_the_old_order_takes_over(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setattr(gm, "pick_models", lambda k: ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"])
+
+    def req(model, prompt, key):
+        e = gm.GeminiFailed(f"429 {model} PerDay")
+        e.daily = True
+        raise e
+    monkeypatch.setattr(gm, "request_audio", req)
+    with pytest.raises(gm.GeminiFailed, match="3.1"):
+        gm.synthesize(["Hi there."], lambda t: t, narrate.estimate_word_times, transcribe=lambda a: ("", []))

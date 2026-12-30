@@ -20,6 +20,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+      - name: Fix the two Gemini clips Mitch heard (offline, no Gemini request)
+        run: |
+          mkdir -p /tmp/vp/out
+          git fetch -q origin gemini-diag
+          mkdir -p /tmp/vp/raw && git archive origin/gemini-diag raw | tar -x -C /tmp/vp
+          python tools/gemini_refix.py /tmp/vp/raw /tmp/vp/fixed
+          for s in nike horror; do
+            ffmpeg -v error -y -i /tmp/vp/fixed/$s-fixed.wav -af "loudnorm=I=-16:TP=-1.5:LRA=7,atempo=1.13" -b:a 192k /tmp/vp/out/$s-4-gemini-3.8-flash-tts-FIXED.mp3
+          done
       - name: Narrate like a build does (Nike and horror), then listen for noise
         run: |
           mkdir -p /tmp/vp/out
@@ -51,13 +60,14 @@ jobs:
           for i, sc in enumerate(n["scenes"]):
               print(" scene", i + 1, sc.get("checks"))
           assert n.get("engine") == "gemini" and not n.get("voice_backup"), "Gemini was not used: " + str(n.get("warnings"))
+          print(" model:", n["scenes"][0]["checks"].get("model"), n["scenes"][0]["checks"].get("fallback_model"))
           with wave.open(f"/tmp/vp/{s}-narr/narration.wav") as w:
               a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
           sr = 24000
           print(" last 1.0 s, rms dB per 100 ms:", [round(20 * np.log10(np.sqrt(np.mean(a[i:i + 2400] ** 2)) + 1e-9)) for i in range(len(a) - 24000, len(a) - 2400, 2400)])
           assert np.abs(a[-int(0.4 * sr):]).max() < 0.6, "loud tail"
           PY
-            ffmpeg -v error -y -i /tmp/vp/$s-narr/narration.wav -af "loudnorm=I=-16:TP=-1.5:LRA=7,atempo=1.13" -b:a 192k /tmp/vp/out/$s-gemini-3.8-fixed.mp3
+            ffmpeg -v error -y -i /tmp/vp/$s-narr/narration.wav -af "loudnorm=I=-16:TP=-1.5:LRA=7,atempo=1.13" -b:a 192k /tmp/vp/out/$s-production-path.mp3
           done
       - name: Commit the mp3 to the voice-proof branch
         run: |

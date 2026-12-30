@@ -44,7 +44,9 @@ STYLES = {
 
 
 class GeminiFailed(RuntimeError):
-    """The Gemini voice could not make a clean take (no key, quota, outage, rejected key, failed check)."""
+    """The Gemini voice could not make a clean take (no key, quota, outage, rejected key, failed check).
+    `daily` is True for the free tier's per-day, per-model request limit: another model has its own allowance."""
+    daily = False
 
 
 def _call(url: str, body: dict | None, key: str):
@@ -62,20 +64,29 @@ def newest(tts: list[str]) -> str | None:
     return max(tts, key=key) if tts else None
 
 
-def pick_model(key: str) -> str:
+def pick_models(key: str) -> list[str]:
+    """Full Flash TTS models the key can see, newest first (3.8, then 3.1, ...). The free tier's daily request limit is per
+    model, so when the newest is used up the next one still has its own allowance (the answer says which model was used)."""
     forced = os.environ.get("GEMINI_TTS_MODEL")
     if forced:
-        return forced
+        return [forced]
     try:
         names = [m["name"].split("/")[-1] for m in _call(f"{API}/models?pageSize=200", None, key).get("models", [])]
     except urllib.error.HTTPError as e:
         raise GeminiFailed(f"Gemini model list refused (HTTP {e.code}): {_why(e)}")
     except OSError as e:
         raise GeminiFailed(f"Gemini unreachable ({type(e).__name__})")
-    m = newest([n for n in names if "tts" in n])
-    if not m:
-        raise GeminiFailed("no Gemini TTS model is listed for this key")
-    return m
+    tts = [n for n in names if "tts" in n and "flash" in n and "lite" not in n]
+    if not tts:
+        m = newest([n for n in names if "tts" in n])
+        if not m:
+            raise GeminiFailed("no Gemini TTS model is listed for this key")
+        return [m]
+    return sorted(tts, key=lambda n: tuple(int(x) for x in re.findall(r"\d+", n.split("tts")[0])[:3]), reverse=True)[:2]
+
+
+def pick_model(key: str) -> str:
+    return pick_models(key)[0]
 
 
 def _why(e: urllib.error.HTTPError) -> str:
@@ -132,7 +143,9 @@ def request_audio(model: str, prompt: str, key: str):
                     time.sleep(delay + 1)
                     last = "HTTP 429, waited"
                     continue
-                raise GeminiFailed(f"Gemini quota or rate limit reached (HTTP 429): {text}")
+                err = GeminiFailed(f"Gemini quota or rate limit reached (HTTP 429): {text}")
+                err.daily = "PerDay" in text or (delay is not None and delay > MAX_WAIT_S)
+                raise err
             if e.code in (400, 401, 403):
                 raise GeminiFailed(f"Gemini refused the request or the key (HTTP {e.code}): {text}")
             last = f"HTTP {e.code}"
@@ -272,7 +285,7 @@ def synthesize(lines: list[str], spoken_text, estimate, style: str = "stocks", t
     key = os.environ.get("GEMINI_API_KEY", "")
     if not key:
         raise GeminiFailed("GEMINI_API_KEY is not set")
-    model = pick_model(key)
+    models = pick_models(key)
     if transcribe is None:
         from faster_whisper import WhisperModel
         from scipy.signal import resample_poly
@@ -285,16 +298,26 @@ def synthesize(lines: list[str], spoken_text, estimate, style: str = "stocks", t
             ws = [{"word": w.word.strip(), "start": w.start, "end": w.end} for s in segs for w in (s.words or [])]
             return " ".join(w["word"] for w in ws), ws
     texts = [spoken_text(line) for line in lines]
-    why = []
-    for attempt in range(MAX_REQUESTS):
-        raw = request_audio(model, build_prompt(texts, style, attempt), key)
-        _t, heard = transcribe(raw)
-        try:
-            cut = cut_lines(texts, raw, heard, estimate, lambda t: t)
-        except GeminiFailed as e:
-            why.append(str(e))
-            continue
-        for _a, _w, _t2, info in cut:
-            info["tries"], info["model"], info["requests"] = attempt + 1, model, attempt + 1
-        return cut
-    raise GeminiFailed(f"no clean take after {MAX_REQUESTS} requests: " + " | ".join(why)[:400])
+    why, requests = [], 0
+    for mi, model in enumerate(models):
+        while requests < MAX_REQUESTS:
+            requests += 1
+            try:
+                raw = request_audio(model, build_prompt(texts, style, requests - 1), key)
+            except GeminiFailed as e:
+                why.append(f"{model}: {e}")
+                if e.daily and mi + 1 < len(models):
+                    break  # this model's free allowance for the day is used up: try the next model
+                raise GeminiFailed(" | ".join(why)[:500]) if len(why) > 1 else e
+            _t, heard = transcribe(raw)
+            try:
+                cut = cut_lines(texts, raw, heard, estimate, lambda t: t)
+            except GeminiFailed as e:
+                why.append(f"{model}: {e}")
+                continue
+            for _a, _w, _t2, info in cut:
+                info["tries"], info["model"], info["requests"] = requests, model, requests
+                if mi:
+                    info["fallback_model"] = f"{models[0]} was used up for today, so {model} spoke"
+            return cut
+    raise GeminiFailed(f"no clean take after {requests} requests: " + " | ".join(why)[:400])
