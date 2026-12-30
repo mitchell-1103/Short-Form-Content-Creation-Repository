@@ -5,3 +5,4 @@ torch==2.6.0
 torchaudio==2.6.0
 chatterbox-tts==0.1.7
 setuptools<81   # resemble-perth (Chatterbox's inaudible watermark) needs pkg_resources
+numpy<2.6   # numba (librosa, Chatterbox) refuses NumPy 2.6: "Numba needs NumPy 2.5 or less" stopped voice #1 on 2026-12-30

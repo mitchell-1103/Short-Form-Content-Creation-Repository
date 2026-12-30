@@ -29,7 +29,7 @@ runs:
         V="$RUNNER_TEMP/cbvenv/bin/pip"
         if python -m venv "$RUNNER_TEMP/cbvenv" \
           && "$V" install -q -r pipeline/requirements-voice-chatterbox.txt \
-          && { "$V" install -q kokoro-onnx soundfile scipy praat-parselmouth faster-whisper "av>=14,<17" numpy \
+          && { "$V" install -q kokoro-onnx soundfile scipy praat-parselmouth faster-whisper "av>=14,<17" "numpy<2.6" \
                || "$V" install -q --no-deps kokoro-onnx==0.6.1 praat-parselmouth==0.4.7 faster-whisper==1.2.1 "av>=14,<17"; }; then
           echo "SHORTS_CHATTERBOX_PYTHON=$RUNNER_TEMP/cbvenv/bin/python" >> "$GITHUB_ENV"
         else
