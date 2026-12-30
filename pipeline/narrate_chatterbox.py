@@ -243,6 +243,7 @@ class Engine:
             raise RuntimeError(f"Chatterbox sample rate {self.model.sr}, expected {SAMPLE_RATE}")
         self.whisper = WhisperModel("base.en", device="cpu", compute_type="int8")
         self.voice, self.reference = voice, (str(reference) if reference else None)
+        self.params = None  # (exaggeration, cfg_weight) for voice "default"; tools/voice_directed_sample.py sets it per sentence
 
     def transcribe(self, audio) -> tuple[str, list[dict]]:
         import numpy as np
@@ -260,8 +261,8 @@ class Engine:
         import numpy as np
         self.torch.manual_seed(seed)
         if self.voice == "default":  # numbers as words (spell_numbers); the check still compares the script's text
-            w = self.model.generate(spell_numbers(text), exaggeration=DEFAULT_VOICE_EXAGGERATION,
-                                    cfg_weight=DEFAULT_VOICE_CFG_WEIGHT)
+            exag, cfg = self.params or (DEFAULT_VOICE_EXAGGERATION, DEFAULT_VOICE_CFG_WEIGHT)
+            w = self.model.generate(spell_numbers(text), exaggeration=exag, cfg_weight=cfg)
         else:
             w = self.model.generate(text, audio_prompt_path=self.reference,
                                     exaggeration=EXAGGERATION, cfg_weight=CFG_WEIGHT)
