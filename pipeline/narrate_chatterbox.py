@@ -284,6 +284,24 @@ class Engine:
         return last
 
 
+def pitch_shift(audio, semitones: float, sr: int = SAMPLE_RATE):
+    """Lower or raise a sentence by some semitones, keeping its length (ffmpeg asetrate + atempo). Mitch, 2026-12-30."""
+    import subprocess, tempfile
+    import numpy as np
+    import soundfile as sf
+    if not semitones:
+        return audio
+    f = 2 ** (semitones / 12)
+    with tempfile.TemporaryDirectory() as d:
+        a, b = f"{d}/in.wav", f"{d}/out.wav"
+        sf.write(a, audio, sr)
+        r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a, "-af",
+                            f"asetrate={int(sr * f)},aresample={sr},atempo={1 / f:.5f}", b])
+        if r.returncode != 0:
+            return audio
+        return sf.read(b, dtype="float32")[0].astype(np.float32)
+
+
 # Grace around every spoken sentence (Mitch, 2026-12-19, permanent: "still" lost its s near 0:20). The old trim cut at
 # -45 dB below the loudest vowel and kept 30 ms, which shaved soft starts (s, f, th, h) and soft endings off a sentence.
 TRIM_FLOOR_DB = -60.0   # only silence this far below the loudest 10 ms is cut

@@ -619,3 +619,25 @@ def test_auto_engine_tries_chatterbox_default_first_then_aiden_and_says_so(monke
     with pytest.raises(SystemExit):
         nr.main([str(script), "--out", str(tmp_path / "out")])
     assert "not installed" in nr.PRIOR_VOICE_FAILURE
+
+
+def test_directed_delivery_directs_each_sentence_from_its_own_words():
+    """Mitch, 2026-12-30: nike sample 2 (directed) beat the flat setup; each sentence is directed from its words."""
+    import narrate
+    hook = narrate.direct_piece("Nike fell 6.65% today.", True, False)
+    plain = narrate.direct_piece("It is the sneaker brand everyone knows.", False, False)
+    last = narrate.direct_piece("Rivals are winning.", False, True)
+    q = narrate.direct_piece("Is this a dip?", False, False)
+    assert hook["exag"] > plain["exag"] and hook["cfg"] < plain["cfg"]
+    assert last["pitch"] <= -1.0 and last["pause"] > plain["pause"]  # the closing sentence drops and slows
+    assert q["exag"] >= 0.65
+    parts = narrate.split_clauses("Nike's finance chief told staff last week, and rivals are winning in every single market.")
+    assert len(parts) == 2 and parts[0].endswith(",")
+    assert narrate.split_clauses("Short, then done.") == ["Short, then done."]
+
+
+def test_directed_delivery_can_be_switched_off(monkeypatch):
+    import narrate
+    assert narrate.directed_enabled()
+    monkeypatch.setenv("SHORTS_NO_DIRECTED", "1")
+    assert not narrate.directed_enabled()
