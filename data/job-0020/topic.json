@@ -1,0 +1,81 @@
+{
+  "company": "Oracle",
+  "ticker": "ORCL",
+  "move_percent": -1.23,
+  "price": 113.85,
+  "as_of_et": "2026-12-30T11:30:00-05:00",
+  "cause": "Reported (not confirmed by Oracle): Oracle is borrowing about $15.7-16 billion, with Broadcom reportedly the lender, to buy OpenAI's own custom chips.",
+  "cause_confirmed": false,
+  "sources": [
+    {
+      "headline": "Oracle borrowing up to $16 billion to buy OpenAI's Jalapeno chips, the Information reports",
+      "outlet": "Reuters"
+    },
+    {
+      "headline": "Broadcom reportedly lending Oracle $15.7B to buy OpenAI chips",
+      "outlet": "Yahoo Finance"
+    },
+    {
+      "headline": "Oracle Is Down 54% From Its June High",
+      "outlet": "Yahoo Finance"
+    }
+  ],
+  "hook_idea": "Oracle is reportedly borrowing 16 billion dollars to buy another company's chips, and its stock is already down 54%.",
+  "visual_idea": "Price line from the June high (248.15) to 113.85 with the Reuters headline card and a 16 billion dollar number card.",
+  "scores": {
+    "hook": 22,
+    "recency": 19,
+    "curiosity": 13,
+    "audience": 6,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 5
+  },
+  "total_score": 86,
+  "risks": "Report comes from The Information via Reuters, so label 'reportedly'; today's -1.2% is not clearly caused by it. Jargon: 'Jalapeno chips' (OpenAI's own AI chips), 'borrowing', say 'OpenAI, the ChatGPT company'.",
+  "story_type": "unexplained_move",
+  "est_spoken_s": 36,
+  "facts": [
+    "ORCL 113.85, -1.23% today (yfinance, as of 11:30 ET); 1-year high close 248.15, so about -54% from it (yfinance)",
+    "Reuters 2026-12-30: Oracle borrowing up to $16B to buy OpenAI's Jalapeno chips (The Information report)",
+    "Unknown to most viewers: 'Jalapeno' = OpenAI's own chip, say 'chips OpenAI designed'. Known: Oracle (cloud/databases), OpenAI/ChatGPT"
+  ],
+  "returning_viewer_angle": "Series: 'AI spending bets' with follow-up on whether the loan is confirmed.",
+  "search_keyword": "Oracle OpenAI chips",
+  "format_id": "F02-why-did-it-move",
+  "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+      "same hook type as the previous video (direct question)"
+    ],
+    "est_length_s": 32
+  },
+  "alternatives": [
+    {
+      "format_id": "F08-myth-buster",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F04-hype-tie-in",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F10-three-numbers-today",
+      "ok": false,
+      "issues": [
+        "story needs about 36 s, format wants 25-32 s",
+        "comparison split beats need a second company or period with its own sourced numbers",
+        "rapid-response format needs a confirmed cause"
+      ]
+    }
+  ],
+  "job": "job-0020",
+  "research_date": "2026-12-30",
+  "picked_from": "data/research/2026-12-30/candidates.json"
+}

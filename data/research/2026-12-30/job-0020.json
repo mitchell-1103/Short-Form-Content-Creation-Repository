@@ -1,0 +1,644 @@
+{
+  "generated_as_of_et": "2026-12-30T11:30:00-05:00",
+  "news": "Finnhub available",
+  "note": "Prices are intraday yfinance reads at about 11:30 ET (market open day), may change by the close.",
+  "candidates": [
+    {
+      "company": "Oracle",
+      "ticker": "ORCL",
+      "move_percent": -1.23,
+      "price": 113.85,
+      "as_of_et": "2026-12-30T11:30:00-05:00",
+      "cause": "Reported (not confirmed by Oracle): Oracle is borrowing about $15.7-16 billion, with Broadcom reportedly the lender, to buy OpenAI's own custom chips.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Oracle borrowing up to $16 billion to buy OpenAI's Jalapeno chips, the Information reports",
+          "outlet": "Reuters"
+        },
+        {
+          "headline": "Broadcom reportedly lending Oracle $15.7B to buy OpenAI chips",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Oracle Is Down 54% From Its June High",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Oracle is reportedly borrowing 16 billion dollars to buy another company's chips, and its stock is already down 54%.",
+      "visual_idea": "Price line from the June high (248.15) to 113.85 with the Reuters headline card and a 16 billion dollar number card.",
+      "scores": {
+        "hook": 22,
+        "recency": 19,
+        "curiosity": 13,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 5
+      },
+      "total_score": 86,
+      "risks": "Report comes from The Information via Reuters, so label 'reportedly'; today's -1.2% is not clearly caused by it. Jargon: 'Jalapeno chips' (OpenAI's own AI chips), 'borrowing', say 'OpenAI, the ChatGPT company'.",
+      "story_type": "unexplained_move",
+      "est_spoken_s": 36,
+      "facts": [
+        "ORCL 113.85, -1.23% today (yfinance, as of 11:30 ET); 1-year high close 248.15, so about -54% from it (yfinance)",
+        "Reuters 2026-12-30: Oracle borrowing up to $16B to buy OpenAI's Jalapeno chips (The Information report)",
+        "Unknown to most viewers: 'Jalapeno' = OpenAI's own chip, say 'chips OpenAI designed'. Known: Oracle (cloud/databases), OpenAI/ChatGPT"
+      ],
+      "returning_viewer_angle": "Series: 'AI spending bets' with follow-up on whether the loan is confirmed.",
+      "search_keyword": "Oracle OpenAI chips",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 1,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F10-three-numbers-today",
+          "ok": false,
+          "issues": [
+            "story needs about 36 s, format wants 25-32 s",
+            "comparison split beats need a second company or period with its own sourced numbers",
+            "rapid-response format needs a confirmed cause"
+          ]
+        }
+      ]
+    },
+    {
+      "company": "Sandisk",
+      "ticker": "SNDK",
+      "move_percent": -0.13,
+      "price": 86.41,
+      "as_of_et": "2026-12-30T11:30:00-05:00",
+      "cause": "No single move cause; the story is the swing: stock is up about 188% over the past year but about 70% below its 1-year high, with flash-memory prices forecast to drop about 8% next quarter.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Sandisk Stock Is Down 70% As Flash Prices Could Drop 8% Next Quarter",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Sandisk Was the Second-Best S&P 500 Performer in 2026",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Sandisk is up 188% in a year, yet it is 70% below its top. How?",
+      "visual_idea": "Price line up then down with both percent cards, flash-memory price headline.",
+      "scores": {
+        "hook": 21,
+        "recency": 14,
+        "curiosity": 14,
+        "audience": 6,
+        "visual": 9,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 4
+      },
+      "total_score": 82,
+      "risks": "The 188% and 70% use different anchor points (yfinance 1y window); show both dates. Headline claim of 8% price drop is a forecast, label it. Jargon: 'flash memory' (the storage in phones and SSDs).",
+      "story_type": "round_trip",
+      "est_spoken_s": 36,
+      "facts": [
+        "SNDK 86.41 (yfinance, 11:30 ET), 1y first close to now +187.8%, 1y high close 291.88 so -70.4% from it",
+        "Yahoo headline: flash prices could drop 8% next quarter (forecast)",
+        "Known: phones, SSD storage"
+      ],
+      "returning_viewer_angle": "Series: 'big winners that fell back'.",
+      "search_keyword": "Sandisk stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 2,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F06-back-where-it-started",
+          "ok": false,
+          "issues": [
+            "comparison split beats need a second company or period with its own sourced numbers"
+          ]
+        }
+      ]
+    },
+    {
+      "company": "Palantir",
+      "ticker": "PLTR",
+      "move_percent": 2.02,
+      "price": 212.75,
+      "as_of_et": "2026-12-30T11:30:00-05:00",
+      "cause": "Stock closed/trades at its highest level of the past year; headline coverage is about the year (+17% in 2026). No specific news cause for today's +2%.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Palantir Is Up 17% in 2026 After an 'Otherworldly' Quarter",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "These 2 ETFs Offer Very Different Ways to Play Palantir in 2027",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Palantir just hit its highest price in a year while most AI stocks are falling.",
+      "visual_idea": "Price line to the 1-year high with a +2.02% and +17.6% card.",
+      "scores": {
+        "hook": 17,
+        "recency": 16,
+        "curiosity": 9,
+        "audience": 9,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 75,
+      "risks": "Cause of today's move unconfirmed; 'while most AI stocks fall' is NOT verified, do not say it without a count. Jargon: 'AI software for governments'.",
+      "story_type": "big_move",
+      "est_spoken_s": 32,
+      "facts": [
+        "PLTR 212.75, +2.02% (yfinance, 11:30 ET), equals the 1y high close, +17.6% over the yfinance 1y window",
+        "Yahoo: up 17% in 2026"
+      ],
+      "returning_viewer_angle": "Series: 'AI winners'.",
+      "search_keyword": "Palantir stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 3,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Chipotle (restaurant stocks)",
+      "ticker": "CMG",
+      "move_percent": 0.12,
+      "price": 37.31,
+      "as_of_et": "2026-12-30T11:30:00-05:00",
+      "cause": "Record number of US restaurant bankruptcies in 2026 per CNBC; Chipotle's stock itself is flat today, the link is context, not the cause of a move.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Restaurant bankruptcies hit record high in 2026",
+          "outlet": "CNBC"
+        }
+      ],
+      "hook_idea": "More US restaurants went bankrupt this year than ever, but Chipotle's stock is up about 1% this week.",
+      "visual_idea": "Headline card plus Chipotle and McDonald's 5-day lines (+1.3%, +2.1%).",
+      "scores": {
+        "hook": 17,
+        "recency": 15,
+        "curiosity": 10,
+        "audience": 9,
+        "visual": 5,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 73,
+      "risks": "Story content of the CNBC article not read; no count of bankruptcies in our data, so no number can be spoken. Needs more data before use.",
+      "story_type": "explainer",
+      "est_spoken_s": 34,
+      "facts": [
+        "CMG 37.31, +0.12% today, +1.3% over 5 days; MCD 289.76 +2.1% over 5 days (yfinance)",
+        "CNBC headline only: record restaurant bankruptcies in 2026"
+      ],
+      "returning_viewer_angle": "Series: 'what is behind the headline'.",
+      "search_keyword": "restaurant bankruptcies",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 4,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Micron",
+      "ticker": "MU",
+      "move_percent": -1.57,
+      "price": 701.2,
+      "as_of_et": "2026-12-30T11:30:00-05:00",
+      "cause": "Down about 9% over 5 days after a China-related slide and a director selling nearly $4 million of stock last week (Yahoo headline); today's cause unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Micron Director MaryAnn Wright Sold Nearly $4 Million of Stock Last Week. Now the Memory Giant Has Fallen 7% in a Week",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "SK Hynix to buy $6.9 billion worth of DUV chipmaking tools from ASML",
+          "outlet": "Reuters"
+        }
+      ],
+      "hook_idea": "Micron is up 140% in a year, yet it just lost 9% in five days.",
+      "visual_idea": "Price line with the high of 1,213.56 and a -9.4% 5-day card.",
+      "scores": {
+        "hook": 18,
+        "recency": 15,
+        "curiosity": 11,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 4,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 69,
+      "risks": "Micron was covered in job-0007 (about 13 days ago): freshness low. Insider selling does not prove the cause. Jargon: 'memory chips'.",
+      "story_type": "good_news_bad_stock",
+      "est_spoken_s": 34,
+      "facts": [
+        "MU 701.20, -1.57% today, -9.4% over 5 days, +139.6% over the 1y window, high close 1213.56 (yfinance)"
+      ],
+      "returning_viewer_angle": "Series: 'chip giants'.",
+      "search_keyword": "Micron stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 5,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Nike",
+      "ticker": "NKE",
+      "move_percent": -2.14,
+      "price": 32.71,
+      "as_of_et": "2026-12-30T11:30:00-05:00",
+      "cause": "Yahoo coverage says too much clearance in the wholesale channel is a drag on Nike's margins; stock is down about 46% over a year.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "There's 'Too Much Clearance in the Wholesale Channel' for Sneakers",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Nike is down 46% in a year, and sneaker clearance racks may be why.",
+      "visual_idea": "Price line down from 66.30 to 32.71, headline card.",
+      "scores": {
+        "hook": 16,
+        "recency": 13,
+        "curiosity": 9,
+        "audience": 10,
+        "visual": 7,
+        "freshness": 2,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 63,
+      "risks": "Covered in job-0012 about 5 days ago: freshness low. Cause of today's -2.1% unconfirmed. Jargon: 'wholesale channel', 'margins'.",
+      "story_type": "unexplained_move",
+      "est_spoken_s": 32,
+      "facts": [
+        "NKE 32.71, -2.14% today (yfinance 11:30 ET), -46.5% over 1y window, 1y high 66.30"
+      ],
+      "returning_viewer_angle": "Follow-up to the earlier Nike video.",
+      "search_keyword": "Nike stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 6,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Coinbase",
+      "ticker": "COIN",
+      "move_percent": -1.63,
+      "price": 94.84,
+      "as_of_et": "2026-12-30T11:30:00-05:00",
+      "cause": "Coinbase confirmed an estimated $87.5 million Solana-related exploit (Yahoo headline); stock down 59% over the 1y window.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Coinbase Confirms $87.5M Solana Exploit",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Hackers took about 87 million dollars from Coinbase customers and the stock is down 59% in a year.",
+      "visual_idea": "Headline card with the 87.5 million number and the price line.",
+      "scores": {
+        "hook": 17,
+        "recency": 14,
+        "curiosity": 9,
+        "audience": 8,
+        "visual": 7,
+        "freshness": 2,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 63,
+      "risks": "Covered in job-0017 (days ago). Details of whose funds were taken not verified. Jargon: 'Solana exploit'.",
+      "story_type": "breaking",
+      "est_spoken_s": 32,
+      "facts": [
+        "COIN 94.84, -1.63% today, -59.1% 1y window (yfinance)"
+      ],
+      "returning_viewer_angle": "Follow-up to the earlier Coinbase video.",
+      "search_keyword": "Coinbase hack",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 7,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Nvidia",
+      "ticker": "NVDA",
+      "move_percent": -2.11,
+      "price": 137.15,
+      "as_of_et": "2026-12-30T11:30:00-05:00",
+      "cause": "Analyst Dan Ives sees a 'black cloud' over Nvidia ahead of CES 2027 (Yahoo headline); also Google AI chip production could catch Nvidia next year.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Dan Ives Sees 'Black Cloud' Over Nvidia Stock Ahead of CES 2027",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "A top analyst sees a black cloud over Nvidia just days before a big tech show.",
+      "visual_idea": "Price line with -2.11% card and the headline cutout.",
+      "scores": {
+        "hook": 16,
+        "recency": 14,
+        "curiosity": 9,
+        "audience": 9,
+        "visual": 7,
+        "freshness": 3,
+        "competition": 2,
+        "followup": 3
+      },
+      "total_score": 63,
+      "risks": "Covered in job-0010. Reason for the black cloud not read; unconfirmed. Hook leans on one opinion.",
+      "story_type": "unexplained_move",
+      "est_spoken_s": 32,
+      "facts": [
+        "NVDA 137.15, -2.11% today (yfinance 11:30 ET)"
+      ],
+      "returning_viewer_angle": "Series: CES preview.",
+      "search_keyword": "Nvidia stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 8,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Robinhood",
+      "ticker": "HOOD",
+      "move_percent": -1.83,
+      "price": 70.75,
+      "as_of_et": "2026-12-30T11:30:00-05:00",
+      "cause": "Unknown: a court halting stock perpetuals is in the news, but no source ties it to today's move.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Judge temporarily halts stock perpetuals",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Robinhood fell 6% in five days.",
+      "visual_idea": "Price line.",
+      "scores": {
+        "hook": 10,
+        "recency": 10,
+        "curiosity": 7,
+        "audience": 9,
+        "visual": 6,
+        "freshness": 8,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 56,
+      "risks": "Link to ruling is a guess; legal jargon.",
+      "story_type": "unexplained_move",
+      "est_spoken_s": 34,
+      "facts": [],
+      "returning_viewer_angle": "",
+      "search_keyword": "Robinhood stock",
+      "rejected": true,
+      "rejected_reason": "Fails filter 2b/2c: cause not confirmed by any source and the link to the court ruling would be a rumor.",
+      "rank": 9
+    },
+    {
+      "company": "Snap",
+      "ticker": "SNAP",
+      "move_percent": 3.38,
+      "price": 5.76,
+      "as_of_et": "2026-12-30T11:30:00-05:00",
+      "cause": "Unknown: no source explains today's +3.4%.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Snap (SNAP) Declines More Than Market",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Snap jumped 3% and nobody says why.",
+      "visual_idea": "Price line.",
+      "scores": {
+        "hook": 8,
+        "recency": 10,
+        "curiosity": 6,
+        "audience": 8,
+        "visual": 5,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 53,
+      "risks": "No cause.",
+      "story_type": "unexplained_move",
+      "est_spoken_s": 30,
+      "facts": [],
+      "returning_viewer_angle": "",
+      "search_keyword": "Snap stock",
+      "rejected": true,
+      "rejected_reason": "Fails filter 2a/2b: no reliable source for the cause of today's move.",
+      "rank": 10
+    }
+  ]
+}

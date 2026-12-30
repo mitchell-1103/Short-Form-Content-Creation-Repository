@@ -1,27 +1,80 @@
 {
   "id": "job-0020",
-  "topic": "Research 2026-12-30",
-  "stage": "research",
-  "status": "running",
+  "topic": "Oracle (ORCL) -1.23%",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
     "research_date": "2026-12-30",
     "candidates_file": "data/research/2026-12-30/job-0020.json",
     "started_as": "auto daily",
     "mode": "auto",
     "avoid_tickers": [],
-    "attempt": 1
+    "attempt": 1,
+    "picked_rank": 1,
+    "ticker": "ORCL",
+    "move_percent": -1.23
   },
   "outputs": {
-    "candidates": "data/research/2026-12-30/job-0020.json"
+    "candidates": "data/research/2026-12-30/job-0020.json",
+    "claude_usage": [
+      {
+        "label": "research",
+        "job": "job-0020",
+        "at": "2026-12-30T16:28:35Z",
+        "run_id": "52790845863",
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 42785,
+        "cache_read_input_tokens": 41227,
+        "output_tokens": 1138,
+        "total_tokens": 85154,
+        "num_turns": 2,
+        "duration_s": 93,
+        "cost_usd_equiv": 0.4849,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "topic": "data/job-0020/topic.json"
   },
   "logs": [
     {
       "time": "2026-12-30T16:23:20Z",
       "level": "info",
       "message": "Auto daily: research started by itself"
+    },
+    {
+      "time": "2026-12-30T16:28:24Z",
+      "level": "info",
+      "message": "step 1: gathered 10 candidates (yfinance 11:30 ET intraday, Finnhub news available)"
+    },
+    {
+      "time": "2026-12-30T16:28:24Z",
+      "level": "info",
+      "message": "step 2-3: filtered (2 rejected: SNAP, HOOD) and scored; format fit written"
+    },
+    {
+      "time": "2026-12-30T16:28:24Z",
+      "level": "info",
+      "message": "step 4: saved data/research/2026-12-30/job-0020.json; research awaiting auto-pick"
+    },
+    {
+      "time": "2026-12-30T16:28:35Z",
+      "level": "info",
+      "message": "Picked #1 ORCL automatically (Auto daily: the researcher's best story)"
+    },
+    {
+      "time": "2026-12-30T16:28:35Z",
+      "level": "info",
+      "message": "Script stage queued"
     }
   ],
   "checks": [],
   "created_at": "2026-12-30T16:23:20Z",
-  "updated_at": "2026-12-30T16:23:20Z"
+  "updated_at": "2026-12-30T16:28:35Z",
+  "timestamps": {
+    "research_done": "2026-12-30T16:28:35Z",
+    "script_queued": "2026-12-30T16:28:35Z"
+  }
 }
