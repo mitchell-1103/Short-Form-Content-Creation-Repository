@@ -1,0 +1,48 @@
+# Voice proof (Mitch, 2026-12-30): runs the real production narration (narrate.py --engine auto) on a Nike-like script and fails
+# if it fell back to a backup voice, so a change to the voice path is proven on a runner before it merges. No upload, nothing published.
+# Dispatch it on the branch you want to prove. Writes the mp3 to the branch voice-proof.
+name: Voice proof
+run-name: "Voice proof (production narration path)"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: "voice-proof", cancel-in-progress: false }
+env:
+  TQDM_DISABLE: "1"
+  HF_HUB_DISABLE_PROGRESS_BARS: "1"
+  TRANSFORMERS_VERBOSITY: error
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Narrate like a build does
+        run: |
+          mkdir -p /tmp/vp/out
+          cat > /tmp/vp/proof.json <<'JSON'
+          {"scenes": [
+            {"voiceover": "Nike admitted it's losing customers, and the stock fell 6.65%.", "delivery": "excited"},
+            {"voiceover": "It's the sneaker brand everyone knows, so this one stings. Nike's finance chief told staff last week, and rivals are winning in every single market."},
+            {"voiceover": "The shares slid from 34.01 to 31.75 dollars."},
+            {"voiceover": "Is this a dip worth watching? Sales fell 11% last quarter, and rivals picked up 5 billion dollars of business."}
+          ]}
+          JSON
+          python pipeline/narrate.py /tmp/vp/proof.json --out /tmp/vp/narr
+          python - <<'PY'
+          import json
+          n = json.load(open("/tmp/vp/narr/narration.json"))
+          print({k: n.get(k) for k in ("engine", "voice", "voice_backup", "duration")})
+          print("warnings:", n.get("warnings"))
+          assert not n.get("voice_backup"), "fell back to a backup voice"
+          PY
+          ls /tmp/vp/narr
+          ffmpeg -v error -y -i /tmp/vp/narr/narration.wav -af atempo=1.13 -b:a 192k /tmp/vp/out/production-directed.mp3
+      - name: Commit the mp3 to the voice-proof branch
+        run: |
+          rm -rf /tmp/pub && mkdir -p /tmp/pub/samples && cp /tmp/vp/out/*.mp3 /tmp/pub/samples/ && cd /tmp/pub
+          git init -q -b voice-proof && git config user.name "github-actions[bot]" && git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add samples && git commit -q -m "Voice proof"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" voice-proof
