@@ -36,12 +36,12 @@ jobs:
           python -m venv /tmp/mingvenv && /tmp/mingvenv/bin/pip install -q -r /tmp/ming/requirements.txt "huggingface_hub[cli]"
           /tmp/mingvenv/bin/hf download inclusionAI/Ming-3.0-tts-0.5b --local-dir /tmp/Ming-3.0-tts-0.5b >/dev/null
           cd /tmp/ming
-          NIKE="Nike admitted it's losing customers. The stock fell 6.65%. It's the sneaker brand everyone knows, so this one stings. Nike's finance chief told staff, and rivals are winning. The shares slid from 34 dollars and 1 cent to 31 dollars and 75 cents. Sales fell 11% last quarter, and rivals picked up 5 billion dollars of business."
+          NIKE="Nike admitted it's losing customers. The stock fell six point six five percent. It's the sneaker brand everyone knows, so this one stings. Nike's finance chief told staff, and rivals are winning. The shares slid from thirty four dollars and one cent to thirty one dollars and seventy five cents. Sales fell eleven percent last quarter, and rivals picked up five billion dollars of business."
           HORROR="The ringing in your ears stops. Now you can hear something breathing. It is inside the wall behind your head. You reach for your phone and the screen lights up on its own. There are three words on it, typed from your own number. Do not turn around."
-          /tmp/mingvenv/bin/python infer.py --model_path /tmp/Ming-3.0-tts-0.5b --device cpu --task FREEFORM --language_id English --use_zero_spk_emb \
+          /tmp/mingvenv/bin/python infer.py --model_path /tmp/Ming-3.0-tts-0.5b --device cpu --task FREEFORM --language_id English --use_zero_spk_emb --no_text_normalization \
             --instruction "Sound like a confident, energetic news narrator talking to friends: punchy at first, a little weightier on the price drop, without shouting." \
             --text "$NIKE" --output /tmp/vc/nike-ming.wav
-          /tmp/mingvenv/bin/python infer.py --model_path /tmp/Ming-3.0-tts-0.5b --device cpu --task FREEFORM --language_id English --use_zero_spk_emb \
+          /tmp/mingvenv/bin/python infer.py --model_path /tmp/Ming-3.0-tts-0.5b --device cpu --task FREEFORM --language_id English --use_zero_spk_emb --no_text_normalization \
             --instruction "Speak in a hushed, tense storytelling voice, slow and low, getting quieter and more frightened toward the end." \
             --text "$HORROR" --output /tmp/vc/horror-ming.wav
       - name: Level, speed up and name the files
