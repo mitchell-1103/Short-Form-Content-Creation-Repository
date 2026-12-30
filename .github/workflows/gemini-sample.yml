@@ -17,6 +17,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python tools/gemini_tts_sample.py /tmp/gm
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
       - name: Level, speed up and name the files
         run: |
           mkdir -p /tmp/gm/out
