@@ -178,16 +178,47 @@ def split_lines(lines: list[str], heard: list[dict]) -> list[tuple[int, int]]:
             s_line.append(li)
     heard_t, h_owner = _flat([h["word"] for h in heard], cb.tokens)
     sm = SequenceMatcher(None, script, heard_t, autojunk=False)
-    first, last = {}, {}
+    first, last, matched = {}, {}, set()
     for blk in sm.get_matching_blocks():
         for k in range(blk.size):
             li, hi = s_line[blk.a + k], h_owner[blk.b + k]
             first.setdefault(li, hi)
             last[li] = hi
+            matched.add(blk.a + k)
     missing = [i + 1 for i in range(len(lines)) if i not in first]
     if missing:
         raise GeminiFailed(f"Gemini did not say line(s) {missing}")
-    return [(first[i], last[i]) for i in range(len(lines))]
+    spans = []
+    for i in range(len(lines)):
+        end = last[i]
+        if i + 1 < len(lines):
+            end = max(end, first[i + 1] - 1)  # words of a line the matcher could not pair (a number Whisper splits) stay with it
+        else:
+            last_tok = max(k for k, li in enumerate(s_line) if li == i)
+            if last_tok not in matched:  # the line ends on a word Whisper wrote differently (a number): keep those words
+                end = len(heard) - 1
+        spans.append((first[i], end))
+    return spans
+
+
+def join_words(words: list[str]) -> str:
+    """Whisper's word list as text: "$34" ".01" becomes "$34.01" and "6" ".65%." becomes "6.65%." (numbers stay whole)."""
+    out = ""
+    for w in words:
+        out += w if (not out or re.match(r"^[.,%]\d|^%", w)) else " " + w
+    return out
+
+
+def quiet_point(raw, t0: float, t1: float) -> float:
+    """The quietest 10 ms between two words: where one line ends and the next begins (never inside a sound)."""
+    import numpy as np
+    a, b = int(max(t0, 0) * SAMPLE_RATE), int(max(t1, t0) * SAMPLE_RATE)
+    if b - a < 480:
+        return (t0 + t1) / 2
+    seg = np.asarray(raw[a:b], dtype=np.float32)
+    n = (len(seg) // 240)
+    rms = [float(np.sqrt(np.mean(seg[i * 240:(i + 1) * 240] ** 2))) for i in range(n)]
+    return (a + (int(np.argmin(rms)) + 0.5) * 240) / SAMPLE_RATE
 
 
 def fade(audio, fin: float = FADE_IN, fout: float = FADE_OUT):
@@ -249,14 +280,15 @@ def cut_lines(lines: list[str], raw, heard: list[dict], estimate, spoken_text) -
     total = len(raw) / SAMPLE_RATE
     for li, (line, (i0, i1)) in enumerate(zip(lines, spans)):
         w0, w1 = heard[i0], heard[i1]
-        prev_end = heard[spans[li - 1][1]]["end"] if li else 0.0
-        next_start = heard[spans[li + 1][0]]["start"] if li + 1 < len(lines) else total
-        start = max(w0["start"] - LEAD_KEEP, (prev_end + w0["start"]) / 2 if li else 0.0, 0.0)
-        end = min(w1["end"] + TAIL_KEEP, (w1["end"] + next_start) / 2 if li + 1 < len(lines) else total, total)
+        start, end = max(w0["start"] - LEAD_KEEP, 0.0), min(w1["end"] + TAIL_KEEP, total)
+        if li:  # the cut between two lines goes where it is quietest, never inside a word
+            start = max(start, quiet_point(raw, heard[spans[li - 1][1]]["end"], w0["start"]))
+        if li + 1 < len(lines):
+            end = min(end, quiet_point(raw, w1["end"], heard[spans[li + 1][0]]["start"]))
         seg = raw[int(start * SAMPLE_RATE):int(end * SAMPLE_RATE)]
         burst = noisy_tail(raw[int(start * SAMPLE_RATE):], w1["end"] - start) if li + 1 == len(lines) else None
         words_in = heard[i0:i1 + 1]
-        heard_text = " ".join(h["word"] for h in words_in)
+        heard_text = join_words([h["word"] for h in words_in])
         ok, why = cb.words_match(line, heard_text)
         if not ok:
             problems.append(f"line {li + 1}: {why}")

@@ -167,3 +167,19 @@ def test_when_every_model_is_used_up_the_old_order_takes_over(monkeypatch):
     monkeypatch.setattr(gm, "request_audio", req)
     with pytest.raises(gm.GeminiFailed, match="3.1"):
         gm.synthesize(["Hi there."], lambda t: t, narrate.estimate_word_times, transcribe=lambda a: ("", []))
+
+
+def test_numbers_whisper_splits_stay_whole_and_stay_with_their_line():
+    assert gm.join_words(["Stock", "fell", "6", ".65%."]) == "Stock fell 6.65%."
+    assert gm.join_words(["from", "$34", ".01", "to", "$31", ".75."]) == "from $34.01 to $31.75."
+    raw = np.concatenate([silence(0.3), tone(3), silence(0.5), tone(2), silence(0.2)])
+    heard = [{"word": "Stock", "start": 0.4, "end": 0.9}, {"word": "fell", "start": 1.0, "end": 1.3}, {"word": "6", "start": 1.4, "end": 1.8},
+             {"word": ".65%.", "start": 1.8, "end": 2.7}, {"word": "Then", "start": 3.9, "end": 4.3}, {"word": "recovered.", "start": 4.4, "end": 5.3}]
+    out = gm.cut_lines(["Stock fell 6.65 percent.", "Then recovered."], raw, heard, narrate.estimate_word_times, lambda t: t)
+    assert len(out) == 2
+
+
+def test_the_cut_between_lines_is_the_quietest_point_not_the_middle():
+    raw = np.concatenate([tone(1), silence(0.1), tone(1)])
+    t = gm.quiet_point(raw, 0.9, 1.3)
+    assert 1.0 <= t <= 1.1

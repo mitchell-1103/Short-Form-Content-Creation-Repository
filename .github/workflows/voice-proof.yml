@@ -70,6 +70,7 @@ jobs:
             ffmpeg -v error -y -i /tmp/vp/$s-narr/narration.wav -af "loudnorm=I=-16:TP=-1.5:LRA=7,atempo=1.13" -b:a 192k /tmp/vp/out/$s-production-path.mp3
           done
       - name: Commit the mp3 to the voice-proof branch
+        if: always()
         run: |
           rm -rf /tmp/pub && mkdir -p /tmp/pub/samples && cp /tmp/vp/out/*.mp3 /tmp/pub/samples/ && cd /tmp/pub
           git init -q -b voice-proof && git config user.name "github-actions[bot]" && git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
