@@ -1,8 +1,8 @@
 {
   "id": "job-0020",
   "topic": "Oracle (ORCL) -1.23%",
-  "stage": "review",
-  "status": "approved",
+  "stage": "publish",
+  "status": "done",
   "inputs": {
     "research_date": "2026-12-30",
     "candidates_file": "data/research/2026-12-30/job-0020.json",
@@ -61,7 +61,40 @@
       "char_analyst_flat",
       "char_chart_glow"
     ],
-    "cover": "assets/job-0020/cover.jpg"
+    "cover": "assets/job-0020/cover.jpg",
+    "youtube_video_id": "UlO_F-zWwmA",
+    "youtube_url": "https://www.youtube.com/shorts/UlO_F-zWwmA",
+    "youtube_privacy": "private",
+    "youtube_publish_at": "2026-12-30T17:45:00Z",
+    "youtube_preview": false,
+    "youtube_uploaded_at": "2026-12-30T17:25:17Z",
+    "youtube_uploads": [
+      "2026-12-30T17:25:17Z"
+    ],
+    "packaging": {
+      "title": "Oracle reportedly borrows $16B for OpenAI chips",
+      "title_chars": 47,
+      "title_pattern": "bold_claim",
+      "hook_type": "bold claim",
+      "format": "F02-why-did-it-move",
+      "hashtag_set": "mover",
+      "hashtags": [
+        "Oracle",
+        "ORCL",
+        "stockmarket",
+        "shorts"
+      ],
+      "cta_type": "end_question",
+      "comment_type": "prediction_not_advice",
+      "series": null,
+      "first_comment": "Will Oracle confirm the reported loan, or is the report wrong?",
+      "publish_at": "2026-12-30T17:45:00Z",
+      "voice": null,
+      "workflow_mode": "auto"
+    },
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h",
+    "youtube_cover_set": true
   },
   "logs": [
     {
@@ -314,6 +347,26 @@
       "time": "2026-12-30T17:24:27Z",
       "level": "info",
       "message": "Approved automatically (Auto daily, the reviewer found no fail)"
+    },
+    {
+      "time": "2026-12-30T17:25:14Z",
+      "level": "info",
+      "message": "Publisher: upload started (private, goes public at 2026-12-30T17:45:00Z)"
+    },
+    {
+      "time": "2026-12-30T17:25:17Z",
+      "level": "info",
+      "message": "First comment to pin in YouTube Studio: Will Oracle confirm the reported loan, or is the report wrong?"
+    },
+    {
+      "time": "2026-12-30T17:25:17Z",
+      "level": "info",
+      "message": "Uploaded to YouTube as UlO_F-zWwmA (private, scheduled to go public at 2026-12-30T17:45:00Z)"
+    },
+    {
+      "time": "2026-12-30T17:25:50Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0020/cover.jpg"
     }
   ],
   "checks": [
@@ -469,7 +522,7 @@
     }
   ],
   "created_at": "2026-12-30T16:23:20Z",
-  "updated_at": "2026-12-30T17:24:27Z",
+  "updated_at": "2026-12-30T17:25:50Z",
   "timestamps": {
     "research_done": "2026-12-30T16:28:35Z",
     "script_queued": "2026-12-30T16:28:35Z",
@@ -477,6 +530,7 @@
     "edit_running": "2026-12-30T17:20:44Z",
     "edit_failed": "2026-12-30T17:16:00Z",
     "edit_done": "2026-12-30T17:22:08Z",
-    "review_approved": "2026-12-30T17:24:27Z"
+    "review_approved": "2026-12-30T17:24:27Z",
+    "publish_done": "2026-12-30T17:25:17Z"
   }
 }
