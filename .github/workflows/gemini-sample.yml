@@ -1,0 +1,35 @@
+# Gemini TTS samples only (Mitch, 2026-12-30): Nike and horror, newest Flash TTS model the key can see. Fast (no Chatterbox, no Ming).
+# Commits the mp3s to the branch gemini-sample. The key is the repository secret GEMINI_API_KEY and is never printed.
+name: Gemini sample
+run-name: "Gemini TTS sample (Nike, horror)"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: "gemini-sample", cancel-in-progress: false }
+jobs:
+  gemini:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gemini TTS (free tier)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python tools/gemini_tts_sample.py /tmp/gm
+      - name: Level, speed up and name the files
+        run: |
+          mkdir -p /tmp/gm/out
+          GM=$(head -1 /tmp/gm/gemini-model.txt)
+          for s in nike horror; do
+            ffmpeg -v error -y -i /tmp/gm/$s-gemini.wav -af "loudnorm=I=-16:TP=-1.5:LRA=7,atempo=1.13" -b:a 192k "/tmp/gm/out/$s-4-$GM.mp3"
+          done
+          ls -la /tmp/gm/out; cat /tmp/gm/gemini-model.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: gemini-sample, path: /tmp/gm/out, retention-days: 14 }
+      - name: Commit the samples to the gemini-sample branch
+        run: |
+          rm -rf /tmp/pub && mkdir -p /tmp/pub/samples && cp /tmp/gm/out/*.mp3 /tmp/pub/samples/ && cd /tmp/pub
+          git init -q -b gemini-sample && git config user.name "github-actions[bot]" && git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add samples && git commit -q -m "Gemini samples"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gemini-sample
