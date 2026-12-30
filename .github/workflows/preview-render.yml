@@ -22,6 +22,7 @@ permissions:
 env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # voice #1 (Gemini TTS, free tier); without it the next voice is used and says so
   ANTHROPIC_MODEL: claude-sonnet-5-5
   TQDM_DISABLE: "1"
   HF_HUB_DISABLE_PROGRESS_BARS: "1"
@@ -80,7 +81,7 @@ jobs:
           n = json.load(open(f"assets/{os.environ['JOB']}/narration.json"))
           print("voice engine:", n.get("engine"), n.get("voice"))
           print("BACKUP VOICE USED:" if n.get("voice_backup") else "main voice Aiden:", n.get("engine"), n.get("voice"))
-          ok = (n.get("engine") == "chatterbox" and n.get("voice") == "default") or n.get("engine") == "qwen3" or (n.get("voice_backup") and n.get("voice") in ("bm_george", "am_michael"))
+          ok = n.get("engine") == "gemini" or (n.get("engine") == "chatterbox" and n.get("voice") == "default") or n.get("engine") == "qwen3" or (n.get("voice_backup") and n.get("voice") in ("bm_george", "am_michael"))
           sys.exit(0 if ok else 1)
           PY
       - name: Keep the preview (artifact, 14 days)

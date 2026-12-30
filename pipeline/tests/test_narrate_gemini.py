@@ -1,0 +1,106 @@
+"""Gemini voice #1 (Mitch, 2026-12-30): cutting the one long take into lines, dropping the end-of-audio burst, failing loudly."""
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import narrate  # noqa: E402
+import narrate_gemini as gm  # noqa: E402
+
+SR = gm.SAMPLE_RATE
+
+
+def tone(sec, amp=0.3):
+    t = np.arange(int(sec * SR)) / SR
+    return (amp * np.sin(2 * np.pi * 180 * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 3 * t))).astype(np.float32)
+
+
+def silence(sec):
+    return np.zeros(int(sec * SR), dtype=np.float32)
+
+
+def take_with_burst():
+    """notes read aloud (2 s), line 1 (2 s), gap, line 2 (2 s), 0.2 s silence, then a loud 0.3 s burst (peak 1.0)."""
+    burst = np.clip(np.random.default_rng(1).normal(0, 0.8, int(0.3 * SR)), -1, 1).astype(np.float32)
+    burst[0] = 1.0
+    audio = np.concatenate([tone(2), silence(0.8), tone(2), silence(0.8), tone(2), silence(0.2), burst])
+    heard = [{"word": "Read", "start": 0.1, "end": 0.5}, {"word": "this", "start": 0.6, "end": 1.0},
+             {"word": "Stock", "start": 2.9, "end": 3.4}, {"word": "fell", "start": 3.5, "end": 3.9}, {"word": "hard.", "start": 4.0, "end": 4.6},
+             {"word": "Then", "start": 5.5, "end": 5.9}, {"word": "it", "start": 6.0, "end": 6.2}, {"word": "recovered.", "start": 6.3, "end": 7.0}]
+    return audio, heard
+
+
+def test_the_burst_after_the_last_word_and_the_read_aloud_notes_are_cut_off():
+    raw, heard = take_with_burst()
+    out = gm.cut_lines(["Stock fell hard.", "Then it recovered."], raw, heard, narrate.estimate_word_times, lambda t: t)
+    assert len(out) == 2
+    last = out[1][0]
+    assert float(np.abs(last).max()) < 0.6  # the burst (peak 1.0) is gone
+    assert len(last) / SR < 1.7 + 0.5       # the line ends shortly after its last word
+    assert len(out[0][0]) / SR < 2.6        # the first line does not start with the read-aloud notes
+    assert out[1][3].get("cut_off_burst")   # and it was reported
+    assert abs(out[0][2][0]["start"] - 0.12) < 0.1  # word times are relative to the cut line
+
+
+def test_a_line_the_voice_did_not_say_fails_the_take():
+    raw, heard = take_with_burst()
+    with pytest.raises(gm.GeminiFailed):
+        gm.cut_lines(["Stock fell hard.", "Then it recovered.", "A third line nobody said."], raw, heard,
+                     narrate.estimate_word_times, lambda t: t)
+
+
+def test_a_wrong_number_fails_the_take():
+    raw, heard = take_with_burst()
+    heard[3] = {"word": "6", "start": 3.5, "end": 3.9}
+    with pytest.raises(gm.GeminiFailed):
+        gm.cut_lines(["Stock fell 7 hard.", "Then it recovered."], raw, heard, narrate.estimate_word_times, lambda t: t)
+
+
+def test_a_loud_tail_inside_a_line_is_caught():
+    a = np.concatenate([tone(2, 0.2), tone(0.3, 0.9)])
+    assert gm.finished_tail_ok(a)
+    assert gm.finished_tail_ok(np.concatenate([tone(2, 0.2), silence(0.2)])) is None
+
+
+def test_no_key_or_a_quota_error_raises_geminifailed(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    with pytest.raises(gm.GeminiFailed, match="not set"):
+        gm.synthesize(["Hello there."], lambda t: t, narrate.estimate_word_times)
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setattr(gm, "pick_model", lambda k: "gemini-3.8-flash-tts")
+
+    def quota(model, prompt, key):
+        raise gm.GeminiFailed("Gemini quota or rate limit reached (HTTP 429)")
+    monkeypatch.setattr(gm, "request_audio", quota)
+    with pytest.raises(gm.GeminiFailed, match="429"):
+        gm.synthesize(["Hello there."], lambda t: t, narrate.estimate_word_times, transcribe=lambda a: ("", []))
+
+
+def test_a_bad_take_is_requested_again_at_most_three_times(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setattr(gm, "pick_model", lambda k: "gemini-3.8-flash-tts")
+    calls = []
+    raw, heard = take_with_burst()
+    monkeypatch.setattr(gm, "request_audio", lambda m, p, k: calls.append(p) or raw)
+    with pytest.raises(gm.GeminiFailed, match="3 requests"):
+        gm.synthesize(["Something else entirely.", "Not said."], lambda t: t, narrate.estimate_word_times, transcribe=lambda a: ("", heard))
+    assert len(calls) == gm.MAX_REQUESTS
+    assert "DIRECTOR" in calls[0] and "DIRECTOR" not in calls[1]  # the second request words the direction differently
+
+
+def test_good_take_passes_on_the_first_request(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setattr(gm, "pick_model", lambda k: "gemini-3.8-flash-tts")
+    raw, heard = take_with_burst()
+    n = []
+    monkeypatch.setattr(gm, "request_audio", lambda m, p, k: n.append(1) or raw)
+    out = gm.synthesize(["Stock fell hard.", "Then it recovered."], lambda t: t, narrate.estimate_word_times, transcribe=lambda a: ("", heard))
+    assert len(n) == 1 and out[0][3]["model"] == "gemini-3.8-flash-tts" and out[0][3]["requests"] == 1
+
+
+def test_newest_prefers_the_highest_flash_tts_and_skips_lite():
+    assert gm.newest(["gemini-2.5-flash-preview-tts", "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview",
+                      "gemini-3.9-flash-lite-tts"]) == "gemini-3.8-flash-tts"

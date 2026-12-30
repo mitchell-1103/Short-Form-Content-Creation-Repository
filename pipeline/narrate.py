@@ -1283,7 +1283,20 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
     notes, cb_info = [], None
     if PRIOR_VOICE_FAILURE:  # the #1 voice (Chatterbox) failed in main(); this is the next one
         notes.append("VOICE BACKUP USED: " + PRIOR_VOICE_FAILURE[:300])
+    if os.environ.get("SHORTS_PRIOR_VOICE_FAILURE"):  # Gemini (#1) failed in the parent run; this process is the next voice
+        notes.append("VOICE BACKUP USED: " + os.environ["SHORTS_PRIOR_VOICE_FAILURE"][:300])
     spoken_lines = None
+    if settings.engine == "gemini":
+        # Voice #1 (Mitch, 2026-12-30). Explicit failure, never a silent switch: main() runs the next voice and writes why.
+        import narrate_gemini as gm
+        try:
+            gm_lines = gm.synthesize(lines, spoken, estimate_word_times, style=script.get("voice_style", "stocks"))
+        except gm.GeminiFailed as e:
+            (out_dir).mkdir(parents=True, exist_ok=True)
+            (out_dir / ".gemini_failure").write_text(str(e)[:400])
+            raise SystemExit(f"Gemini voice failed: {e}")
+        spoken_lines = [(a, w, None, None) for a, w, _t, _i in gm_lines]
+        cb_info = gm_lines
     if settings.engine == "elevenlabs":
         # Main voice (Mitch, 2026-12-20): ElevenLabs George at 1.08x (x1.05 video speed-up in the editor), 0.2 s between
         # lines. NEVER a silent switch to another voice: a missing or refused key, an outage or a word that stays wrong
@@ -1360,7 +1373,8 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         "engine": settings.engine,
         "voice": settings.voice,
         "voice_backup": any(n.startswith("VOICE BACKUP USED") for n in notes),
-        "voice_label": (__import__("narrate_chatterbox").VOICES.get(settings.voice, "")
+        "voice_label": ("Gemini TTS, voice Charon" if settings.engine == "gemini" else
+                        __import__("narrate_chatterbox").VOICES.get(settings.voice, "")
                         if settings.engine == "chatterbox" else
                         __import__("narrate_elevenlabs").VOICES.get(settings.voice, "")
                         if settings.engine == "elevenlabs" else
@@ -1382,7 +1396,7 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         "files": {"wav": str(wav), "mp3": str(out_dir / "narration.mp3") if mp3_ok else None},
     }
     warnings = list(notes)
-    if cb_info is not None and settings.engine in ("chatterbox", "elevenlabs", "qwen3"):
+    if cb_info is not None and settings.engine in ("gemini", "chatterbox", "elevenlabs", "qwen3"):
         for i, (_a, _w, _t, info) in enumerate(cb_info):
             result["scenes"][i]["checks"] = info
             warnings += [f"scene {i + 1} not verified after {info['tries']} tries: {b}" for b in info["unverified"]]
@@ -1395,6 +1409,10 @@ def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool
         note.update({"tool": "ElevenLabs text to speech, premade library voice George (not a real person's clone)",
                      "source": "https://elevenlabs.io", "voice_id": __import__("narrate_elevenlabs").VOICE_ID,
                      "license": "ElevenLabs terms for the account's plan"})
+    elif settings.engine == "gemini":
+        note.update({"tool": "Gemini text to speech (Google), prebuilt voice Charon (not a real person's clone)",
+                     "source": "https://ai.google.dev/gemini-api/docs/speech-generation",
+                     "license": "Gemini API terms (free tier); generated audio"})
     elif settings.engine == "qwen3":
         note.update({"tool": "Qwen3-TTS 1.7B CustomVoice (built-in speaker, not a clone)",
                      "source": "https://github.com/QwenLM/Qwen3-TTS", "license": "Apache-2.0 (code and weights)"})
@@ -1413,6 +1431,30 @@ PRIOR_VOICE_FAILURE = ""  # set by _chatterbox_first when voice #1 could not run
 def argv_for_child(a, script_path: Path, out_dir: Path) -> list[str]:
     """The narrate.py arguments for the Chatterbox run (same script and output folder, the rest stays default)."""
     return [str(script_path), "--out", str(out_dir), "--engine", "chatterbox", "--voice", "default"]
+
+
+def _gemini_first(a, script_path: Path, out_dir: Path) -> int:
+    """Voice #1 (Mitch, 2026-12-30): Gemini TTS, run as a child so a failure (no key, quota, outage, a noisy or wrong take) leaves
+    nothing behind and the next voice (Chatterbox, then Aiden...) runs with the reason, which narration.json then shows as
+    "VOICE BACKUP USED". SHORTS_NO_GEMINI=1 skips it."""
+    import subprocess
+    global PRIOR_VOICE_FAILURE
+    if os.environ.get("SHORTS_NO_GEMINI") == "1":
+        return 1
+    if not os.environ.get("GEMINI_API_KEY"):
+        os.environ["SHORTS_PRIOR_VOICE_FAILURE"] = "Gemini (#1) has no key here (GEMINI_API_KEY), so the next voice was used"
+        return 1
+    flag = out_dir / ".gemini_failure"
+    flag.unlink(missing_ok=True)
+    r = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(script_path), "--out", str(out_dir),
+                        "--engine", "gemini"], check=False)
+    if r.returncode == 0:
+        return 0
+    why = flag.read_text() if flag.exists() else f"exit {r.returncode}"
+    flag.unlink(missing_ok=True)
+    os.environ["SHORTS_PRIOR_VOICE_FAILURE"] = f"Gemini (#1) failed ({why}), so the next voice was used"
+    print(f"warning: Gemini failed ({why}); trying Chatterbox", file=sys.stderr)
+    return r.returncode
 
 
 def _chatterbox_first(child_args: list[str]) -> int:
@@ -1439,9 +1481,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("script", nargs="?", help="scripts/<id>.json")
     p.add_argument("--job", help="job id; reads scripts/<id>.json and writes assets/<id>/")
     p.add_argument("--out", help="output folder (default assets/<id>/)")
-    p.add_argument("--engine", choices=["auto", "elevenlabs", "chatterbox", "kokoro", "qwen3"], default="auto",
-                   help="voice engine (default auto = Mitch's order: 1 Chatterbox's own voice, 2 Aiden (qwen3), 3 Kokoro "
-                        "bm_george, 4 Kokoro am_michael, all free, each word-checked, a fall-back is always written down; "
+    p.add_argument("--engine", choices=["auto", "gemini", "elevenlabs", "chatterbox", "kokoro", "qwen3"], default="auto",
+                   help="voice engine (default auto = Mitch's order: 1 Gemini (Charon, free tier, needs GEMINI_API_KEY), 2 "
+                        "Chatterbox's own voice, 3 Aiden (qwen3), 4 Kokoro bm_george, 5 Kokoro am_michael, all word-checked, "
+                        "a fall-back is always written down; "
                         "elevenlabs only when asked)")
     p.add_argument("--voice", default=None,
                    help="chatterbox: af_heart or bm_george (default alternates by day, the A/B test); "
@@ -1497,6 +1540,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.engine == "auto":
         if a.voice:
             p.error("--voice goes with an explicit --engine; auto uses Mitch's order")
+        if _gemini_first(a, script_path, out_dir) == 0:
+            return 0
         code = _chatterbox_first(argv_for_child(a, script_path, out_dir))
         if code == 0:
             return 0
@@ -1511,6 +1556,8 @@ def main(argv: list[str] | None = None) -> int:
         voice = a.voice or "aiden"
         if voice not in q3.VOICES:
             p.error(f"qwen3 voice must be one of {', '.join(q3.VOICES)}")
+    elif a.engine == "gemini":
+        voice = a.voice or "charon"
     elif a.engine == "chatterbox":
         import narrate_chatterbox as cbx
         voice = a.voice or cbx.voice_for_day()
