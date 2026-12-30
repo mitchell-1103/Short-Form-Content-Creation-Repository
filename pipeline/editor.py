@@ -2204,13 +2204,13 @@ class Editor:
         room = self.chart_room()
         kind = anim_library.choose(vo, self.topic, closes[-1] if closes else None, closes is not None and room,
                                    self.last_anim(), salt=f"{self.p.job_id}-{scene.index}", analyst_used=self.analyst_used(),
-                                   used=list(self.anim_kinds))
+                                   used=list(self.anim_kinds), hook=scene.start < 0.3)
         if kind in anim_library.HF_KINDS and self.card_already_shows(sc, kind, vo, closes[-1] if closes else None):
             # Nike job-0012 (2026-12-28): the hook card said -6.65% and the HyperFrames panel under it said -6.65% again.
             # A number the card already shows is never repeated by a second picture; the next best scene runs instead.
             kind = anim_library.choose(vo, self.topic, closes[-1] if closes else None, closes is not None and room,
                                        self.last_anim(), salt=f"{self.p.job_id}-{scene.index}", analyst_used=self.analyst_used(),
-                                       used=list(self.anim_kinds) + [kind])
+                                       used=list(self.anim_kinds) + [kind], hook=scene.start < 0.3)
         if kind == "price_line" and self.anim_kinds.count("price_line") >= MAX_PRICE_LINES:
             return None  # Mitch, 2026-12-19: no repetition in visuals; the other scenes get cards, photos or other scenes
         if kind == "price_line" and self.anim_kinds.count("price_line") >= MAX_PRICE_LINES:

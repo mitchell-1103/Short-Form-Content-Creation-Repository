@@ -257,3 +257,17 @@ def test_hook_panel_keeps_the_number_still_with_quiet_decoration():
     assert "__" not in page.replace("__timelines", "")
     assert "o.v=target; show();" in page          # exact number from the first frame (hook rule)
     assert "border:5px solid #5a67d8" in page     # rings are blue, never the number's colour (no same-colour overlap)
+
+
+def test_hook_about_the_price_opens_with_the_animated_chart_not_a_number_card():
+    """Mitch, 2026-12-30: text-only openers get skipped. The hook gets the chart (a character chart) over a plain number card."""
+    v = "Nike stock fell 6.65 percent today."
+    assert "hf_stat" in lib.eligible(v, HF_TOPIC, 31.75, True)
+    assert lib.choose(v, HF_TOPIC, 31.75, True, None, "job-0012-0", hook=True) in lib.CHAR_CHART
+    assert lib.choose(v, HF_TOPIC, 31.75, True, None, "job-0012-3", hook=False) == "hf_stat"   # later scenes keep the variety
+    assert lib.choose(v, HF_TOPIC, 31.75, False, None, "job-0012-0", hook=True) == "hf_stat"   # no closes: the number panel is the fallback
+    both = {**T, **HF_TOPIC}
+    a = "Nike fell 6.65 percent and 45 percent of analysts rate it a buy."
+    assert lib.choose(a, both, 31.75, True, None, "job-0012-0", hook=True) in lib.ANALYST_KINDS   # the analyst scene still leads
+    sales = "Nike's sales dropped last quarter, the boss said."
+    assert lib.choose(sales, HF_TOPIC, 31.75, True, None, "job-0012-0", hook=True) is None       # script leads: no chart off-topic
