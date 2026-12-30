@@ -14,10 +14,10 @@
   "instant_about": "Mitch, 2026-12-17: the main workflow (started by the 7 AM run) is DAILY and keeps the 4 PM publish slot. A workflow started with Create new workflow is INSTANT: its research starts at once, its build starts at your pick, and on approve it goes PUBLIC right away (no slot, so it never takes or moves the Daily video's publish time). 'approve 6pm' on an Instant video still schedules it. Set false to make Instant videos queue to the next free 4 PM slot instead.",
   "auto_daily": {
     "enabled": true,
-    "start_hour": 11,
+    "start_hour": 10,
     "start_until_hour": 15,
     "max_attempts_a_day": 2,
     "publish_hour": 12
   },
-  "auto_daily_about": "Mitch, 2026-12-30: ONE fully automatic video a day (.github/workflows/auto-daily.yml, purple on the dashboard). It starts building at 11:00 New York time, picks the researcher's best story, approves itself when the reviewer lists no fail, and goes public at noon (publishAt; a late build goes out a few minutes after it finishes). Only one can be on its way; two attempts a day at most. It never uses a Live/Daily workflow slot and never touches the 4 PM Daily slot. start_until_hour: a late timer start still builds until then."
+  "auto_daily_about": "Mitch, 2026-12-30: ONE fully automatic video a day (.github/workflows/auto-daily.yml, purple on the dashboard). It starts building at 10:00 New York time, picks the researcher's best story, approves itself when the reviewer lists no fail, and goes public at noon (publishAt; a late build goes out a few minutes after it finishes). Only one can be on its way; two attempts a day at most. It never uses a Live/Daily workflow slot and never touches the 4 PM Daily slot. start_until_hour: a late timer start still builds until then."
 }

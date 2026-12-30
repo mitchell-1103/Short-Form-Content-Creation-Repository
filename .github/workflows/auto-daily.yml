@@ -1,29 +1,30 @@
 # AUTO DAILY: one fully automatic video a day (Mitch, 2026-12-30). Purple on the dashboard.
 #
-#   11:00 AM New York   research, pick the researcher's best story, build, review   (no pick, no approve)
+#   10:00 AM New York   research, pick the researcher's best story, build, review   (no pick, no approve)
 #   by noon              approved by itself when the reviewer lists no FAIL, uploaded with publishAt 12:00 PM New York
 #                        (a build that finishes late goes public a few minutes after it is done, the same day)
 #
 # Only one can be on its way (pipeline/issuebot.py auto-start), and it never uses a Live/Daily workflow slot or the 4 PM
-# Daily time. Starts: GitHub's cron is hours late or missing (Dec 27-29: 6 to 10 hours), so the 11 AM starter is an outside
+# Daily time. Starts: GitHub's cron is hours late or missing (Dec 27-29: 6 to 10 hours), so the 10 AM starter is an outside
 # scheduled task that dispatches this workflow; the cron lines below are the backup, and the guard (auto-start) makes any
 # later start skip itself. Docs: docs/auto-daily.md.
 name: Auto Daily
-run-name: "Auto Daily${{ github.event_name == 'workflow_dispatch' && ' (started by hand or by the 11 AM starter)' || '' }}"
+run-name: "Auto Daily${{ github.event_name == 'workflow_dispatch' && ' (started by hand or by the 10 AM starter)' || '' }}"
 
 on:
   schedule:
+    # 10:08 to 12:08 New York in winter (15:08 UTC), an hour earlier by the clock in summer; the guard (auto-start) enforces 10 AM to 3 PM.
+    - cron: "8 14 * * *"
+    - cron: "38 14 * * *"
     - cron: "8 15 * * *"
     - cron: "38 15 * * *"
     - cron: "8 16 * * *"
     - cron: "38 16 * * *"
     - cron: "8 17 * * *"
-    - cron: "38 17 * * *"
-    - cron: "8 18 * * *"
   workflow_dispatch:
     inputs:
       force:
-        description: "true: start now even outside 11 AM to 3 PM New York or after an earlier attempt (the dashboard's Run it now). Never while another automatic video is on its way."
+        description: "true: start now even outside 10 AM to 3 PM New York or after an earlier attempt (the dashboard's Run it now). Never while another automatic video is on its way."
         required: false
         default: ""
 
