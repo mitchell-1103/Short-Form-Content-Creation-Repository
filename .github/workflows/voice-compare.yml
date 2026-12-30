@@ -36,6 +36,8 @@ jobs:
           python -m venv /tmp/mingvenv && /tmp/mingvenv/bin/pip install -q -r /tmp/ming/requirements.txt "huggingface_hub[cli]"
           /tmp/mingvenv/bin/hf download inclusionAI/Ming-3.0-tts-0.5b --local-dir /tmp/Ming-3.0-tts-0.5b >/dev/null
           cd /tmp/ming
+          # the release code is bf16 for GPUs; on this CPU runner the same weights run in float32
+          grep -rl 'torch.bfloat16' --include=*.py . | xargs sed -i 's/torch\.bfloat16/torch.float32/g'
           NIKE="Nike admitted it's losing customers. The stock fell six point six five percent. It's the sneaker brand everyone knows, so this one stings. Nike's finance chief told staff, and rivals are winning. The shares slid from thirty four dollars and one cent to thirty one dollars and seventy five cents. Sales fell eleven percent last quarter, and rivals picked up five billion dollars of business."
           HORROR="The ringing in your ears stops. Now you can hear something breathing. It is inside the wall behind your head. You reach for your phone and the screen lights up on its own. There are three words on it, typed from your own number. Do not turn around."
           /tmp/mingvenv/bin/python infer.py --model_path /tmp/Ming-3.0-tts-0.5b --device cpu --task FREEFORM --language_id English --use_zero_spk_emb --no_text_normalization \
