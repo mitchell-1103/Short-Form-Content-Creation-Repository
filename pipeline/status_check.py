@@ -758,6 +758,25 @@ def scheduled_daily(wfs: list, now) -> dict | None:
     return {"mode": "daily", "at": iso(t), "et": _et(t), "in": _left(t, now)}
 
 
+def auto_button(root: Path, now) -> dict:
+    """Can the dashboard's "Make today's Auto video now" button do anything right now? Same rules as the workflow
+    (issuebot.auto_check), so a click never starts a second video. {"ok", "why" (short, plain), "public_at" (ISO), "public_et"}."""
+    import issuebot
+    from zoneinfo import ZoneInfo
+    try:
+        c = issuebot.auto_check(root, now.astimezone(ZoneInfo("America/New_York")), force=True)
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "why": "could not check", "detail": type(e).__name__}
+    if c["ok"]:
+        t = c["target"].astimezone(dt.timezone.utc)
+        return {"ok": True, "why": "", "public_at": iso(t), "public_et": _et(t)}
+    why = c["why"]
+    short = ("Already making it" if "already being built" in why else "Today's Auto video is already made" if "already exists" in why
+             else "Starts by itself at 4:30 PM" if "too early" in why else "Too late today, starts tomorrow 4:30 PM" if "too late" in why
+             else "Switched off" if "switched off" in why else why)
+    return {"ok": False, "why": short, "detail": why}
+
+
 def scheduled_auto(wfs: list, jobs: list, now) -> dict | None:
     """The automatic daily video's next start (4:30 PM New York), shown in the video menu when none is on its way."""
     from zoneinfo import ZoneInfo
@@ -968,7 +987,7 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
         c["fix"] = guard_fix(c.get("fix"), cur, rtj)
     return {"generated_at": iso(now), "build": {"sha": os.environ.get("GITHUB_SHA", "")[:12]}, "repo": repo, "overall": overall(checks), "checks": checks,
             "current": cur, "last_video": last, "last_live": last_live(live_jobs, rows, privacy_map, now), "chat": chat,
-            "workflows": (wfs := workflows(live_jobs, rows, privacy_map, now)), "scheduled_daily": scheduled_daily(wfs, now), "scheduled_auto": scheduled_auto(wfs, live_jobs, now), "limits": _limits(root, live_jobs, privacy_map, now),
+            "workflows": (wfs := workflows(live_jobs, rows, privacy_map, now)), "scheduled_daily": scheduled_daily(wfs, now), "scheduled_auto": scheduled_auto(wfs, live_jobs, now), "auto_button": auto_button(root, now), "limits": _limits(root, live_jobs, privacy_map, now),
             "youtube_limit": youtube_limit_part(root, now, checks), "runs": runs[:8], "jobs": rows,
             "todo_done": todo_done(root, repo, token, now, runs, jobs + todo_window_jobs(root, jobs), privacy_map, fetch),
             "research_today": ({"job": rt.get("id"), "created_at": rt.get("created_at")} if (rt := todays_job(jobs, now)) else None),

@@ -760,43 +760,47 @@ def auto_target(now, cfg: dict):
     return noon
 
 
-def auto_start(root: Path, force: bool = False, now=None) -> dict:
-    """Reserve today's automatic video. It starts at 4:30 PM New York time (Mitch, 2026-12-31: the market closed at 4, so the
-    whole day's stories and prices are out) and goes public at 9 PM the same day. Result "reserved" (job, file, avoid) or
-    "skip" (why). Skips when: it is off, outside 4:30 PM to 7:30 PM (a build needs about 70 minutes), one is already
-    being built (only one at a time), today already has a video, or two attempts failed (the hourly timer is the retry).
-    `force` (a manual run from the dashboard) ignores the hours and the attempt limit and aims at the next 9 PM with room,
-    never on top of an active build."""
-    from datetime import datetime
+def auto_check(root: Path, now=None, force: bool = False) -> dict:
+    """Can an Auto video be started right now? {"ok": True, "target": <9 PM New York>, "mine": [...]} or {"ok": False, "why": ...}.
+    Used by auto_start and by the dashboard button (status.json auto_button), so both always agree."""
+    from datetime import datetime, timezone
     from zoneinfo import ZoneInfo
+    import flowstep
     cfg = auto_config(root)
     now = now or datetime.now(ZoneInfo("America/New_York"))
     if not cfg["enabled"]:
-        return {"result": "skip", "why": "the automatic daily video is switched off (templates/automation.json auto_daily.enabled)"}
-    import flowstep
-    from datetime import timezone
+        return {"ok": False, "why": "the automatic daily video is switched off (templates/automation.json auto_daily.enabled)"}
     autos = [j for j in jobrecord.list_jobs(root) if jobrecord.mode(j) == "auto"]
     for j in autos:   # only one on its way
         d = flowstep.daily_step(j, now.astimezone(timezone.utc))
         if d["who"] not in ("ended", "failed") and 1 <= d["step"] <= 5:
-            return {"result": "skip", "why": f"{j['id']} (automatic) is already being built: only one can exist"}
-    if force:
-        target = auto_target(now, cfg)
-    else:   # Mitch, 2026-12-31: builds on the publish day itself, from 8:00 AM, so the news is that morning's
-        hr = now.hour + now.minute / 60
-        if hr < float(cfg["start_hour"]):
-            return {"result": "skip", "why": f"too early: it starts at {_clock(cfg['start_hour'])} New York time, after the 4 PM market close"}
-        if hr >= float(cfg["start_until_hour"]):
-            return {"result": "skip", "why": f"too late for today ({_clock(cfg['start_until_hour'])} New York time passed); it starts again tomorrow at {_clock(cfg['start_hour'])}"}
-        target = now.replace(hour=int(cfg["publish_hour"]), minute=0, second=0, microsecond=0)
+            return {"ok": False, "why": f"{j['id']} (automatic) is already being built: only one can exist"}
+    hr = now.hour + now.minute / 60   # Mitch, 2026-12-31: builds after the 4 PM close, same day, public at 9 PM (also for the button)
+    if hr < float(cfg["start_hour"]):
+        return {"ok": False, "why": f"too early: it starts at {_clock(cfg['start_hour'])} New York time, after the 4 PM market close"}
+    if hr >= float(cfg["start_until_hour"]):
+        return {"ok": False, "why": f"too late for today ({_clock(cfg['start_until_hour'])} New York time passed); it starts again tomorrow at {_clock(cfg['start_hour'])}"}
+    target = now.replace(hour=int(cfg["publish_hour"]), minute=0, second=0, microsecond=0)
     day = target.strftime("%Y-%m-%d")
     mine = auto_jobs(root, day)
     ok = [j for j in mine if flowstep.daily_step(j, now.astimezone(timezone.utc))["who"] != "failed" and j.get("status") != "rejected"]
     if ok:
-        return {"result": "skip", "why": f"the video for {day} 9 PM already exists: {ok[0]['id']}"}
-    if not force:
-        if len(mine) >= int(cfg["max_attempts_a_day"]):
-            return {"result": "skip", "why": f"{len(mine)} attempts for {day} already failed; it tries again tomorrow at {_clock(cfg['start_hour'])}"}
+        return {"ok": False, "why": f"the video for {day} 9 PM already exists: {ok[0]['id']}"}
+    if not force and len(mine) >= int(cfg["max_attempts_a_day"]):
+        return {"ok": False, "why": f"{len(mine)} attempts for {day} already failed; it tries again tomorrow at {_clock(cfg['start_hour'])}"}
+    return {"ok": True, "target": target, "day": day, "mine": mine, "now": now}
+
+
+def auto_start(root: Path, force: bool = False, now=None) -> dict:
+    """Reserve today's automatic video (see auto_check for when). It starts at 4:30 PM New York time (Mitch, 2026-12-31: the
+    market closed at 4, so the whole day's stories and prices are out) and goes public at 9 PM the same day. Result
+    "reserved" (job, file, avoid) or "skip" (why). `force` (the dashboard button) ignores only the 2-attempts limit: the
+    hours, one-at-a-time and one-per-day rules always hold, so the button can never start a second video."""
+    from datetime import timezone
+    c = auto_check(root, now, force)
+    if not c["ok"]:
+        return {"result": "skip", "why": c["why"]}
+    target, day, mine, now = c["target"], c["day"], c["mine"], c["now"]
     why = budget_refusal(root)
     if why:
         return {"result": "skip", "why": why}
