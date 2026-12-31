@@ -1,8 +1,8 @@
 {
   "id": "job-0023",
   "topic": "Freeport-McMoRan (FCX) +12.53%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "assets",
+  "status": "failed",
   "inputs": {
     "research_date": "2026-12-31",
     "candidates_file": "data/research/2026-12-31/job-0023.json",
@@ -38,9 +38,33 @@
           "claude-sonnet-5-5"
         ],
         "is_error": false
+      },
+      {
+        "label": "build",
+        "job": "job-0023",
+        "at": "2026-12-31T22:00:51Z",
+        "run_id": "53041830091",
+        "input_tokens": 12,
+        "cache_creation_input_tokens": 34928,
+        "cache_read_input_tokens": 251775,
+        "output_tokens": 2203,
+        "total_tokens": 288918,
+        "num_turns": 6,
+        "duration_s": 1053,
+        "cost_usd_equiv": 0.7422,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
       }
     ],
-    "topic": "data/job-0023/topic.json"
+    "topic": "data/job-0023/topic.json",
+    "script": "scripts/job-0023.json",
+    "failure": {
+      "kind": "voice",
+      "why": "The voice step failed (Qwen3 Aiden could not make a clean take: a word stayed wrong or an edge stayed clipped after 4 tries). Aiden and both backup voices (the British male, then Michael) failed their word check.",
+      "fix": "Nothing to press: it tries again once today, then tomorrow. The run log has the details."
+    }
   },
   "logs": [
     {
@@ -62,13 +86,24 @@
       "time": "2026-12-31T21:39:16Z",
       "level": "info",
       "message": "Script stage queued"
+    },
+    {
+      "time": "2026-12-31T21:50:00Z",
+      "level": "info",
+      "message": "Script done (F01, ~29 s). Retention notes: none exist yet, none avoided. Analyst tip skipped (stock +12.53%, buy tip would read as advice)."
+    },
+    {
+      "time": "2026-12-31T22:00:37Z",
+      "level": "error",
+      "message": "Narration failed on all voices: Chatterbox and Aiden could not say 'Freeport-McMoRan' (heard 'McMorran', 'McIndable RN'; 'metal' heard as 'medal'); bm_george and am_michael also failed the word check. No assets made."
     }
   ],
   "checks": [],
   "created_at": "2026-12-31T21:33:54Z",
-  "updated_at": "2026-12-31T21:39:16Z",
+  "updated_at": "2026-12-31T22:00:51Z",
   "timestamps": {
     "research_done": "2026-12-31T21:39:16Z",
-    "script_queued": "2026-12-31T21:39:16Z"
+    "script_queued": "2026-12-31T21:39:16Z",
+    "build_started": "2026-12-31T21:43:18Z"
   }
 }

@@ -69,5 +69,50 @@
   ],
   "job": "job-0023",
   "research_date": "2026-12-31",
-  "picked_from": "data/research/2026-12-31/candidates.json"
+  "picked_from": "data/research/2026-12-31/candidates.json",
+  "helpful_data": {
+    "ticker": "FCX",
+    "fetched": "2026-12-31T21:43Z",
+    "note": "information only, never buy or sell advice; say sources on screen, never aloud",
+    "unverified": [
+      "past similar moves: the move size was not given",
+      "valuation vs history: not fetched; leave it out of the script"
+    ],
+    "analysts": {
+      "now": {
+        "period": "2026-12-01",
+        "strong_buy": 7,
+        "buy": 11,
+        "hold": 4,
+        "sell": 0,
+        "strong_sell": 1,
+        "buy_or_strong_buy": 18,
+        "sell_or_strong_sell": 1,
+        "total": 23,
+        "pct_buy_or_strong_buy": 78,
+        "pct_strong_buy": 30,
+        "pct_hold": 17,
+        "pct_sell_or_strong_sell": 4
+      },
+      "source": "Yahoo Finance analyst ratings",
+      "as_of": "2026-12-01",
+      "before": {
+        "period": "2026-11-01",
+        "strong_buy": 6,
+        "buy": 12,
+        "hold": 4,
+        "sell": 0,
+        "strong_sell": 1,
+        "buy_or_strong_buy": 18,
+        "sell_or_strong_sell": 1,
+        "total": 23,
+        "pct_buy_or_strong_buy": 78,
+        "pct_strong_buy": 26,
+        "pct_hold": 17,
+        "pct_sell_or_strong_sell": 4
+      },
+      "strong_buy_change": 1,
+      "buy_or_strong_buy_change": 0
+    }
+  }
 }

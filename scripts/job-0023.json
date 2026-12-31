@@ -1,0 +1,152 @@
+{
+ "id": "job-0023",
+ "format": "F01-shock-number",
+ "hooks": [
+  {
+   "rank": 1,
+   "text": "Freeport-McMoRan stock jumped 12.53%.",
+   "reason": "Number first, names who (Trump), what (copper tariff) and which stock, clear to a stranger."
+  },
+  {
+   "rank": 2,
+   "text": "Trump announced a 15% copper tariff, and Freeport-McMoRan stock jumped 12.53%.",
+   "reason": "Moment first: the announcement and the reaction in one line, but longer to say."
+  },
+  {
+   "rank": 3,
+   "text": "Freeport-McMoRan stock jumped 12.53% in one day, but it's up only 9.4% for 2026.",
+   "reason": "Contradiction: huge day, modest year."
+  },
+  {
+   "rank": 4,
+   "text": "Why did Freeport-McMoRan stock jump 12.53% on Thursday?",
+   "reason": "Direct question; the answer is not in the hook, so weaker alone."
+  },
+  {
+   "rank": 5,
+   "text": "Copper got a 15% tariff, and a copper miner's stock jumped 12.53%.",
+   "reason": "Cause and result, but the company is unnamed."
+  }
+ ],
+ "scenes": [
+  {
+   "beat": "hook",
+   "voiceover": "Freeport-McMoRan stock jumped 12.53%.",
+   "on_screen_text": "+12.53%",
+   "visual": "stat card",
+   "source": "Yahoo Finance (yfinance daily bar, Dec 31)",
+   "delivery": "excited",
+   "card": {
+    "kicker": "FREEPORT-MCMORAN",
+    "big": "+12.53%",
+    "sub": "one day"
+   }
+  },
+  {
+   "beat": "context",
+   "voiceover": "Trump announced a tariff, and this company mines the metal.",
+   "on_screen_text": "FREEPORT-MCMORAN (FCX)",
+   "visual": "stock clip",
+   "source": "Yahoo Finance, Dec 31"
+  },
+  {
+   "beat": "chart",
+   "voiceover": "On Thursday it ended the day near $56, up from $50 the day before.",
+   "on_screen_text": "$56.30",
+   "visual": "price chart",
+   "source": "Yahoo Finance (yfinance)",
+   "chart": {
+    "ticker": "FCX",
+    "start": "2026-12-01",
+    "end": "2026-12-31"
+   }
+  },
+  {
+   "beat": "cause",
+   "voiceover": "The tariff is 15% on refined copper imports, so miners went up together, on Thursday.",
+   "on_screen_text": "15% COPPER TARIFF",
+   "visual": "headline card",
+   "source": "Yahoo Finance, Dec 31",
+   "card": {
+    "kicker": "THE CAUSE",
+    "title": "15% COPPER TARIFF",
+    "headline": {
+     "text": "Trekor Metals Soars 14%, Freeport Up 9% as Trump's 15% Copper Tariff Lifts Miners",
+     "source": "Yahoo Finance, Dec 31"
+    }
+   }
+  },
+  {
+   "beat": "scale",
+   "voiceover": "Even so, the stock is still up only 9.4% for all of 2026, which is a modest year.",
+   "on_screen_text": "+9.4% / 2026",
+   "visual": "stat card",
+   "source": "Yahoo Finance (yfinance)",
+   "card": {
+    "kicker": "FOR 2026",
+    "big": "+9.4%",
+    "sub": "modest year"
+   }
+  },
+  {
+   "beat": "payoff",
+   "voiceover": "Whether the jump lasts is hard to say. Will it fade next week, or keep going? Because",
+   "on_screen_text": "+12.53% / DEC 31",
+   "visual": "price chart",
+   "source": "Yahoo Finance (yfinance)",
+   "chart": {
+    "ticker": "FCX",
+    "start": "2026-12-01",
+    "end": "2026-12-31"
+   }
+  }
+ ],
+ "title": "Freeport-McMoRan stock jumped 12.53% on a copper tariff",
+ "description": "Freeport-McMoRan stock jumped 12.53% on Thursday after Trump's 15% tariff on copper imports.\n\nIt closed at $56.30, up from $50.03 the day before, and is up 9.4% for 2026.\n\nA new stock story every weekday. Follow for the next big mover.\n\n#FreeportMcMoRan #FCX #stockmarket #shorts",
+ "hashtags": [
+  "#FreeportMcMoRan",
+  "#FCX",
+  "#stockmarket",
+  "#shorts"
+ ],
+ "packaging": {
+  "keyword": "Freeport-McMoRan",
+  "title_pattern": "number_first",
+  "hook_type": "shocking number",
+  "hashtag_set": "mover",
+  "cta_type": "end_question",
+  "cta_text": "Will it fade next week, or keep going?",
+  "first_comment": "Will Freeport-McMoRan's jump fade next week, or keep going?",
+  "comment_type": "prediction_not_advice",
+  "voice": "set at narration time",
+  "series": null,
+  "returning_viewer_angle": "Follow-up on copper miners and the tariff story; a new stock story every weekday.",
+  "title_alternatives": [
+   {
+    "title": "Why Freeport-McMoRan stock jumped 12.53% on Thursday",
+    "reason": "Direct question promise, number in the first 40 characters."
+   },
+   {
+    "title": "Trump's 15% copper tariff lifted Freeport-McMoRan 12.53%",
+    "reason": "Cause first, same numbers."
+   }
+  ]
+ },
+ "retention_notes_avoided": "No retention notes exist yet (no posted video has a curve), so none to avoid.",
+ "advice_risk": [
+  "Analyst tip left out: the stock jumped over 3%, so a buy-rating line would read as advice."
+ ],
+ "unverified": [
+  "Whether Freeport-McMoRan is the world's biggest copper miner: not verified, not claimed.",
+  "Tariff scope and effective date: not in topic.json, not stated.",
+  "Wells Fargo downgrade and chairman sale filing: link to the move unconfirmed, left out.",
+  "Valuation and past similar moves: not available, left out."
+ ],
+ "checks": [
+  {
+   "check": "script_length",
+   "seconds": 29.2,
+   "ok": true
+  }
+ ]
+}
