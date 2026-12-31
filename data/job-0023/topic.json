@@ -1,0 +1,73 @@
+{
+  "company": "Freeport-McMoRan",
+  "ticker": "FCX",
+  "move_percent": 12.53,
+  "price": 56.3,
+  "as_of_et": "2026-12-31T16:30:00-05:00",
+  "price_note": "Official close of Thursday Dec 31, 2026 (yfinance daily bar dated 2026-12-31)",
+  "cause": "President Trump announced a 15% tariff on refined copper imports; copper prices and copper miners jumped (Yahoo/Reuters, Dec 31). Wells Fargo downgrade and chairman sale filing also reported the same day (unconfirmed link to the move).",
+  "cause_confirmed": true,
+  "sources": [
+    {
+      "headline": "Trekor Metals Soars 14%, Freeport Up 9% as Trump's 15% Copper Tariff Lifts Miners",
+      "outlet": "Yahoo Finance",
+      "date": "2026-12-31"
+    },
+    {
+      "headline": "Copper prices jump after Trump imposes new tariff",
+      "outlet": "Yahoo Finance",
+      "date": "2026-12-31"
+    }
+  ],
+  "hook_idea": "Freeport-McMoRan, the world's biggest copper miner, jumped 12.5% on Thursday after Trump announced a 15% copper tariff.",
+  "visual_idea": "Close-up price chart of the one-day jump with tariff headline cutout; copper-price card.",
+  "scores": {
+    "hook": 22,
+    "recency": 20,
+    "curiosity": 12,
+    "audience": 6,
+    "visual": 9,
+    "freshness": 10,
+    "competition": 4,
+    "followup": 4
+  },
+  "total_score": 87,
+  "risks": "Exact tariff scope and effective date not yet verified in topic.json; 'biggest copper miner' needs verification. Jargon: tariff (most viewers know).",
+  "story_type": "big_move",
+  "returning_viewer_angle": "Tariff story keeps moving: follow-up on copper prices and miners next week.",
+  "search_keyword": "Trump copper tariff stock",
+  "facts": [
+    "Close $56.30 vs $50.03 prior close",
+    "Stock still only +9.4% for 2026"
+  ],
+  "format_id": "F01-shock-number",
+  "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 30
+  },
+  "alternatives": [
+    {
+      "format_id": "F02-why-did-it-move",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F08-myth-buster",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F04-hype-tie-in",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "job": "job-0023",
+  "research_date": "2026-12-31",
+  "picked_from": "data/research/2026-12-31/candidates.json"
+}

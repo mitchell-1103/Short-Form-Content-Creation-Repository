@@ -1,8 +1,8 @@
 {
   "id": "job-0023",
-  "topic": "Research 2026-12-31",
-  "stage": "research",
-  "status": "running",
+  "topic": "Freeport-McMoRan (FCX) +12.53%",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
     "research_date": "2026-12-31",
     "candidates_file": "data/research/2026-12-31/job-0023.json",
@@ -13,19 +13,62 @@
     "publish_target": "2027-01-01T02:00:00Z",
     "publish_day": "2026-12-31",
     "publish_weekday": "Thursday December 31",
-    "hours_to_publish": 4.4
+    "hours_to_publish": 4.4,
+    "picked_rank": 1,
+    "ticker": "FCX",
+    "move_percent": 12.53
   },
   "outputs": {
-    "candidates": "data/research/2026-12-31/job-0023.json"
+    "candidates": "data/research/2026-12-31/job-0023.json",
+    "claude_usage": [
+      {
+        "label": "research",
+        "job": "job-0023",
+        "at": "2026-12-31T21:39:15Z",
+        "run_id": "53041830091",
+        "input_tokens": 20,
+        "cache_creation_input_tokens": 60653,
+        "cache_read_input_tokens": 471477,
+        "output_tokens": 8011,
+        "total_tokens": 540161,
+        "num_turns": 11,
+        "duration_s": 66,
+        "cost_usd_equiv": 0.3699,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "topic": "data/job-0023/topic.json"
   },
   "logs": [
     {
       "time": "2026-12-31T21:33:54Z",
       "level": "info",
       "message": "Auto daily: research started by itself for Thursday December 31 9 PM, 4.4 h from now"
+    },
+    {
+      "time": "2026-12-31T21:39:07Z",
+      "level": "info",
+      "message": "Research done: 10 candidates from the official Dec 31 close, formats fitted. Ranked best first: 1 FCX (Trump copper tariff, +12.53%), 2 JBLU/airlines vs oil, 3 MU. Awaiting pick."
+    },
+    {
+      "time": "2026-12-31T21:39:16Z",
+      "level": "info",
+      "message": "Picked #1 FCX automatically (Auto daily: the researcher's best story)"
+    },
+    {
+      "time": "2026-12-31T21:39:16Z",
+      "level": "info",
+      "message": "Script stage queued"
     }
   ],
   "checks": [],
   "created_at": "2026-12-31T21:33:54Z",
-  "updated_at": "2026-12-31T21:33:54Z"
+  "updated_at": "2026-12-31T21:39:16Z",
+  "timestamps": {
+    "research_done": "2026-12-31T21:39:16Z",
+    "script_queued": "2026-12-31T21:39:16Z"
+  }
 }

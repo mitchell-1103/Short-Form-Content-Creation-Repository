@@ -1,0 +1,617 @@
+{
+ "generated_as_of_et": "2026-12-31T16:30:00-05:00",
+ "data_note": "Prices from yfinance daily bars dated 2026-12-31 (official close, market closed 4 PM ET). News from Finnhub company-news. Hook rotation (packaging_loop rotation) suggests shocking number first; story fit led.",
+ "recommended_rank": 1,
+ "candidates": [
+  {
+   "rank": 1,
+   "company": "Freeport-McMoRan",
+   "ticker": "FCX",
+   "move_percent": 12.53,
+   "price": 56.3,
+   "as_of_et": "2026-12-31T16:30:00-05:00",
+   "price_note": "Official close of Thursday Dec 31, 2026 (yfinance daily bar dated 2026-12-31)",
+   "cause": "President Trump announced a 15% tariff on refined copper imports; copper prices and copper miners jumped (Yahoo/Reuters, Dec 31). Wells Fargo downgrade and chairman sale filing also reported the same day (unconfirmed link to the move).",
+   "cause_confirmed": true,
+   "sources": [
+    {
+     "headline": "Trekor Metals Soars 14%, Freeport Up 9% as Trump's 15% Copper Tariff Lifts Miners",
+     "outlet": "Yahoo Finance",
+     "date": "2026-12-31"
+    },
+    {
+     "headline": "Copper prices jump after Trump imposes new tariff",
+     "outlet": "Yahoo Finance",
+     "date": "2026-12-31"
+    }
+   ],
+   "hook_idea": "Freeport-McMoRan, the world's biggest copper miner, jumped 12.5% on Thursday after Trump announced a 15% copper tariff.",
+   "visual_idea": "Close-up price chart of the one-day jump with tariff headline cutout; copper-price card.",
+   "scores": {
+    "hook": 22,
+    "recency": 20,
+    "curiosity": 12,
+    "audience": 6,
+    "visual": 9,
+    "freshness": 10,
+    "competition": 4,
+    "followup": 4
+   },
+   "total_score": 87,
+   "risks": "Exact tariff scope and effective date not yet verified in topic.json; 'biggest copper miner' needs verification. Jargon: tariff (most viewers know).",
+   "story_type": "big_move",
+   "returning_viewer_angle": "Tariff story keeps moving: follow-up on copper prices and miners next week.",
+   "search_keyword": "Trump copper tariff stock",
+   "rejected": false,
+   "rejected_reason": null,
+   "facts": [
+    "Close $56.30 vs $50.03 prior close",
+    "Stock still only +9.4% for 2026"
+   ],
+   "format_id": "F01-shock-number",
+   "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 30
+   },
+   "alternatives": [
+    {
+     "format_id": "F02-why-did-it-move",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F08-myth-buster",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "company": "JetBlue and United Airlines (airlines vs oil)",
+   "ticker": "JBLU",
+   "move_percent": -13.13,
+   "price": 2.91,
+   "as_of_et": "2026-12-31T16:30:00-05:00",
+   "price_note": "Official close of Thursday Dec 31, 2026 (yfinance daily bar dated 2026-12-31)",
+   "cause": "Oil jumped about 6-7% as Trump weighs resuming strikes on Iran; airline stocks fell (Yahoo: JetBlue and Frontier plunge over 11%).",
+   "cause_confirmed": true,
+   "sources": [
+    {
+     "headline": "JetBlue and Frontier plunge over 11% as oil's surge hits airline and cruise stocks",
+     "outlet": "Yahoo Finance",
+     "date": "2026-12-31"
+    },
+    {
+     "headline": "Oil surges 7% as Trump weighs resuming Iran strikes",
+     "outlet": "Reuters via Yahoo",
+     "date": "2026-12-31"
+    }
+   ],
+   "hook_idea": "JetBlue dropped 13% on Thursday because oil jumped on talk of new strikes on Iran.",
+   "visual_idea": "Split: oil up vs airline stocks down, JBLU and UAL closes.",
+   "scores": {
+    "hook": 21,
+    "recency": 20,
+    "curiosity": 12,
+    "audience": 7,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 4
+   },
+   "total_score": 85,
+   "risks": "Iran strike is 'weighs', not decided; say so. Penny-ish stock price ($2.91).",
+   "story_type": "versus",
+   "returning_viewer_angle": "Oil/geopolitics follow-up.",
+   "search_keyword": "airline stocks oil Iran",
+   "rejected": false,
+   "rejected_reason": null,
+   "facts": [],
+   "format_id": "F08-myth-buster",
+   "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+   },
+   "alternatives": [
+    {
+     "format_id": "F01-shock-number",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F09-what-if-you-held",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "company": "Nvidia",
+   "ticker": "NVDA",
+   "move_percent": -1.33,
+   "price": 134.85,
+   "as_of_et": "2026-12-31T16:30:00-05:00",
+   "price_note": "Official close of Thursday Dec 31, 2026 (yfinance daily bar dated 2026-12-31)",
+   "cause": "Down about 28% in 2026 despite record earnings; headlines cite a chip-diversion probe in Singapore (Yahoo).",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "NVIDIA Is Down 27% in 2026 as the Megaspeed Chip Probe Hangs Over the...",
+     "outlet": "Yahoo Finance",
+     "date": "2026-12-31"
+    }
+   ],
+   "hook_idea": "Nvidia posted record earnings, yet the stock is down 28% this year.",
+   "visual_idea": "Year chart plus probe headline.",
+   "scores": {
+    "hook": 19,
+    "recency": 14,
+    "curiosity": 13,
+    "audience": 10,
+    "visual": 8,
+    "freshness": 6,
+    "competition": 2,
+    "followup": 4
+   },
+   "total_score": 76,
+   "risks": "Cause of the year's drop unconfirmed; probe link is a headline claim only.",
+   "story_type": "good_news_bad_stock",
+   "returning_viewer_angle": "Nvidia is a frequent name.",
+   "search_keyword": "Nvidia stock 2026",
+   "rejected": false,
+   "rejected_reason": null,
+   "facts": [],
+   "format_id": "F08-myth-buster",
+   "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+   },
+   "alternatives": [
+    {
+     "format_id": "F01-shock-number",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F09-what-if-you-held",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "company": "Palo Alto Networks",
+   "ticker": "PANW",
+   "move_percent": -1.67,
+   "price": 514.17,
+   "as_of_et": "2026-12-31T16:30:00-05:00",
+   "price_note": "Official close of Thursday Dec 31, 2026 (yfinance daily bar dated 2026-12-31)",
+   "cause": "Yahoo: AI was supposed to kill cybersecurity stocks, now they are 2026's top AI trade; Palo Alto up about 187% for 2026 (yfinance).",
+   "cause_confirmed": true,
+   "sources": [
+    {
+     "headline": "AI was supposed to kill cybersecurity stocks. Now they're 2026's top AI trade",
+     "outlet": "Yahoo Finance",
+     "date": "2026-12-31"
+    }
+   ],
+   "hook_idea": "Everyone said AI would kill cybersecurity stocks. Palo Alto Networks is up 187% this year.",
+   "visual_idea": "Year chart with big percent.",
+   "scores": {
+    "hook": 18,
+    "recency": 12,
+    "curiosity": 14,
+    "audience": 5,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 4,
+    "followup": 4
+   },
+   "total_score": 75,
+   "risks": "Year-in-review story; day move small; check 187% figure vs date window.",
+   "story_type": "contradiction",
+   "returning_viewer_angle": "Year-end series.",
+   "search_keyword": "Palo Alto Networks stock 2026",
+   "rejected": false,
+   "rejected_reason": null,
+   "facts": [],
+   "format_id": "F08-myth-buster",
+   "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+   },
+   "alternatives": [
+    {
+     "format_id": "F01-shock-number",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F09-what-if-you-held",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "company": "Micron",
+   "ticker": "MU",
+   "move_percent": -2.61,
+   "price": 680.03,
+   "as_of_et": "2026-12-31T16:30:00-05:00",
+   "price_note": "Official close of Thursday Dec 31, 2026 (yfinance daily bar dated 2026-12-31)",
+   "cause": "Micron had the best quarter in its history yet is on its longest losing streak of 2026 (Yahoo); SK hynix ordered $7B more ASML machines (not a confirmed cause of the move).",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "Micron Is Staring Down Its Longest Losing Streak of 2026 While Analysts...",
+     "outlet": "Yahoo Finance",
+     "date": "2026-12-31"
+    }
+   ],
+   "hook_idea": "Micron had its best quarter ever, and the stock is still on its longest losing streak of the year.",
+   "visual_idea": "Streak chart with record-quarter headline.",
+   "scores": {
+    "hook": 19,
+    "recency": 14,
+    "curiosity": 13,
+    "audience": 8,
+    "visual": 7,
+    "freshness": 4,
+    "competition": 3,
+    "followup": 4
+   },
+   "total_score": 72,
+   "risks": "Micron covered recently (job-0007); move small; cause unconfirmed.",
+   "story_type": "good_news_bad_stock",
+   "returning_viewer_angle": "Chip-memory follow-ups.",
+   "search_keyword": "Micron stock",
+   "rejected": false,
+   "rejected_reason": null,
+   "facts": [],
+   "format_id": "F08-myth-buster",
+   "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+   },
+   "alternatives": [
+    {
+     "format_id": "F01-shock-number",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F09-what-if-you-held",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "company": "Snap",
+   "ticker": "SNAP",
+   "move_percent": -4.07,
+   "price": 5.66,
+   "as_of_et": "2026-12-31T16:30:00-05:00",
+   "price_note": "Official close of Thursday Dec 31, 2026 (yfinance daily bar dated 2026-12-31)",
+   "cause": "After Wednesday's 5.7% rise on a teen-safety settlement of up to $500 million, Snap fell on Thursday; no source for Thursday's drop (giveback unconfirmed).",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "Snap Soars 6% on Landmark Teen Safety Settlement of Up to $500 Million",
+     "outlet": "Yahoo Finance",
+     "date": "2026-12-30"
+    }
+   ],
+   "hook_idea": "Snap agreed to pay up to $500 million over teen safety, and the stock gave back the jump.",
+   "visual_idea": "Two-day chart.",
+   "scores": {
+    "hook": 15,
+    "recency": 12,
+    "curiosity": 12,
+    "audience": 9,
+    "visual": 7,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 3
+   },
+   "total_score": 71,
+   "risks": "Thursday drop has no confirmed cause.",
+   "story_type": "unexplained_move",
+   "returning_viewer_angle": "Settlement follow-up.",
+   "search_keyword": "Snap settlement stock",
+   "rejected": false,
+   "rejected_reason": null,
+   "facts": [],
+   "format_id": "F02-why-did-it-move",
+   "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+     "same hook type as the previous video (direct question)"
+    ],
+    "est_length_s": 32
+   },
+   "alternatives": [
+    {
+     "format_id": "F08-myth-buster",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F01-shock-number",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "company": "Bitcoin year-end: Strategy (MSTR)",
+   "ticker": "MSTR",
+   "move_percent": 2.69,
+   "price": 64.1,
+   "as_of_et": "2026-12-31T16:30:00-05:00",
+   "price_note": "Official close of Thursday Dec 31, 2026 (yfinance daily bar dated 2026-12-31)",
+   "cause": "Bitcoin gets year-end relief after a historically brutal 2026; Strategy down about 59% for 2026 (yfinance).",
+   "cause_confirmed": true,
+   "sources": [
+    {
+     "headline": "Bitcoin gets some year-end relief after a historically brutal 2026",
+     "outlet": "Yahoo Finance",
+     "date": "2026-12-31"
+    }
+   ],
+   "hook_idea": "Strategy, the company that buys Bitcoin, lost 59% in 2026.",
+   "visual_idea": "Year chart.",
+   "scores": {
+    "hook": 17,
+    "recency": 16,
+    "curiosity": 11,
+    "audience": 7,
+    "visual": 7,
+    "freshness": 5,
+    "competition": 3,
+    "followup": 4
+   },
+   "total_score": 70,
+   "risks": "Coinbase covered job-0017; crypto repeat risk.",
+   "story_type": "round_trip",
+   "returning_viewer_angle": "Crypto year recap.",
+   "search_keyword": "Strategy Bitcoin stock",
+   "rejected": false,
+   "rejected_reason": null,
+   "facts": [],
+   "format_id": "F08-myth-buster",
+   "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+   },
+   "alternatives": [
+    {
+     "format_id": "F01-shock-number",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F09-what-if-you-held",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "company": "Gold ETF (GLD)",
+   "ticker": "GLD",
+   "move_percent": 1.44,
+   "price": 326.88,
+   "as_of_et": "2026-12-31T16:30:00-05:00",
+   "price_note": "Official close of Thursday Dec 31, 2026 (yfinance daily bar dated 2026-12-31)",
+   "cause": "Reuters: Fed rate hike fears drag gold toward its worst annual loss since 2013; GLD down 17.9% in 2026 (yfinance).",
+   "cause_confirmed": true,
+   "sources": [
+    {
+     "headline": "Fed rate hike fears drag gold towards worst annual loss since 2013",
+     "outlet": "Reuters via Yahoo",
+     "date": "2026-12-31"
+    }
+   ],
+   "hook_idea": "Gold is on track for its worst year since 2013.",
+   "visual_idea": "Year chart.",
+   "scores": {
+    "hook": 15,
+    "recency": 13,
+    "curiosity": 11,
+    "audience": 5,
+    "visual": 7,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 3
+   },
+   "total_score": 67,
+   "risks": "Fund, not a company; closing is up on the day while the story is the year.",
+   "story_type": "explainer",
+   "returning_viewer_angle": "",
+   "search_keyword": "gold worst year",
+   "rejected": false,
+   "rejected_reason": null,
+   "facts": [],
+   "format_id": "F08-myth-buster",
+   "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+   },
+   "alternatives": [
+    {
+     "format_id": "F01-shock-number",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F09-what-if-you-held",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "company": "Lucid",
+   "ticker": "LCID",
+   "move_percent": 4.83,
+   "price": 2.82,
+   "as_of_et": "2026-12-31T16:30:00-05:00",
+   "price_note": "Official close of Thursday Dec 31, 2026 (yfinance daily bar dated 2026-12-31)",
+   "cause": "No source for Thursday's jump; Yahoo notes Lucid fell 75% in 2026.",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "Penny Stock Lucid Had A Disasterous Year",
+     "outlet": "Yahoo Finance",
+     "date": "2026-12-30"
+    }
+   ],
+   "hook_idea": "Lucid lost 75% of its value in 2026.",
+   "visual_idea": "Year chart.",
+   "scores": {
+    "hook": 13,
+    "recency": 10,
+    "curiosity": 11,
+    "audience": 6,
+    "visual": 6,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 3
+   },
+   "total_score": 62,
+   "risks": "Penny stock; no cause for the day.",
+   "story_type": "unexplained_move",
+   "returning_viewer_angle": "",
+   "search_keyword": "Lucid stock",
+   "rejected": true,
+   "rejected_reason": "Thursday move has no sourced cause; year story is old news.",
+   "facts": []
+  },
+  {
+   "rank": 10,
+   "company": "IonQ",
+   "ticker": "IONQ",
+   "move_percent": -4.22,
+   "price": 32.49,
+   "as_of_et": "2026-12-31T16:30:00-05:00",
+   "price_note": "Official close of Thursday Dec 31, 2026 (yfinance daily bar dated 2026-12-31)",
+   "cause": "No source found for Thursday's drop; IonQ new-share dilution headline Dec 30 (unconfirmed link).",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "IonQ Owners' Bigger Cost Is New Shares",
+     "outlet": "Yahoo Finance",
+     "date": "2026-12-30"
+    }
+   ],
+   "hook_idea": "IonQ fell 4% on Thursday.",
+   "visual_idea": "Chart.",
+   "scores": {
+    "hook": 10,
+    "recency": 8,
+    "curiosity": 8,
+    "audience": 5,
+    "visual": 6,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 2
+   },
+   "total_score": 52,
+   "risks": "No confirmed cause.",
+   "story_type": "unexplained_move",
+   "returning_viewer_angle": "",
+   "search_keyword": "IonQ stock",
+   "rejected": true,
+   "rejected_reason": "No reliable source for the day's move (filter a).",
+   "facts": []
+  }
+ ]
+}
