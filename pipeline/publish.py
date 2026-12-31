@@ -222,14 +222,14 @@ def next_slot(sched: dict, now: dt.datetime, taken: set) -> dt.datetime:
 
 def auto_publish_hour(root: Path | None = None) -> int:
     try:
-        return int((jobrecord.read_json(root / "templates" / "automation.json").get("auto_daily") or {}).get("publish_hour", 12))
+        return int((jobrecord.read_json(root / "templates" / "automation.json").get("auto_daily") or {}).get("publish_hour", 21))
     except (OSError, ValueError, AttributeError, TypeError):
         return 12
 
 
-def auto_publish_time(sched: dict, now: dt.datetime, taken: set, hour: int = 12, late_minutes: int = 4,
+def auto_publish_time(sched: dict, now: dt.datetime, taken: set, hour: int = 21, late_minutes: int = 4,
                       target: dt.datetime | None = None) -> dt.datetime:
-    """When the automatic daily video goes public (UTC): its own publish target (the next noon New York time, set when it
+    """When the automatic daily video goes public (UTC): its own publish target (the next 9 PM New York time, set when it
     was reserved), or today at `hour`:00 New York when it has none, stacking 15 minutes later when another video holds that
     time; if that is under 5 minutes away or gone, `late_minutes` from now, moved off any other video's time by less than
     slot_minutes."""
@@ -533,8 +533,8 @@ def build_metadata(root: Path, job_id: str, cfg: dict, now: dt.datetime | None =
         status["privacyStatus"] = "public"
         sched = {}
     if not cfg.get("preview") and jobrecord.mode(job_now) == "auto" and not demo and sched.get("enabled"):
-        # The automatic daily video (Mitch, 2026-12-30): noon New York, today. Always the proven publishAt route (a direct
-        # public upload of an unaudited API project may be locked private): noon when it is at least 5 minutes away,
+        # The automatic daily video (Mitch, 2026-12-30): 9 PM New York, the day it is built. Always the proven publishAt route (a direct
+        # public upload of an unaudited API project may be locked private): 9 PM when it is at least 5 minutes away,
         # else a few minutes from now, so a late build still goes out the same day instead of waiting for tomorrow.
         now = now or dt.datetime.now(dt.timezone.utc)
         status["privacyStatus"] = "private"
