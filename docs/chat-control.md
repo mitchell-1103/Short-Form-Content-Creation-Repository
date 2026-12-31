@@ -17,7 +17,7 @@ and after every Daily Shorts run). Use the `chat` block:
 
 | field | meaning |
 |---|---|
-| `idle` | true = nothing active, a run may start (step 8 = only the pin-comment left counts as idle) |
+| `idle` | true = nothing active, a run may start (a live video leaves nothing to do) |
 | `step`, `label`, `who` | Step 0-8 (0 = nothing); `who` = you / pipeline / failed |
 | `job`, `issue` | active job id and its GitHub issue number |
 | `commands` | what makes sense now: `pick N`, `approve`, `approve 6pm`, `reject`, `retry`, `cancel`, `restart_topic`, `restart_all` |
@@ -32,7 +32,7 @@ upload is not scheduled: it happens when the build finishes (the preview). `appr
 
 Pick options: `jobs[]` row of the active job, `candidates[]` = `rank, company, ticker, move_percent, cause, hook, format, recommended, confirmed`.
 Summarize each in one short line, mark the recommended one.
-Steps: 1 Research, 2 Pick, 3 Build, 4 Review, 5 Schedule, 6 Wait, 7 Go public, 8 Pin comment.
+Steps: 1 Research, 2 Pick, 3 Build, 4 Review, 5 Schedule, 6 Wait, 7 Go public, 8 Live.
 
 The snapshot can be up to ~10 min old. **Before any action, confirm live** (thread):
 ```
@@ -67,4 +67,4 @@ if it refused (out of step), pass that sentence to Mitch.
 - Step 3/5/6/7: just report; nothing to press.
 - Step 4: give `preview_link` (private, he must be signed in as the channel owner), title, publish time; ask approve (time?) or reject.
 - Failed: say which stage; offer `retry` / `restart topic` / `restart all`.
-- Step 8: remind him to pin the first comment (text in `current.first_comment`); a new run is allowed.
+- Step 8: the video is live and nothing is left; a new run is allowed. `last_live` in status.json has its link and go-live time.

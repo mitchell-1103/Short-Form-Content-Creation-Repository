@@ -9,13 +9,13 @@ Used by the status page (status_check.py) and by the issue bot (issuebot.py) so 
  5 Schedule     the pipeline gives it a publishAt time
  6 Wait         scheduled, waiting for publishAt
  7 Go public    YouTube flips it to public (publishAt just passed)
- 8 Pin comment  YOU pin the first comment in YouTube Studio (cannot be checked)
+ 8 Live         it is public. Nothing is left to do (the pinned-comment step was removed, Mitch 2026-12-31)
 """
 from __future__ import annotations
 
 import datetime as dt
 
-STEPS = ["Research", "Pick", "Build", "Review", "Schedule", "Wait", "Go public", "Pin comment"]
+STEPS = ["Research", "Pick", "Build", "Review", "Schedule", "Wait", "Go public", "Live"]
 BUILD_STAGES = ("script", "assets", "edit", "review")
 PUBLIC_GRACE_MIN = 15
 # stop / redo commands that make sense once something is running or uploaded
@@ -89,8 +89,7 @@ def _daily_step(job: dict, now: dt.datetime | None = None, privacy: str | None =
         at = _t(o.get("youtube_publish_at"))
         privacy = privacy or (o.get("youtube_privacy") if o.get("youtube_privacy") == "public" else None)   # an Instant video
         if privacy == "public" or (privacy is None and at and now >= at + dt.timedelta(minutes=PUBLIC_GRACE_MIN)):
-            return out(8, "Live! Pin the first comment", "you",
-                       "Post the comment below and pin it.")
+            return out(8, "Live", "ended", "It is live. Nothing left to do.")
         if at and now < at:
             return out(6, "Scheduled", "pipeline", "Nothing to do. It will go live on its own at the set time.", STOP)
         if at:

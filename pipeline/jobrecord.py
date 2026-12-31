@@ -89,6 +89,15 @@ def list_jobs(root: Path) -> list[dict]:
     return jobs
 
 
+def parse_time(text):
+    """An ISO time as an aware UTC datetime, or None."""
+    from datetime import datetime, timezone
+    try:
+        return datetime.fromisoformat(str(text).replace("Z", "+00:00")).astimezone(timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
 def mode(job: dict) -> str:
     """"daily": the main workflow (7 AM research, 4 PM publish slot). "instant": one made with Create new workflow
     (starts on its own research right away; see templates/automation.json instant_public_on_approve). "auto": the

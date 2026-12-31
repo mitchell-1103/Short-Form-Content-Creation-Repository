@@ -32,29 +32,85 @@ def fresh(tmp_path):
     return tmp_path
 
 
-def test_start_window_and_one_a_day(tmp_path):
+def test_target_is_the_next_noon_that_leaves_time_to_build():
+    cfg = issuebot.AUTO_DEFAULTS
+    assert issuebot.auto_target(at(10, 2), cfg) == at(12, 0)            # 10:02 AM: today's noon, 2 hours away
+    assert issuebot.auto_target(at(10, 45), cfg) == at(12, 0, day=31)   # under 1.5 hours left: tomorrow's noon
+    assert issuebot.auto_target(at(19, 11), cfg) == at(12, 0, day=31)   # the evening start: tomorrow noon
+
+
+def test_one_at_a_time_and_one_per_noon(tmp_path):
     root = fresh(tmp_path)
-    assert issuebot.auto_start(root, now=at(9, 59))["result"] == "skip"          # too early
-    assert issuebot.auto_start(root, now=at(15, 0))["result"] == "skip"           # too late to start
-    r = issuebot.auto_start(root, now=at(10, 3))
+    r = issuebot.auto_start(root, now=at(19, 11))
     assert r["result"] == "reserved"
     job = jobrecord.load(root, r["job"])
     assert jobrecord.mode(job) == "auto" and job["stage"] == "research"
-    again = issuebot.auto_start(root, now=at(10, 20))                             # a second timer start skips itself
+    assert job["inputs"]["publish_target"] == "2026-12-31T17:00:00Z" and job["inputs"]["publish_day"] == "2026-12-31"
+    again = issuebot.auto_start(root, now=at(19, 20))                    # a second timer start skips itself
     assert again["result"] == "skip" and "only one" in again["why"]
-    assert issuebot.auto_start(root, force=True, now=at(10, 25))["result"] == "skip"   # even forced: never two at once
+    assert issuebot.auto_start(root, force=True, now=at(19, 25))["result"] == "skip"   # even forced: never two at once
 
 
-def test_late_start_still_allowed_and_two_failures_stop_the_day(tmp_path):
+def test_the_next_one_starts_when_the_previous_goes_live(tmp_path):
+    root = fresh(tmp_path)
+    r = issuebot.auto_start(root, now=at(10, 2))                          # builds for today noon
+    j = jobrecord.load(root, r["job"])
+    jobrecord.set_state(j, "publish", "done")
+    j["outputs"]["youtube_publish_at"] = "2026-12-30T17:00:00Z"           # noon New York
+    jobrecord.save(root, j)
+    early = issuebot.auto_start(root, now=at(11, 0))
+    assert early["result"] == "skip" and "live" in early["why"]           # scheduled, not live yet
+    nxt = issuebot.auto_start(root, now=at(12, 3))                        # live: the next day's video starts right away
+    assert nxt["result"] == "reserved"
+    assert jobrecord.load(root, nxt["job"])["inputs"]["publish_day"] == "2026-12-31"
+
+
+def test_two_failed_attempts_for_a_day_stop_it_until_forced(tmp_path):
     root = fresh(tmp_path)
     for n in range(2):
-        r = issuebot.auto_start(root, now=at(12, 40 + n))   # a late timer (hours late) still builds before 3 PM
+        r = issuebot.auto_start(root, now=at(19, 11 + n))
         assert r["result"] == "reserved"
         j = jobrecord.load(root, r["job"])
         jobrecord.set_state(j, "research", "failed", "x", "error")
         jobrecord.save(root, j)
-    assert "attempts" in issuebot.auto_start(root, now=at(13, 30))["why"]
-    assert issuebot.auto_start(root, force=True, now=at(13, 30))["result"] == "reserved"
+    assert "attempts" in issuebot.auto_start(root, now=at(19, 30))["why"]
+    assert issuebot.auto_start(root, force=True, now=at(19, 30))["result"] == "reserved"
+
+
+def test_time_bound_words_are_caught():
+    script = {"title": "Oracle fell on Wednesday", "description": "today in markets", "scenes": [
+        {"text": "Oracle is down today, right now at 113 dollars.", "narration": "Oracle closed lower on Wednesday."}]}
+    assert issuebot.stale_words(script) == ["right now", "today"]
+    assert issuebot.stale_words({"scenes": [{"text": "At the last close Oracle was down 1.2 percent."}]}) == []
+
+
+def test_a_video_built_a_day_early_is_taken_back_when_its_stock_moved(tmp_path):
+    root = fresh(tmp_path)
+    (root / "data" / "job-0030").mkdir()
+    jobrecord.write_json(root / "data/job-0030/topic.json", {"ticker": "ORCL", "price": 100.0})
+    jobrecord.write_json(root / "jobs/job-0030.json", {
+        "id": "job-0030", "stage": "publish", "status": "done", "inputs": {"mode": "auto", "publish_day": "2026-12-31"},
+        "outputs": {"youtube_publish_at": "2026-12-31T17:00:00Z", "youtube_video_id": "abc"}, "logs": [], "checks": [],
+        "created_at": "2026-12-30T23:00:00Z", "timestamps": {"review_awaiting": "2026-12-30T23:30:00Z"}})
+    now = dt.datetime(2026, 12, 31, 15, 2, tzinfo=dt.timezone.utc)       # 10:02 AM New York
+    gone = []
+    assert issuebot.auto_fresh(root, now, price_of=lambda t: 100.5, unschedule=lambda r, j: gone.append(j)) == []
+    assert gone == []                                                     # +0.5%: kept
+    out = issuebot.auto_fresh(root, now, price_of=lambda t: 94.0, unschedule=lambda r, j: gone.append(j))
+    assert out and out[0][0] == "job-0030" and "-6.0%" in out[0][1] and gone == ["job-0030"]
+    j = jobrecord.load(root, "job-0030")
+    assert j["status"] == "rejected" and j["outputs"]["stale_reason"]
+    # the slot is free again: the next start builds a fresh one for the same noon (10:02 is early enough for today's noon)
+    assert issuebot.auto_start(root, now=at(10, 2, day=31))["result"] == "reserved"
+
+
+def test_freshness_never_takes_back_what_it_cannot_judge(tmp_path):
+    root = fresh(tmp_path)
+    jobrecord.write_json(root / "jobs/job-0031.json", {
+        "id": "job-0031", "stage": "publish", "status": "done", "inputs": {"mode": "auto"},
+        "outputs": {"youtube_publish_at": "2026-12-31T17:00:00Z"}, "logs": [], "checks": [], "created_at": "2026-12-30T23:00:00Z"})
+    now = dt.datetime(2026, 12, 31, 15, 2, tzinfo=dt.timezone.utc)
+    assert issuebot.auto_fresh(root, now, price_of=lambda t: 1 / 0, unschedule=lambda r, j: 1 / 0) == []
 
 
 def test_the_auto_video_has_nothing_to_press():

@@ -183,9 +183,6 @@ def preview_body(root: Path, job: dict) -> str:
             "(the next free slot is picked again at approval)", "",
             "**Description:**", "```", desc, "```"]
     pk = script.get("packaging") if isinstance(script.get("packaging"), dict) else {}
-    if pk.get("first_comment"):
-        out += ["", "**First comment to pin** (copy it into YouTube Studio after it goes public; the pipeline can't post comments):",
-                "```", str(pk["first_comment"]), "```"]
     pattern = ", ".join(f"{k}: {pk[k]}" for k in ("title_pattern", "hashtag_set", "cta_type", "series") if pk.get(k))
     if pattern:
         out += [f"Packaging pattern (logged for the learning loop): {pattern}"]
@@ -715,7 +712,13 @@ def failure_text(root: Path, job_id: str, stage: str) -> str:
 # Auto daily (Mitch, 2026-12-30): ONE fully automatic video a day, no pick and no approve. Builds from 10 AM New York,
 # goes public at noon. Only one can be on its way at a time. templates/automation.json "auto_daily" holds the numbers.
 
-AUTO_DEFAULTS = {"enabled": True, "start_hour": 10, "start_until_hour": 15, "max_attempts_a_day": 2, "publish_hour": 12}
+AUTO_DEFAULTS = {"enabled": True, "publish_hour": 12, "min_build_hours": 1.5, "max_attempts_a_day": 2,
+                 "fresh_move_percent": 3.0, "fresh_max_age_hours": 44}
+
+# Words that are only true on the day a script is written. The Auto video is built about a day before it is public, so its
+# script may not use them (Mitch, 2026-12-31): say the weekday or "at the last close" instead.
+STALE_WORDS = re.compile(r"\b(today|tonight|this (?:morning|afternoon|evening|week)|right now|just now|yesterday|tomorrow|"
+                         r"moments ago|minutes ago|hours ago|so far|currently|as we speak)\b", re.I)
 
 
 def auto_config(root: Path) -> dict:
@@ -726,51 +729,154 @@ def auto_config(root: Path) -> dict:
     return {**AUTO_DEFAULTS, **cfg}
 
 
-def auto_jobs(root: Path, today: str) -> list:
+def auto_jobs(root: Path, day: str) -> list:
+    """Automatic videos whose publish day (New York date) is `day`."""
     return [j for j in jobrecord.list_jobs(root)
-            if jobrecord.mode(j) == "auto" and (j.get("inputs") or {}).get("research_date") == today]
+            if jobrecord.mode(j) == "auto" and (j.get("inputs") or {}).get("publish_day") == day]
+
+
+def auto_target(now, cfg: dict):
+    """The next publish time (noon New York) a video started `now` can still make: today when at least min_build_hours
+    are left, else tomorrow. Returns an aware datetime in New York time."""
+    from datetime import timedelta
+    noon = now.replace(hour=int(cfg["publish_hour"]), minute=0, second=0, microsecond=0)
+    if now + timedelta(hours=float(cfg["min_build_hours"])) > noon:
+        noon += timedelta(days=1)
+    return noon
 
 
 def auto_start(root: Path, force: bool = False, now=None) -> dict:
-    """Reserve today's automatic video. Result "reserved" (job, file, avoid) or "skip" (why). Skips when: it is off, it is
-    before 10 AM or after the start window (a late timer start still builds until 3 PM), a video of this type is already
-    on its way (only one at a time) or already went out today, or two attempts failed today. `force` (a manual run from
-    the dashboard) ignores the time window, an earlier success and the attempt limit, but never an active video."""
+    """Reserve the next automatic video. It is built right after the previous one goes live (Mitch, 2026-12-31: no pinned
+    comment step, so nothing waits on him) and goes public at the next noon New York time. Result "reserved" (job, file,
+    avoid) or "skip" (why). Skips when: it is off, one is already being built (only one at a time), the previous one is
+    scheduled but not live yet, the next noon already has a video, or two attempts for that day failed.
+    `force` (a manual run from the dashboard) ignores "not live yet" and the attempt limit, never an active build."""
     from datetime import datetime
     from zoneinfo import ZoneInfo
     cfg = auto_config(root)
     now = now or datetime.now(ZoneInfo("America/New_York"))
-    today = now.strftime("%Y-%m-%d")
     if not cfg["enabled"]:
         return {"result": "skip", "why": "the automatic daily video is switched off (templates/automation.json auto_daily.enabled)"}
     import flowstep
-    mine = auto_jobs(root, today)
-    for j in jobrecord.list_jobs(root):   # only one on its way, whatever day it started
-        if jobrecord.mode(j) == "auto" and flowstep.daily_step(j)["who"] not in ("ended", "failed") and flowstep.daily_step(j)["step"] in range(1, 6):
-            return {"result": "skip", "why": f"{j['id']} (automatic) is already on its way: only one can exist"}
+    from datetime import timezone
+    autos = [j for j in jobrecord.list_jobs(root) if jobrecord.mode(j) == "auto"]
+    for j in autos:   # only one on its way
+        d = flowstep.daily_step(j, now.astimezone(timezone.utc))
+        if d["who"] not in ("ended", "failed") and 1 <= d["step"] <= 5:
+            return {"result": "skip", "why": f"{j['id']} (automatic) is already being built: only one can exist"}
+    target = auto_target(now, cfg)
+    day = target.strftime("%Y-%m-%d")
+    mine = auto_jobs(root, day)
+    ok = [j for j in mine if flowstep.daily_step(j, now.astimezone(timezone.utc))["who"] != "failed" and j.get("status") != "rejected"]
+    if ok:
+        return {"result": "skip", "why": f"the video for {day} noon already exists: {ok[0]['id']}"}
     if not force:
-        if now.hour < cfg["start_hour"]:
-            return {"result": "skip", "why": f"too early: it starts at {cfg['start_hour']}:00 New York time"}
-        if now.hour >= cfg["start_until_hour"]:
-            return {"result": "skip", "why": f"too late to start today (after {cfg['start_until_hour']}:00 New York time)"}
-        ok = [j for j in mine if flowstep.daily_step(j)["who"] != "failed" and (j.get("status") != "rejected")]
-        if ok:
-            return {"result": "skip", "why": f"today's automatic video already exists: {ok[0]['id']}"}
+        for j in autos:   # chain: the next one starts when the previous one is live
+            if j.get("status") in ("failed", "rejected") or (j.get("outputs") or {}).get("cancelled_at"):
+                continue
+            at = (j.get("outputs") or {}).get("youtube_publish_at")
+            if at and datetime.fromisoformat(at.replace("Z", "+00:00")) > now:
+                return {"result": "skip", "why": f"{j['id']} is scheduled to go live at {at}; the next one starts when it is live"}
         if len(mine) >= int(cfg["max_attempts_a_day"]):
-            return {"result": "skip", "why": f"{len(mine)} attempts already failed today; it tries again tomorrow"}
+            return {"result": "skip", "why": f"{len(mine)} attempts for {day} already failed; it tries again after the next video goes live"}
     why = budget_refusal(root)
     if why:
         return {"result": "skip", "why": why}
+    today = now.strftime("%Y-%m-%d")
     job_id = jobrecord.next_id(root)
     file = f"data/research/{today}/{job_id}.json"
     avoid = sorted(taken_stories(root, today))
+    hours = max(0, round((target - now).total_seconds() / 3600, 1))
     job = {"id": job_id, "topic": f"Research {today}", "stage": "research", "status": "running",
            "inputs": {"research_date": today, "candidates_file": file, "started_as": "auto daily", "mode": "auto",
-                      "avoid_tickers": avoid, "attempt": len(mine) + 1},
+                      "avoid_tickers": avoid, "attempt": len(mine) + 1,
+                      "publish_target": target.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                      "publish_day": day, "publish_weekday": target.strftime("%A %B %-d"), "hours_to_publish": hours},
            "outputs": {"candidates": file}, "logs": [], "checks": [], "created_at": jobrecord.now()}
-    jobrecord.log(job, "Auto daily: research started by itself" + (f" (skipping {', '.join(avoid)}, already being made)" if avoid else ""))
+    jobrecord.log(job, f"Auto daily: research started by itself for {target.strftime('%A %B %-d')} noon, {hours} h from now"
+                       + (f" (skipping {', '.join(avoid)}, already being made)" if avoid else ""))
     jobrecord.save(root, job)
     return {"result": "reserved", "job": job_id, "file": file, "avoid": " ".join(avoid)}
+
+
+def auto_note(root: Path, job_id: str) -> str:
+    """One paragraph for the research and build agents: when this video goes public and what that means for the wording."""
+    inp = jobrecord.load(root, job_id).get("inputs") or {}
+    return (f"This video goes public on {inp.get('publish_weekday', 'the next day')} at noon New York time, about {inp.get('hours_to_publish', '?')} hours "
+            "after it is built, so write it for THAT moment, not for the day it is built: never use today, tonight, this morning, "
+            "this afternoon, right now, just now, yesterday, tomorrow, currently, so far or any other word that is only true "
+            "today. Say the weekday (on Wednesday) or 'at the last close'. Use only numbers that stay true until then (the last "
+            "close, the size of the move, analyst counts and targets), never a live price or 'is trading at'. Pick and write a "
+            "story that is still interesting a day later (what it means, what to watch), not breaking minute-by-minute news.")
+
+
+def stale_words(script) -> list:
+    """Time-bound words in the script's own words (not the description, hashtags or sources)."""
+    skip = {"description", "hashtags", "sources", "source", "url", "credit", "credits"}
+    found = []
+
+    def walk(x, key=""):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k not in skip:
+                    walk(v, k)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v, key)
+        elif isinstance(x, str):
+            found.extend(m.group(0).lower() for m in STALE_WORDS.finditer(x))
+    walk(script)
+    return sorted(set(found))
+
+
+def auto_fresh(root: Path, now=None, price_of=None, unschedule=None) -> list:
+    """Freshness check before a pre-built video goes public (the morning of its publish day). A video built the day
+    before is stale when its stock moved by fresh_move_percent or more since the build, or it is older than
+    fresh_max_age_hours. A stale one is taken back to private (publish time cleared), marked rejected with the reason, and
+    the next auto-start builds a fresh one for the same noon. Returns [(job id, reason)] of the ones taken back."""
+    from datetime import datetime, timedelta, timezone
+    cfg = auto_config(root)
+    now = now or datetime.now(timezone.utc)
+    out = []
+    for j in jobrecord.list_jobs(root):
+        o, inp = j.get("outputs") or {}, j.get("inputs") or {}
+        at = o.get("youtube_publish_at")
+        if jobrecord.mode(j) != "auto" or j.get("status") in ("rejected", "failed") or not at or o.get("cancelled_at"):
+            continue
+        t = datetime.fromisoformat(at.replace("Z", "+00:00"))
+        if not (now < t <= now + timedelta(hours=4)):   # only on the publish morning, while it can still be taken back
+            continue
+        built = jobrecord.parse_time((j.get("timestamps") or {}).get("review_awaiting") or j.get("created_at"))
+        reason = None
+        if built and (now - built).total_seconds() / 3600 > float(cfg["fresh_max_age_hours"]):
+            reason = f"built {round((now - built).total_seconds() / 3600)} hours ago, over the {cfg['fresh_max_age_hours']} hour limit"
+        else:
+            try:
+                topic = jobrecord.read_json(root / "data" / j["id"] / "topic.json")
+                old, ticker = float(topic["price"]), str(topic["ticker"])
+                new = float((price_of or live_price)(ticker))
+                move = (new / old - 1) * 100
+                if abs(move) >= float(cfg["fresh_move_percent"]):
+                    reason = f"{ticker} moved {move:+.1f}% since the video was built (${old:g} to ${new:g})"
+            except Exception as e:  # noqa: BLE001  (no price: keep the video; never take back what we cannot judge)
+                jobrecord.log(j, f"Freshness check could not read a price ({type(e).__name__}); kept as scheduled", "warning")
+                jobrecord.save(root, j)
+        if reason:
+            if unschedule:
+                unschedule(root, j["id"])
+            j = jobrecord.load(root, j["id"])
+            j.setdefault("outputs", {})["cancelled_at"] = jobrecord.now()
+            j["outputs"]["stale_reason"] = reason
+            jobrecord.set_state(j, j["stage"], "rejected", f"Auto daily took it back before it went public: {reason}", "warn")
+            jobrecord.save(root, j)
+            out.append((j["id"], reason))
+    return out
+
+
+def live_price(ticker: str) -> float:
+    import yfinance as yf
+    info = yf.Ticker(ticker).fast_info
+    return float(info["last_price"])
 
 
 def auto_pick(root: Path, job_id: str) -> dict:
@@ -813,6 +919,12 @@ def auto_approve(root: Path, job_id: str) -> dict:
     if (job.get("stage"), job.get("status")) != ("review", "awaiting"):
         return {"result": "refused", "why": f"{job_id} is {job.get('stage')}/{job.get('status')}; not ready to approve"}
     fails = review_fail_names(job)
+    try:
+        words = stale_words(jobrecord.read_json(root / "scripts" / f"{job_id}.json"))
+    except (OSError, ValueError):
+        words = []
+    if words:   # built a day before it is public: a word that is only true today would be wrong at noon
+        fails = fails + ["time-bound wording that is wrong a day later: " + ", ".join(words)]
     if fails:
         jobrecord.set_state(job, "review", "failed", "Auto daily did not publish: the reviewer lists " + "; ".join(fails[:3]), "error")
         jobrecord.save(root, job)
@@ -835,7 +947,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["research-issue", "handle-comment", "cancel-check", "cancel-comment", "preview-comment",
                                         "published-comment", "failure-comment", "runs-to-stop", "new-workflow",
-                                        "auto-start", "auto-pick", "auto-approve", "auto-failure"])
+                                        "auto-start", "auto-pick", "auto-approve", "auto-failure", "auto-note", "auto-wording", "auto-fresh"])
     ap.add_argument("--job")
     ap.add_argument("--stage", default="build")
     ap.add_argument("--force", action="store_true", help="auto-start: ignore the start window and the daily attempt limit")
@@ -847,6 +959,19 @@ def main(argv=None) -> int:
         print(f"new workflow {res['job']}: researching into {res['file']}" if res["result"] == "reserved"
               else f"no new workflow: {res.get('why')}")
         set_output(result=res["result"], job=res.get("job", ""), file=res.get("file", ""), avoid=res.get("avoid", ""))
+        return 0
+    if a.command in ("auto-note", "auto-wording", "auto-fresh"):
+        if a.command == "auto-note":
+            print(auto_note(root, a.job))
+        elif a.command == "auto-wording":   # exit 1 + the words when the script has time-bound words (the build fixes them)
+            words = stale_words(jobrecord.read_json(root / "scripts" / f"{a.job}.json"))
+            print("time-bound words to remove: " + ", ".join(words) if words else "wording ok")
+            return 1 if words else 0
+        else:
+            import publish
+            taken = auto_fresh(root, unschedule=publish.unschedule)
+            print("took back: " + "; ".join(f"{j} ({why})" for j, why in taken) if taken else "nothing stale")
+            set_output(stale=",".join(j for j, _ in taken))
         return 0
     if a.command in ("auto-start", "auto-pick", "auto-approve", "auto-failure"):   # no GitHub token needed
         if a.command == "auto-start":
