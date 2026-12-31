@@ -39,42 +39,47 @@ def test_target_is_the_next_noon_that_leaves_time_to_build():
     assert issuebot.auto_target(at(19, 11), cfg) == at(12, 0, day=31)   # the evening start: tomorrow noon
 
 
-def test_one_at_a_time_and_one_per_noon(tmp_path):
+def test_it_starts_at_8_am_for_the_same_days_noon(tmp_path):
     root = fresh(tmp_path)
-    r = issuebot.auto_start(root, now=at(19, 11))
+    assert "too early" in issuebot.auto_start(root, now=at(7, 59))["why"]
+    r = issuebot.auto_start(root, now=at(8, 0))
     assert r["result"] == "reserved"
     job = jobrecord.load(root, r["job"])
     assert jobrecord.mode(job) == "auto" and job["stage"] == "research"
-    assert job["inputs"]["publish_target"] == "2026-12-31T17:00:00Z" and job["inputs"]["publish_day"] == "2026-12-31"
-    again = issuebot.auto_start(root, now=at(19, 20))                    # a second timer start skips itself
+    assert job["inputs"]["publish_target"] == "2026-12-30T17:00:00Z" and job["inputs"]["publish_day"] == "2026-12-30"
+    again = issuebot.auto_start(root, now=at(8, 20))
     assert again["result"] == "skip" and "only one" in again["why"]
-    assert issuebot.auto_start(root, force=True, now=at(19, 25))["result"] == "skip"   # even forced: never two at once
+    assert issuebot.auto_start(root, force=True, now=at(8, 25))["result"] == "skip"   # even forced: never two at once
 
 
-def test_the_next_one_starts_when_the_previous_goes_live(tmp_path):
+def test_late_start_still_builds_today_but_not_after_3_pm(tmp_path):
     root = fresh(tmp_path)
-    r = issuebot.auto_start(root, now=at(10, 2))                          # builds for today noon
+    assert issuebot.auto_start(root, now=at(15, 0))["result"] == "skip"
+    r = issuebot.auto_start(root, now=at(11, 0))
+    assert r["result"] == "reserved" and jobrecord.load(root, r["job"])["inputs"]["publish_day"] == "2026-12-30"
+
+
+def test_a_finished_video_for_today_stops_a_second_one_and_tomorrow_starts_fresh(tmp_path):
+    root = fresh(tmp_path)
+    r = issuebot.auto_start(root, now=at(8, 2))
     j = jobrecord.load(root, r["job"])
     jobrecord.set_state(j, "publish", "done")
-    j["outputs"]["youtube_publish_at"] = "2026-12-30T17:00:00Z"           # noon New York
+    j["outputs"]["youtube_publish_at"] = "2026-12-30T17:00:00Z"
     jobrecord.save(root, j)
-    early = issuebot.auto_start(root, now=at(11, 0))
-    assert early["result"] == "skip" and "live" in early["why"]           # scheduled, not live yet
-    nxt = issuebot.auto_start(root, now=at(12, 3))                        # live: the next day's video starts right away
-    assert nxt["result"] == "reserved"
-    assert jobrecord.load(root, nxt["job"])["inputs"]["publish_day"] == "2026-12-31"
+    assert "already exists" in issuebot.auto_start(root, now=at(9, 8))["why"]
+    assert issuebot.auto_start(root, now=at(8, 2, day=31))["result"] == "reserved"
 
 
 def test_two_failed_attempts_for_a_day_stop_it_until_forced(tmp_path):
     root = fresh(tmp_path)
     for n in range(2):
-        r = issuebot.auto_start(root, now=at(19, 11 + n))
+        r = issuebot.auto_start(root, now=at(8 + n, 8))
         assert r["result"] == "reserved"
         j = jobrecord.load(root, r["job"])
         jobrecord.set_state(j, "research", "failed", "x", "error")
         jobrecord.save(root, j)
-    assert "attempts" in issuebot.auto_start(root, now=at(19, 30))["why"]
-    assert issuebot.auto_start(root, force=True, now=at(19, 30))["result"] == "reserved"
+    assert "attempts" in issuebot.auto_start(root, now=at(10, 30))["why"]
+    assert issuebot.auto_start(root, force=True, now=at(10, 30))["result"] == "reserved"
 
 
 def test_time_bound_words_are_caught():
@@ -101,7 +106,7 @@ def test_a_video_built_a_day_early_is_taken_back_when_its_stock_moved(tmp_path):
     j = jobrecord.load(root, "job-0030")
     assert j["status"] == "rejected" and j["outputs"]["stale_reason"]
     # the slot is free again: the next start builds a fresh one for the same noon (10:02 is early enough for today's noon)
-    assert issuebot.auto_start(root, now=at(10, 2, day=31))["result"] == "reserved"
+    assert issuebot.auto_start(root, now=at(11, 35, day=31))["result"] == "reserved"
 
 
 def test_freshness_never_takes_back_what_it_cannot_judge(tmp_path):
