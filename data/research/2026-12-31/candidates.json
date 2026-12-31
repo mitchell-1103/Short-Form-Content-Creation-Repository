@@ -1,0 +1,840 @@
+{
+  "generated_as_of_et": "2026-12-31T14:40-05:00",
+  "data_note": "Prices from yfinance, intraday last 5-minute bar at 2:40 PM ET on 2026-12-31 (market still open, NOT the official close; restate the as-of time on screen). News from Finnhub (company-news and general). Analyst counts from Finnhub recommendation trends; price targets unavailable (403), so unverified.",
+  "candidates": [
+    {
+      "company": "Snap (Snapchat)",
+      "ticker": "SNAP",
+      "move_percent": -6.02,
+      "price": 5.55,
+      "story_type": "round_trip",
+      "cause": "Yesterday (Dec 30) the stock rose about 5.7% (5.58 to 5.90) on a teen-safety settlement of up to $500 million with state attorneys general. Today it fell 6.0% and is back at its Dec 29 level. No source explains today's drop.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Snap Soars 6% on Landmark Teen Safety Settlement of Up to $500 Million",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Snap to pay up to $500 million, revamp Snapchat in major settlement",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Investors shrug off Snapchat's settlement of up to $500 million",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Snapchat's company is back to its December 29 price: today it erased all of yesterday's 6% jump on a $500 million settlement.",
+      "visual_idea": "Two-day price line from Dec 29 to Dec 31 showing up then down to the same 5.58-ish level, with the settlement headline card.",
+      "scores": {
+        "hook": 22,
+        "recency": 17,
+        "curiosity": 13,
+        "audience": 10,
+        "visual": 9,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "risks": "Today's cause is unconfirmed: the script must state only the two moves and the settlement as yesterday's news, never claim the settlement caused today's drop. Intraday price as of 2:40 PM ET, not the official close. Jargon: 'attorneys general' (translate as 'state governments'). Snap is a low-priced stock.",
+      "est_spoken_s": 36,
+      "returning_viewer_angle": "Series: 'back where it started' round trips; follow-up on what Snap does about the teen safety changes.",
+      "search_keyword": "Snapchat stock",
+      "inventory": {
+        "price_chart": true,
+        "headlines": 3,
+        "numbers": 4,
+        "comparison": true
+      },
+      "facts": [
+        "Dec 29 close 5.58, Dec 30 close 5.90 (+5.7%), Dec 31 intraday 5.55 (-6.02%), all yfinance as of 2:40 PM ET",
+        "Settlement up to $500 million with states over teen use of Snapchat; $350 million payable over eight years plus in-app protections (Yahoo headlines)",
+        "Analysts (Finnhub Dec 2026): 3 strong buy, 12 buy, 32 hold, 3 sell; unchanged vs Nov",
+        "Stock is down 31.3% over the past year (5.55 vs 8.07), yfinance"
+      ],
+      "helpful_data": {
+        "analyst_ratings": {
+          "source": "Finnhub recommendation trends",
+          "now_2026-12": {
+            "strongBuy": 3,
+            "buy": 12,
+            "hold": 32,
+            "sell": 3,
+            "strongSell": 0
+          },
+          "prev_2026-11": {
+            "strongBuy": 3,
+            "buy": 12,
+            "hold": 32,
+            "sell": 3,
+            "strongSell": 0
+          }
+        },
+        "price_target": "unverified (Finnhub price-target endpoint not available)",
+        "valuation_vs_own_avg": "unverified",
+        "similar_moves": "unverified (not checked beyond raw price history; not used)"
+      },
+      "as_of_et": "2026-12-31T14:40-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 88,
+      "rank": 1,
+      "format_id": "F06-back-where-it-started",
+      "format_reason": "Then vs now timeline fits better than the fit tool's default F08: Snap round-tripped to its Dec 29 price (Dec 29, Dec 30, Dec 31 checkpoints from the feed)",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "3 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 40
+      },
+      "alternatives": [
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F06-back-where-it-started",
+          "ok": false,
+          "issues": [
+            "comparison split beats need a second company or period with its own sourced numbers"
+          ]
+        }
+      ]
+    },
+    {
+      "company": "Freeport-McMoRan (copper miner)",
+      "ticker": "FCX",
+      "move_percent": 12.34,
+      "price": 56.21,
+      "story_type": "big_move",
+      "cause": "Trump announced tariffs on refined copper imports; copper and copper miners jumped (Reuters).",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Copper miners rise as Trump announces tariffs on refined copper imports",
+          "outlet": "Reuters"
+        },
+        {
+          "headline": "Oil and copper jump as Trump imposes tariffs, US stocks pull back",
+          "outlet": "Reuters"
+        },
+        {
+          "headline": "S&P 500 Premarket Movers for December 31: Energy Gains, Airlines Decline",
+          "outlet": "ChartMill"
+        }
+      ],
+      "hook_idea": "One tariff on copper just sent a mining stock up 12% in a single day.",
+      "visual_idea": "Big +12.3% number over a one-day chart with the Reuters headline cutout; copper-wire or mine photo.",
+      "scores": {
+        "hook": 21,
+        "recency": 19,
+        "curiosity": 11,
+        "audience": 5,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 4
+      },
+      "risks": "Jargon: 'refined copper', 'tariff' (a tax on imports, say it in a few words). Low audience relevance for 15-30 (copper miner). Intraday as of 2:40 PM ET. Few similar past jumps (2 in 5 years), so no past-moves claim.",
+      "est_spoken_s": 33,
+      "returning_viewer_angle": "Series: 'one headline moved this stock'; follow-up on tariffs and what else costs more.",
+      "search_keyword": "copper tariff stock",
+      "inventory": {
+        "price_chart": true,
+        "headlines": 3,
+        "numbers": 3
+      },
+      "facts": [
+        "Freeport-McMoRan last close 50.03, now 56.21 (+12.34%) intraday, yfinance as of 2:40 PM ET",
+        "Company mines copper; copper is used in wiring, EVs and phones (general knowledge, unverified for script)",
+        "S&P 500 was down 1.23% at the same time (yfinance)",
+        "Analysts Finnhub Dec 2026: 5 strong buy, 18 buy, 6 hold, 0 sell, 1 strong sell; same as Nov"
+      ],
+      "helpful_data": {
+        "analyst_ratings": {
+          "source": "Finnhub recommendation trends",
+          "now_2026-12": {
+            "strongBuy": 5,
+            "buy": 18,
+            "hold": 6,
+            "sell": 0,
+            "strongSell": 1
+          },
+          "prev_2026-11": {
+            "strongBuy": 5,
+            "buy": 18,
+            "hold": 6,
+            "sell": 0,
+            "strongSell": 1
+          }
+        },
+        "price_target": "unverified",
+        "valuation_vs_own_avg": "unverified",
+        "similar_moves": "2 jumps of 10%+ in 5 years (2022-11-04 +11.5%, 2025-04-09 +15.5%); too few to claim a pattern, unverified"
+      },
+      "as_of_et": "2026-12-31T14:40-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 82,
+      "rank": 2,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "United Airlines (also Delta)",
+      "ticker": "UAL",
+      "move_percent": -4.38,
+      "price": 105.12,
+      "story_type": "big_move",
+      "cause": "Oil jumped about 6% (Reuters says 7% intraday) as Trump weighs resuming strikes on Iran; ChartMill lists energy up and airlines down premarket. That oil raises airline fuel costs is the standard explanation; no source states it for today's move.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Oil surges 7% as Trump weighs resuming Iran strikes",
+          "outlet": "Reuters"
+        },
+        {
+          "headline": "S&P 500 Premarket Movers for December 31: Energy Gains, Airlines Decline",
+          "outlet": "ChartMill"
+        },
+        {
+          "headline": "Cheaper Oil Is a Gift to Airlines. Here's How Much United Airlines Stands to Gain.",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Oil jumped 6% today, and United Airlines fell 4% because of it.",
+      "visual_idea": "Split: oil price up vs UAL and Delta down, with the Reuters oil headline cutout.",
+      "scores": {
+        "hook": 19,
+        "recency": 18,
+        "curiosity": 10,
+        "audience": 7,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "risks": "Airline link is inferred (label unconfirmed). Oil feed value CL=F +6.05% to 80.98 differs from Reuters' '7%'; use the feed's number. Geopolitics: state only what Reuters says, no prediction. Delta -3.73% to 81.32, American -3.76%.",
+      "est_spoken_s": 34,
+      "returning_viewer_angle": "Series: 'what moves airline stocks'; follow-up on oil next week.",
+      "search_keyword": "airline stocks oil",
+      "inventory": {
+        "price_chart": true,
+        "headlines": 3,
+        "numbers": 4
+      },
+      "facts": [
+        "United last close 109.94, now 105.12 (-4.38%); Delta -3.73%; American -3.76% (yfinance, 2:40 PM ET)",
+        "Crude oil futures 76.36 to 80.98 (+6.05%), Brent 87.03 to 90.25 (+3.7%) (yfinance)",
+        "United is down 6.0% over the past year while Delta is up 18.4% (yfinance)",
+        "Analysts Finnhub Dec 2026: 7 strong buy, 19 buy, 4 hold; same as Nov"
+      ],
+      "helpful_data": {
+        "analyst_ratings": {
+          "source": "Finnhub recommendation trends",
+          "now_2026-12": {
+            "strongBuy": 7,
+            "buy": 19,
+            "hold": 4,
+            "sell": 0,
+            "strongSell": 0
+          },
+          "prev_2026-11": {
+            "strongBuy": 7,
+            "buy": 19,
+            "hold": 4,
+            "sell": 0,
+            "strongSell": 0
+          }
+        },
+        "price_target": "unverified",
+        "valuation_vs_own_avg": "unverified",
+        "similar_moves": "UAL fell 4%+ in a day 77 times in 5 years; 20 trading days later it was higher 43 times (yfinance, simple count, no cause filter; informational only)"
+      },
+      "as_of_et": "2026-12-31T14:40-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 79,
+      "rank": 3,
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Nvidia",
+      "ticker": "NVDA",
+      "move_percent": -1.85,
+      "price": 134.14,
+      "story_type": "unexplained_move",
+      "cause": "Stock is down 27.8% over 2026 even after record earnings; headlines cite a chip-diversion probe in Singapore (Megaspeed), an empty CEO seat, and the Fed minutes listing an AI spending pullback as a risk. Today's -1.85% move itself has no single stated cause.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "NVIDIA Is Down 27% in 2026 as the Megaspeed Chip Probe Hangs Over the Stock",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "The Fed Now Lists an AI Spending Pullback as a Risk to the Economy, and Nvidia Stock Is Down 27%",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Wall St headed for weakest year since 2022 as AI jitters, rate hikes dent appetite",
+          "outlet": "Reuters"
+        }
+      ],
+      "hook_idea": "Nvidia made record profits this year, yet the stock lost 27%.",
+      "visual_idea": "One-year price line from 185.77 to 134.14 with the three reasons as headline cards.",
+      "scores": {
+        "hook": 20,
+        "recency": 15,
+        "curiosity": 13,
+        "audience": 9,
+        "visual": 8,
+        "freshness": 4,
+        "competition": 2,
+        "followup": 4
+      },
+      "risks": "Covered twice recently (job-0010 Dec 18, job-0002 earlier): freshness is low. 'Empty CEO chair' is only in a headline summary, unverified: leave out unless verified. Jargon: 'chip diversion probe'. Cause for the year is a mix, say so.",
+      "est_spoken_s": 35,
+      "returning_viewer_angle": "Series: 'record profits, falling stock'; follow-up in January on the 2027 outlook.",
+      "search_keyword": "Nvidia stock",
+      "inventory": {
+        "price_chart": true,
+        "headlines": 3,
+        "numbers": 3
+      },
+      "facts": [
+        "Price 185.77 a year ago (2025-12-31) to 134.14 now, -27.8% (yfinance)",
+        "Analysts Finnhub: Dec 21 strong buy, 37 buy, 11 hold, 1 sell, 1 strong sell; Nov 25 strong buy, 41 buy, 2 hold, 1 sell (hold went from 2 to 11)"
+      ],
+      "helpful_data": {
+        "analyst_ratings": {
+          "source": "Finnhub recommendation trends",
+          "now_2026-12": {
+            "strongBuy": 21,
+            "buy": 37,
+            "hold": 11,
+            "sell": 1,
+            "strongSell": 1
+          },
+          "prev_2026-11": {
+            "strongBuy": 25,
+            "buy": 41,
+            "hold": 2,
+            "sell": 1,
+            "strongSell": 0
+          }
+        },
+        "price_target": "Yahoo headline cites a Wall Street price target of $217 (outlet-level, unverified in Finnhub)",
+        "valuation_vs_own_avg": "unverified",
+        "similar_moves": "unverified"
+      },
+      "as_of_et": "2026-12-31T14:40-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "total_score": 75,
+      "rank": 4,
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Palo Alto Networks (cybersecurity)",
+      "ticker": "PANW",
+      "move_percent": -1.86,
+      "price": 513.19,
+      "story_type": "myth",
+      "cause": "Yahoo: AI was supposed to kill cybersecurity stocks, now they are 2026's top AI trade. Palo Alto is up 178.6% and CrowdStrike 129.1% over the year (yfinance).",
+      "sources": [
+        {
+          "headline": "AI was supposed to kill cybersecurity stocks. Now they're 2026's top AI trade.",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Anthropic Plans to Boost Cybersecurity Investment Amid AI-Fueled Threats",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "AI was supposed to kill these stocks. Instead one is up 179% this year.",
+      "visual_idea": "Bar race of Palo Alto and CrowdStrike gains over 2026 with the Yahoo headline cutout.",
+      "scores": {
+        "hook": 18,
+        "recency": 12,
+        "curiosity": 13,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "risks": "Not a today-mover (-1.86% today); recency rests on the year-end angle. Jargon: 'cybersecurity' is fine, 'AI trade' needs plain words. Only one headline source for the narrative.",
+      "est_spoken_s": 33,
+      "returning_viewer_angle": "Myth-buster series; follow-up on which 2026 myths broke.",
+      "search_keyword": "cybersecurity stocks AI",
+      "inventory": {
+        "price_chart": true,
+        "headlines": 2,
+        "numbers": 3
+      },
+      "facts": [
+        "PANW 184.20 to 513.19 (+178.6%), CRWD 117.19 to 268.42 (+129.1%), ZS +33.2% over the year (yfinance)"
+      ],
+      "helpful_data": {
+        "analyst_ratings": "unverified (not fetched)",
+        "price_target": "unverified",
+        "valuation_vs_own_avg": "unverified",
+        "similar_moves": "unverified"
+      },
+      "as_of_et": "2026-12-31T14:40-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "cause_confirmed": true,
+      "total_score": 74,
+      "rank": 5,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, story type myth, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Gold (SPDR Gold Shares ETF)",
+      "ticker": "GLD",
+      "move_percent": 1.58,
+      "price": 327.33,
+      "story_type": "myth",
+      "cause": "Reuters: Fed rate hike fears drag gold toward its worst annual loss since 2013. GLD is down 17.4% over 2026 (yfinance).",
+      "sources": [
+        {
+          "headline": "Fed rate hike fears drag gold towards worst annual loss since 2013",
+          "outlet": "Reuters"
+        }
+      ],
+      "hook_idea": "Gold is supposed to be the safe bet, but it lost 17% this year.",
+      "visual_idea": "Year line of gold falling with the Reuters headline card.",
+      "scores": {
+        "hook": 17,
+        "recency": 15,
+        "curiosity": 11,
+        "audience": 6,
+        "visual": 9,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "risks": "GLD is an ETF, not a company stock. Today it rose +1.58%, so the 'year' not 'today' is the story. Jargon: 'rate hike' (plain: the Fed raising borrowing costs). Reuters says 'towards', do not say 'worst since 2013' as final.",
+      "est_spoken_s": 32,
+      "returning_viewer_angle": "Year-end recap series.",
+      "search_keyword": "gold price 2026",
+      "inventory": {
+        "price_chart": true,
+        "headlines": 1,
+        "numbers": 3
+      },
+      "facts": [
+        "GLD 396.31 to 327.33 (-17.4%), gold futures 4341.1 to 3590.3 (-17.3%) (yfinance)"
+      ],
+      "helpful_data": {
+        "analyst_ratings": "n/a (ETF)",
+        "price_target": "n/a",
+        "valuation_vs_own_avg": "unverified",
+        "similar_moves": "unverified"
+      },
+      "as_of_et": "2026-12-31T14:40-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "cause_confirmed": true,
+      "total_score": 74,
+      "rank": 6,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, story type myth, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Coinbase (and Bitcoin)",
+      "ticker": "COIN",
+      "move_percent": 0.28,
+      "price": 93.56,
+      "story_type": "explainer",
+      "cause": "Bitcoin fell about 43.7% over 2026 (87,509 to 49,254) and Coinbase fell 58.6%; Yahoo calls 2026 historically brutal for Bitcoin, with a little relief at year end. A judge also halted stock perpetuals, a setback for Coinbase (Yahoo).",
+      "sources": [
+        {
+          "headline": "Bitcoin gets some year-end relief after a historically brutal 2026",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "A Judge Halts Stock Perpetuals, Finding Trump's CFTC Likely Overstepped. That's a Setback for Coinbase",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Bitcoin lost 44% this year, and Coinbase lost even more: 59%.",
+      "visual_idea": "Year chart of Bitcoin and Coinbase side by side, both falling, with a 'Dec 31, 2025 vs today' split.",
+      "scores": {
+        "hook": 19,
+        "recency": 14,
+        "curiosity": 10,
+        "audience": 9,
+        "visual": 9,
+        "freshness": 3,
+        "competition": 2,
+        "followup": 3
+      },
+      "risks": "Coinbase covered Dec 27 (job-0017): freshness low. Year-start prices are intraday-based on a 1-year history, state 'in 2026'. Jargon: 'stock perpetuals' (leave out).",
+      "est_spoken_s": 32,
+      "returning_viewer_angle": "Year-end recap series; sequel with 2027 outlook.",
+      "search_keyword": "Bitcoin 2026",
+      "inventory": {
+        "price_chart": true,
+        "headlines": 2,
+        "numbers": 4
+      },
+      "facts": [
+        "Bitcoin 87,508.83 (2025-12-31) to 49,253.81 now, -43.7% (yfinance)",
+        "Coinbase 226.14 to 93.56, -58.6% (yfinance)",
+        "Analysts Finnhub Dec: COIN 12 strong buy, 21 buy, 12 hold, 2 sell, 1 strong sell; Nov 10/21/14/1/1"
+      ],
+      "helpful_data": {
+        "analyst_ratings": {
+          "source": "Finnhub recommendation trends",
+          "now_2026-12": {
+            "strongBuy": 12,
+            "buy": 21,
+            "hold": 12,
+            "sell": 2,
+            "strongSell": 1
+          },
+          "prev_2026-11": {
+            "strongBuy": 10,
+            "buy": 21,
+            "hold": 14,
+            "sell": 1,
+            "strongSell": 1
+          }
+        },
+        "price_target": "unverified",
+        "valuation_vs_own_avg": "unverified",
+        "similar_moves": "unverified"
+      },
+      "as_of_et": "2026-12-31T14:40-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "cause_confirmed": true,
+      "total_score": 69,
+      "rank": 7,
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Micron Technology",
+      "ticker": "MU",
+      "move_percent": -2.93,
+      "price": 677.78,
+      "story_type": "good_news_bad_stock",
+      "cause": "Yahoo: Micron posted the best quarter in its history yet is on its longest losing streak of 2026; the stock is still up 137.7% over the year (yfinance).",
+      "sources": [
+        {
+          "headline": "Micron Is Staring Down Its Longest Losing Streak of 2026 While Analysts Defend It",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Chip Stocks Trade as if Earnings Will 'Actually Go Negative'",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Micron just had its best quarter ever, and the stock is still falling.",
+      "visual_idea": "Losing-streak chart with a record-quarter headline card.",
+      "scores": {
+        "hook": 18,
+        "recency": 12,
+        "curiosity": 12,
+        "audience": 8,
+        "visual": 7,
+        "freshness": 2,
+        "competition": 3,
+        "followup": 3
+      },
+      "risks": "Covered twice Dec 17-18 (job-0007, job-0009): freshness very low. Streak length not given in sources: do not state a number of days. Analysts Finnhub: 18 strong buy, 34 buy, 5 hold (Nov: 18/35/4).",
+      "est_spoken_s": 36,
+      "returning_viewer_angle": "Third Micron video; viewers may tire.",
+      "search_keyword": "Micron stock",
+      "inventory": {
+        "price_chart": true,
+        "headlines": 2,
+        "numbers": 3,
+        "comparison": true
+      },
+      "facts": [
+        "Micron 698.22 to 677.78 (-2.93%); 285.15 a year ago (yfinance)"
+      ],
+      "helpful_data": {
+        "analyst_ratings": {
+          "source": "Finnhub",
+          "now_2026-12": {
+            "strongBuy": 18,
+            "buy": 34,
+            "hold": 5,
+            "sell": 0,
+            "strongSell": 0
+          },
+          "prev_2026-11": {
+            "strongBuy": 18,
+            "buy": 35,
+            "hold": 4,
+            "sell": 0,
+            "strongSell": 0
+          }
+        },
+        "price_target": "unverified",
+        "valuation_vs_own_avg": "unverified",
+        "similar_moves": "unverified"
+      },
+      "as_of_et": "2026-12-31T14:40-05:00",
+      "rejected": false,
+      "rejected_reason": null,
+      "cause_confirmed": true,
+      "total_score": 65,
+      "rank": 8,
+      "format_id": "F03-good-news-bad-stock",
+      "format_reason": "Good news, bad stock fits better than the default F08: record quarter but the stock keeps falling (comparison: record quarter vs the streak)",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "3 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F03-good-news-bad-stock",
+          "ok": false,
+          "issues": [
+            "comparison split beats need a second company or period with its own sourced numbers"
+          ]
+        }
+      ]
+    },
+    {
+      "company": "Oracle",
+      "ticker": "ORCL",
+      "move_percent": -2.91,
+      "price": 110.11,
+      "story_type": "unexplained_move",
+      "cause": "No source found for today's move.",
+      "cause_confirmed": false,
+      "sources": [],
+      "hook_idea": "n/a",
+      "visual_idea": "n/a",
+      "rejected": true,
+      "rejected_reason": "Fails filter a/b: no reliable source for today's -2.91%. Also covered yesterday (job-0020), outside the freshness window.",
+      "risks": "n/a",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "as_of_et": "2026-12-31T14:40-05:00",
+      "rank": 9
+    },
+    {
+      "company": "PayPal",
+      "ticker": "PYPL",
+      "move_percent": -3.18,
+      "price": 54.06,
+      "story_type": "unexplained_move",
+      "cause": "No source for today's drop; only a fund letter (Mayar Capital) and 'which stock is a better buy' pieces.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "PayPal Holdings (PYPL): Mayar Capital Admits a 40% Loss After Its Turnaround Thesis Failed",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "n/a",
+      "visual_idea": "n/a",
+      "rejected": true,
+      "rejected_reason": "Fails filter a and c: no reliable cause for today's move, and the only sources are an investor letter and buy-or-sell comparison pieces that read as advice.",
+      "risks": "n/a",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "as_of_et": "2026-12-31T14:40-05:00",
+      "rank": 10
+    }
+  ]
+}

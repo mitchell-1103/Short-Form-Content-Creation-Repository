@@ -1,0 +1,39 @@
+{
+  "id": "job-0022",
+  "topic": "Research 2026-12-31",
+  "stage": "research",
+  "status": "awaiting",
+  "inputs": {
+    "research_date": "2026-12-31"
+  },
+  "outputs": {
+    "candidates": "data/research/2026-12-31/candidates.json",
+    "github_issue": 252
+  },
+  "logs": [
+    {
+      "time": "14:43:58",
+      "message": "Research started (step 1: gathering movers via yfinance)"
+    },
+    {
+      "time": "14:46:52",
+      "message": "Step 1 done: yfinance movers as of 2026-12-31 14:40 ET (intraday, market open); Finnhub news available (key set); price targets unavailable (403)"
+    },
+    {
+      "time": "14:46:52",
+      "message": "Steps 2-4 done: 10 candidates (8 pass, 2 rejected: ORCL, PYPL), scored, formats fitted; saved data/research/2026-12-31/candidates.json"
+    },
+    {
+      "time": "14:46:52",
+      "message": "Research stage awaiting the user's pick"
+    },
+    {
+      "time": "2026-12-31T19:47:07Z",
+      "level": "info",
+      "message": "Pick requested on GitHub issue #252"
+    }
+  ],
+  "checks": [],
+  "created_at": "2026-12-31T14:43:58.758897-05:00",
+  "updated_at": "2026-12-31T19:47:07Z"
+}
