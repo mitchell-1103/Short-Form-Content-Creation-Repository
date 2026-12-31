@@ -710,15 +710,24 @@ def failure_text(root: Path, job_id: str, stage: str) -> str:
 
 # --------------------------------------------------------------------------
 # Auto daily (Mitch, 2026-12-30): ONE fully automatic video a day, no pick and no approve. Builds from 10 AM New York,
-# goes public at noon. Only one can be on its way at a time. templates/automation.json "auto_daily" holds the numbers.
+# goes public at 9 PM. Only one can be on its way at a time. templates/automation.json "auto_daily" holds the numbers.
 
-AUTO_DEFAULTS = {"enabled": True, "start_hour": 8, "start_until_hour": 15, "publish_hour": 12, "min_build_hours": 1.5, "max_attempts_a_day": 2,
+AUTO_DEFAULTS = {"enabled": True, "start_hour": 16.5, "start_until_hour": 19.5, "publish_hour": 21, "min_build_hours": 1.5, "max_attempts_a_day": 2,
                  "fresh_move_percent": 3.0, "fresh_max_age_hours": 44}
 
-# Words that are only true on the day a script is written. The Auto video is built about a day before it is public, so its
-# script may not use them (Mitch, 2026-12-31): say the weekday or "at the last close" instead.
-STALE_WORDS = re.compile(r"\b(today|tonight|this (?:morning|afternoon|evening|week)|right now|just now|yesterday|tomorrow|"
+# Words that go wrong when the video is watched later (Mitch, 2026-12-31: built after the 4 PM close, public at 9 PM the same
+# day). "today" is allowed (it is made and public on the same trading day) but a weekday is clearer and still right later.
+STALE_WORDS = re.compile(r"\b(tonight|this (?:morning|afternoon|evening|week)|right now|just now|yesterday|tomorrow|"
                          r"moments ago|minutes ago|hours ago|so far|currently|as we speak)\b", re.I)
+
+# US stock market holidays (full closes), New York dates; weekends are closed too.
+MARKET_HOLIDAYS = {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18",
+                   "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"}
+
+
+def market_open_on(day) -> bool:
+    """Did the US stock market trade on this date (a datetime.date)?"""
+    return day.weekday() < 5 and day.strftime("%Y-%m-%d") not in MARKET_HOLIDAYS
 
 
 def auto_config(root: Path) -> dict:
@@ -735,8 +744,14 @@ def auto_jobs(root: Path, day: str) -> list:
             if jobrecord.mode(j) == "auto" and (j.get("inputs") or {}).get("publish_day") == day]
 
 
+def _clock(h) -> str:
+    """16.5 -> '4:30 PM'."""
+    h = float(h); hh, mm = int(h), int(round((h - int(h)) * 60))
+    return f"{(hh - 1) % 12 + 1}:{mm:02d} {'PM' if hh >= 12 else 'AM'}"
+
+
 def auto_target(now, cfg: dict):
-    """The next publish time (noon New York) a video started `now` can still make: today when at least min_build_hours
+    """The next publish time (9 PM New York) a video started `now` can still make: today when at least min_build_hours
     are left, else tomorrow. Returns an aware datetime in New York time."""
     from datetime import timedelta
     noon = now.replace(hour=int(cfg["publish_hour"]), minute=0, second=0, microsecond=0)
@@ -746,11 +761,11 @@ def auto_target(now, cfg: dict):
 
 
 def auto_start(root: Path, force: bool = False, now=None) -> dict:
-    """Reserve today's automatic video. It starts at 8:00 AM New York time (Mitch, 2026-12-31, left the hour to Claude: the
-    news is that morning's, Gemini's quota has reset, one 70-minute build plus a retry fit before noon) and goes public at
-    noon. Result "reserved" (job, file, avoid) or "skip" (why). Skips when: it is off, outside 8 AM to 3 PM, one is already
+    """Reserve today's automatic video. It starts at 4:30 PM New York time (Mitch, 2026-12-31: the market closed at 4, so the
+    whole day's stories and prices are out) and goes public at 9 PM the same day. Result "reserved" (job, file, avoid) or
+    "skip" (why). Skips when: it is off, outside 4:30 PM to 7:30 PM (a build needs about 70 minutes), one is already
     being built (only one at a time), today already has a video, or two attempts failed (the hourly timer is the retry).
-    `force` (a manual run from the dashboard) ignores the hours and the attempt limit and aims at the next noon with room,
+    `force` (a manual run from the dashboard) ignores the hours and the attempt limit and aims at the next 9 PM with room,
     never on top of an active build."""
     from datetime import datetime
     from zoneinfo import ZoneInfo
@@ -768,19 +783,20 @@ def auto_start(root: Path, force: bool = False, now=None) -> dict:
     if force:
         target = auto_target(now, cfg)
     else:   # Mitch, 2026-12-31: builds on the publish day itself, from 8:00 AM, so the news is that morning's
-        if now.hour < int(cfg["start_hour"]):
-            return {"result": "skip", "why": f"too early: it starts at {cfg['start_hour']}:00 AM New York time on the publish day"}
-        if now.hour >= int(cfg["start_until_hour"]):
-            return {"result": "skip", "why": f"too late for today ({cfg['start_until_hour']}:00 PM New York time passed); it starts again tomorrow at {cfg['start_hour']}:00 AM"}
+        hr = now.hour + now.minute / 60
+        if hr < float(cfg["start_hour"]):
+            return {"result": "skip", "why": f"too early: it starts at {_clock(cfg['start_hour'])} New York time, after the 4 PM market close"}
+        if hr >= float(cfg["start_until_hour"]):
+            return {"result": "skip", "why": f"too late for today ({_clock(cfg['start_until_hour'])} New York time passed); it starts again tomorrow at {_clock(cfg['start_hour'])}"}
         target = now.replace(hour=int(cfg["publish_hour"]), minute=0, second=0, microsecond=0)
     day = target.strftime("%Y-%m-%d")
     mine = auto_jobs(root, day)
     ok = [j for j in mine if flowstep.daily_step(j, now.astimezone(timezone.utc))["who"] != "failed" and j.get("status") != "rejected"]
     if ok:
-        return {"result": "skip", "why": f"the video for {day} noon already exists: {ok[0]['id']}"}
+        return {"result": "skip", "why": f"the video for {day} 9 PM already exists: {ok[0]['id']}"}
     if not force:
         if len(mine) >= int(cfg["max_attempts_a_day"]):
-            return {"result": "skip", "why": f"{len(mine)} attempts for {day} already failed; it tries again tomorrow at {cfg['start_hour']}:00 AM"}
+            return {"result": "skip", "why": f"{len(mine)} attempts for {day} already failed; it tries again tomorrow at {_clock(cfg['start_hour'])}"}
     why = budget_refusal(root)
     if why:
         return {"result": "skip", "why": why}
@@ -795,21 +811,30 @@ def auto_start(root: Path, force: bool = False, now=None) -> dict:
                       "publish_target": target.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                       "publish_day": day, "publish_weekday": target.strftime("%A %B %-d"), "hours_to_publish": hours},
            "outputs": {"candidates": file}, "logs": [], "checks": [], "created_at": jobrecord.now()}
-    jobrecord.log(job, f"Auto daily: research started by itself for {target.strftime('%A %B %-d')} noon, {hours} h from now"
+    jobrecord.log(job, f"Auto daily: research started by itself for {target.strftime('%A %B %-d')} 9 PM, {hours} h from now"
                        + (f" (skipping {', '.join(avoid)}, already being made)" if avoid else ""))
     jobrecord.save(root, job)
     return {"result": "reserved", "job": job_id, "file": file, "avoid": " ".join(avoid)}
 
 
 def auto_note(root: Path, job_id: str) -> str:
-    """One paragraph for the research and build agents: when this video goes public and what that means for the wording."""
+    """One paragraph for the research and build agents: when this video goes public and what that means for the story and wording."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
     inp = jobrecord.load(root, job_id).get("inputs") or {}
-    return (f"This video goes public on {inp.get('publish_weekday', 'the next day')} at noon New York time, about {inp.get('hours_to_publish', '?')} hours "
-            "after it is built, so write it for THAT moment, not for the day it is built: never use today, tonight, this morning, "
-            "this afternoon, right now, just now, yesterday, tomorrow, currently, so far or any other word that is only true "
-            "today. Say the weekday (on Wednesday) or 'at the last close'. Use only numbers that stay true until then (the last "
-            "close, the size of the move, analyst counts and targets), never a live price or 'is trading at'. Pick and write a "
-            "story that is still interesting a day later (what it means, what to watch), not breaking minute-by-minute news.")
+    day = datetime.fromisoformat(inp["publish_day"]).date() if inp.get("publish_day") else datetime.now(ZoneInfo("America/New_York")).date()
+    text = (f"This video is made after the 4 PM US market close and goes public on {inp.get('publish_weekday', 'the same day')} at 9 PM New York "
+            "time, so it can use the whole day's stories. Use only that trading day's OFFICIAL CLOSE (check that the data source's "
+            "latest daily bar is that day's, not an earlier day or a live quote), and say so honestly ('closed at', 'ended the day'). "
+            "It may be watched days later: prefer the weekday ('on Thursday') to 'today', and never use tonight, this morning, this "
+            "afternoon, right now, just now, yesterday, tomorrow, currently or so far. Never a live price or 'is trading at'.")
+    text += (" HOW TO RANK THE STORIES (Mitch, every day): recency first, then the best chance of views and interaction, for example a "
+             "popular or controversial topic people argue about. Rank 1 is the one that will perform best.")
+    if not market_open_on(day):
+        text += (f" The US market was CLOSED on {day.strftime('%A %B %-d')} (weekend or holiday): there is no price move of that day, so "
+                 "the story does not have to be that day's news: take something recent with the most potential for traction (earnings coming, "
+                 "a company's news, a popular or controversial topic), and never call an older close today's: name its day ('Wednesday's close').")
+    return text
 
 
 def stale_words(script) -> list:
@@ -835,7 +860,7 @@ def auto_fresh(root: Path, now=None, price_of=None, unschedule=None) -> list:
     """Freshness check before a pre-built video goes public (the morning of its publish day). A video built the day
     before is stale when its stock moved by fresh_move_percent or more since the build, or it is older than
     fresh_max_age_hours. A stale one is taken back to private (publish time cleared), marked rejected with the reason, and
-    the next auto-start builds a fresh one for the same noon. Returns [(job id, reason)] of the ones taken back."""
+    the next auto-start builds a fresh one for the same 9 PM. Returns [(job id, reason)] of the ones taken back."""
     from datetime import datetime, timedelta, timezone
     cfg = auto_config(root)
     now = now or datetime.now(timezone.utc)
@@ -925,7 +950,7 @@ def auto_approve(root: Path, job_id: str) -> dict:
         words = stale_words(jobrecord.read_json(root / "scripts" / f"{job_id}.json"))
     except (OSError, ValueError):
         words = []
-    if words:   # built a day before it is public: a word that is only true today would be wrong at noon
+    if words:   # a word that goes wrong when the video is watched later
         fails = fails + ["time-bound wording that is wrong a day later: " + ", ".join(words)]
     if fails:
         jobrecord.set_state(job, "review", "failed", "Auto daily did not publish: the reviewer lists " + "; ".join(fails[:3]), "error")

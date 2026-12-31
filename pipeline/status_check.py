@@ -263,10 +263,10 @@ def auto_check(jobs: list, now: dt.datetime) -> dict:
             return check("auto_daily", "Daily run", label, "warn", f"{j['id']}: {d['label']}. {d['next']}", "job record", now,
                          fix="Nothing to press: it tries once more today, then tomorrow", confidence="indirect")
         return check("auto_daily", "Daily run", label, "ok", f"{j['id']} is at step {d['step']} of 8: {d['label']}", "job record", now, confidence="indirect")
-    if local.hour < 10 or (local.hour == 10 and local.minute < 20):
-        return check("auto_daily", "Daily run", label, "ok", "Not due yet: it starts building at 8 AM New York time", "job record", now, confidence="indirect")
-    return check("auto_daily", "Daily run", label, "warn", "No automatic video has started today (it should start at 8 AM New York time)",
-                 "job record", now, fix="Start it from the video menu, or check the 8 AM starter", confidence="indirect")
+    if local.hour + local.minute / 60 < 16.5 + 0.4:
+        return check("auto_daily", "Daily run", label, "ok", "Not due yet: it starts building at 4:30 PM New York time, after the market close", "job record", now, confidence="indirect")
+    return check("auto_daily", "Daily run", label, "warn", "No automatic video has started today (it should start at 4:30 PM New York time)",
+                 "job record", now, fix="Start it from the video menu, or check the 4:30 PM starter", confidence="indirect")
 
 
 def github_checks(repo: str, token: str | None, now: dt.datetime, fetch=github_get, jobs: list | None = None) -> tuple[list, list]:
@@ -759,13 +759,13 @@ def scheduled_daily(wfs: list, now) -> dict | None:
 
 
 def scheduled_auto(wfs: list, jobs: list, now) -> dict | None:
-    """The automatic daily video's next start (8:00 AM New York), shown in the video menu when none is on its way."""
+    """The automatic daily video's next start (4:30 PM New York), shown in the video menu when none is on its way."""
     from zoneinfo import ZoneInfo
     if any(w.get("mode") == "auto" for w in wfs):
         return None
     tz = ZoneInfo("America/New_York")
     local = now.astimezone(tz)
-    t = local.replace(hour=8, minute=0, second=0, microsecond=0)
+    t = local.replace(hour=16, minute=30, second=0, microsecond=0)
     done_today = any(jobrecord.mode(j) == "auto" and (j.get("inputs") or {}).get("research_date") == local.strftime("%Y-%m-%d")
                      and flowstep.daily_step(j)["who"] != "failed" for j in jobs)
     if t <= local or done_today:
@@ -831,11 +831,11 @@ def upcoming(jobs: list, now: dt.datetime, count: int = 3) -> list:
                 out.append({"kind": "run", "at": iso(t), "et": _et(t), "in": _left(t, now), "what": what})
     from zoneinfo import ZoneInfo
     ny = ZoneInfo("America/New_York")
-    for k in range(count):   # the automatic daily video builds from 8 AM New York (an outside starter, then GitHub's timer)
+    for k in range(count):   # the automatic daily video builds from 4:30 PM New York (an outside starter, then GitHub's timer)
         d = now.astimezone(ny).date() + dt.timedelta(days=k)
-        t = dt.datetime(d.year, d.month, d.day, 10, 0, tzinfo=ny).astimezone(dt.timezone.utc)
+        t = dt.datetime(d.year, d.month, d.day, 16, 30, tzinfo=ny).astimezone(dt.timezone.utc)
         if t > now:
-            out.append({"kind": "run", "at": iso(t), "et": _et(t), "in": _left(t, now), "what": "Auto daily video starts building (public at noon)"})
+            out.append({"kind": "run", "at": iso(t), "et": _et(t), "in": _left(t, now), "what": "Auto daily video starts building (public at 9 PM)"})
     for j in jobs:
         o = j.get("outputs") or {}
         at = parse(o.get("youtube_publish_at"))

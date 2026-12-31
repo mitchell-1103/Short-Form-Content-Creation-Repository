@@ -1,21 +1,22 @@
-# AUTO DAILY: one fully automatic video a day (Mitch, 2026-12-30; start moved to 8:00 AM 2026-12-31). Purple on the dashboard.
+# AUTO DAILY: one fully automatic video a day (Mitch, 2026-12-30; moved to 4:30 PM -> 9 PM on 2026-12-31). Purple on the dashboard.
 #
-#   8:00 AM New York    research, pick the researcher's best story, build, review   (no pick, no approve). Hourly retry until 3 PM.
-#   right after         approved by itself when the reviewer lists no FAIL, uploaded with publishAt 12:00 PM New York
-#   ~11:35 AM           freshness check (issuebot auto-fresh, run first by every start): a scheduled video whose stock moved
-#                       3% or more since the build (the market opens 9:30) is taken back and not published
+#   4:30 PM New York    (right after the 4 PM market close, so the whole day's stories and closing prices are out)
+#                       research, pick the researcher's best story, build, review   (no pick, no approve). Retry until 7:30 PM.
+#   right after         approved by itself when the reviewer lists no FAIL, uploaded with publishAt 9:00 PM New York
+#   ~8:35 PM            freshness check (issuebot auto-fresh, run first by every start): a scheduled video whose stock moved
+#                       3% or more since the build (big after-hours moves, e.g. earnings) is taken back and not published
 #
-# Built the same day it goes public, so the news is that morning's; the wording note (auto-note, auto-wording) still keeps
-# time-bound words out. No pinned-comment step: a live video is the end of the workflow.
+# Weekends and market holidays: the researcher picks a story that needs no same-day price move (issuebot auto-note).
+# No pinned-comment step: a live video is the end of the workflow.
 # Only one can be on its way (pipeline/issuebot.py auto-start), and it never uses a Live/Daily workflow slot or the 4 PM
-# Daily time. Starts: GitHub's cron is hours late or missing, so outside scheduled tasks (8:02, 8:22 AM, 11:35 AM ET)
+# Daily slots. Starts: GitHub's cron is hours late or missing, so outside scheduled tasks (4:32, 4:52, 6:05 PM and 8:35 PM ET)
 # dispatch this workflow; the hourly cron is the backup and the guard makes any extra start skip itself. Docs: docs/auto-daily.md.
 name: Auto Daily
 run-name: "Auto Daily${{ github.event_name == 'workflow_dispatch' && ' (started by hand or by an outside starter)' || '' }}"
 
 on:
   schedule:
-    # hourly at :08: the retry if the first try failed (the guard allows 8 AM to 3 PM and two tries a day, else skips cheaply)
+    # hourly at :08: the retry if the first try failed (the guard allows 4:30 PM to 7:30 PM and two tries a day, else skips cheaply)
     - cron: "8 * * * *"
   workflow_dispatch:
     inputs:
@@ -235,7 +236,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: video-${{ env.JOB }}
-      - name: Upload with publishAt noon New York (or a few minutes from now when it is late)
+      - name: Upload with publishAt 9 PM New York (or a few minutes from now when it is late)
         run: python pipeline/publish.py --job "$JOB"
       - name: Why it failed, for the dashboard
         if: failure()
