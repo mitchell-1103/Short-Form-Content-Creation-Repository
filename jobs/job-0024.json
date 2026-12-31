@@ -1,8 +1,8 @@
 {
   "id": "job-0024",
-  "topic": "Research 2026-12-31",
-  "stage": "research",
-  "status": "running",
+  "topic": "Snap (Snapchat) (SNAP) -4.07%",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
     "research_date": "2026-12-31",
     "candidates_file": "data/research/2026-12-31/job-0024.json",
@@ -15,19 +15,72 @@
     "publish_target": "2027-01-01T02:00:00Z",
     "publish_day": "2026-12-31",
     "publish_weekday": "Thursday December 31",
-    "hours_to_publish": 3.4
+    "hours_to_publish": 3.4,
+    "picked_rank": 1,
+    "ticker": "SNAP",
+    "move_percent": -4.07
   },
   "outputs": {
-    "candidates": "data/research/2026-12-31/job-0024.json"
+    "candidates": "data/research/2026-12-31/job-0024.json",
+    "claude_usage": [
+      {
+        "label": "research",
+        "job": "job-0024",
+        "at": "2026-12-31T22:42:14Z",
+        "run_id": "53049582405",
+        "input_tokens": 4,
+        "cache_creation_input_tokens": 30360,
+        "cache_read_input_tokens": 58216,
+        "output_tokens": 1735,
+        "total_tokens": 90315,
+        "num_turns": 2,
+        "duration_s": 100,
+        "cost_usd_equiv": 0.4622,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "topic": "data/job-0024/topic.json"
   },
   "logs": [
     {
       "time": "2026-12-31T22:37:24Z",
       "level": "info",
       "message": "Auto daily: research started by itself for Thursday December 31 9 PM, 3.4 h from now (skipping FCX, already being made)"
+    },
+    {
+      "time": "2026-12-31T22:41:58Z",
+      "level": "info",
+      "message": "Latest yfinance daily bar verified dated 2026-12-31 (official close); Finnhub news available"
+    },
+    {
+      "time": "2026-12-31T22:41:58Z",
+      "level": "info",
+      "message": "10 candidates gathered, 2 rejected (NKE, AMD), scored and format-fitted; saved to data/research/2026-12-31/job-0024.json"
+    },
+    {
+      "time": "2026-12-31T22:41:58Z",
+      "level": "info",
+      "message": "Research done, awaiting pick"
+    },
+    {
+      "time": "2026-12-31T22:42:14Z",
+      "level": "info",
+      "message": "Picked #1 SNAP automatically (Auto daily: the researcher's best story)"
+    },
+    {
+      "time": "2026-12-31T22:42:14Z",
+      "level": "info",
+      "message": "Script stage queued"
     }
   ],
   "checks": [],
   "created_at": "2026-12-31T22:37:24Z",
-  "updated_at": "2026-12-31T22:37:24Z"
+  "updated_at": "2026-12-31T22:42:14Z",
+  "timestamps": {
+    "research_done": "2026-12-31T22:42:14Z",
+    "script_queued": "2026-12-31T22:42:14Z"
+  }
 }

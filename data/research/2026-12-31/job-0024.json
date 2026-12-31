@@ -1,0 +1,664 @@
+{
+  "generated_as_of_et": "2026-12-31T21:45:00-05:00",
+  "trading_day": "2026-12-31",
+  "data_source": "yfinance daily bars (latest bar dated 2026-12-31 verified); news: Finnhub (Yahoo-sourced headlines)",
+  "job": "job-0024",
+  "excluded_tickers": [
+    "FCX"
+  ],
+  "note": "Weekday wording: 'on Thursday'. Year changes use the 2025-12-31 close.",
+  "candidates": [
+    {
+      "company": "Snap (Snapchat)",
+      "ticker": "SNAP",
+      "move_percent": -4.07,
+      "price": 5.66,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "price_basis": "official close, 2026-12-31 daily bar (yfinance)",
+      "cause": "Fell after a jump the day before on a teen-safety settlement of up to $500 million (Snap says $350 million payable over eight years, no change to 2026 guidance); why it dipped Thursday is unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Snap Settles Teen Safety Claims for $350 Million, Payable Over Eight Years",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Investors shrug off Snapchat's settlement of up to $500 million",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Snapchat agreed to pay up to $500 million over teen safety, and its stock still fell 4% on Thursday.",
+      "visual_idea": "Headline card with the settlement amount, then Dec 30 jump vs Dec 31 drop on a 2-day chart.",
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "story_type": "good_news_bad_stock",
+      "scores": {
+        "hook": 21,
+        "recency": 19,
+        "curiosity": 12,
+        "audience": 10,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 87,
+      "risks": "Day-of cause for the -4% is unconfirmed; the settlement news was Wednesday (Dec 30) so do not call it today's news. Settlement size: 'up to $500M' vs '$350M' differ across headlines, say both with sources. Young audience uses Snapchat.",
+      "returning_viewer_angle": "Series fit: good news, stock falls; follow-up on Snap's Q1 earnings.",
+      "search_keyword": "snapchat settlement stock",
+      "facts": [
+        "Snapchat is the app teens use to send disappearing photos",
+        "Dec 30 jump about 6% (Yahoo headline), Dec 31 close $5.66 vs $5.90, -4.07%",
+        "Down 29.9% in 2026 from $8.07",
+        "Analysts: 3 strong buy, 12 buy, 32 hold, 3 sell (Finnhub 2026-12-01, unchanged from Nov)",
+        "Terms to translate: settlement (a deal to pay to end a lawsuit)"
+      ],
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 1,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Nvidia",
+      "ticker": "NVDA",
+      "move_percent": -1.33,
+      "price": 134.85,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "price_basis": "official close, 2026-12-31 daily bar (yfinance)",
+      "cause": "Ended 2026 down about 27% (Yahoo headline says 28%), worst year since 2022; reason for the year-long slide is opinion pieces (AI worries), not one confirmed event.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Nvidia closes 2026 down 28%, erases $1.3 trillion in value",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Nvidia Stock Ends Its Worst Year Since 2022 With a $95 Warning",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Nvidia lost $1.3 trillion this year, and it ended Thursday at $134.85.",
+      "visual_idea": "Year chart from $185.77 (Dec 31, 2025 close) to $134.85, big -27% number.",
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "story_type": "big_move",
+      "scores": {
+        "hook": 22,
+        "recency": 19,
+        "curiosity": 11,
+        "audience": 9,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 2,
+        "followup": 4
+      },
+      "total_score": 85,
+      "risks": "Year-end recap crowd is large; use the 1.3 trillion headline only as sourced. Our data says -27.4% vs Yahoo's 28%: say 'about 27%' or use the headline figure with its source. Cause of the year is unconfirmed.",
+      "returning_viewer_angle": "Series fit: year-end losers and winners, sequel on the biggest 2026 winner (Micron).",
+      "search_keyword": "nvidia stock 2026",
+      "facts": [
+        "Nvidia makes the chips that run AI",
+        "2025-12-31 close $185.77, 2026-12-31 close $134.85, day -1.33% from $136.67",
+        "Analysts Dec 2026: 21 strong buy, 37 buy, 11 hold, 1 sell, 1 strong sell vs Nov 25/41/2/1/0 (Finnhub, 2026-12-01 vs 2026-11-01)",
+        "Terms to translate: market value erased"
+      ],
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 2,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Trump Media (Truth Social)",
+      "ticker": "DJT",
+      "move_percent": 5.85,
+      "price": 1.72,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "price_basis": "official close, 2026-12-31 daily bar (yfinance)",
+      "cause": "Why it rose on Thursday is not sourced (unconfirmed); sourced fact is a -87% year and a Yahoo question whether it can fall under $1 in 2027.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Trump Media Stock Is Sliding 8% Today and Has Lost 87% This Year. Could DJT Become a Sub-$1 Stock in 2027?",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Trump's social media company lost 87% of its value in 2026, then jumped 6% on the last day.",
+      "visual_idea": "Two numbers: $13.24 to $1.72 line, then the green +5.85% day.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "story_type": "unexplained_move",
+      "scores": {
+        "hook": 20,
+        "recency": 19,
+        "curiosity": 12,
+        "audience": 8,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 84,
+      "risks": "Political topic: stay neutral, facts only. Cause of Thursday's jump unconfirmed. Penny-stock size; no advice. Search demand high (Trump name).",
+      "returning_viewer_angle": "Series fit: year-end losers; sequel on whether it stays above $1.",
+      "search_keyword": "trump media stock",
+      "facts": [
+        "Truth Social is the app President Trump's company runs",
+        "2025-12-31 close $13.24, 2026-12-31 close $1.72, prev close $1.62",
+        "No analyst data found on Finnhub: unverified"
+      ],
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 3,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Micron",
+      "ticker": "MU",
+      "move_percent": -2.61,
+      "price": 680.03,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "price_basis": "official close, 2026-12-31 daily bar (yfinance)",
+      "cause": "Fell Thursday after a year up about 138%; headlines that day: SK Hynix ordering another $7B of ASML chip machines ($15B this year). Link to Micron's drop is unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "SK Hynix Orders Another $7 Billion of ASML Machines, $15 Billion This Year",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Nvidia's RTX 5070 Launched at $549. Now Memory Goes to AI Servers First. Micron Picked Its Customers",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Micron stock more than doubled in 2026, and it still dropped on the last day.",
+      "visual_idea": "Year chart from $285.15 to $680.03 with the final red day.",
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "story_type": "good_news_bad_stock",
+      "scores": {
+        "hook": 19,
+        "recency": 18,
+        "curiosity": 12,
+        "audience": 8,
+        "visual": 9,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 83,
+      "risks": "Micron was covered in job-0007 (Dec 17), over 14 days ago so allowed. Jargon: memory chips, supply. A $2.6% dip is small.",
+      "returning_viewer_angle": "Series fit: biggest 2026 winner; sequel on memory prices.",
+      "search_keyword": "micron stock 2026",
+      "facts": [
+        "Micron makes the memory chips inside phones, PCs and AI servers",
+        "2025-12-31 $285.15 to $680.03, +138.5%; day -2.61% from $698.22",
+        "Terms to translate: memory chips, supply, ASML machines (the machines that make chips)"
+      ],
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 4,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Reddit",
+      "ticker": "RDDT",
+      "move_percent": -2.53,
+      "price": 104.87,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "price_basis": "official close, 2026-12-31 daily bar (yfinance)",
+      "cause": "Down about 54% in 2026; Yahoo says its Google deal clock starts January 1 (details unverified).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Reddit Lost 55.5% in 2026. Its Google Deal Clock Starts January 1",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Is Reddit (RDDT) Reasonable After 40% Revenue Growth Guidance?",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Reddit lost more than half its value in 2026, and a Google deal clock starts January 1.",
+      "visual_idea": "Year line $229.87 to $104.87, headline card.",
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "story_type": "big_move",
+      "scores": {
+        "hook": 18,
+        "recency": 17,
+        "curiosity": 11,
+        "audience": 9,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 80,
+      "risks": "Google deal details not verified: do not state. Hook partly leans on an unexplained 'clock'; Stranger Test risk.",
+      "returning_viewer_angle": "Series fit: year-end losers.",
+      "search_keyword": "reddit stock 2026",
+      "facts": [
+        "Reddit is the forum site where people post and vote",
+        "2025-12-31 $229.87, 2026-12-31 $104.87, -54.4%",
+        "Analysts: 10 strong buy, 12 buy, 17 hold, 1 sell (Finnhub 2026-12-01)"
+      ],
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 5,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Strategy (Michael Saylor's Bitcoin company)",
+      "ticker": "MSTR",
+      "move_percent": 2.69,
+      "price": 64.1,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "price_basis": "official close, 2026-12-31 daily bar (yfinance)",
+      "cause": "Bitcoin had 'some year-end relief after a historically brutal 2026' (Yahoo); company stock down about 58% for the year.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Bitcoin gets some year-end relief after a historically brutal 2026",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Strategy's Real Risk: Even 1.5x Bitcoin Swings Since 2024",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "The company that buys Bitcoin lost 58% in 2026, then rose 2.7% on the last day.",
+      "visual_idea": "Year chart $151.95 to $64.10.",
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "story_type": "big_move",
+      "scores": {
+        "hook": 17,
+        "recency": 16,
+        "curiosity": 10,
+        "audience": 8,
+        "visual": 8,
+        "freshness": 9,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 75,
+      "risks": "Bitcoin link to the Thursday gain is unconfirmed. Do not give crypto advice.",
+      "returning_viewer_angle": "Series fit: crypto year-end.",
+      "search_keyword": "strategy bitcoin stock",
+      "facts": [
+        "Strategy buys Bitcoin with company money",
+        "2025-12-31 $151.95 to $64.10, -57.8%; day +2.69%"
+      ],
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 6,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Lucid",
+      "ticker": "LCID",
+      "move_percent": 4.83,
+      "price": 2.82,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "price_basis": "official close, 2026-12-31 daily bar (yfinance)",
+      "cause": "Up Thursday; year -73%; Yahoo calls it a 'disastrous year'. Day cause unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Penny Stock Lucid Had A Disasterous Year",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "Lucid Group (LCID) Fell 75%, But The Story Isn't Over",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "Lucid, the electric car company, lost 73% in 2026 and now trades for $2.82.",
+      "visual_idea": "Year line from $10.57.",
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "story_type": "big_move",
+      "scores": {
+        "hook": 16,
+        "recency": 15,
+        "curiosity": 10,
+        "audience": 8,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 73,
+      "risks": "Avoid 'trades' (live price wording); say 'ended at'. Penny stock; analysts lean negative (2 strong buy, 0 buy, 10 hold, 5 sell, 2 strong sell, Finnhub 2026-12-01).",
+      "returning_viewer_angle": "Series fit: EV losers.",
+      "search_keyword": "lucid stock",
+      "facts": [
+        "Lucid makes luxury electric cars",
+        "2025-12-31 $10.57 to $2.82, -73.3%; day +4.83% from $2.69"
+      ],
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 7,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "IonQ",
+      "ticker": "IONQ",
+      "move_percent": -4.22,
+      "price": 32.49,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "price_basis": "official close, 2026-12-31 daily bar (yfinance)",
+      "cause": "Fell Thursday; Dec 30 headline says it rose against the market; new-shares cost and a 29x forward sales valuation are sourced pieces, Thursday cause unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "IonQ Owners' Bigger Cost Is New Shares",
+          "outlet": "Yahoo Finance"
+        },
+        {
+          "headline": "IonQ valuation and catalysts: quantum growth priced at 29x forward sales",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "IonQ, a quantum computer company, fell 4% on Thursday.",
+      "visual_idea": "Chart plus headline cards.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "story_type": "unexplained_move",
+      "scores": {
+        "hook": 11,
+        "recency": 13,
+        "curiosity": 8,
+        "audience": 5,
+        "visual": 6,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 59,
+      "risks": "Jargon heavy (quantum, forward sales). Low recognition for ages 15-30.",
+      "returning_viewer_angle": "",
+      "search_keyword": "ionq stock",
+      "facts": [
+        "Quantum computers are a new kind of computer; unknown to most viewers",
+        "Day -4.22% from $33.92"
+      ],
+      "rejected": false,
+      "rejected_reason": null,
+      "rank": 8,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "company": "Nike",
+      "ticker": "NKE",
+      "move_percent": -0.09,
+      "price": 32.44,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "price_basis": "official close, 2026-12-31 daily bar (yfinance)",
+      "cause": "No notable move on Thursday; year -47%.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "n/a",
+          "outlet": "n/a"
+        }
+      ],
+      "hook_idea": "",
+      "visual_idea": "",
+      "format_id": "F01-shock-number",
+      "format_reason": null,
+      "story_type": "big_move",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "risks": "",
+      "returning_viewer_angle": "",
+      "search_keyword": "nike stock",
+      "facts": [],
+      "rejected": true,
+      "rejected_reason": "Fails filter d/a: day move is -0.09%, no sourced cause on Dec 31 and Nike was covered in job-0012.",
+      "rank": 9
+    },
+    {
+      "company": "Advanced Micro Devices (AMD)",
+      "ticker": "AMD",
+      "move_percent": -1.41,
+      "price": 466.37,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "price_basis": "official close, 2026-12-31 daily bar (yfinance)",
+      "cause": "Opinion headline only ('AMD Has a Big Problem') about a reported Broadcom loan to Oracle for OpenAI chips.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "OpenAI's Own Chips Just Got $15.7 Billion of Broadcom Financing. AMD Has a Big Problem",
+          "outlet": "Yahoo Finance"
+        }
+      ],
+      "hook_idea": "",
+      "visual_idea": "",
+      "format_id": "F03-good-news-bad-stock",
+      "format_reason": null,
+      "story_type": "big_move",
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "risks": "",
+      "returning_viewer_angle": "",
+      "search_keyword": "amd stock",
+      "facts": [],
+      "rejected": true,
+      "rejected_reason": "Fails filter c: 'Reportedly' loan story and an opinion headline would present a rumor as fact; no confirmed cause for AMD's -1.41%.",
+      "rank": 10
+    }
+  ]
+}

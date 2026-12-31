@@ -1,0 +1,74 @@
+{
+  "company": "Snap (Snapchat)",
+  "ticker": "SNAP",
+  "move_percent": -4.07,
+  "price": 5.66,
+  "as_of_et": "2026-12-31T16:00:00-05:00",
+  "price_basis": "official close, 2026-12-31 daily bar (yfinance)",
+  "cause": "Fell after a jump the day before on a teen-safety settlement of up to $500 million (Snap says $350 million payable over eight years, no change to 2026 guidance); why it dipped Thursday is unconfirmed.",
+  "cause_confirmed": false,
+  "sources": [
+    {
+      "headline": "Snap Settles Teen Safety Claims for $350 Million, Payable Over Eight Years",
+      "outlet": "Yahoo Finance"
+    },
+    {
+      "headline": "Investors shrug off Snapchat's settlement of up to $500 million",
+      "outlet": "Yahoo Finance"
+    }
+  ],
+  "hook_idea": "Snapchat agreed to pay up to $500 million over teen safety, and its stock still fell 4% on Thursday.",
+  "visual_idea": "Headline card with the settlement amount, then Dec 30 jump vs Dec 31 drop on a 2-day chart.",
+  "format_id": "F08-myth-buster",
+  "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+  "story_type": "good_news_bad_stock",
+  "scores": {
+    "hook": 21,
+    "recency": 19,
+    "curiosity": 12,
+    "audience": 10,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 4
+  },
+  "total_score": 87,
+  "risks": "Day-of cause for the -4% is unconfirmed; the settlement news was Wednesday (Dec 30) so do not call it today's news. Settlement size: 'up to $500M' vs '$350M' differ across headlines, say both with sources. Young audience uses Snapchat.",
+  "returning_viewer_angle": "Series fit: good news, stock falls; follow-up on Snap's Q1 earnings.",
+  "search_keyword": "snapchat settlement stock",
+  "facts": [
+    "Snapchat is the app teens use to send disappearing photos",
+    "Dec 30 jump about 6% (Yahoo headline), Dec 31 close $5.66 vs $5.90, -4.07%",
+    "Down 29.9% in 2026 from $8.07",
+    "Analysts: 3 strong buy, 12 buy, 32 hold, 3 sell (Finnhub 2026-12-01, unchanged from Nov)",
+    "Terms to translate: settlement (a deal to pay to end a lawsuit)"
+  ],
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+  },
+  "alternatives": [
+    {
+      "format_id": "F01-shock-number",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F04-hype-tie-in",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F09-what-if-you-held",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "job": "job-0024",
+  "research_date": "2026-12-31",
+  "picked_from": "data/research/2026-12-31/candidates.json"
+}
