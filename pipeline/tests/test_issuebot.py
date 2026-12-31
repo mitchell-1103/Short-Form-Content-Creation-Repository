@@ -162,7 +162,7 @@ def test_no_job_at_all_is_still_an_error(tmp_path):
         issuebot.open_research_issue(tmp_path, "auto", FakeGH())
 
 
-def test_preview_shows_the_first_comment_and_pattern(tmp_path):
+def test_preview_shows_the_pattern_but_no_comment_to_pin(tmp_path):
     import json
     import issuebot
     (tmp_path / "scripts").mkdir()
@@ -171,7 +171,7 @@ def test_preview_shows_the_first_comment_and_pattern(tmp_path):
         "packaging": {"first_comment": "Will the hype last?", "title_pattern": "direct_question"}}))
     job = {"id": "job-0001", "outputs": {}, "checks": []}
     text = issuebot.preview_body(tmp_path, job)
-    assert "Will the hype last?" in text and "title_pattern: direct_question" in text
+    assert "First comment to pin" not in text and "title_pattern: direct_question" in text
 
 
 def test_preview_warns_loudly_when_the_reviewer_failed_a_check(tmp_path):

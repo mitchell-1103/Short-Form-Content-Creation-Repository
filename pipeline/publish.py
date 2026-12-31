@@ -227,16 +227,20 @@ def auto_publish_hour(root: Path | None = None) -> int:
         return 12
 
 
-def auto_publish_time(sched: dict, now: dt.datetime, taken: set, hour: int = 12, late_minutes: int = 4) -> dt.datetime:
-    """When the automatic daily video goes public (UTC): today at `hour`:00 New York (stacking 15 minutes later when
-    another video holds that time), if that is at least 5 minutes away; otherwise `late_minutes` from now, moved off any
-    other video's time by less than slot_minutes."""
+def auto_publish_time(sched: dict, now: dt.datetime, taken: set, hour: int = 12, late_minutes: int = 4,
+                      target: dt.datetime | None = None) -> dt.datetime:
+    """When the automatic daily video goes public (UTC): its own publish target (the next noon New York time, set when it
+    was reserved), or today at `hour`:00 New York when it has none, stacking 15 minutes later when another video holds that
+    time; if that is under 5 minutes away or gone, `late_minutes` from now, moved off any other video's time by less than
+    slot_minutes."""
     from zoneinfo import ZoneInfo
     tz = ZoneInfo(sched["timezone"])
     gap = dt.timedelta(minutes=max(1, int(sched.get("slot_minutes", 15))))
-    today = now.astimezone(tz).date()
+    if target is None:
+        today = now.astimezone(tz).date()
+        target = dt.datetime(today.year, today.month, today.day, hour, 0, tzinfo=tz).astimezone(dt.timezone.utc)
     for i in range(int(sched.get("max_per_anchor", 4))):
-        t = (dt.datetime(today.year, today.month, today.day, hour, 0, tzinfo=tz) + i * gap).astimezone(dt.timezone.utc)
+        t = target + i * gap
         if t >= now + dt.timedelta(minutes=5) and not any(abs(t - o) < gap for o in taken):
             return t
     t = (now + dt.timedelta(minutes=late_minutes)).replace(second=0, microsecond=0)
@@ -534,7 +538,8 @@ def build_metadata(root: Path, job_id: str, cfg: dict, now: dt.datetime | None =
         # else a few minutes from now, so a late build still goes out the same day instead of waiting for tomorrow.
         now = now or dt.datetime.now(dt.timezone.utc)
         status["privacyStatus"] = "private"
-        status["publishAt"] = auto_publish_time(sched, now, taken_slots(root, job_id, now), hour=auto_publish_hour(root)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        status["publishAt"] = auto_publish_time(sched, now, taken_slots(root, job_id, now), hour=auto_publish_hour(root),
+                                                       target=jobrecord.parse_time((job_now.get("inputs") or {}).get("publish_target"))).strftime("%Y-%m-%dT%H:%M:%SZ")
     elif sched.get("enabled"):
         now = now or dt.datetime.now(dt.timezone.utc)
         chosen = ((jobrecord.load(root, job_id).get("inputs") or {}).get("publish_time"))   # from "approve 6pm"
@@ -813,8 +818,6 @@ def publish_job(root: Path, job_id: str, youtube=None, dry_run: bool = False, sa
         script = jobrecord.read_json(root / "scripts" / f"{job_id}.json")
         outputs["packaging"] = packaging_record(script, body, voice=narration_voice(root, job_id))
         outputs["packaging"]["workflow_mode"] = jobrecord.mode(job)   # daily or instant, for the Studio comparison later
-        if outputs["packaging"].get("first_comment"):
-            jobrecord.log(job, "First comment to pin in YouTube Studio: " + outputs["packaging"]["first_comment"])
     except (OSError, ValueError):
         pass
     outputs["youtube_channel_id"], outputs["youtube_channel"] = channel.get("id"), channel.get("handle")
@@ -966,9 +969,6 @@ def main(argv=None) -> int:
                 print(f"error: {e}")
             for w in warnings:
                 print(f"warning: {w}")
-            fc = (script.get("packaging") or {}).get("first_comment") if isinstance(script.get("packaging"), dict) else None
-            if fc:
-                print(f"first comment to pin: {fc}")
             print("ok" if not errors else "blocked: fix the errors before upload")
             return 1 if errors else 0
         if a.whoami:

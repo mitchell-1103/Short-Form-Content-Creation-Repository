@@ -583,14 +583,14 @@ def test_rules_file_labels_evidence_and_has_the_loop():
                                                      "cta_type", "first_comment", "comment_type", "voice"}
 
 
-def test_upload_saves_the_packaging_pattern_and_first_comment(tmp_path):
+def test_upload_saves_the_packaging_pattern(tmp_path):
     setup_job(tmp_path, sources=SOURCES, script=_script(format="F04"))
     yt = FakeYouTube([{"id": "vid123"}])
     publish.publish_job(tmp_path, "job-0001", youtube=yt, say=lambda *_: None)
     pk = rec(tmp_path)["outputs"]["packaging"]
     assert pk["title_pattern"] == "hype_contradiction" and pk["format"] == "F04" and pk["hook_type"] == "contradiction"
     assert pk["hashtag_set"] == "hype_story" and pk["title_chars"] == len(pk["title"])
-    assert any("First comment to pin" in l["message"] for l in rec(tmp_path)["logs"])
+    assert not any("First comment to pin" in l["message"] for l in rec(tmp_path)["logs"])
 
 
 def test_packaging_report_never_claims_a_result_early(tmp_path):

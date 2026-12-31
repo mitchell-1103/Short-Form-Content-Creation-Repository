@@ -669,7 +669,30 @@ def typical_build_minutes(jobs: list):
     return round(spans[len(spans) // 2])
 
 
-def first_comment_of(j: dict) -> str | None:
+def live_at_of(j: dict) -> str | None:
+    """When a public video went live: its publish time when it was scheduled, else its upload time (Instant: public at once)."""
+    o = j.get("outputs") or {}
+    return o.get("youtube_publish_at") or o.get("youtube_uploaded_at")
+
+
+def last_live(jobs: list, rows: list, privacy_of: dict | None, now) -> dict | None:
+    """The newest video that is live (step 8), for the small "went live at" line on the dashboard (Mitch, 2026-12-31)."""
+    best = None
+    for j, r in zip(jobs, rows):
+        if flowstep.daily_step(j, now, (privacy_of or {}).get(j.get("id")))["step"] != 8:
+            continue
+        at = parse(live_at_of(j))
+        if at and (best is None or at > best[0]):
+            best = (at, j, r)
+    if not best:
+        return None
+    at, j, r = best
+    o = j.get("outputs") or {}
+    return {"job": j.get("id"), "title": r.get("title") or r.get("topic") or j.get("id"), "youtube_url": o.get("youtube_url") or (f"https://www.youtube.com/shorts/{o['youtube_video_id']}" if o.get("youtube_video_id") else None),
+            "live_at": iso(at), "mode": jobrecord.mode(j)}
+
+
+def first_comment_of_unused(j: dict) -> str | None:   # kept for old callers; the pinned-comment step is gone
     """The comment Mitch posts and pins by hand (the API can't post comments): from the packaging record, else the log line."""
     pk = (j.get("outputs") or {}).get("packaging") or {}
     if pk.get("first_comment"):
@@ -690,10 +713,6 @@ def _bar_item(j: dict, r: dict, d: dict, jobs: list) -> dict:
             "publish_at_source": (j.get("outputs") or {}).get("_publish_at_source") or "record",
             "since": r.get("updated"), "typical_build_min": typical_build_minutes(jobs),
             "stage": j.get("stage"), "status": j.get("status"), "mode": jobrecord.mode(j), "created_at": j.get("created_at")}
-    if d["step"] == 8:
-        vid = (j.get("outputs") or {}).get("youtube_video_id")
-        item["first_comment"] = first_comment_of(j)
-        item["studio_comments_url"] = f"https://studio.youtube.com/video/{vid}/comments" if vid else None
     return item
 
 
@@ -948,7 +967,7 @@ def build_report(root: Path, repo: str, now: dt.datetime, token=None, yt=None, w
     for c in checks:   # a fix must never be wrong for where today's video is now (see guard_fix)
         c["fix"] = guard_fix(c.get("fix"), cur, rtj)
     return {"generated_at": iso(now), "build": {"sha": os.environ.get("GITHUB_SHA", "")[:12]}, "repo": repo, "overall": overall(checks), "checks": checks,
-            "current": cur, "last_video": last, "chat": chat,
+            "current": cur, "last_video": last, "last_live": last_live(live_jobs, rows, privacy_map, now), "chat": chat,
             "workflows": (wfs := workflows(live_jobs, rows, privacy_map, now)), "scheduled_daily": scheduled_daily(wfs, now), "scheduled_auto": scheduled_auto(wfs, live_jobs, now), "limits": _limits(root, live_jobs, privacy_map, now),
             "youtube_limit": youtube_limit_part(root, now, checks), "runs": runs[:8], "jobs": rows,
             "todo_done": todo_done(root, repo, token, now, runs, jobs + todo_window_jobs(root, jobs), privacy_map, fetch),

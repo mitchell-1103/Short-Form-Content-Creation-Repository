@@ -292,17 +292,18 @@ def test_idle_after_cancel_is_step_zero(tmp_path: Path):
     assert rep["current"] is None and not any("job-0002" in c["label"] for c in rep["checks"])
 
 
-def test_step_8_owns_the_bar_only_when_that_job_is_the_newest(tmp_path: Path):
+def test_a_live_video_leaves_nothing_to_do_and_becomes_the_last_live_line(tmp_path: Path):
     _jobs_dir(tmp_path, j1=PUBLIC)
     rep = _report(tmp_path, NO_RUN)
-    assert rep["current"]["job"] == "job-0001" and rep["current"]["step"] == 8
+    assert rep["current"] is None
+    assert rep["last_live"]["job"] == "job-0001" and rep["last_live"]["youtube_url"] and rep["last_live"]["title"]
     assert not [c for c in rep["checks"] if c["id"] in ("jobstage", "review")]    # nothing about a finished job
 
 
-def test_new_run_active_beats_the_step_8_job(tmp_path: Path):
+def test_new_run_active_keeps_the_last_live_line(tmp_path: Path):
     _jobs_dir(tmp_path, j1=PUBLIC)
     rep = _report(tmp_path, RUN)
-    assert rep["current"] is None and rep["last_video"]["job"] == "job-0001"
+    assert rep["current"] is None and rep["last_live"]["job"] == "job-0001"
 
 
 def test_newer_job_in_progress_wins_and_hides_the_old_pin_reminder(tmp_path: Path):
@@ -318,20 +319,16 @@ def test_preview_step_carries_the_upload_time(tmp_path: Path):
     assert cur["step"] == 4 and cur["uploaded_at"] == "2026-12-16T12:33:00Z"
 
 
-def test_step_8_carries_the_exact_comment_to_copy(tmp_path: Path):
+def test_no_pinned_comment_step_is_left(tmp_path: Path):
     _jobs_dir(tmp_path, j1=dict(PUBLIC, logs=[{"message": "First comment to pin in YouTube Studio: Will Nvidia answer this week?"}]))
-    cur = _report(tmp_path, NO_RUN)["current"]
-    assert cur["step"] == 8 and cur["first_comment"] == "Will Nvidia answer this week?"
-    assert cur["studio_comments_url"] == "https://studio.youtube.com/video/g/comments"
-    (tmp_path / "x").mkdir()
-    _jobs_dir(tmp_path / "x", j1=dict(PUBLIC, outputs=dict(PUBLIC["outputs"], packaging={"first_comment": "From the record"})))
-    assert _report(tmp_path / "x", NO_RUN)["current"]["first_comment"] == "From the record"
+    rep = _report(tmp_path, NO_RUN)
+    assert "first_comment" not in json.dumps(rep) and "studio_comments_url" not in json.dumps(rep)
 
 
 def test_chat_block_idle_pick_and_preview(tmp_path: Path):
     _jobs_dir(tmp_path, j1=PUBLIC)
-    c = _report(tmp_path, NO_RUN)["chat"]          # only the pin-comment is left: a new run may start
-    assert c["idle"] and c["step"] == 8 and c["active_runs"] == 0
+    c = _report(tmp_path, NO_RUN)["chat"]          # nothing is left once it is live: a new run may start
+    assert c["idle"] and c["active_runs"] == 0
     (tmp_path / "x").mkdir()
     _jobs_dir(tmp_path / "x", j1=dict(stage="research", status="awaiting", inputs={"research_date": "2026-12-16"}, outputs={}))
     c = _report(tmp_path / "x", NO_RUN)["chat"]

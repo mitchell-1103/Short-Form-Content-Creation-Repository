@@ -13,13 +13,13 @@ One fully automatic video a day. Purple on the dashboard (name `W<n>_Auto`). Not
 Rules that keep it from colliding with the other workflows
 - It never uses one of the 3 Live/Daily workflow slots and never takes the 4 PM Daily time. Publishing goes through the same `shorts-schedule` queue, and no two videos go public within 15 minutes.
 - It skips stories another video already took, and a Daily or Live pick of the same story is refused too.
-- Only one Auto video at a time (`issuebot.py auto-start`), two attempts a day, start window 10 AM to 3 PM; a timer that arrives late still builds the same day.
+- Only one Auto video at a time (`issuebot.py auto-start`), two attempts a day; it starts when the previous video is live (no fixed start window) and aims at the next noon with 1.5 h or more left.
 - A Claude usage limit pauses it (grey, nothing uploaded); the next attempt or the next day tries again.
 - A reviewer FAIL stops it before upload; the dashboard says why. A video with a real fault is never published unseen.
-- Mitch still pins the first comment by hand after it is public (the API cannot post comments).
+- There is no pinned-comment step. Once the video is live the workflow is finished, and the next day's Auto video starts at that moment (chain; see CLAUDE.md). A video built ahead is checked for freshness the morning it goes public (`issuebot.py auto-fresh`): a 3%+ move in its stock or 44 h of age takes it back for a rebuild.
 
 Starting it
-- The outside starter (a scheduled task at 10:02 and a backup at 10:22 ET) runs `gh workflow run auto-daily.yml`; the cron lines in the workflow are a third chance.
+- Outside starters (scheduled tasks right after noon, plus a 10:02 and 10:22 AM ET check) run `gh workflow run auto-daily.yml`; the cron lines in the workflow are a third chance.
 - The video menu has "Run the Auto video now" (dispatches with `force`, for a test or a missed day).
 - To make it independent of Claude as well, use cron-job.org exactly like docs/external-starter.md, with `auto-daily.yml` in the URL and the body `{"ref":"main"}`, at 10:00 America/Toronto.
 - Off switch: templates/automation.json `auto_daily.enabled` false.

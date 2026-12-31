@@ -1,30 +1,26 @@
-# AUTO DAILY: one fully automatic video a day (Mitch, 2026-12-30). Purple on the dashboard.
+# AUTO DAILY: one fully automatic video a day (Mitch, 2026-12-30; chained 2026-12-31). Purple on the dashboard.
 #
-#   10:00 AM New York   research, pick the researcher's best story, build, review   (no pick, no approve)
-#   by noon              approved by itself when the reviewer lists no FAIL, uploaded with publishAt 12:00 PM New York
-#                        (a build that finishes late goes public a few minutes after it is done, the same day)
+#   Chain: the moment a video goes live, the next day's one starts (research, best story, build, review, no pick, no
+#   approve). It is approved by itself when the reviewer lists no FAIL and uploaded with publishAt = the next noon New York.
+#   Because it is built up to a day before it goes public, the build is told to avoid time-bound words (issuebot auto-note,
+#   auto-wording) and every start first runs auto-fresh: a video whose stock moved 3% or more (or is 44 h old) on the
+#   morning of its publish day is taken back and rebuilt.
 #
 # Only one can be on its way (pipeline/issuebot.py auto-start), and it never uses a Live/Daily workflow slot or the 4 PM
-# Daily time. Starts: GitHub's cron is hours late or missing (Dec 27-29: 6 to 10 hours), so the 10 AM starter is an outside
-# scheduled task that dispatches this workflow; the cron lines below are the backup, and the guard (auto-start) makes any
-# later start skip itself. Docs: docs/auto-daily.md.
+# Daily time. Starts: GitHub's cron is hours late or missing, so outside scheduled tasks dispatch this workflow (right
+# after noon, plus a 10 AM check); the hourly cron lines are the backup, and the guard (auto-start) makes any extra
+# start skip itself. Docs: docs/auto-daily.md.
 name: Auto Daily
-run-name: "Auto Daily${{ github.event_name == 'workflow_dispatch' && ' (started by hand or by the 10 AM starter)' || '' }}"
+run-name: "Auto Daily${{ github.event_name == 'workflow_dispatch' && ' (started by hand or by an outside starter)' || '' }}"
 
 on:
   schedule:
-    # 10:08 to 12:08 New York in winter (15:08 UTC), an hour earlier by the clock in summer; the guard (auto-start) enforces 10 AM to 3 PM.
-    - cron: "8 14 * * *"
-    - cron: "38 14 * * *"
-    - cron: "8 15 * * *"
-    - cron: "38 15 * * *"
-    - cron: "8 16 * * *"
-    - cron: "38 16 * * *"
-    - cron: "8 17 * * *"
+    # hourly at :08 (the guard skips cheaply unless the last video is live, or one is stale); GitHub often runs these late
+    - cron: "8 * * * *"
   workflow_dispatch:
     inputs:
       force:
-        description: "true: start now even outside 10 AM to 3 PM New York or after an earlier attempt (the dashboard's Run it now). Never while another automatic video is on its way."
+        description: "true: start now even before the last video is live or after an earlier attempt (the dashboard's Run it now). Never while another automatic video is on its way."
         required: false
         default: ""
 
@@ -60,9 +56,20 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
         with: { full: "false" }
+      - name: Secrets (YouTube, only to take back a stale scheduled video)
+        run: tools/write_secrets.sh
+        env:
+          YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
       - run: tools/state.sh restore
+      - name: Freshness check (a scheduled video whose stock moved 3% or more is taken back, rebuilt below)
+        run: |
+          python -m pip install -q -r pipeline/requirements-publish.txt || true
+          python pipeline/issuebot.py auto-fresh || echo "::warning::freshness check could not run"
+      - name: Save the freshness result
+        run: tools/state.sh save "Auto daily freshness check" || true
       - id: reserve
-        name: Is today's automatic video due? (reserves its job record, or says why not)
+        name: Is the next automatic video due? (reserves its job record, or says why not) automatic video due? (reserves its job record, or says why not)
         run: python pipeline/issuebot.py auto-start ${{ github.event.inputs.force == 'true' && '--force' || '' }} | tee reserve.txt
       - name: Say why it did not start
         if: steps.reserve.outputs.result != 'reserved'
@@ -100,7 +107,7 @@ jobs:
           AVOID: ${{ needs.start.outputs.avoid }}
         run: |
           DATE=$(TZ=America/New_York date +%F)
-          WHAT="research for $JOB, the automatic daily video (date $DATE, US Eastern). The job record jobs/$JOB.json already exists at research/running: use it, do not create another. Save the 10 candidates to $NEW_FILE and run formats.py fit on that file. Rank them best first by what will perform best (search demand, hype, a clear hook a stranger understands, a format that fits).${AVOID:+ Other videos are already being made about these tickers, so leave them out: $AVOID.} End the research stage of $JOB at status awaiting."
+          WHAT="research for $JOB, the automatic daily video (date $DATE, US Eastern). The job record jobs/$JOB.json already exists at research/running: use it, do not create another. Save the 10 candidates to $NEW_FILE and run formats.py fit on that file. Rank them best first by what will perform best (search demand, hype, a clear hook a stranger understands, a format that fits).${AVOID:+ Other videos are already being made about these tickers, so leave them out: $AVOID.} End the research stage of $JOB at status awaiting. $(python pipeline/issuebot.py auto-note --job "$JOB")"
           python pipeline/claude_usage.py run --label research --job "$JOB" -- \
           claude -p "You are running unattended in GitHub Actions for the automatic daily Shorts video; nobody can answer questions. Follow CLAUDE.md. Use the researcher agent (.claude/agents/researcher.md) for $WHAT Do not pick a candidate. Never print secrets or .env." \
             --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent" \
@@ -163,7 +170,7 @@ jobs:
         run: |
           python pipeline/jobrecord.py stamp --job "$JOB" --key build_started
           python pipeline/claude_usage.py run --label build --job "$JOB" -- \
-          claude -p "You are running unattended in GitHub Actions for the daily Shorts run; nobody can answer questions. The story for $JOB was picked automatically as the researcher's best (data/$JOB/topic.json); this video is published with nobody reviewing it first, so be strict. Follow CLAUDE.md and the agent files, in order: script-writer (.claude/agents/script-writer.md) writes scripts/$JOB.json; asset-finder (.claude/agents/asset-finder.md) gets the narration and assets, with creative, on-topic visuals, not generic stock; editor renders output/$JOB.mp4 with pipeline/editor.py (it adds the background music by itself: never pass --no-music); then run python pipeline/cover.py --job $JOB; then the reviewer (.claude/agents/reviewer.md) saves its checks and ends at review/awaiting. If the reviewer lists any FAIL you can fix (a hook sentence over 3 s or with card words the voice never says, a gap over 3 s, an empty scene), fix its cause (shorten the hook and its card from the same words, add a spotlight visual), redo narration and the editor as needed, and run the reviewer again, at most 2 rounds; never ship a fail you could have fixed, and say in the job log which fails remain. Run every sub-agent and command in the foreground and wait for it to finish before going on; never end while one is still working. Update the job record at every stage; if a stage fails, set it to failed with the error and stop. Keep the narration settings exactly as pipeline/narrate.py's defaults (the main voice, Chatterbox's own voice, free, is set there, then Aiden; never pass --engine or --voice; if the first fails, narrate.py itself falls back in Mitch's order, Aiden, the British male bm_george, then am_michael, word-checked and written as voice_backup; never choose or pass another voice yourself; if all three fail, set the job to failed with that error and stop). Never set approved or rejected, never upload, never print secrets or .env." \
+          claude -p "You are running unattended in GitHub Actions for the daily Shorts run; nobody can answer questions. The story for $JOB was picked automatically as the researcher's best (data/$JOB/topic.json); this video is published with nobody reviewing it first, so be strict. $(python pipeline/issuebot.py auto-note --job "$JOB") After the script is written, run python pipeline/issuebot.py auto-wording --job $JOB and fix every time-bound word it lists (script, then redo narration and the editor if the words changed) until it prints wording ok. Follow CLAUDE.md and the agent files, in order: script-writer (.claude/agents/script-writer.md) writes scripts/$JOB.json; asset-finder (.claude/agents/asset-finder.md) gets the narration and assets, with creative, on-topic visuals, not generic stock; editor renders output/$JOB.mp4 with pipeline/editor.py (it adds the background music by itself: never pass --no-music); then run python pipeline/cover.py --job $JOB; then the reviewer (.claude/agents/reviewer.md) saves its checks and ends at review/awaiting. If the reviewer lists any FAIL you can fix (a hook sentence over 3 s or with card words the voice never says, a gap over 3 s, an empty scene), fix its cause (shorten the hook and its card from the same words, add a spotlight visual), redo narration and the editor as needed, and run the reviewer again, at most 2 rounds; never ship a fail you could have fixed, and say in the job log which fails remain. Run every sub-agent and command in the foreground and wait for it to finish before going on; never end while one is still working. Update the job record at every stage; if a stage fails, set it to failed with the error and stop. Keep the narration settings exactly as pipeline/narrate.py's defaults (the main voice, Chatterbox's own voice, free, is set there, then Aiden; never pass --engine or --voice; if the first fails, narrate.py itself falls back in Mitch's order, Aiden, the British male bm_george, then am_michael, word-checked and written as voice_backup; never choose or pass another voice yourself; if all three fail, set the job to failed with that error and stop). Never set approved or rejected, never upload, never print secrets or .env." \
             --model "$ANTHROPIC_MODEL" --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Task,Agent" \
             || { rc=$?; [ "$rc" = 75 ] && exit 0; exit "$rc"; }
           python -c "import sys,json; j=json.load(open('jobs/$JOB.json')); sys.exit(0 if (j['stage'], j['status']) == ('review', 'awaiting') else 1)" \
