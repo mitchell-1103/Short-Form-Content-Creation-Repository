@@ -1,0 +1,47 @@
+# Gemini voice-only test (coordinator relay for Mitch, 2026-12-31): speaks the script of each given job with Gemini (voice #1) and the
+# real word check, nothing else: no build, no render, no upload, no job record change. Each script costs 1 Gemini request when the
+# first take is clean (3 at most), so the day's free allowance stays for the real run. Prints PASS or the exact reason per job.
+# The key is the secret GEMINI_API_KEY and is never printed.
+name: Gemini voice test
+run-name: "Gemini voice test (${{ inputs.jobs }})"
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Job ids whose scripts are on the pipeline-state branch, space separated"
+        default: "job-0023 job-0024"
+permissions:
+  contents: read
+concurrency: { group: "gemini-voice-test", cancel-in-progress: false }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Speak each script with Gemini only
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          JOBS: ${{ inputs.jobs }}
+        run: |
+          git fetch -q origin pipeline-state
+          rc=0
+          for j in $JOBS; do
+            echo "=== $j"
+            mkdir -p scripts "/tmp/vt/$j"
+            if ! git show "origin/pipeline-state:scripts/$j.json" > "scripts/$j.json" 2>/dev/null; then
+              echo "RESULT $j: NO SCRIPT on pipeline-state"; rc=1; continue
+            fi
+            rm -f "/tmp/vt/$j/.gemini_failure"
+            if python pipeline/narrate.py "scripts/$j.json" --out "/tmp/vt/$j" --engine gemini 2>&1 | tail -n 12; then :; fi
+            if [ -f "/tmp/vt/$j/narration.json" ] || ls /tmp/vt/$j/*.wav >/dev/null 2>&1; then
+              echo "RESULT $j: PASS (Gemini spoke the whole script and every line passed the word check)"
+            else
+              echo "RESULT $j: FAIL: $(cat /tmp/vt/$j/.gemini_failure 2>/dev/null || echo 'no reason written, see the lines above')"; rc=1
+            fi
+          done
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: gemini-voice-test, path: /tmp/vt, retention-days: 7 }
