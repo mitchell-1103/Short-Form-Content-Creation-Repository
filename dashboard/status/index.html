@@ -687,7 +687,7 @@ window.makePreview = async () => {
 };
 // "+ New Daily": the normal research run (story list, pick, build, private preview, public at the next free 15-minute slot, 4 PM first).
 // Its own concurrency group is the daily one, so it never collides with a Live video's research or build.
-// The Auto video starts and publishes by itself every day (10 AM build, public at noon). This only starts today's one early
+// The Auto video starts and publishes by itself every day (8 AM build, public at noon). This only starts today's one early
 // or again (force); the workflow still refuses while another Auto video is on its way (only one can exist).
 window.newAuto = async () => {
   if (!tok()) return connectPanel();

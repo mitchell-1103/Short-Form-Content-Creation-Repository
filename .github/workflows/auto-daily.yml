@@ -1,21 +1,21 @@
-# AUTO DAILY: one fully automatic video a day (Mitch, 2026-12-30; chained 2026-12-31). Purple on the dashboard.
+# AUTO DAILY: one fully automatic video a day (Mitch, 2026-12-30; start moved to 8:00 AM 2026-12-31). Purple on the dashboard.
 #
-#   Chain: the moment a video goes live, the next day's one starts (research, best story, build, review, no pick, no
-#   approve). It is approved by itself when the reviewer lists no FAIL and uploaded with publishAt = the next noon New York.
-#   Because it is built up to a day before it goes public, the build is told to avoid time-bound words (issuebot auto-note,
-#   auto-wording) and every start first runs auto-fresh: a video whose stock moved 3% or more (or is 44 h old) on the
-#   morning of its publish day is taken back and rebuilt.
+#   8:00 AM New York    research, pick the researcher's best story, build, review   (no pick, no approve). Hourly retry until 3 PM.
+#   right after         approved by itself when the reviewer lists no FAIL, uploaded with publishAt 12:00 PM New York
+#   ~11:35 AM           freshness check (issuebot auto-fresh, run first by every start): a scheduled video whose stock moved
+#                       3% or more since the build (the market opens 9:30) is taken back and not published
 #
+# Built the same day it goes public, so the news is that morning's; the wording note (auto-note, auto-wording) still keeps
+# time-bound words out. No pinned-comment step: a live video is the end of the workflow.
 # Only one can be on its way (pipeline/issuebot.py auto-start), and it never uses a Live/Daily workflow slot or the 4 PM
-# Daily time. Starts: GitHub's cron is hours late or missing, so outside scheduled tasks dispatch this workflow (right
-# after noon, plus a 10 AM check); the hourly cron lines are the backup, and the guard (auto-start) makes any extra
-# start skip itself. Docs: docs/auto-daily.md.
+# Daily time. Starts: GitHub's cron is hours late or missing, so outside scheduled tasks (8:02, 8:22 AM, 11:35 AM ET)
+# dispatch this workflow; the hourly cron is the backup and the guard makes any extra start skip itself. Docs: docs/auto-daily.md.
 name: Auto Daily
 run-name: "Auto Daily${{ github.event_name == 'workflow_dispatch' && ' (started by hand or by an outside starter)' || '' }}"
 
 on:
   schedule:
-    # hourly at :08 (the guard skips cheaply unless the last video is live, or one is stale); GitHub often runs these late
+    # hourly at :08: the retry if the first try failed (the guard allows 8 AM to 3 PM and two tries a day, else skips cheaply)
     - cron: "8 * * * *"
   workflow_dispatch:
     inputs:

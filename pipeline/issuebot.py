@@ -712,7 +712,7 @@ def failure_text(root: Path, job_id: str, stage: str) -> str:
 # Auto daily (Mitch, 2026-12-30): ONE fully automatic video a day, no pick and no approve. Builds from 10 AM New York,
 # goes public at noon. Only one can be on its way at a time. templates/automation.json "auto_daily" holds the numbers.
 
-AUTO_DEFAULTS = {"enabled": True, "publish_hour": 12, "min_build_hours": 1.5, "max_attempts_a_day": 2,
+AUTO_DEFAULTS = {"enabled": True, "start_hour": 8, "start_until_hour": 15, "publish_hour": 12, "min_build_hours": 1.5, "max_attempts_a_day": 2,
                  "fresh_move_percent": 3.0, "fresh_max_age_hours": 44}
 
 # Words that are only true on the day a script is written. The Auto video is built about a day before it is public, so its
@@ -746,11 +746,12 @@ def auto_target(now, cfg: dict):
 
 
 def auto_start(root: Path, force: bool = False, now=None) -> dict:
-    """Reserve the next automatic video. It is built right after the previous one goes live (Mitch, 2026-12-31: no pinned
-    comment step, so nothing waits on him) and goes public at the next noon New York time. Result "reserved" (job, file,
-    avoid) or "skip" (why). Skips when: it is off, one is already being built (only one at a time), the previous one is
-    scheduled but not live yet, the next noon already has a video, or two attempts for that day failed.
-    `force` (a manual run from the dashboard) ignores "not live yet" and the attempt limit, never an active build."""
+    """Reserve today's automatic video. It starts at 8:00 AM New York time (Mitch, 2026-12-31, left the hour to Claude: the
+    news is that morning's, Gemini's quota has reset, one 70-minute build plus a retry fit before noon) and goes public at
+    noon. Result "reserved" (job, file, avoid) or "skip" (why). Skips when: it is off, outside 8 AM to 3 PM, one is already
+    being built (only one at a time), today already has a video, or two attempts failed (the hourly timer is the retry).
+    `force` (a manual run from the dashboard) ignores the hours and the attempt limit and aims at the next noon with room,
+    never on top of an active build."""
     from datetime import datetime
     from zoneinfo import ZoneInfo
     cfg = auto_config(root)
@@ -764,21 +765,22 @@ def auto_start(root: Path, force: bool = False, now=None) -> dict:
         d = flowstep.daily_step(j, now.astimezone(timezone.utc))
         if d["who"] not in ("ended", "failed") and 1 <= d["step"] <= 5:
             return {"result": "skip", "why": f"{j['id']} (automatic) is already being built: only one can exist"}
-    target = auto_target(now, cfg)
+    if force:
+        target = auto_target(now, cfg)
+    else:   # Mitch, 2026-12-31: builds on the publish day itself, from 8:00 AM, so the news is that morning's
+        if now.hour < int(cfg["start_hour"]):
+            return {"result": "skip", "why": f"too early: it starts at {cfg['start_hour']}:00 AM New York time on the publish day"}
+        if now.hour >= int(cfg["start_until_hour"]):
+            return {"result": "skip", "why": f"too late for today ({cfg['start_until_hour']}:00 PM New York time passed); it starts again tomorrow at {cfg['start_hour']}:00 AM"}
+        target = now.replace(hour=int(cfg["publish_hour"]), minute=0, second=0, microsecond=0)
     day = target.strftime("%Y-%m-%d")
     mine = auto_jobs(root, day)
     ok = [j for j in mine if flowstep.daily_step(j, now.astimezone(timezone.utc))["who"] != "failed" and j.get("status") != "rejected"]
     if ok:
         return {"result": "skip", "why": f"the video for {day} noon already exists: {ok[0]['id']}"}
     if not force:
-        for j in autos:   # chain: the next one starts when the previous one is live
-            if j.get("status") in ("failed", "rejected") or (j.get("outputs") or {}).get("cancelled_at"):
-                continue
-            at = (j.get("outputs") or {}).get("youtube_publish_at")
-            if at and datetime.fromisoformat(at.replace("Z", "+00:00")) > now:
-                return {"result": "skip", "why": f"{j['id']} is scheduled to go live at {at}; the next one starts when it is live"}
         if len(mine) >= int(cfg["max_attempts_a_day"]):
-            return {"result": "skip", "why": f"{len(mine)} attempts for {day} already failed; it tries again after the next video goes live"}
+            return {"result": "skip", "why": f"{len(mine)} attempts for {day} already failed; it tries again tomorrow at {cfg['start_hour']}:00 AM"}
     why = budget_refusal(root)
     if why:
         return {"result": "skip", "why": why}
