@@ -1,8 +1,8 @@
 {
   "id": "job-0024",
   "topic": "Snap (Snapchat) (SNAP) -4.07%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "assets",
+  "status": "failed",
   "inputs": {
     "research_date": "2026-12-31",
     "candidates_file": "data/research/2026-12-31/job-0024.json",
@@ -40,9 +40,33 @@
           "claude-sonnet-5-5"
         ],
         "is_error": false
+      },
+      {
+        "label": "build",
+        "job": "job-0024",
+        "at": "2026-12-31T23:02:53Z",
+        "run_id": "53049582405",
+        "input_tokens": 10,
+        "cache_creation_input_tokens": 34807,
+        "cache_read_input_tokens": 202650,
+        "output_tokens": 2137,
+        "total_tokens": 239604,
+        "num_turns": 6,
+        "duration_s": 999,
+        "cost_usd_equiv": 0.8201,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
       }
     ],
-    "topic": "data/job-0024/topic.json"
+    "topic": "data/job-0024/topic.json",
+    "script": "scripts/job-0024.json",
+    "failure": {
+      "kind": "unknown",
+      "why": "The build run stopped before the video was ready.",
+      "fix": "Nothing to press: it tries again once today, then tomorrow. The run log has the details."
+    }
   },
   "logs": [
     {
@@ -74,13 +98,30 @@
       "time": "2026-12-31T22:42:14Z",
       "level": "info",
       "message": "Script stage queued"
+    },
+    {
+      "time": "2026-12-31T22:55:00Z",
+      "level": "info",
+      "message": "Script written (F08). Retention notes avoided: none exist yet. Analyst tip uses helpful_data only (69% hold); facts[] counts left out. Dip cause stated as unconfirmed."
+    },
+    {
+      "time": "2026-12-31T23:02:41.689933Z",
+      "stage": "assets",
+      "msg": "Narration failed: no voice could make a clean take (Chatterbox: 'teen' heard 'team'; Aiden: 'Snap' heard 'Synops'; bm_george, am_michael word mismatches)."
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 28.5,
+      "ok": true
+    }
+  ],
   "created_at": "2026-12-31T22:37:24Z",
-  "updated_at": "2026-12-31T22:42:14Z",
+  "updated_at": "2026-12-31T23:02:53Z",
   "timestamps": {
     "research_done": "2026-12-31T22:42:14Z",
-    "script_queued": "2026-12-31T22:42:14Z"
+    "script_queued": "2026-12-31T22:42:14Z",
+    "build_started": "2026-12-31T22:46:14Z"
   }
 }

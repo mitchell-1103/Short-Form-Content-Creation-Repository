@@ -1,0 +1,159 @@
+{
+ "id": "job-0024",
+ "format": "F08-myth-buster",
+ "hooks": [
+  {
+   "rank": 1,
+   "text": "Snap stock fell 4.07%.",
+   "reason": "Result first, names who and what; the deal's size follows in the next line."
+  },
+  {
+   "rank": 2,
+   "text": "Snap will pay up to $500 million, but its stock fell 4.07%.",
+   "reason": "Contradiction with the biggest number, but too long to say in 3 seconds."
+  },
+  {
+   "rank": 3,
+   "text": "Everyone says good news lifts a stock. Snap's fell 4.07%.",
+   "reason": "Bold claim then break, but the news is not named."
+  },
+  {
+   "rank": 4,
+   "text": "Snap stock jumped about 6%, then fell 4.07%. What happened?",
+   "reason": "Moment first with a question, weaker alone because the story is hidden."
+  },
+  {
+   "rank": 5,
+   "text": "Why did Snap stock fall 4.07% on Thursday?",
+   "reason": "Direct question, but no stakes in the hook itself."
+  }
+ ],
+ "scenes": [
+  {
+   "beat": "hook",
+   "voiceover": "Snap stock fell 4.07%.",
+   "on_screen_text": "-4.07%",
+   "visual": "stat card",
+   "source": "Yahoo Finance (yfinance daily bar, Dec 31)",
+   "delivery": "excited",
+   "card": {
+    "kicker": "SNAP",
+    "big": "-4.07%",
+    "sub": "stock"
+   }
+  },
+  {
+   "beat": "context",
+   "voiceover": "Snap settled teen claims for $350 million.",
+   "on_screen_text": "$350M TEEN SAFETY DEAL",
+   "visual": "headline card",
+   "source": "Yahoo Finance",
+   "card": {
+    "kicker": "THE DEAL",
+    "title": "$350M OVER 8 YEARS",
+    "headline": {
+     "text": "Snap Settles Teen Safety Claims for $350 Million, Payable Over Eight Years",
+     "source": "Yahoo Finance"
+    }
+   }
+  },
+  {
+   "beat": "proof",
+   "voiceover": "It jumped about 6% Wednesday, then slid from $5.90 to $5.66.",
+   "on_screen_text": "$5.66",
+   "visual": "price chart",
+   "source": "Yahoo Finance (yfinance)",
+   "chart": {
+    "ticker": "SNAP",
+    "start": "2026-12-01",
+    "end": "2026-12-31"
+   }
+  },
+  {
+   "beat": "why",
+   "voiceover": "Nothing confirms why it dipped. And 69% of Wall Street analysts rate Snap a hold.",
+   "on_screen_text": "69% HOLD",
+   "visual": "stat card",
+   "source": "Yahoo Finance analyst ratings",
+   "card": {
+    "kicker": "WALL STREET ANALYSTS",
+    "big": "69%",
+    "sub": "rate Snap a hold"
+   }
+  },
+  {
+   "beat": "scale",
+   "voiceover": "Headlines say up to $500 million, and for the year the stock is down 29.9%.",
+   "on_screen_text": "UP TO $500M / -29.9% IN 2026",
+   "visual": "headline card",
+   "source": "Yahoo Finance (yfinance)",
+   "card": {
+    "kicker": "FOR 2026",
+    "title": "-29.9%",
+    "headline": {
+     "text": "Investors shrug off Snapchat's settlement of up to $500 million",
+     "source": "Yahoo Finance"
+    }
+   }
+  },
+  {
+   "beat": "payoff",
+   "voiceover": "So good news doesn't always lift a stock. Will Snap bounce back, or keep sliding? Because",
+   "on_screen_text": "-4.07% / DEC 31",
+   "visual": "price chart",
+   "source": "Yahoo Finance (yfinance)",
+   "chart": {
+    "ticker": "SNAP",
+    "start": "2026-12-01",
+    "end": "2026-12-31"
+   }
+  }
+ ],
+ "title": "Snap stock fell 4.07% after a $500 million deal",
+ "description": "Snap stock fell 4.07% on Thursday.\n\nIt came after a teen safety lawsuit deal of $350 million over eight years. Why the stock dipped Thursday is not confirmed.\n\nA new stock story every weekday. Follow for the next big mover.\n\n#Snap #SNAP #stockmarket #shorts",
+ "hashtags": [
+  "#Snap",
+  "#SNAP",
+  "#stockmarket",
+  "#shorts"
+ ],
+ "packaging": {
+  "keyword": "Snap stock",
+  "title_pattern": "number_first",
+  "hook_type": "shocking number",
+  "hashtag_set": "mover",
+  "cta_type": "end_question",
+  "cta_text": "Will Snap bounce back, or keep sliding?",
+  "first_comment": "Will Snap's stock bounce back, or keep sliding?",
+  "comment_type": "prediction_not_advice",
+  "voice": "set at narration time",
+  "series": null,
+  "returning_viewer_angle": "Follow-up when Snap reports earnings; a new stock story every weekday.",
+  "title_alternatives": [
+   {
+    "title": "Snap will pay up to $500 million, but its stock fell 4.07%",
+    "reason": "Contradiction first, same numbers."
+   },
+   {
+    "title": "Why Snap stock fell 4.07% after good news",
+    "reason": "Direct question with the contradiction."
+   }
+  ]
+ },
+ "retention_notes_avoided": "No retention notes exist yet (no posted video has a curve), so none to avoid.",
+ "advice_risk": [
+  "Analyst line says 69% rate Snap a hold (Yahoo Finance, Dec 1); information only, no buy or sell wording."
+ ],
+ "unverified": [
+  "Why the stock fell on Thursday: unconfirmed, stated as such in the script.",
+  "facts[] analyst counts (3 strong buy, 12 buy, 32 hold, 3 sell) conflict with helpful_data.analysts: not used.",
+  "Valuation and past similar moves: not available, left out."
+ ],
+ "checks": [
+  {
+   "check": "script_length",
+   "seconds": 28.5,
+   "ok": true
+  }
+ ]
+}
