@@ -210,3 +210,16 @@ def test_dashboard_knows_the_purple_type():
     for must in ('pg-auto', 'm-auto', '#b57bff', 'auto-daily.yml/dispatches', 'mode === "auto"'):
         assert must in html
     assert 'w.mode !== "instant"' not in html     # an auto video must never count as the Daily one
+
+
+def test_the_button_never_starts_a_second_video(tmp_path):
+    root = fresh(tmp_path)
+    now = lambda h, m=0: at(h, m).astimezone(dt.timezone.utc)
+    assert status_check.auto_button(root, now(16, 0))["why"] == "Starts by itself at 4:30 PM"        # too early: greyed
+    ok = status_check.auto_button(root, now(16, 45))
+    assert ok["ok"] and ok["public_at"] == "2026-12-31T02:00:00Z" and "9" in ok["public_et"]
+    r = issuebot.auto_start(root, now=at(16, 45))
+    j = jobrecord.load(root, r["job"]); jobrecord.set_state(j, "publish", "done"); jobrecord.save(root, j)
+    assert status_check.auto_button(root, now(18, 0))["why"] == "Today's Auto video is already made"
+    assert status_check.auto_button(root, now(20, 1))["ok"] is False                               # 8:01 PM: nothing, never tomorrow's
+    assert issuebot.auto_start(root, force=True, now=at(20, 1))["result"] == "skip"

@@ -634,7 +634,8 @@ function wfHtml(snap, cur) {
   const hasDaily = list.some(w => w.mode === "daily"), hasAuto = list.some(w => w.mode === "auto"), ytD = ytWhy("new_daily"), ytN = ytWhy("new_workflow"), dfull = full || hasDaily || !!ytD;
   const addD = `<option value="__newd" ${dfull ? "disabled" : ""}>+ New Daily${hasDaily ? " (one is running)" : full ? " (full)" : ytD ? " (YouTube upload limit)" : " (public 4 PM)"}</option>`;
   const sa = snap.scheduled_auto, schedA = sa ? `<option value="" disabled>Auto · Next start ${esc(sa.et)} · Public at 9 PM, by itself</option>` : "";
-  const addA = `<option value="__newa" ${hasAuto || ytD ? "disabled" : ""}>Run the Auto video now${hasAuto ? " (one is running)" : ytD ? " (YouTube upload limit)" : ""}</option>`;
+  const ab = snap.auto_button || {}, autoOff = hasAuto || !!ytD || ab.ok === false;
+  const addA = `<option value="__newa" ${autoOff ? "disabled" : ""}>${autoOff ? `Make today's Auto video now (${esc(hasAuto ? "already making it" : ytD ? "YouTube upload limit" : (ab.why || "not now"))})` : "Make today's Auto video now (posts by itself)"}</option>`;
   const prev = `<option value="__prev" ${cur && !cur.placeholder && cur.job && cur.step >= 3 ? "" : "disabled"}>Make preview of this video (no upload)</option>`;
   const add = `<option value="__new" ${full || ytN ? "disabled" : ""}>+ New video${full ? ` (full: ${lim.active}/${lim.max_active})` : ytN ? " (YouTube upload limit)" : ` (${lim.active}/${lim.max_active})`}</option>`;
   const c = cur ? wfColor(cur.job) : "#556";
@@ -694,7 +695,9 @@ window.newAuto = async () => {
   if (window.__updating) return startFail("Auto video", "the dashboard is updating.", "wait 2 to 3 minutes, then tap again", 5000);
   if (((window.__snap && window.__snap.workflows) || []).some(w => w.mode === "auto")) return startFail("Auto video", "an Auto video is already running.", "only one can exist at a time", 6000);
   if (ytWhy("new_daily")) return startFail("Auto video", YTL.state().why, "wait for the YouTube limit to reset (midnight Pacific)", 9000);
-  const ok = await ask("Run the Auto video now?", "It picks the story, builds, approves and publishes by itself. Nothing to press. It goes public a few minutes after it is built, or at noon if that is later.", "Start", "go");
+  const ab = (window.__snap && window.__snap.auto_button) || {};
+  if (ab.ok === false) return startFail("Auto video", (ab.why || "not now") + ".", "nothing was started", 6000);
+  const ok = await ask("Make today's Auto video now?", `It picks the story, builds it and posts it publicly at ${esc(ab.public_et || "9 PM")} with nobody approving it first.`, "Make it", "go");
   if (!ok) return;
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/auto-daily.yml/dispatches`, {method: "POST",
