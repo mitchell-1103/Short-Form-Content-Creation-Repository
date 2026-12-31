@@ -1270,7 +1270,10 @@ def _backup_voices(lines, settings, model_path, voices_path, deliveries, notes):
             continue
         notes.append(f"VOICE BACKUP USED: {voice} (Kokoro), in Mitch's order after Aiden")
         return out, st
-    raise SystemExit("no voice could make a clean take: Aiden, then " + "; ".join(why_all))
+    first = os.environ.get("SHORTS_PRIOR_VOICE_FAILURE", "") or PRIOR_VOICE_FAILURE
+    # the voice #1 reason leads (Mitch, 2026-12-31: two builds failed and nothing said why Gemini did not get through)
+    raise SystemExit("no voice could make a clean take. " + (first[:400] + ". " if first else "") +
+                     "Then Aiden, then " + "; ".join(why_all))
 
 
 def narrate(script_path: Path, out_dir: Path, settings: Settings, download: bool = False) -> dict:

@@ -231,3 +231,21 @@ def test_fast_start_slow_end_comes_out_at_one_steady_pace(monkeypatch):
     paces = [s for *_x, info in out for s in info["pace"]["sentences"]]
     assert paces[0]["stretch"] < 0.85 and paces[-1]["stretch"] > 1.05
     assert not [b for *_x, info in out for b in info["unverified"]]
+
+
+def test_a_name_whisper_spells_another_way_does_not_fail_good_audio():
+    # Mitch, 2026-12-31: Freeport-McMoRan and Snap failed every voice because Whisper wrote the name differently
+    assert cb.words_match("Freeport-McMoRan stock jumped 12.53%.", "McMorran stock jumped 12.53%.")[0]
+    assert cb.words_match("Freeport-McMoRan stock jumped 12.53%.", "McIndable RN stock jumped 12.53%.")[0]
+    assert cb.words_match("Snap stock fell 4.07%.", "Synops stock fell 4.07%.")[0]
+    # joined or split words
+    assert cb.words_match("Snap settled teen claims for $350 million.", "SnapSettle teen claims for 350 million.")[0]
+    assert cb.words_match("OpenAI, the ChatGPT company, grew.", "Open AI, the chat GPT company, grew.")[0]
+
+
+def test_a_name_forgiveness_never_hides_a_wrong_number_a_missing_word_or_an_ordinary_word():
+    assert not cb.words_match("Snap stock fell 4.07%.", "Snap stock fell 4.7%.")[0]
+    assert not cb.words_match("Snap stock fell 4.07%.", "stock fell 4.07%.")[0]  # the name is missing, not misspelled
+    assert not cb.words_match("Nike fell 6.65%.", "Rock fell 6.65%.")[0]  # nothing like the name
+    assert not cb.words_match("Stock fell 6.65%.", "Rock fell 6.65%.")[0]  # an ordinary word at the start of a sentence
+    assert not cb.words_match("Snap settled teen claims.", "Snap settled team claims.")[0]

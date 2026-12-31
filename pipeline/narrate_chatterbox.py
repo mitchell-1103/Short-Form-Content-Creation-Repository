@@ -84,13 +84,59 @@ def numbers(toks: list[str]) -> list[str]:
     return [w for w in toks if _NUM.fullmatch(w)]
 
 
+# Capitalised words that are ordinary words, not names: a sentence that starts "Stock fell" must still fail when the voice says
+# "Rock fell" (Mitch, 2026-12-20, Nike), so these are never forgiven.
+_COMMON_CAPS = frozenset("""a an the this that these those it its he she they we you i my our your his her their there here
+why how what when where who which did do does is are was were will would can could should may might has have had be been
+and or but so if then than as at by for from in into of on over to up down under with without about after before
+not no yes all any every each more most some one two three four five six seven eight nine ten first last next new old big
+now today tonight tomorrow yesterday stock stocks share shares price prices market markets company companies shareholders
+investors traders analysts rate rates money billion million thousand percent
+because even whether nothing something anything everything headlines headline wall street while although though despite
+meanwhile instead still just only maybe once twice since until ever never always often sometimes
+monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october
+november december""".split())
+
+
+def _name_tokens(expected: str) -> set[str]:
+    """Tokens of the script's capitalised words that are not ordinary words: company, brand and person names, the words
+    Whisper writes in many ways ("Freeport-McMoRan", "Snap", "OpenAI")."""
+    out: set[str] = set()
+    for w in re.findall(r"[A-Za-z][A-Za-z'\u2019\-]*", expected):
+        if w[0].isupper() and w.lower().replace("'", "").replace("\u2019", "") not in _COMMON_CAPS:
+            out.update(tokens(w))
+    return out - set(_SMALL) - set(_SMALL.values())
+
+
 def words_match(expected: str, heard: str) -> tuple[bool, str]:
     """True when the transcript has the script's words and numbers: every number identical (so
-    "441" read as "4.41" or a stray "3" fails), few extra or missing words."""
+    "441" read as "4.41" or a stray "3" fails), few extra or missing words.
+    A NAME is forgiven when Whisper spells it some other way (Mitch, 2026-12-31: "Freeport-McMoRan" heard as "McMorran",
+    "Snap" as "Synops", failed every voice, so no video was made), and so is a word joined or split ("Open AI", "SnapSettle"):
+    Whisper's guess at an unusual name says nothing about the audio. Every ordinary word and every number stays strict."""
     from difflib import SequenceMatcher
     a, b = tokens(expected), tokens(heard)
     if numbers(a) != numbers(b):
         return False, f"numbers differ: {numbers(a)} vs {numbers(b)}"
+    names = _name_tokens(expected)
+    sm = SequenceMatcher(None, a, b, autojunk=False)
+    a2: list[str] = []
+    b2: list[str] = []
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        exp, got = a[i1:i2], b[j1:j2]
+        if op == "replace" and not numbers(exp) and not numbers(got):
+            joined = ("".join(exp), "".join(got))
+            is_name = all(w in names for w in exp) and 1 <= len(got) <= len(exp) + 3 and \
+                SequenceMatcher(None, joined[0], joined[1]).ratio() >= 0.3  # sounds a little alike: "Nike" is not "Rock"
+            is_joined = min(len(joined[0]), len(joined[1])) >= 6 and \
+                SequenceMatcher(None, joined[0], joined[1]).ratio() >= 0.8
+            if is_name or is_joined:
+                a2.append("\x00name")
+                b2.append("\x00name")
+                continue
+        a2.extend(exp)
+        b2.extend(got)
+    a, b = a2, b2
     sm = SequenceMatcher(None, a, b, autojunk=False)
     stems = lambda ws: [w if _NUM.fullmatch(w) else re.sub(r"s$", "", w) for w in ws]  # noqa: E731
     ratio = SequenceMatcher(None, stems(a), stems(b), autojunk=False).ratio()
