@@ -191,3 +191,18 @@ def test_two_lines_spoken_with_no_gap_are_cut_without_a_clipped_start_error():
              {"word": "Then", "start": 2.05, "end": 2.5}, {"word": "recovered.", "start": 2.6, "end": 4.2}]
     out = gm.cut_lines(["Stock fell.", "Then recovered."], raw, heard, narrate.estimate_word_times, lambda t: t)
     assert len(out) == 2
+
+
+def test_burst_onset_finds_the_full_scale_end_burst_and_ignores_speech():
+    import numpy as np
+    import narrate_gemini as gm
+    a = np.zeros(gm.SAMPLE_RATE * 4, dtype=np.float32)
+    a[gm.SAMPLE_RATE:gm.SAMPLE_RATE * 2] = 0.8 * np.sin(np.linspace(0, 400, gm.SAMPLE_RATE))  # loud speech, never full scale
+    a[int(3.5 * gm.SAMPLE_RATE):] = 1.0  # the end-of-audio burst
+    assert abs(gm.burst_onset(a, 0.5) - 3.5) < 0.001
+    assert gm.burst_onset(a[:int(3.4 * gm.SAMPLE_RATE)], 0.5) is None
+
+
+def test_whisper_model_for_the_word_check_is_small():
+    import narrate_gemini as gm
+    assert gm.WHISPER_MODEL == "small.en"
