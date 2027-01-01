@@ -17,10 +17,12 @@ import base64
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
 from difflib import SequenceMatcher
+from pathlib import Path
 
 SAMPLE_RATE = 24000
 API = "https://generativelanguage.googleapis.com/v1beta"
@@ -348,6 +350,15 @@ def synthesize(lines: list[str], spoken_text, estimate, style: str = "stocks", t
                     break  # this model's free allowance for the day is used up: try the next model
                 raise GeminiFailed(" | ".join(why)[:500]) if len(why) > 1 else e
             _t, heard = transcribe(raw)
+            if os.environ.get("GEMINI_SAVE_RAW"):  # diagnosis only (the Gemini voice test workflow): keep every raw take and what Whisper heard
+                try:
+                    import soundfile as sf
+                    d = Path(os.environ["GEMINI_SAVE_RAW"])
+                    d.mkdir(parents=True, exist_ok=True)
+                    sf.write(d / f"take{requests}.wav", raw, SAMPLE_RATE)
+                    (d / f"take{requests}.json").write_text(json.dumps({"lines": texts, "heard": heard}))
+                except Exception as e:  # never breaks a narration
+                    print(f"warning: could not save the raw take: {e}", file=sys.stderr)
             try:
                 cut = cut_lines(texts, raw, heard, estimate, lambda t: t)
             except GeminiFailed as e:
