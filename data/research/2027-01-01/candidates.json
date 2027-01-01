@@ -1,0 +1,773 @@
+{
+  "generated_as_of_et": "2027-01-01T12:00:00-05:00",
+  "market_note": "Markets closed Jan 1, 2027 (New Year's Day). All prices are the official close of Fri 2026-12-31 (16:00 ET), from yfinance. News from Finnhub (Yahoo Finance, Seeking Alpha items, read Jan 1). 'Year' figures are from the first 2026 close (Jan 2) to Dec 31 in the feed and differ from some headlines: the feed wins.",
+  "candidates": [
+    {
+      "rank": 1,
+      "company": "Anthropic",
+      "ticker": "ANT",
+      "move_percent": -5.65,
+      "price": 144.7,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Confirmed by the company late on Dec 31: Claude's desktop app sent the titles of users' private chats to a third-party tracker, after a user flagged it on X. Shares fell on the last trading day of 2026.",
+      "cause_confirmed": true,
+      "sources": [
+        {
+          "headline": "Anthropic's privacy problem just hit Wall Street",
+          "outlet": "Yahoo Finance, Dec 31"
+        },
+        {
+          "headline": "Anthropic Shared Private Chat Titles. Should You Sell?",
+          "outlet": "Yahoo Finance, Jan 1"
+        },
+        {
+          "headline": "Bill Ackman Says Dario Amodei 'Needs to Come Clean'",
+          "outlet": "Yahoo Finance, Jan 1"
+        }
+      ],
+      "hook_idea": "Why did Anthropic, the company behind Claude, drop 5.65% on the last day of 2026?",
+      "visual_idea": "Price line falling to $144.70 (feed), headline card on the chat-titles story, then the December run from $110.76 to $157.05 as the before-and-after.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 22,
+        "recency": 19,
+        "curiosity": 12,
+        "audience": 10,
+        "visual": 7,
+        "freshness": 5,
+        "competition": 3,
+        "followup": 5
+      },
+      "total_score": 83,
+      "risks": "Anthropic was covered 12-13 days ago (job-0014, different story: the +12.78% jump), so freshness is reduced. Never say 'sell'; the Yahoo article title asks 'Should You Sell?', do not echo it. Ackman's remark is an opinion, not a fact. The 5.7% in articles is rounded from the feed's -5.65%: use the feed. IPO date and '74% since IPO' claims are unverified. Stock only has about 29 trading days of history, so 'past similar drops' is unverified.",
+      "story_type": "unexplained_move",
+      "returning_viewer_angle": "Follow-up on Anthropic's next update or its reply to users; fits the 'ANT story' series.",
+      "search_keyword": "Anthropic stock drop",
+      "facts": [
+        "Claude is the AI chatbot made by Anthropic; a user said the desktop app sent titles of private chats to another company; Anthropic confirmed late Thursday.",
+        "Anthropic stock: $153.37 on Dec 30 to $144.70 on Dec 31 (feed).",
+        "Jargon to translate: third-party tracker (a separate company's tool that measures how an app is used)."
+      ],
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 32,
+      "helpful_data": {
+        "analyst_ratings": "Finnhub Dec 1, 2026: 9 strong buy, 8 buy, 3 hold, 0 sell (no month-ago count; too new)",
+        "price_target": "unverified",
+        "valuation": "unverified",
+        "past_similar_moves": "unverified (about 29 trading days of history)",
+        "names": "Dario Amodei, the CEO of Anthropic; Claude is Anthropic's AI chatbot"
+      },
+      "feed_context": "Closes: Dec 18 $155.07, Dec 24 $157.05 (high), Dec 30 $153.37, Dec 31 $144.70; -7.9% from the Dec 24 high.",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 2 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F10-three-numbers-today",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "inventory": {
+        "price_data": true,
+        "headlines": 3,
+        "stats": 5,
+        "photos": 2,
+        "comparison": true
+      }
+    },
+    {
+      "rank": 2,
+      "company": "Strategy (Michael Saylor's Bitcoin company)",
+      "ticker": "MSTR",
+      "move_percent": 2.69,
+      "price": 64.1,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Coverage ties the 2026 fall to Bitcoin's slide of about 45% and says Strategy quietly paused Bitcoin purchases in December (Yahoo Finance). The Dec 31 +2.69% bounce has no stated cause: unconfirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "'I Buy Bitcoin on Every Floor,' Says Michael Saylor. Strategy Stock Plunged 58% in 2026",
+          "outlet": "Yahoo Finance, Jan 1"
+        },
+        {
+          "headline": "Is Strategy (MSTR) A Bargain After Bitcoin's 45% Slide?",
+          "outlet": "Yahoo Finance, Jan 1"
+        }
+      ],
+      "hook_idea": "A $1,000 bet on Michael Saylor's Bitcoin company a year ago is worth about $408 today.",
+      "visual_idea": "Counter from $1,000 to $408 (from feed: first 2026 close to $64.10), price chart falling, Saylor quote card.",
+      "format_id": "F09-what-if-you-held",
+      "format_reason": "What if you'd held fits: 27-34 s window, story type what_if, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 21,
+        "recency": 16,
+        "curiosity": 11,
+        "audience": 8,
+        "visual": 9,
+        "freshness": 8,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 80,
+      "risks": "Last covered Dec 15 (17 days ago). F09 has low confidence. Must not read as 'buy the dip'; quote 'I buy Bitcoin on every floor' as his statement only. Headline says -58%; feed says -59.2% since the Jan 2 close: use the feed. Bitcoin's 45% is from the headline, unverified against a price feed.",
+      "story_type": "what_if",
+      "returning_viewer_angle": "Year-end 'what if you held' could become a series for other big 2026 losers and winners.",
+      "search_keyword": "Strategy MSTR stock 2026",
+      "facts": [
+        "Strategy is the company that buys Bitcoin with borrowed and raised money; its stock tends to follow Bitcoin.",
+        "Jargon: none needed if told as 'a company that keeps buying Bitcoin'."
+      ],
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 30,
+      "helpful_data": {
+        "analyst_ratings": "Finnhub Dec 1 vs Nov 1, 2026: 7 strong buy + 16 buy, 2 hold, 1 strong sell (steady)",
+        "price_target": "unverified",
+        "valuation": "unverified",
+        "past_similar_moves": "unverified"
+      },
+      "feed_context": "Feed: -24.9% in the last month; high $195.94 on 2026-05-11 (-67.3%).",
+      "names": "Michael Saylor, the founder who steers Strategy",
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 2 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "inventory": {
+        "price_data": true,
+        "headlines": 2,
+        "stats": 5,
+        "photos": 2,
+        "comparison": false
+      }
+    },
+    {
+      "rank": 3,
+      "company": "Micron",
+      "ticker": "MU",
+      "move_percent": -2.61,
+      "price": 680.03,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Drop from peak is unconfirmed: coverage says Micron had record sales and a sold-out 2027 order for its high-bandwidth memory chips, yet shares sit well below the autumn peak; the reason is not stated in sources (memory-price worries are commentary).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Micron Surged 139% in 2026 as AI Demand Delivered Record Revenue and Sold Out Its High-Bandwidth Memory for 2027",
+          "outlet": "Yahoo Finance, Jan 1"
+        },
+        {
+          "headline": "The 'Memory Chip Oligopoly' Was 2026's Biggest Winner",
+          "outlet": "Yahoo Finance, Jan 1"
+        }
+      ],
+      "hook_idea": "Micron is sold out for all of 2027, and its stock is still 44% below its peak.",
+      "visual_idea": "Chart from the $1,213.56 peak on Jun 25 down to $680.03, with a 'sold out 2027' headline card.",
+      "format_id": "F03-good-news-bad-stock",
+      "format_reason": "Good news, stock fell (or bad news, stock rose) fits: 30-40 s window, story type good_news_bad_stock, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 23,
+        "recency": 14,
+        "curiosity": 14,
+        "audience": 7,
+        "visual": 9,
+        "freshness": 4,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 78,
+      "risks": "Micron covered Dec 16 and Dec 18 (job-0007, job-0009); 14 days ago, so freshness is low. Headline says +139% in 2026 but the feed shows +115.6% since the first 2026 close (Jan 2): use the feed only. Cause of the drop is unconfirmed. 'High-bandwidth memory' is jargon: say 'the memory chips AI needs'.",
+      "story_type": "good_news_bad_stock",
+      "returning_viewer_angle": "Series: 'good news, bad stock' check-ins.",
+      "search_keyword": "Micron stock",
+      "facts": [
+        "Micron makes the memory chips inside phones, PCs and AI servers.",
+        "Feed: peak $1,213.56 on 2026-06-25, close $680.03 on 2026-12-31 (-44.0%); +115.6% since Jan 2 close."
+      ],
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 34,
+      "helpful_data": {
+        "analyst_ratings": "Finnhub Dec 1 vs Nov 1, 2026: 18 strong buy + 34 buy vs 18 + 35 (52 vs 53 of 57), 0 sell",
+        "price_target": "unverified",
+        "valuation": "unverified",
+        "past_similar_moves": "unverified (not computed)"
+      },
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "3 beats can show a photo or card, 2 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "inventory": {
+        "price_data": true,
+        "headlines": 2,
+        "stats": 5,
+        "photos": 2,
+        "comparison": true
+      }
+    },
+    {
+      "rank": 4,
+      "company": "Take-Two Interactive (GTA VI maker)",
+      "ticker": "TTWO",
+      "move_percent": -0.45,
+      "price": 204.85,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Unconfirmed: coverage discusses GTA VI expectations and an upcoming earnings release; no sourced reason for the 2026 slide.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Grand Theft Auto VI Sales Won't Decide Take-Two Stock",
+          "outlet": "Yahoo Finance, Jan 1"
+        },
+        {
+          "headline": "What You Need To Know Ahead of Take-Two Interactive's Earnings Release",
+          "outlet": "Yahoo Finance, Dec 31"
+        }
+      ],
+      "hook_idea": "GTA VI is the most hyped game ever, but the company behind it is down 19% this year.",
+      "visual_idea": "Rockstar key art (official, credited) next to a falling price line to $204.85.",
+      "format_id": "F04-hype-tie-in",
+      "format_reason": "Hype tie-in fits: 30-40 s window, story type hype, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 19,
+        "recency": 14,
+        "curiosity": 10,
+        "audience": 10,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 5
+      },
+      "total_score": 78,
+      "risks": "Tiny day move, so the story rests on the year (-18.6% since the first 2026 close, -14.9% last month, feed). Hype link to GTA VI is sourced only as headlines; whether GTA VI has launched is unverified. Earnings date unverified.",
+      "story_type": "hype",
+      "returning_viewer_angle": "Sequel when Take-Two reports earnings.",
+      "search_keyword": "GTA 6 Take-Two stock",
+      "facts": [],
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 33,
+      "helpful_data": {
+        "analyst_ratings": "unverified (not fetched)",
+        "price_target": "unverified",
+        "valuation": "unverified",
+        "past_similar_moves": "unverified"
+      },
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 2 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "inventory": {
+        "price_data": true,
+        "headlines": 2,
+        "stats": 5,
+        "photos": 2,
+        "comparison": false
+      }
+    },
+    {
+      "rank": 5,
+      "company": "Lucid",
+      "ticker": "LCID",
+      "move_percent": 4.83,
+      "price": 2.82,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Unconfirmed for the Dec 31 bounce. Separate confirmed news: a recall of almost 28,000 Lucid Air sedans for airbag concerns, plus two executives leaving (Yahoo Finance).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "What Is Lucid Group (LCID) Telling Investors With A 28,000 Car Recall?",
+          "outlet": "Yahoo Finance, Jan 1"
+        },
+        {
+          "headline": "Lucid Stock Plunges. A Major Airbag Recall Adds to the EV Maker's Problems",
+          "outlet": "Yahoo Finance, Dec 28"
+        }
+      ],
+      "hook_idea": "Lucid's stock is down 75% in 2026, and now it is recalling 28,000 cars.",
+      "visual_idea": "Chart from $11.69 (Jan 5) to $2.82, recall headline card.",
+      "format_id": "F01-shock-number",
+      "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 19,
+        "recency": 15,
+        "curiosity": 10,
+        "audience": 7,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "total_score": 76,
+      "risks": "Do not link the Dec 31 +4.83% to the recall (no source). Analyst snapshot is weak (2 strong buy, 0 buy, 10 hold, 5 sell, 2 strong sell on Dec 1), which is information only. Jargon: recall is fine.",
+      "story_type": "big_move",
+      "returning_viewer_angle": "Follow-up on more EV makers' 2026.",
+      "search_keyword": "Lucid stock recall",
+      "facts": [],
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 30,
+      "helpful_data": {
+        "analyst_ratings": "Finnhub Dec 1 vs Nov 1, 2026: sell + strong sell 7 vs 6",
+        "price_target": "unverified",
+        "valuation": "unverified",
+        "past_similar_moves": "unverified"
+      },
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 2 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 30
+      },
+      "alternatives": [
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "inventory": {
+        "price_data": true,
+        "headlines": 2,
+        "stats": 5,
+        "photos": 2,
+        "comparison": false
+      }
+    },
+    {
+      "rank": 6,
+      "company": "Salesforce",
+      "ticker": "CRM",
+      "move_percent": -0.27,
+      "price": 152.53,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Partly confirmed by coverage: software sell-off, a fourth-quarter outlook below estimates, and a report that customers push back on its AI fees (Yahoo Finance). Sales sped up while the stock sank.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Salesforce's Sales Sped Up While Its Stock Sank",
+          "outlet": "Yahoo Finance, Jan 1"
+        },
+        {
+          "headline": "Salesforce Is Down 42% From Its September High",
+          "outlet": "Yahoo Finance, Jan 1"
+        }
+      ],
+      "hook_idea": "Salesforce's sales are growing faster, and its stock is down 40% this year.",
+      "visual_idea": "Split: sales up arrow vs price falling to $152.53.",
+      "format_id": "F03-good-news-bad-stock",
+      "format_reason": "Good news, stock fell (or bad news, stock rose) fits: 30-40 s window, story type good_news_bad_stock, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 20,
+        "recency": 12,
+        "curiosity": 13,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "total_score": 75,
+      "risks": "Headlines cite a Sept 3 high; the feed's 1-year high is $266.12 on 2026-01-07, so use the feed (-42.7% from high, -39.9% since Jan 2). Business jargon (outlook) needs translation; audience 15-30 knows it less.",
+      "story_type": "good_news_bad_stock",
+      "returning_viewer_angle": "Series: 'good news, bad stock'.",
+      "search_keyword": "Salesforce stock",
+      "facts": [],
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 34,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "3 beats can show a photo or card, 2 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 35
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "inventory": {
+        "price_data": true,
+        "headlines": 2,
+        "stats": 5,
+        "photos": 2,
+        "comparison": true
+      }
+    },
+    {
+      "rank": 7,
+      "company": "Amazon",
+      "ticker": "AMZN",
+      "move_percent": -0.67,
+      "price": 270.02,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Unconfirmed link: headlines say Amazon was the only big cloud-spending tech stock to beat the Nasdaq-100 in 2026 and owns about 15% of Anthropic, which had a bad Dec 31.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Amazon Was the Only Hyperscaler Stock to Beat the Nasdaq-100 in 2026",
+          "outlet": "Yahoo Finance, Jan 1"
+        },
+        {
+          "headline": "Anthropic Is Up 74% Since Its IPO While Amazon Has Barely Moved",
+          "outlet": "Yahoo Finance, Jan 1"
+        }
+      ],
+      "hook_idea": "Amazon owns about 15% of Anthropic, and it has gained 19% in 2026.",
+      "visual_idea": "Split screen Amazon vs Anthropic lines.",
+      "format_id": "F05-versus-split",
+      "format_reason": "Same day, opposite moves fits: 28-36 s window, story type versus, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 16,
+        "recency": 13,
+        "curiosity": 10,
+        "audience": 9,
+        "visual": 8,
+        "freshness": 8,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 71,
+      "risks": "'15% of Anthropic' and '74% since IPO' are from headlines, unverified in feed; 'barely moved' is contradicted by the feed (+19.2% YTD). Hyperscaler is jargon.",
+      "story_type": "versus",
+      "returning_viewer_angle": "Ties to the Anthropic story.",
+      "search_keyword": "Amazon Anthropic stake",
+      "facts": [],
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 33,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "3 beats can show a photo or card, 2 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F03-good-news-bad-stock",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "inventory": {
+        "price_data": true,
+        "headlines": 2,
+        "stats": 5,
+        "photos": 2,
+        "comparison": true
+      }
+    },
+    {
+      "rank": 8,
+      "company": "AMC Entertainment",
+      "ticker": "AMC",
+      "move_percent": -2.68,
+      "price": 3.63,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Unconfirmed: a Yahoo Finance piece says the stock fell while the company held value; no specific cause stated.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Why AMC Stock Fell While The Company Held Value",
+          "outlet": "Yahoo Finance, Dec 31"
+        },
+        {
+          "headline": "Pass the Popcorn: AMC Cashes In on Christmas",
+          "outlet": "Yahoo Finance, Dec 30"
+        }
+      ],
+      "hook_idea": "AMC's stock more than doubled in 2026, up 125.5%, and it still fell on the last day of the year.",
+      "visual_idea": "Theater-seat card, chart with a year-long climb and Dec 31 dip.",
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 16,
+        "recency": 12,
+        "curiosity": 9,
+        "audience": 8,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 4,
+        "followup": 3
+      },
+      "total_score": 70,
+      "risks": "Cause unconfirmed; headline says +139%, feed says +125.5% (use feed). Meme-stock hype can read as advice.",
+      "story_type": "round_trip",
+      "returning_viewer_angle": "Meme-stock series.",
+      "search_keyword": "AMC stock",
+      "facts": [],
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 30,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 2 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "inventory": {
+        "price_data": true,
+        "headlines": 2,
+        "stats": 5,
+        "photos": 2,
+        "comparison": false
+      }
+    },
+    {
+      "rank": 9,
+      "company": "Nvidia",
+      "ticker": "NVDA",
+      "move_percent": -1.33,
+      "price": 134.85,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Unconfirmed: no sourced cause for the slide; commentary compares AI bets to Cisco in 2000.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Nvidia Or Anthropic? Being Right Can Still Cost You",
+          "outlet": "Yahoo Finance, Jan 1"
+        }
+      ],
+      "hook_idea": "Nvidia is down 44% from its October peak.",
+      "visual_idea": "Chart from $239.24 to $134.85.",
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 16,
+        "recency": 11,
+        "curiosity": 9,
+        "audience": 10,
+        "visual": 8,
+        "freshness": 6,
+        "competition": 3,
+        "followup": 4
+      },
+      "total_score": 67,
+      "risks": "Covered Dec 15 and Dec 17 (job-0002, job-0010), about 15 days ago. Cause unconfirmed; feed: -28.6% since Jan 2, -13.9% last month.",
+      "story_type": "round_trip",
+      "returning_viewer_angle": "Recurring Nvidia check-ins.",
+      "search_keyword": "Nvidia stock",
+      "facts": [],
+      "rejected": false,
+      "rejected_reason": null,
+      "est_spoken_s": 30,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 2 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F01-shock-number",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F09-what-if-you-held",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "inventory": {
+        "price_data": true,
+        "headlines": 1,
+        "stats": 5,
+        "photos": 2,
+        "comparison": false
+      }
+    },
+    {
+      "rank": 10,
+      "company": "Snap",
+      "ticker": "SNAP",
+      "move_percent": -4.07,
+      "price": 5.66,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "No reliable source found for the Dec 31 fall; the Dec 30 jump was tied to a teen-safety settlement of up to $500 million (Yahoo Finance).",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Snap Soars 6% on Landmark Teen Safety Settlement of Up to $500 Million",
+          "outlet": "Yahoo Finance, Dec 30"
+        }
+      ],
+      "hook_idea": "Snap fell 4% the day after a big settlement.",
+      "visual_idea": "Chart of the two-day swing.",
+      "format_id": null,
+      "format_reason": "Not fitted: rejected.",
+      "scores": {
+        "hook": 12,
+        "recency": 8,
+        "curiosity": 6,
+        "audience": 8,
+        "visual": 6,
+        "freshness": 0,
+        "competition": 3,
+        "followup": 2
+      },
+      "total_score": 45,
+      "risks": "Already covered yesterday (job-0024).",
+      "story_type": "big_move",
+      "returning_viewer_angle": "",
+      "search_keyword": "Snap stock",
+      "facts": [],
+      "rejected": true,
+      "rejected_reason": "Fails filter a: no reliable source for the -4.07% Dec 31 move (only the Dec 30 jump is sourced), and the same company was covered one day ago (job-0024).",
+      "est_spoken_s": 30,
+      "inventory": {
+        "price_data": true,
+        "headlines": 1,
+        "stats": 5,
+        "photos": 2,
+        "comparison": false
+      }
+    }
+  ]
+}
