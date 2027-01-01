@@ -1,8 +1,8 @@
 {
   "id": "job-0027",
-  "topic": "Research 2027-01-01",
-  "stage": "research",
-  "status": "running",
+  "topic": "Nvidia (NVDA) -1.33%",
+  "stage": "script",
+  "status": "queued",
   "inputs": {
     "research_date": "2027-01-01",
     "candidates_file": "data/research/2027-01-01/job-0027.json",
@@ -15,19 +15,72 @@
     "publish_target": "2027-01-02T02:00:00Z",
     "publish_day": "2027-01-01",
     "publish_weekday": "Friday January 1",
-    "hours_to_publish": 2.9
+    "hours_to_publish": 2.9,
+    "picked_rank": 1,
+    "ticker": "NVDA",
+    "move_percent": -1.33
   },
   "outputs": {
-    "candidates": "data/research/2027-01-01/job-0027.json"
+    "candidates": "data/research/2027-01-01/job-0027.json",
+    "claude_usage": [
+      {
+        "label": "research",
+        "job": "job-0027",
+        "at": "2027-01-01T23:12:47Z",
+        "run_id": "53213778868",
+        "input_tokens": 6,
+        "cache_creation_input_tokens": 45761,
+        "cache_read_input_tokens": 88757,
+        "output_tokens": 1780,
+        "total_tokens": 136304,
+        "num_turns": 3,
+        "duration_s": 136,
+        "cost_usd_equiv": 0.5978,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
+      }
+    ],
+    "topic": "data/job-0027/topic.json"
   },
   "logs": [
     {
       "time": "2027-01-01T23:06:26Z",
       "level": "info",
       "message": "Auto daily: research started by itself for Friday January 1 9 PM, 2.9 h from now (skipping ANT, already being made)"
+    },
+    {
+      "time": "2027-01-01T23:12:32Z",
+      "level": "info",
+      "message": "Step 1: 10 candidates gathered from yfinance (last daily bar Thursday Dec 31, 2026; market closed Jan 1). FINNHUB_KEY not set: news unavailable from Finnhub, Yahoo headlines used, every cause unconfirmed."
+    },
+    {
+      "time": "2027-01-01T23:12:32Z",
+      "level": "info",
+      "message": "Steps 2-4: filters and scores applied, formats fitted, saved to data/research/2027-01-01/job-0027.json (ANT excluded, SNAP rejected for freshness)."
+    },
+    {
+      "time": "2027-01-01T23:12:32Z",
+      "level": "info",
+      "message": "Research done: waiting for the pick (auto-pick picks by rank)."
+    },
+    {
+      "time": "2027-01-01T23:12:47Z",
+      "level": "info",
+      "message": "Picked #1 NVDA automatically (Auto daily: the researcher's best story)"
+    },
+    {
+      "time": "2027-01-01T23:12:47Z",
+      "level": "info",
+      "message": "Script stage queued"
     }
   ],
   "checks": [],
   "created_at": "2027-01-01T23:06:26Z",
-  "updated_at": "2027-01-01T23:06:26Z"
+  "updated_at": "2027-01-01T23:12:47Z",
+  "timestamps": {
+    "research_done": "2027-01-01T23:12:47Z",
+    "script_queued": "2027-01-01T23:12:47Z"
+  }
 }

@@ -1,0 +1,851 @@
+{
+  "generated_as_of_et": "2027-01-01T19:10:00-05:00",
+  "market_note": "US market closed Friday Jan 1, 2027 (holiday). Last official daily bar in the data feed: Thursday Dec 31, 2026. No price move on Jan 1.",
+  "news_note": "FINNHUB_KEY not set: Finnhub news was unavailable. Headlines come from Yahoo Finance's news feed; every cause is marked unconfirmed.",
+  "data_sources": "yfinance daily bars (last bar date verified 2026-12-31 for every stock); Yahoo analyst data",
+  "excluded_tickers": [
+    "ANT"
+  ],
+  "candidates": [
+    {
+      "rank": 1,
+      "company": "Nvidia",
+      "ticker": "NVDA",
+      "move_percent": -1.33,
+      "move_basis": "Thursday Dec 31, 2026 close vs prior close",
+      "price": 134.85,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Unconfirmed. The feed shows the stock fell 27.7% in 2026 and is 43.6% below its Oct 6 high of $239.24. A Reuters headline says US chip limits on China are set to become law, but no source ties it to Thursday's move.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "US chip curbs on China set to become law, risking renewed trade tensions",
+          "outlet": "Reuters",
+          "date": "2027-01-01"
+        },
+        {
+          "headline": "NVDA Sank 27% in 2026 (24/7 Wall St. headline on Musk's comment about Nvidia pricing)",
+          "outlet": "24/7 Wall St.",
+          "date": "2027-01-01"
+        }
+      ],
+      "hook_idea": "The biggest AI chip company lost 28% of its value in 2026, the worst of the Magnificent Seven.",
+      "visual_idea": "Year chart from the 2025 last close to $134.85 with the Oct 6 peak marked; Mag Seven 2026 returns as a ranked bar comparison (Apple +24.1% on top, Nvidia last).",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type big_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 22,
+        "recency": 17,
+        "curiosity": 12,
+        "audience": 9,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "score_reasons": {
+        "hook": "Shocking number plus contradiction: everyone expects Nvidia to be the winner.",
+        "recency": "New Year looks back at 2026; Reuters chip-rule news on Jan 1.",
+        "curiosity": "Why did the AI leader end last among its big-tech peers?",
+        "audience": "Chips behind AI and gaming cards, known to the audience.",
+        "visual": "Clear year and peak-to-now fall, ranked comparison.",
+        "freshness": "No Nvidia video in the last 14 days (jobs and data checked).",
+        "competition": "Many year-in-review videos; our angle is last place in the Mag Seven.",
+        "followup": "Earnings Feb 24, 2027 (Yahoo calendar)."
+      },
+      "total_score": 85,
+      "story_type": "big_move",
+      "est_spoken_s": 36,
+      "risks": "Cause unconfirmed; do not say the chip rule caused the fall. Ranking claim covers only the seven stocks in our data pull (AAPL, AMZN, META, MSFT, GOOGL, TSLA, NVDA). Year numbers are 2026 close-to-close from Yahoo.",
+      "facts": [
+        "Closed at $134.85 on Thursday Dec 31, 2026, down 1.33% from $136.67.",
+        "2026 return -27.7% (vs Dec 31, 2025 close); highest close since July $239.24 on Oct 6, 2026.",
+        "Magnificent Seven 2026: Apple +24.1%, Amazon +17.0%, Meta +6.5%, Microsoft -5.4%, Google -10.1%, Tesla -13.3%, Nvidia -27.7%.",
+        "Analysts (Yahoo): 51 strong buy or buy, 12 hold, 2 sell now vs 50, 12, 2 a month ago; mean price target $231.9."
+      ],
+      "jargon_to_translate": [
+        "Magnificent Seven (the seven biggest tech stocks: name them or say 'the seven biggest tech stocks')",
+        "price target (skip or explain)"
+      ],
+      "returning_viewer_angle": "Series 'Year in stocks' and Nvidia earnings follow-up on Feb 24.",
+      "search_keyword": "nvidia stock 2026",
+      "rejected": false,
+      "rejected_reason": null,
+      "helpful_data": {
+        "analyst_ratings": {
+          "now": "11 strong buy, 40 buy, 12 hold, 2 sell",
+          "month_ago": "11 strong buy, 39 buy, 12 hold, 2 sell",
+          "source": "Yahoo Finance recommendations, pulled 2027-01-01"
+        },
+        "price_target": {
+          "mean": 231.9,
+          "low": 135.0,
+          "high": 360.0,
+          "source": "Yahoo Finance, 2027-01-01",
+          "change_vs_month_ago": "unverified"
+        },
+        "valuation_vs_own_average": "unverified",
+        "past_similar_moves": "unverified"
+      },
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": false,
+          "issues": [
+            "story needs about 36 s, format wants 27-34 s"
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "company": "Micron",
+      "ticker": "MU",
+      "move_percent": -2.61,
+      "move_basis": "Thursday Dec 31, 2026 close vs prior close",
+      "price": 680.03,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Unconfirmed. The feed shows a 138.3% gain in 2026 but an 11.8% drop in the last 5 trading days and 38% below the Oct 1 high of $1,097.39. TIKR reports Micron's CEO on a $250 billion US factory plan; no source explains the recent drop.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Micron's $250 Billion US Build 'Will Create 90,000 Plus Jobs,' Says Its CEO",
+          "outlet": "TIKR",
+          "date": "2027-01-01"
+        },
+        {
+          "headline": "Opinion: Broadcom, Micron and Nvidia 'Should Do Very Well Next Year'",
+          "outlet": "TIKR",
+          "date": "2027-01-01"
+        }
+      ],
+      "hook_idea": "Micron more than doubled in 2026, and it still lost 11.8% in its last five trading days.",
+      "visual_idea": "Line chart of the year's climb and the fall since Oct 1 with a 'still up 138%' badge; headline card on the $250 billion factory.",
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 21,
+        "recency": 16,
+        "curiosity": 13,
+        "audience": 8,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "score_reasons": {
+        "hook": "Contradiction: a doubled stock that is falling fast.",
+        "recency": "Five-day drop ends Dec 31; CEO factory news Jan 1.",
+        "curiosity": "Up 138% yet down 38% from its peak: which is it?",
+        "audience": "Memory chips in phones and gaming PCs; less known brand than Nvidia.",
+        "visual": "Big up-then-down chart.",
+        "freshness": "Not covered in the last 14 days (jobs/data checked; it was a candidate only).",
+        "competition": "Moderate.",
+        "followup": "Next earnings Mar 24, 2027 (Yahoo calendar)."
+      },
+      "total_score": 83,
+      "story_type": "round_trip",
+      "est_spoken_s": 36,
+      "risks": "Cause unconfirmed. Memory chip terms need translating.",
+      "facts": [
+        "Closed at $680.03 on Thursday Dec 31, 2026, down 2.61% from $698.22.",
+        "2026 return +138.3%; 5-day move -11.8%; high close $1,097.39 on Oct 1, 2026.",
+        "Analysts (Yahoo): 42 strong buy or buy, 6 hold now vs 44 and 5 a month ago; mean price target $1,249.3."
+      ],
+      "jargon_to_translate": [
+        "memory chips (say 'the chips that let phones and computers remember things')",
+        "price target"
+      ],
+      "returning_viewer_angle": "Round-trip series; Micron earnings Mar 24.",
+      "search_keyword": "micron stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "helpful_data": {
+        "analyst_ratings": {
+          "now": "9 strong buy, 33 buy, 6 hold",
+          "month_ago": "8 strong buy, 36 buy, 5 hold",
+          "source": "Yahoo Finance, 2027-01-01"
+        },
+        "price_target": {
+          "mean": 1249.3,
+          "low": 361.0,
+          "high": 2000.0,
+          "source": "Yahoo Finance, 2027-01-01",
+          "change_vs_month_ago": "unverified"
+        },
+        "valuation_vs_own_average": "unverified",
+        "past_similar_moves": "unverified"
+      },
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F06-back-where-it-started",
+          "ok": false,
+          "issues": [
+            "comparison split beats need a second company or period with its own sourced numbers"
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "company": "Take-Two Interactive",
+      "ticker": "TTWO",
+      "move_percent": -0.45,
+      "move_basis": "Thursday Dec 31, 2026 close vs prior close",
+      "price": 204.85,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Unconfirmed. The feed shows a 14.9% drop over the last month and 20.7% below its Jul 6 high of $258.41. Trefis headlines discuss GTA VI sales and the stock; none is confirmed as the cause of the fall.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Grand Theft Auto VI Sales Won't Decide Take-Two Stock",
+          "outlet": "Trefis",
+          "date": "2027-01-01"
+        },
+        {
+          "headline": "How Much Further Could Take-Two Stock Fall?",
+          "outlet": "Trefis",
+          "date": "2027-01-01"
+        }
+      ],
+      "hook_idea": "The company behind Grand Theft Auto VI is down 15% in a month before the biggest game launch in years.",
+      "visual_idea": "Month chart with a GTA VI official key-art card (credit Rockstar Games); headline card.",
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 20,
+        "recency": 16,
+        "curiosity": 11,
+        "audience": 10,
+        "visual": 7,
+        "freshness": 9,
+        "competition": 3,
+        "followup": 4
+      },
+      "score_reasons": {
+        "hook": "Hype tie-in: GTA VI is the culture name; contradiction of hype vs falling stock.",
+        "recency": "Trefis pieces dated Jan 1; GTA VI hype is constant.",
+        "curiosity": "Why would the stock fall while everyone waits for the game?",
+        "audience": "Gamers 15-30 know GTA.",
+        "visual": "Chart plus game art.",
+        "freshness": "No Take-Two video in the last 14 days found in jobs/data topics.",
+        "competition": "GTA VI content is saturated; the angle is the stock, not the game.",
+        "followup": "Earnings Feb 9, 2027 (Yahoo calendar); launch news."
+      },
+      "total_score": 80,
+      "story_type": "good_news_bad_stock",
+      "est_spoken_s": 36,
+      "risks": "Link between GTA VI hype and the stock fall is not sourced as a cause: label unconfirmed. Launch date not verified here; do not state one.",
+      "facts": [
+        "Closed at $204.85 on Thursday Dec 31, 2026, down 0.45%.",
+        "1-month move -14.9%; high close $258.41 on Jul 6, 2026.",
+        "Analysts (Yahoo): 28 strong buy or buy, 0 hold, 1 strong sell, same as a month ago; mean target $290.5."
+      ],
+      "jargon_to_translate": [
+        "price target"
+      ],
+      "returning_viewer_angle": "Series on GTA VI and the stock; earnings Feb 9.",
+      "search_keyword": "take-two stock gta 6",
+      "rejected": false,
+      "rejected_reason": null,
+      "helpful_data": {
+        "analyst_ratings": {
+          "now": "3 strong buy, 25 buy, 0 hold, 1 strong sell",
+          "month_ago": "3 strong buy, 25 buy, 0 hold, 1 strong sell",
+          "source": "Yahoo Finance, 2027-01-01"
+        },
+        "price_target": {
+          "mean": 290.5,
+          "low": 170.0,
+          "high": 350.0,
+          "source": "Yahoo Finance, 2027-01-01",
+          "change_vs_month_ago": "unverified"
+        },
+        "valuation_vs_own_average": "unverified",
+        "past_similar_moves": "unverified"
+      },
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F03-good-news-bad-stock",
+          "ok": false,
+          "issues": [
+            "comparison split beats need a second company or period with its own sourced numbers"
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "company": "Netflix",
+      "ticker": "NFLX",
+      "move_percent": 0.1,
+      "move_basis": "Thursday Dec 31, 2026 close vs prior close",
+      "price": 62.34,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Unconfirmed. The feed shows a 33.5% drop in 2026 and 24.6% below the Sep 2 high of $82.73. A Trefis headline points to slowing sales growth; not confirmed as the cause.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Own Netflix Stock? Watch Its Slowing Sales Growth",
+          "outlet": "Trefis",
+          "date": "2026-12-31"
+        }
+      ],
+      "hook_idea": "Netflix lost a third of its value in 2026, and it reports earnings on Jan 21.",
+      "visual_idea": "Year chart with an earnings-date marker; a headline card.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type big_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 19,
+        "recency": 15,
+        "curiosity": 12,
+        "audience": 10,
+        "visual": 7,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "score_reasons": {
+        "hook": "Shocking number; a brand every viewer uses.",
+        "recency": "Earnings are coming soon; year-end look-back.",
+        "curiosity": "What changed for the streaming leader?",
+        "audience": "Everyone streams.",
+        "visual": "Year chart, clear fall.",
+        "freshness": "No Netflix video in last 14 days.",
+        "competition": "Moderate.",
+        "followup": "Earnings on Jan 21, 2027 is a natural sequel."
+      },
+      "total_score": 80,
+      "story_type": "big_move",
+      "est_spoken_s": 36,
+      "risks": "Cause unconfirmed; the $62 price looks post-split, so do not compare with old prices from memory.",
+      "facts": [
+        "Closed at $62.34 on Thursday Dec 31, 2026, up 0.10%.",
+        "2026 return -33.5%; high close $82.73 on Sep 2, 2026.",
+        "Analysts (Yahoo): 32 strong buy or buy, 18 hold, 2 sell; mean target $83.2.",
+        "Next earnings date Jan 21, 2027 (Yahoo calendar)."
+      ],
+      "jargon_to_translate": [
+        "sales growth (say 'how fast its money coming in is growing')"
+      ],
+      "returning_viewer_angle": "Earnings sequel on Jan 21.",
+      "search_keyword": "netflix stock 2026",
+      "rejected": false,
+      "rejected_reason": null,
+      "helpful_data": {
+        "analyst_ratings": {
+          "now": "6 strong buy, 26 buy, 18 hold, 2 sell",
+          "month_ago": "7 strong buy, 26 buy, 16 hold, 2 sell",
+          "source": "Yahoo Finance, 2027-01-01"
+        },
+        "price_target": {
+          "mean": 83.2,
+          "low": 57.0,
+          "high": 126.0,
+          "source": "Yahoo Finance, 2027-01-01",
+          "change_vs_month_ago": "unverified"
+        },
+        "valuation_vs_own_average": "unverified",
+        "past_similar_moves": "unverified"
+      },
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": false,
+          "issues": [
+            "story needs about 36 s, format wants 27-34 s"
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "company": "Strategy (Michael Saylor's Bitcoin-buying company)",
+      "ticker": "MSTR",
+      "move_percent": 2.69,
+      "move_basis": "Thursday Dec 31, 2026 close vs prior close",
+      "price": 64.1,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Unconfirmed. The feed shows a 57.8% drop in 2026 and 62% below its Sep 21 high of $168.50. 24/7 Wall St. links the drop to Bitcoin's slide; it is a headline, not a confirmed cause.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "'I Buy Bitcoin on Every Floor,' Says Michael Saylor. Strategy Stock Plunged 58% in 2026 as Bitcoin's Slide Weighed on MSTR",
+          "outlet": "24/7 Wall St.",
+          "date": "2027-01-01"
+        }
+      ],
+      "hook_idea": "A company that only buys Bitcoin lost 58% of its value in 2026, and its boss says he keeps buying.",
+      "visual_idea": "Year chart with a quote card from the headline; peak-to-now bar.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 19,
+        "recency": 17,
+        "curiosity": 12,
+        "audience": 6,
+        "visual": 8,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 4
+      },
+      "score_reasons": {
+        "hook": "Bold claim backed by a number.",
+        "recency": "Headline dated Jan 1.",
+        "curiosity": "Why keep buying as it falls?",
+        "audience": "Crypto is known; a company holding it less.",
+        "visual": "Big fall chart.",
+        "freshness": "Not covered in last 14 days (COIN was Dec 27, different company).",
+        "competition": "Crypto content is crowded.",
+        "followup": "Earnings Feb 4, 2027 (Yahoo calendar)."
+      },
+      "total_score": 79,
+      "story_type": "unexplained_move",
+      "est_spoken_s": 36,
+      "risks": "Crypto-adjacent; avoid anything that reads as a call on Bitcoin. Bitcoin price not used (24/7 market, no daily close tied to Dec 31).",
+      "facts": [
+        "Closed at $64.10 on Thursday Dec 31, 2026, up 2.69%.",
+        "2026 return -57.8%; high close $168.50 on Sep 21, 2026.",
+        "Analysts (Yahoo): 15 strong buy or buy, 1 hold; mean target $204.7."
+      ],
+      "jargon_to_translate": [
+        "treasury company (say 'a company that holds Bitcoin')"
+      ],
+      "returning_viewer_angle": "Bitcoin-company series; earnings Feb 4.",
+      "search_keyword": "strategy mstr saylor",
+      "rejected": false,
+      "rejected_reason": null,
+      "helpful_data": {
+        "analyst_ratings": {
+          "now": "2 strong buy, 13 buy, 1 hold",
+          "month_ago": "2 strong buy, 13 buy, 1 sell",
+          "source": "Yahoo Finance, 2027-01-01"
+        },
+        "price_target": {
+          "mean": 204.7,
+          "low": 75.0,
+          "high": 435.0,
+          "source": "Yahoo Finance, 2027-01-01",
+          "change_vs_month_ago": "unverified"
+        },
+        "valuation_vs_own_average": "unverified",
+        "past_similar_moves": "unverified"
+      },
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F10-three-numbers-today",
+          "ok": false,
+          "issues": [
+            "story needs about 36 s, format wants 25-32 s",
+            "comparison split beats need a second company or period with its own sourced numbers",
+            "rapid-response format needs a confirmed cause"
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "company": "AMD vs Nvidia",
+      "ticker": "AMD",
+      "move_percent": -1.41,
+      "move_basis": "Thursday Dec 31, 2026 close vs prior close; comparison uses 2026 close-to-close",
+      "price": 466.37,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Unconfirmed. The feed shows AMD up 117.8% in 2026 while Nvidia fell 27.7%. A Benzinga headline says AI customers are asking for alternatives to Nvidia; no source confirms it drove either stock.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "EXCLUSIVE: 'It's Been All Nvidia' but AI Customers Are Starting to Ask for Alternatives, Cloud CEO Says",
+          "outlet": "Benzinga",
+          "date": "2027-01-01"
+        }
+      ],
+      "hook_idea": "In 2026 AMD went up 118% while Nvidia fell 28%.",
+      "visual_idea": "Two-bar versus card, AMD green vs Nvidia red, then year chart overlay.",
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 20,
+        "recency": 15,
+        "curiosity": 12,
+        "audience": 8,
+        "visual": 8,
+        "freshness": 7,
+        "competition": 3,
+        "followup": 4
+      },
+      "score_reasons": {
+        "hook": "Contradiction via versus.",
+        "recency": "Benzinga Jan 1.",
+        "curiosity": "How did the underdog beat the leader?",
+        "audience": "Gaming chip brands.",
+        "visual": "Clean comparison pair.",
+        "freshness": "Overlaps the Nvidia story (same company in comparison).",
+        "competition": "Moderate.",
+        "followup": "Both report in February."
+      },
+      "total_score": 77,
+      "story_type": "versus",
+      "est_spoken_s": 36,
+      "risks": "Overlaps candidate 1; do not run both. Cause unconfirmed.",
+      "facts": [
+        "AMD closed at $466.37 on Thursday Dec 31, 2026, down 1.41%; 2026 return +117.8%.",
+        "Nvidia 2026 return -27.7%, closed $134.85.",
+        "Analysts (Yahoo) on AMD: 46 strong buy or buy, 7 hold; mean target $644.2."
+      ],
+      "jargon_to_translate": [
+        "AI accelerator (say 'AI chips')"
+      ],
+      "returning_viewer_angle": "Versus series.",
+      "search_keyword": "amd vs nvidia",
+      "rejected": false,
+      "rejected_reason": null,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F05-versus-split",
+          "ok": false,
+          "issues": [
+            "comparison split beats need a second company or period with its own sourced numbers"
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "company": "Intel",
+      "ticker": "INTC",
+      "move_percent": -1.86,
+      "move_basis": "Thursday Dec 31, 2026 close vs prior close",
+      "price": 55.52,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Unconfirmed. The feed shows Intel up 50.5% in 2026 but 56.4% below its Sep 24 high of $127.39. TIKR and 24/7 Wall St. headlines discuss the fall and the CEO's comments; cause not confirmed.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Intel Is Down 61% From Its June High. What Will It Take to Get Back to $140?",
+          "outlet": "TIKR",
+          "date": "2027-01-01"
+        }
+      ],
+      "hook_idea": "Intel is still up 50% for 2026, but it has lost more than half of its value since September.",
+      "visual_idea": "Round-trip chart: climb, peak, fall.",
+      "format_id": "F08-myth-buster",
+      "format_reason": "Myth buster fits: 28-36 s window, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 18,
+        "recency": 14,
+        "curiosity": 13,
+        "audience": 7,
+        "visual": 9,
+        "freshness": 10,
+        "competition": 3,
+        "followup": 3
+      },
+      "score_reasons": {
+        "hook": "Contradiction.",
+        "recency": "Jan 1 headlines.",
+        "curiosity": "Up for the year yet halved in months.",
+        "audience": "PC chips; known name.",
+        "visual": "Round trip.",
+        "freshness": "Not covered in 14 days.",
+        "competition": "Moderate.",
+        "followup": "Weak."
+      },
+      "total_score": 77,
+      "story_type": "round_trip",
+      "est_spoken_s": 36,
+      "risks": "Headline's 61% from a June high is outside our data window; use only the feed's 56.4% from Sep 24. Cause unconfirmed.",
+      "facts": [
+        "Closed at $55.52 on Thursday Dec 31, 2026, down 1.86%.",
+        "2026 return +50.5%; high close $127.39 on Sep 24, 2026.",
+        "Analysts (Yahoo): 14 strong buy or buy, 32 hold, 1 sell."
+      ],
+      "jargon_to_translate": [
+        "foundry or fabs (skip)"
+      ],
+      "returning_viewer_angle": "Weak.",
+      "search_keyword": "intel stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F02-why-did-it-move",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F06-back-where-it-started",
+          "ok": false,
+          "issues": [
+            "comparison split beats need a second company or period with its own sourced numbers"
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "company": "Coinbase",
+      "ticker": "COIN",
+      "move_percent": 1.24,
+      "move_basis": "Thursday Dec 31, 2026 close vs prior close",
+      "price": 94.46,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Unconfirmed. The feed shows a 58.2% drop in 2026 and 53% below the Sep 22 high of $201.07. 24/7 Wall St. headlines discuss users leaving Binance and crypto; no confirmed cause.",
+      "cause_confirmed": false,
+      "sources": [
+        {
+          "headline": "Buy Coinbase Near $95: Users Are Fleeing Binance, Giving Patient Investors One Reason to Size In Slowly",
+          "outlet": "24/7 Wall St.",
+          "date": "2027-01-01"
+        }
+      ],
+      "hook_idea": "Coinbase lost 58% of its value in 2026.",
+      "visual_idea": "Year chart.",
+      "format_id": "F02-why-did-it-move",
+      "format_reason": "Why did it move? fits: 28-36 s window, story type big_move, 6 beats covered by the candidate's data",
+      "scores": {
+        "hook": 17,
+        "recency": 14,
+        "curiosity": 10,
+        "audience": 8,
+        "visual": 8,
+        "freshness": 2,
+        "competition": 3,
+        "followup": 3
+      },
+      "score_reasons": {
+        "hook": "Shocking number.",
+        "recency": "Jan 1 headline.",
+        "curiosity": "Moderate.",
+        "audience": "Crypto users.",
+        "visual": "Big fall.",
+        "freshness": "Coinbase was job-0017 on Dec 27, only 5 days ago.",
+        "competition": "Crowded.",
+        "followup": "Weak."
+      },
+      "total_score": 65,
+      "story_type": "big_move",
+      "est_spoken_s": 36,
+      "risks": "Headline uses 'Buy' wording: never echo it. Freshness penalty.",
+      "facts": [
+        "Closed at $94.46 on Thursday Dec 31, 2026, up 1.24%.",
+        "2026 return -58.2%; high close $201.07 on Sep 22, 2026."
+      ],
+      "jargon_to_translate": [],
+      "returning_viewer_angle": "Weak.",
+      "search_keyword": "coinbase stock",
+      "rejected": false,
+      "rejected_reason": null,
+      "format_fit": {
+        "ok": true,
+        "issues": [],
+        "warnings": [
+          "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+          "same hook type as the previous video (direct question)"
+        ],
+        "est_length_s": 32
+      },
+      "alternatives": [
+        {
+          "format_id": "F08-myth-buster",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F04-hype-tie-in",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "format_id": "F01-shock-number",
+          "ok": false,
+          "issues": [
+            "story needs about 36 s, format wants 27-34 s"
+          ]
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "company": "Anthropic",
+      "ticker": "ANT",
+      "move_percent": null,
+      "price": null,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Not researched.",
+      "cause_confirmed": false,
+      "sources": [],
+      "hook_idea": null,
+      "visual_idea": null,
+      "format_id": null,
+      "format_reason": null,
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "risks": "",
+      "rejected": true,
+      "rejected_reason": "Excluded by the run: other videos are already being made about ANT."
+    },
+    {
+      "rank": 10,
+      "company": "Snap (Snapchat)",
+      "ticker": "SNAP",
+      "move_percent": -4.07,
+      "price": 5.66,
+      "as_of_et": "2026-12-31T16:00:00-05:00",
+      "cause": "Unconfirmed; no source checked.",
+      "cause_confirmed": false,
+      "sources": [],
+      "hook_idea": null,
+      "visual_idea": null,
+      "format_id": null,
+      "format_reason": null,
+      "scores": {
+        "hook": 0,
+        "recency": 0,
+        "curiosity": 0,
+        "audience": 0,
+        "visual": 0,
+        "freshness": 0,
+        "competition": 0,
+        "followup": 0
+      },
+      "total_score": 0,
+      "risks": "",
+      "rejected": true,
+      "rejected_reason": "Fails freshness: Snap was already made as job-0024 on Dec 31 (within 14 days); no confirmed source for the cause."
+    }
+  ]
+}

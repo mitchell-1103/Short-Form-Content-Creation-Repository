@@ -1,0 +1,109 @@
+{
+  "company": "Nvidia",
+  "ticker": "NVDA",
+  "move_percent": -1.33,
+  "move_basis": "Thursday Dec 31, 2026 close vs prior close",
+  "price": 134.85,
+  "as_of_et": "2026-12-31T16:00:00-05:00",
+  "cause": "Unconfirmed. The feed shows the stock fell 27.7% in 2026 and is 43.6% below its Oct 6 high of $239.24. A Reuters headline says US chip limits on China are set to become law, but no source ties it to Thursday's move.",
+  "cause_confirmed": false,
+  "sources": [
+    {
+      "headline": "US chip curbs on China set to become law, risking renewed trade tensions",
+      "outlet": "Reuters",
+      "date": "2027-01-01"
+    },
+    {
+      "headline": "NVDA Sank 27% in 2026 (24/7 Wall St. headline on Musk's comment about Nvidia pricing)",
+      "outlet": "24/7 Wall St.",
+      "date": "2027-01-01"
+    }
+  ],
+  "hook_idea": "The biggest AI chip company lost 28% of its value in 2026, the worst of the Magnificent Seven.",
+  "visual_idea": "Year chart from the 2025 last close to $134.85 with the Oct 6 peak marked; Mag Seven 2026 returns as a ranked bar comparison (Apple +24.1% on top, Nvidia last).",
+  "format_id": "F02-why-did-it-move",
+  "format_reason": "Why did it move? fits: 28-36 s window, story type big_move, 6 beats covered by the candidate's data",
+  "scores": {
+    "hook": 22,
+    "recency": 17,
+    "curiosity": 12,
+    "audience": 9,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 4
+  },
+  "score_reasons": {
+    "hook": "Shocking number plus contradiction: everyone expects Nvidia to be the winner.",
+    "recency": "New Year looks back at 2026; Reuters chip-rule news on Jan 1.",
+    "curiosity": "Why did the AI leader end last among its big-tech peers?",
+    "audience": "Chips behind AI and gaming cards, known to the audience.",
+    "visual": "Clear year and peak-to-now fall, ranked comparison.",
+    "freshness": "No Nvidia video in the last 14 days (jobs and data checked).",
+    "competition": "Many year-in-review videos; our angle is last place in the Mag Seven.",
+    "followup": "Earnings Feb 24, 2027 (Yahoo calendar)."
+  },
+  "total_score": 85,
+  "story_type": "big_move",
+  "est_spoken_s": 36,
+  "risks": "Cause unconfirmed; do not say the chip rule caused the fall. Ranking claim covers only the seven stocks in our data pull (AAPL, AMZN, META, MSFT, GOOGL, TSLA, NVDA). Year numbers are 2026 close-to-close from Yahoo.",
+  "facts": [
+    "Closed at $134.85 on Thursday Dec 31, 2026, down 1.33% from $136.67.",
+    "2026 return -27.7% (vs Dec 31, 2025 close); highest close since July $239.24 on Oct 6, 2026.",
+    "Magnificent Seven 2026: Apple +24.1%, Amazon +17.0%, Meta +6.5%, Microsoft -5.4%, Google -10.1%, Tesla -13.3%, Nvidia -27.7%.",
+    "Analysts (Yahoo): 51 strong buy or buy, 12 hold, 2 sell now vs 50, 12, 2 a month ago; mean price target $231.9."
+  ],
+  "jargon_to_translate": [
+    "Magnificent Seven (the seven biggest tech stocks: name them or say 'the seven biggest tech stocks')",
+    "price target (skip or explain)"
+  ],
+  "returning_viewer_angle": "Series 'Year in stocks' and Nvidia earnings follow-up on Feb 24.",
+  "search_keyword": "nvidia stock 2026",
+  "helpful_data": {
+    "analyst_ratings": {
+      "now": "11 strong buy, 40 buy, 12 hold, 2 sell",
+      "month_ago": "11 strong buy, 39 buy, 12 hold, 2 sell",
+      "source": "Yahoo Finance recommendations, pulled 2027-01-01"
+    },
+    "price_target": {
+      "mean": 231.9,
+      "low": 135.0,
+      "high": 360.0,
+      "source": "Yahoo Finance, 2027-01-01",
+      "change_vs_month_ago": "unverified"
+    },
+    "valuation_vs_own_average": "unverified",
+    "past_similar_moves": "unverified"
+  },
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+      "same hook type as the previous video (direct question)"
+    ],
+    "est_length_s": 32
+  },
+  "alternatives": [
+    {
+      "format_id": "F08-myth-buster",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F04-hype-tie-in",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F01-shock-number",
+      "ok": false,
+      "issues": [
+        "story needs about 36 s, format wants 27-34 s"
+      ]
+    }
+  ],
+  "job": "job-0027",
+  "research_date": "2027-01-01",
+  "picked_from": "data/research/2027-01-01/candidates.json"
+}
