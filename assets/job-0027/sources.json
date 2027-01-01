@@ -1,0 +1,174 @@
+[
+  {
+    "file": "assets/job-0027/chart_NVDA_2025-12-31_2026-12-31.mp4",
+    "asset": "chart:chart_NVDA_2025-12-31_2026-12-31.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_NVDA_2025-12-31_2026-12-31.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2027-01-01T23:19:22+00:00"
+  },
+  {
+    "file": "card-analyst-scale.png",
+    "role": "spotlight",
+    "source": "generated",
+    "license": "own work",
+    "data_source": "Yahoo Finance analyst ratings"
+  },
+  {
+    "file": "assets/job-0027/card-mag7-returns.png",
+    "scene": 3,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "own work",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "data_source": "Yahoo Finance 2026 close-to-close returns (topic.json facts)",
+    "downloaded_at": "2027-01-01T23:19:37Z",
+    "note": "no logo used; own design"
+  },
+  {
+    "file": "assets/job-0027/card-nvidia-2026.png",
+    "scene": 2,
+    "role": "spotlight",
+    "source": "generated",
+    "source_url": null,
+    "author": "own work",
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "modified": null,
+    "real_person": null,
+    "date_taken": null,
+    "data_source": "Yahoo Finance (yfinance daily closes)",
+    "downloaded_at": "2027-01-01T23:19:37Z",
+    "note": "no logo used; own design"
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Gemini text to speech (Google), prebuilt voice Charon (not a real person's clone)",
+    "source": "https://ai.google.dev/gemini-api/docs/speech-generation",
+    "license": "Gemini API terms (free tier); generated audio",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "charon",
+    "engine": "gemini"
+  },
+  {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0027/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Limit%2070.mp3",
+    "title": "Limit 70",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Limit 70\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 34.2 s from 0.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1900042",
+    "feels": [
+      "calming",
+      "grooving",
+      "relaxed"
+    ],
+    "collection": "Medium Electronic",
+    "bpm": 103.0,
+    "instruments": "electric piano, synths, percussion",
+    "mood": "curious",
+    "track_seconds": 302.0,
+    "seconds": 34.189,
+    "start_in_track": 0.0,
+    "modified": "cut to 34.2 s from 0.0 s, faded out, level matched",
+    "downloaded_at": "2027-01-01T23:20:42Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0027.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 2,
+        "visual": "stat",
+        "data_source": "Yahoo Finance, Thursday's close"
+      },
+      {
+        "scene": 3,
+        "visual": "headline",
+        "data_source": "Yahoo Finance (2026 close-to-close returns)"
+      },
+      {
+        "scene": 4,
+        "visual": "stat",
+        "data_source": "Yahoo Finance analyst ratings"
+      },
+      {
+        "scene": 5,
+        "visual": "stat",
+        "data_source": "Yahoo Finance (yfinance daily closes, 2026)"
+      },
+      {
+        "scene": 6,
+        "visual": "headline",
+        "data_source": "24/7 Wall St., Jan 1"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 3.1,
+        "sound": "whoosh"
+      },
+      {
+        "time": 6.84,
+        "sound": "whoosh"
+      },
+      {
+        "time": 15.08,
+        "sound": "whoosh"
+      },
+      {
+        "time": 15.815,
+        "sound": "hit"
+      },
+      {
+        "time": 21.855,
+        "sound": "whoosh"
+      },
+      {
+        "time": 27.89,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]

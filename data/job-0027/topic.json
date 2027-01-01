@@ -60,20 +60,49 @@
   "returning_viewer_angle": "Series 'Year in stocks' and Nvidia earnings follow-up on Feb 24.",
   "search_keyword": "nvidia stock 2026",
   "helpful_data": {
-    "analyst_ratings": {
-      "now": "11 strong buy, 40 buy, 12 hold, 2 sell",
-      "month_ago": "11 strong buy, 39 buy, 12 hold, 2 sell",
-      "source": "Yahoo Finance recommendations, pulled 2027-01-01"
-    },
-    "price_target": {
-      "mean": 231.9,
-      "low": 135.0,
-      "high": 360.0,
-      "source": "Yahoo Finance, 2027-01-01",
-      "change_vs_month_ago": "unverified"
-    },
-    "valuation_vs_own_average": "unverified",
-    "past_similar_moves": "unverified"
+    "ticker": "NVDA",
+    "fetched": "2027-01-01T23:16Z",
+    "note": "information only, never buy or sell advice; say sources on screen, never aloud",
+    "unverified": [
+      "past similar moves: the move size was not given",
+      "valuation vs history: not fetched; leave it out of the script"
+    ],
+    "analysts": {
+      "now": {
+        "period": "2027-01-01",
+        "strong_buy": 11,
+        "buy": 40,
+        "hold": 12,
+        "sell": 2,
+        "strong_sell": 0,
+        "buy_or_strong_buy": 51,
+        "sell_or_strong_sell": 2,
+        "total": 65,
+        "pct_buy_or_strong_buy": 78,
+        "pct_strong_buy": 17,
+        "pct_hold": 18,
+        "pct_sell_or_strong_sell": 3
+      },
+      "source": "Yahoo Finance analyst ratings",
+      "as_of": "2027-01-01",
+      "before": {
+        "period": "2026-12-01",
+        "strong_buy": 11,
+        "buy": 39,
+        "hold": 12,
+        "sell": 2,
+        "strong_sell": 0,
+        "buy_or_strong_buy": 50,
+        "sell_or_strong_sell": 2,
+        "total": 64,
+        "pct_buy_or_strong_buy": 78,
+        "pct_strong_buy": 17,
+        "pct_hold": 19,
+        "pct_sell_or_strong_sell": 3
+      },
+      "strong_buy_change": 0,
+      "buy_or_strong_buy_change": 1
+    }
   },
   "format_fit": {
     "ok": true,

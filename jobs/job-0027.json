@@ -1,8 +1,8 @@
 {
   "id": "job-0027",
   "topic": "Nvidia (NVDA) -1.33%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "approved",
   "inputs": {
     "research_date": "2027-01-01",
     "candidates_file": "data/research/2027-01-01/job-0027.json",
@@ -40,9 +40,36 @@
           "claude-sonnet-5-5"
         ],
         "is_error": false
+      },
+      {
+        "label": "build",
+        "job": "job-0027",
+        "at": "2027-01-01T23:32:55Z",
+        "run_id": "53213778868",
+        "input_tokens": 20,
+        "cache_creation_input_tokens": 42219,
+        "cache_read_input_tokens": 472050,
+        "output_tokens": 3548,
+        "total_tokens": 517837,
+        "num_turns": 10,
+        "duration_s": 979,
+        "cost_usd_equiv": 1.8264,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
       }
     ],
-    "topic": "data/job-0027/topic.json"
+    "topic": "data/job-0027/topic.json",
+    "script": "scripts/job-0027.json",
+    "assets": "assets/job-0027/",
+    "video": "output/job-0027.mp4",
+    "animations": [
+      "char_analyst_flat",
+      "char_chart_glow",
+      "price_line"
+    ],
+    "cover": "assets/job-0027/cover.jpg"
   },
   "logs": [
     {
@@ -74,13 +101,336 @@
       "time": "2027-01-01T23:12:47Z",
       "level": "info",
       "message": "Script stage queued"
+    },
+    {
+      "time": "2027-01-01T23:17:56Z",
+      "level": "info",
+      "message": "Script done. Retention notes avoided: none exist yet (no posted video has a curve)."
+    },
+    "2027-01-01T23:19:40Z assets: Gemini charon narration 26.6 s (under 28.25 s min), chart, analyst scale card, 2 own cards, music Limit 70",
+    {
+      "time": "2027-01-01T23:20:42Z",
+      "level": "info",
+      "message": "assets redone for longer script: Gemini charon 34.2 s, music refit, no backup voice"
+    },
+    {
+      "time": "2027-01-01T23:20:49Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T23:21:57Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 1: hook text '-27.7%' leaves the safe zone or enters the caption band\n  scene 5: big number '$136.67 > $134.85' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2027-01-01T23:22:04Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T23:23:12Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 1: hook text '-27.7%' leaves the safe zone or enters the caption band\n  scene 5: big number '$136.67 > $134.85' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2027-01-01T23:23:15Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T23:24:23Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 1: hook text '-27.7%' leaves the safe zone or enters the caption band\n  scene 5: big number '$136.67 > $134.85' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2027-01-01T23:24:44Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T23:25:51Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 1: hook text '-27.7%' leaves the safe zone or enters the caption band\n  scene 5: big number '$136.67 > $134.85' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2027-01-01T23:25:59Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T23:27:45Z",
+      "stage": "edit",
+      "message": "rendered output/job-0027.mp4 (34.3 s); warnings: card-nvidia-2026.png: a cover-crop would have cut 4% off the picture; shown whole instead (730x486 px); card-mag7-returns.png: a cover-crop would have cut 17% off the picture; shown whole instead (411x274 px); card-mag7-returns.png: a cover-crop would have cut 17% off the picture; shown whole instead (490x326 px); card-mag7-returns.png: a cover-crop would have cut 6% off the picture; shown whole instead (688x458 px)"
+    },
+    {
+      "time": "2027-01-01T23:27:50Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.25 s (score 0.72, from the hook)"
+    },
+    {
+      "time": "2027-01-01T23:28:51Z",
+      "stage": "review",
+      "message": "review done: 1 FAIL (analyst figure cut by panel edge), warns listed in checks"
+    },
+    {
+      "time": "2027-01-01T23:29:48Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T23:31:37Z",
+      "stage": "edit",
+      "message": "rendered output/job-0027.mp4 (34.3 s); warnings: card-nvidia-2026.png: a cover-crop would have cut 4% off the picture; shown whole instead (730x486 px); card-mag7-returns.png: a cover-crop would have cut 17% off the picture; shown whole instead (411x274 px); card-mag7-returns.png: a cover-crop would have cut 17% off the picture; shown whole instead (490x326 px); card-mag7-returns.png: a cover-crop would have cut 6% off the picture; shown whole instead (688x458 px)"
+    },
+    {
+      "time": "2027-01-01T23:31:47Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.25 s (score 0.72, from the hook)"
+    },
+    {
+      "time": "2027-01-01T23:32:43Z",
+      "stage": "review",
+      "message": "re-review done: 0 FAIL, warns listed in checks"
+    },
+    {
+      "time": "2027-01-01T23:32:56Z",
+      "level": "info",
+      "message": "Approved automatically (Auto daily, the reviewer found no fail)"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 28.4,
+      "ok": true
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 30 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "text and number on frame 1 (number lands exact, no count-up), voice at 0.0 s, same words on screen and spoken"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "animations fill the column",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every animation spans at least 88% of the safe column"
+    },
+    {
+      "name": "even gaps between elements",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no gap between stacked elements over 140 px"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no empty band over 191 px"
+    },
+    {
+      "name": "voice and screen show the same number",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "scene 3: the voice says 6.5% at 12.5 s while the screen shows 17.0%, 24.1%, 27.7%"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "prices match the chart",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every price with cents matches a chart close"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "longest gap 2.7 s, from 12.3 s"
+    },
+    {
+      "name": "edit style E01 (Punchy news)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "longest still stretch 2.7 s is over the style's 2.5 s; add a photo or clip behind a card, or split the scene; 0 scenes with a real photo or clip (style wants 3); log more in sources.json with role backdrop or chart_intro"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "34.3 s"
+    },
+    {
+      "name": "format F02 (Why did it move?)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "name": "hook visible 0/0.5/1.5 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "-27.7% above the chart from frame 1; chart line still empty at 0 s (warn-level)"
+    },
+    {
+      "name": "safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "edit layout check pass; frames inspected"
+    },
+    {
+      "name": "captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": "white/yellow on dark in own band, nothing behind"
+    },
+    {
+      "name": "no black/empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "name": "visual change every 3 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "longest gap 2.7 s"
+    },
+    {
+      "name": "length 25-45 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "30.4 s finished (shorts.py check ok, 1080x1920)"
+    },
+    {
+      "name": "voice above music",
+      "stage": "review",
+      "result": "warn",
+      "detail": "not measured separately; preset levels, finished -15.8 LUFS"
+    },
+    {
+      "name": "numbers match data",
+      "stage": "review",
+      "result": "pass",
+      "detail": "27.7, 24.1, 17.0, 6.5, 43.6, 134.85, 136.67, 1.33 and 78% match topic.json; analyst figure uncut, counter lands on 78% with bars 0/3/18/62/17 (62% is the Buy step only, 78% = buy + strong buy)"
+    },
+    {
+      "name": "format F02 layout/beats",
+      "stage": "review",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "name": "publish --check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "ok"
+    },
+    {
+      "name": "hook strength/stranger test",
+      "stage": "review",
+      "result": "warn",
+      "detail": "'Nvidia stock fell 27.7%.' names who and what, but not WHEN (2026); the date range is on the chart and the next line says 2026. Suggest 'in 2026' in the hook"
+    },
+    {
+      "name": "script_rules",
+      "stage": "review",
+      "result": "pass",
+      "detail": "content rules ok"
+    },
+    {
+      "name": "auto-wording",
+      "stage": "review",
+      "result": "pass",
+      "detail": "wording ok"
+    },
+    {
+      "name": "loop_check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "seam reads: ...And here's the thing, | Nvidia stock fell 27.7%."
+    },
+    {
+      "name": "voice and screen same number",
+      "stage": "review",
+      "result": "warn",
+      "detail": "scene 3: voice says Meta 6.5% at 12.5 s, screen shows 17.0/24.1/27.7 text (6.5 only in small bar chart); harmless, bar chart shows +6.5%"
+    },
+    {
+      "name": "space_check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "worst scene 5, 6.6% empty; no top blank or gap issue"
+    },
+    {
+      "name": "variety/chart cap",
+      "stage": "review",
+      "result": "pass",
+      "detail": "animations char_analyst_flat, char_chart_glow, price_line: no repeat; flat before glow; 3 chart pictures (hook chart, glow chart, price line), all match the voice"
+    },
+    {
+      "name": "nothing touches/character uncut",
+      "stage": "review",
+      "result": "pass",
+      "detail": "analyst figure whole on its panel; glow chart price and pill separated"
+    },
+    {
+      "name": "cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "cover.jpg present; cover_wide.jpg ok 1280x720 74 KB"
+    },
+    {
+      "name": "yt_checks",
+      "stage": "review",
+      "result": "warn",
+      "detail": "overall 83, weakest burstiness; titles ok"
+    },
+    {
+      "name": "narration",
+      "stage": "review",
+      "result": "pass",
+      "detail": "Gemini Charon, no backup, no unverified or clipped lines"
+    },
+    {
+      "name": "edit style E01",
+      "stage": "review",
+      "result": "warn",
+      "detail": "longest still stretch 2.7 s (style 2.5 s); 0 real photo scenes"
+    }
+  ],
   "created_at": "2027-01-01T23:06:26Z",
-  "updated_at": "2027-01-01T23:12:47Z",
+  "updated_at": "2027-01-01T23:32:56Z",
   "timestamps": {
     "research_done": "2027-01-01T23:12:47Z",
-    "script_queued": "2027-01-01T23:12:47Z"
+    "script_queued": "2027-01-01T23:12:47Z",
+    "build_started": "2027-01-01T23:16:36Z",
+    "edit_running": "2027-01-01T23:29:48Z",
+    "edit_failed": "2027-01-01T23:25:51Z",
+    "edit_done": "2027-01-01T23:31:37Z",
+    "review_approved": "2027-01-01T23:32:56Z"
   }
 }

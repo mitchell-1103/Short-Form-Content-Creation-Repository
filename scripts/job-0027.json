@@ -1,0 +1,160 @@
+{
+  "id": "job-0027",
+  "format": "F02",
+  "hooks": [
+    {
+      "rank": 1,
+      "text": "Nvidia stock fell 27.7%.",
+      "reason": "Result first with a contradiction: the AI leader finished behind every other giant."
+    },
+    {
+      "rank": 2,
+      "text": "Apple stock rose 24.1% in 2026, while Nvidia stock fell 27.7%.",
+      "reason": "Contrast of two big numbers, but two companies dilute the story."
+    },
+    {
+      "rank": 3,
+      "text": "Why did Nvidia stock finish last among big tech in 2026?",
+      "reason": "Direct question, but the cause is unconfirmed so the answer would be thin."
+    },
+    {
+      "rank": 4,
+      "text": "Nvidia stock closed 2026 43.6% below its October high.",
+      "reason": "Number first, clear, but no comparison to others."
+    },
+    {
+      "rank": 5,
+      "text": "Nvidia stock dropped 1.33% on Thursday, ending a rough year.",
+      "reason": "Moment first, but the small percent is a weak pull."
+    }
+  ],
+  "scenes": [
+    {
+      "beat": "hook",
+      "voiceover": "Nvidia stock fell 27.7%.",
+      "on_screen_text": "-27.7%",
+      "visual": "price chart",
+      "source": "Yahoo Finance (yfinance daily closes, 2026)",
+      "delivery": "excited",
+      "chart": {
+        "ticker": "NVDA",
+        "start": "2025-12-31",
+        "end": "2026-12-31"
+      }
+    },
+    {
+      "beat": "context",
+      "voiceover": "In 2026, that's dead last among big tech.",
+      "on_screen_text": "$134.85",
+      "visual": "stat card",
+      "source": "Yahoo Finance, Thursday's close",
+      "card": {
+        "kicker": "NVIDIA",
+        "big": "$134.85",
+        "sub": "Thursday's close"
+      }
+    },
+    {
+      "beat": "reason1",
+      "voiceover": "Among the seven biggest tech stocks, Apple climbed 24.1% and Meta added 6.5%. Nvidia sank the most.",
+      "on_screen_text": "LAST OF THE SEVEN",
+      "visual": "headline card",
+      "source": "Yahoo Finance (2026 close-to-close returns)",
+      "card": {
+        "kicker": "2026 RETURNS",
+        "title": "LAST OF THE SEVEN",
+        "headline": {
+          "text": "Apple +24.1%, Amazon +17.0%, Nvidia -27.7%",
+          "source": "Yahoo Finance"
+        }
+      }
+    },
+    {
+      "beat": "number",
+      "voiceover": "Still, 78% of Wall Street analysts rate Nvidia a buy or strong buy, one more than a month ago.",
+      "on_screen_text": "78% RATE IT A BUY",
+      "visual": "stat card",
+      "source": "Yahoo Finance analyst ratings",
+      "card": {
+        "kicker": "WALL STREET ANALYSTS",
+        "big": "78%",
+        "sub": "rate Nvidia a buy or strong buy"
+      }
+    },
+    {
+      "beat": "reaction",
+      "voiceover": "It closed Thursday at 135 dollars, down 1.33%, well after peaking in October.",
+      "on_screen_text": "$136.67 > $134.85",
+      "visual": "price chart",
+      "source": "Yahoo Finance (yfinance daily closes, 2026)",
+      "chart": {
+        "ticker": "NVDA",
+        "start": "2025-12-31",
+        "end": "2026-12-31"
+      }
+    },
+    {
+      "beat": "payoff",
+      "voiceover": "That's 43.6% under its October high. Will Nvidia climb back? And here's the thing,",
+      "on_screen_text": "43.6% BELOW ITS HIGH",
+      "visual": "headline card",
+      "source": "24/7 Wall St., Jan 1",
+      "card": {
+        "kicker": "THE ANSWER",
+        "title": "43.6% BELOW ITS HIGH",
+        "headline": {
+          "text": "NVDA Sank 27% in 2026",
+          "source": "24/7 Wall St."
+        }
+      }
+    }
+  ],
+  "title": "Nvidia stock fell 27.7% in 2026, dead last",
+  "description": "Nvidia stock fell 27.7% in 2026, the worst of the seven biggest tech stocks. It closed Thursday at $134.85, down 1.33%.\n\nA new stock story every weekday. Follow for the next big mover.\n\n#Nvidia #NVDA #stockmarket #shorts",
+  "hashtags": [
+    "#Nvidia",
+    "#NVDA",
+    "#stockmarket",
+    "#shorts"
+  ],
+  "packaging": {
+    "keyword": "nvidia stock",
+    "title_pattern": "number_first",
+    "hook_type": "shocking number",
+    "hashtag_set": "mover",
+    "cta_type": "end_question",
+    "cta_text": "Will Nvidia climb back in 2027?",
+    "first_comment": "Will Nvidia climb back in 2027?",
+    "comment_type": "opinion_question",
+    "voice": "set at narration time",
+    "series": null,
+    "returning_viewer_angle": "Nvidia earnings follow-up on Feb 24, 2027; a new stock story every weekday.",
+    "title_alternatives": [
+      {
+        "title": "Nvidia stock lost 27.7% in 2026. Dead last",
+        "reason": "Same numbers, result first."
+      },
+      {
+        "title": "Why Nvidia stock fell 27.7% in 2026",
+        "reason": "Question framing, same promise, but the cause is unconfirmed so it is the weaker fit."
+      }
+    ]
+  },
+  "retention_notes_avoided": "No retention notes exist yet (no posted video has a curve), so none to avoid.",
+  "advice_risk": [
+    "Analyst line says 78% rate Nvidia a buy or strong buy (Yahoo Finance, Jan 1); information only, the word 'buy' is only the rating name."
+  ],
+  "unverified": [
+    "Cause of Thursday's fall and of the 2026 drop: unconfirmed, not claimed; the Reuters chip-rule headline is not tied to the move and is left out.",
+    "Ranking covers only the seven stocks in the data pull (Apple, Amazon, Meta, Microsoft, Google, Tesla, Nvidia).",
+    "Past similar moves and valuation vs history: not available, left out.",
+    "'Makes the chips that power AI' and 'AI chip leader' are general knowledge, not from topic.json."
+  ],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 33.5,
+      "ok": true
+    }
+  ]
+}
