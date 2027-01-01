@@ -1,0 +1,33 @@
+{
+  "id": "job-0027",
+  "topic": "Research 2027-01-01",
+  "stage": "research",
+  "status": "running",
+  "inputs": {
+    "research_date": "2027-01-01",
+    "candidates_file": "data/research/2027-01-01/job-0027.json",
+    "started_as": "auto daily",
+    "mode": "auto",
+    "avoid_tickers": [
+      "ANT"
+    ],
+    "attempt": 2,
+    "publish_target": "2027-01-02T02:00:00Z",
+    "publish_day": "2027-01-01",
+    "publish_weekday": "Friday January 1",
+    "hours_to_publish": 2.9
+  },
+  "outputs": {
+    "candidates": "data/research/2027-01-01/job-0027.json"
+  },
+  "logs": [
+    {
+      "time": "2027-01-01T23:06:26Z",
+      "level": "info",
+      "message": "Auto daily: research started by itself for Friday January 1 9 PM, 2.9 h from now (skipping ANT, already being made)"
+    }
+  ],
+  "checks": [],
+  "created_at": "2027-01-01T23:06:26Z",
+  "updated_at": "2027-01-01T23:06:26Z"
+}
