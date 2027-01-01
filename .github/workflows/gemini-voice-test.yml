@@ -34,7 +34,7 @@ jobs:
               echo "RESULT $j: NO SCRIPT on pipeline-state"; rc=1; continue
             fi
             rm -f "/tmp/vt/$j/.gemini_failure"
-            if python pipeline/narrate.py "scripts/$j.json" --out "/tmp/vt/$j" --engine gemini 2>&1 | tail -n 12; then :; fi
+            if GEMINI_SAVE_RAW="/tmp/vt/$j/raw" python pipeline/narrate.py "scripts/$j.json" --out "/tmp/vt/$j" --engine gemini 2>&1 | tail -n 12; then :; fi
             if [ -f "/tmp/vt/$j/narration.json" ] || ls /tmp/vt/$j/*.wav >/dev/null 2>&1; then
               echo "RESULT $j: PASS (Gemini spoke the whole script and every line passed the word check)"
             else
