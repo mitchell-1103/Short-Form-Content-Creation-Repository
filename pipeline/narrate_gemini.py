@@ -27,6 +27,9 @@ from pathlib import Path
 SAMPLE_RATE = 24000
 API = "https://generativelanguage.googleapis.com/v1beta"
 VOICE = "Charon"
+# small.en hears names and short words right where base.en wrote "teen" as "team", "Will" as "well", "Wednesday" as "when state"
+# (Mitch, 2027-01-01: two takes thrown away for Whisper's mistakes, and a request is all the free tier gives); 7 s for a 40 s take.
+WHISPER_MODEL = "small.en"
 MAX_REQUESTS = 3          # per video, re-rolls included (the free tier's daily request limit is small and not published)
 LEAD_KEEP = 0.12          # s of lead kept before a line's first word
 TAIL_KEEP = 0.16          # s kept after a line's last word (the end-of-audio burst starts about 0.2 s later)
@@ -35,6 +38,7 @@ TAIL_LOUD_DB = 4.0        # a line's last 100 ms may not be louder than its medi
 CLIP_PEAK = 0.985
 TIGHT_GAP = 0.10          # s between two lines' words under which the cut is inside continuous speech
 TIGHT_FADE = 0.03
+BURST_GUARD = 0.02        # s kept clear before the end burst
 MAX_WAIT_S = 60           # a 429 that names a wait this short is a per-minute limit: wait once, ask again
 
 STYLES = {
@@ -241,6 +245,16 @@ def _rms_db(x) -> float:
     return float(20 * np.log10(np.sqrt(np.mean(np.square(x))) + 1e-9)) if len(x) else -99.0
 
 
+def burst_onset(raw, after: float) -> float | None:
+    """Seconds of the first full-scale sample (peak at or over CLIP_PEAK) at or after `after`, or None. Speech never gets there
+    in Gemini's takes (peaks 0.5 to 0.85); the end-of-audio burst sits at 1.0."""
+    import numpy as np
+    a = np.abs(np.asarray(raw, dtype=np.float32))
+    i0 = int(max(after, 0.0) * SAMPLE_RATE)
+    hit = np.nonzero(a[i0:] >= CLIP_PEAK)[0]
+    return float((i0 + hit[0]) / SAMPLE_RATE) if len(hit) else None
+
+
 def noisy_tail(raw_segment, last_word_end: float) -> str | None:
     """The scrape at the end of Gemini's audio (Mitch, 2026-12-30): anything loud or clipped after the last word. `raw_segment`
     is the audio from the line's start to the end of the take's usable part, `last_word_end` is in seconds inside it.
@@ -289,6 +303,13 @@ def cut_lines(lines: list[str], raw, heard: list[dict], estimate, spoken_text) -
             start = max(start, quiet_point(raw, heard[spans[li - 1][1]]["end"], w0["start"]))
         if li + 1 < len(lines):
             end = min(end, quiet_point(raw, w1["end"], heard[spans[li + 1][0]]["start"]))
+        else:
+            # Gemini's end-of-audio burst (the "sandpaper", full-scale samples) can start while Whisper still says the last word
+            # is running (job-0024, 2027-01-01: the last word "Because" ended at 38.30 s, the burst began at 38.26 s): the line
+            # ends where the first full-scale sample after the last word's start is, never inside the burst.
+            onset = burst_onset(raw, w1["start"])
+            if onset is not None and onset - BURST_GUARD > w1["start"]:
+                end = min(end, onset - BURST_GUARD)
         seg = raw[int(start * SAMPLE_RATE):int(end * SAMPLE_RATE)]
         burst = noisy_tail(raw[int(start * SAMPLE_RATE):], w1["end"] - start) if li + 1 == len(lines) else None
         words_in = heard[i0:i1 + 1]
@@ -330,7 +351,7 @@ def synthesize(lines: list[str], spoken_text, estimate, style: str = "stocks", t
         from faster_whisper import WhisperModel
         from scipy.signal import resample_poly
         import numpy as np
-        wm = WhisperModel("base.en", device="cpu", compute_type="int8")
+        wm = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8")
 
         def transcribe(audio):  # noqa: F811
             segs, _ = wm.transcribe(resample_poly(np.asarray(audio, dtype=np.float32), 2, 3).astype(np.float32),
