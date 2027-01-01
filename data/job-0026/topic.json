@@ -1,0 +1,92 @@
+{
+  "company": "Anthropic",
+  "ticker": "ANT",
+  "move_percent": -5.65,
+  "price": 144.7,
+  "as_of_et": "2026-12-31T16:00:00-05:00",
+  "cause": "Confirmed by the company late on Dec 31: Claude's desktop app sent the titles of users' private chats to a third-party tracker, after a user flagged it on X. Shares fell on the last trading day of 2026.",
+  "cause_confirmed": true,
+  "sources": [
+    {
+      "headline": "Anthropic's privacy problem just hit Wall Street",
+      "outlet": "Yahoo Finance, Dec 31"
+    },
+    {
+      "headline": "Anthropic Shared Private Chat Titles. Should You Sell?",
+      "outlet": "Yahoo Finance, Jan 1"
+    },
+    {
+      "headline": "Bill Ackman Says Dario Amodei 'Needs to Come Clean'",
+      "outlet": "Yahoo Finance, Jan 1"
+    }
+  ],
+  "hook_idea": "Why did Anthropic, the company behind Claude, drop 5.65% on the last day of 2026?",
+  "visual_idea": "Price line falling to $144.70 (feed), headline card on the chat-titles story, then the December run from $110.76 to $157.05 as the before-and-after.",
+  "format_id": "F02-why-did-it-move",
+  "format_reason": "Why did it move? fits: 28-36 s window, story type unexplained_move, 6 beats covered by the candidate's data",
+  "scores": {
+    "hook": 22,
+    "recency": 19,
+    "curiosity": 12,
+    "audience": 10,
+    "visual": 7,
+    "freshness": 5,
+    "competition": 3,
+    "followup": 5
+  },
+  "total_score": 83,
+  "risks": "Anthropic was covered 12-13 days ago (job-0014, different story: the +12.78% jump), so freshness is reduced. Never say 'sell'; the Yahoo article title asks 'Should You Sell?', do not echo it. Ackman's remark is an opinion, not a fact. The 5.7% in articles is rounded from the feed's -5.65%: use the feed. IPO date and '74% since IPO' claims are unverified. Stock only has about 29 trading days of history, so 'past similar drops' is unverified.",
+  "story_type": "unexplained_move",
+  "returning_viewer_angle": "Follow-up on Anthropic's next update or its reply to users; fits the 'ANT story' series.",
+  "search_keyword": "Anthropic stock drop",
+  "facts": [
+    "Claude is the AI chatbot made by Anthropic; a user said the desktop app sent titles of private chats to another company; Anthropic confirmed late Thursday.",
+    "Anthropic stock: $153.37 on Dec 30 to $144.70 on Dec 31 (feed).",
+    "Jargon to translate: third-party tracker (a separate company's tool that measures how an app is used)."
+  ],
+  "est_spoken_s": 32,
+  "helpful_data": {
+    "analyst_ratings": "Finnhub Dec 1, 2026: 9 strong buy, 8 buy, 3 hold, 0 sell (no month-ago count; too new)",
+    "price_target": "unverified",
+    "valuation": "unverified",
+    "past_similar_moves": "unverified (about 29 trading days of history)",
+    "names": "Dario Amodei, the CEO of Anthropic; Claude is Anthropic's AI chatbot"
+  },
+  "feed_context": "Closes: Dec 18 $155.07, Dec 24 $157.05 (high), Dec 30 $153.37, Dec 31 $144.70; -7.9% from the Dec 24 high.",
+  "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "4 beats can show a photo or card, 2 found so far (the asset finder fills the rest with themed cards, never generic stock)",
+      "same hook type as the previous video (direct question)"
+    ],
+    "est_length_s": 32
+  },
+  "alternatives": [
+    {
+      "format_id": "F08-myth-buster",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F10-three-numbers-today",
+      "ok": true,
+      "issues": []
+    },
+    {
+      "format_id": "F01-shock-number",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "inventory": {
+    "price_data": true,
+    "headlines": 3,
+    "stats": 5,
+    "photos": 2,
+    "comparison": true
+  },
+  "job": "job-0026",
+  "research_date": "2027-01-01",
+  "picked_from": "data/research/2027-01-01/candidates.json"
+}
