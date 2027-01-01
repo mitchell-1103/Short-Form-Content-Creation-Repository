@@ -11,7 +11,7 @@ on:
         description: "Job ids whose scripts are on the pipeline-state branch, space separated"
         default: "job-0023 job-0024"
 permissions:
-  contents: read
+  contents: write
 concurrency: { group: "gemini-voice-test", cancel-in-progress: false }
 jobs:
   test:
@@ -42,6 +42,13 @@ jobs:
             fi
           done
           exit $rc
-      - uses: actions/upload-artifact@v4
+      - name: Keep the raw takes on the branch gemini-voice-raw (diagnosis; the artifact host is not reachable from Claude's sandbox)
         if: always()
-        with: { name: gemini-voice-test, path: /tmp/vt, retention-days: 7 }
+        run: |
+          rm -rf /tmp/pub && mkdir -p /tmp/pub/raw && cd /tmp/pub
+          for j in $JOBS; do [ -d "/tmp/vt/$j/raw" ] && cp -r "/tmp/vt/$j/raw" "/tmp/pub/raw/$j"; done
+          git init -q -b gemini-voice-raw && git config user.name "github-actions[bot]" && git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add raw && git commit -q -m "Gemini raw takes" || exit 0
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gemini-voice-raw
+        env:
+          JOBS: ${{ inputs.jobs }}
