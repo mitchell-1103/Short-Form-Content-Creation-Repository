@@ -1,8 +1,8 @@
 {
   "id": "job-0027",
   "topic": "Nvidia (NVDA) -1.33%",
-  "stage": "review",
-  "status": "approved",
+  "stage": "publish",
+  "status": "done",
   "inputs": {
     "research_date": "2027-01-01",
     "candidates_file": "data/research/2027-01-01/job-0027.json",
@@ -69,7 +69,40 @@
       "char_chart_glow",
       "price_line"
     ],
-    "cover": "assets/job-0027/cover.jpg"
+    "cover": "assets/job-0027/cover.jpg",
+    "youtube_video_id": "-begJn1NEMY",
+    "youtube_url": "https://www.youtube.com/shorts/-begJn1NEMY",
+    "youtube_privacy": "private",
+    "youtube_publish_at": "2027-01-02T02:00:00Z",
+    "youtube_preview": false,
+    "youtube_uploaded_at": "2027-01-01T23:33:22Z",
+    "youtube_uploads": [
+      "2027-01-01T23:33:22Z"
+    ],
+    "packaging": {
+      "title": "Nvidia stock fell 27.7% in 2026, dead last",
+      "title_chars": 42,
+      "title_pattern": "number_first",
+      "hook_type": "shocking number",
+      "format": "F02",
+      "hashtag_set": "mover",
+      "hashtags": [
+        "Nvidia",
+        "NVDA",
+        "stockmarket",
+        "shorts"
+      ],
+      "cta_type": "end_question",
+      "comment_type": "opinion_question",
+      "series": null,
+      "first_comment": "Will Nvidia climb back in 2027?",
+      "publish_at": "2027-01-02T02:00:00Z",
+      "voice": null,
+      "workflow_mode": "auto"
+    },
+    "youtube_channel_id": "UCwGMBOBLPCXFio-DnHQ98LA",
+    "youtube_channel": "@stocksimple-n7h",
+    "youtube_cover_set": true
   },
   "logs": [
     {
@@ -197,6 +230,21 @@
       "time": "2027-01-01T23:32:56Z",
       "level": "info",
       "message": "Approved automatically (Auto daily, the reviewer found no fail)"
+    },
+    {
+      "time": "2027-01-01T23:33:20Z",
+      "level": "info",
+      "message": "Publisher: upload started (private, goes public at 2027-01-02T02:00:00Z)"
+    },
+    {
+      "time": "2027-01-01T23:33:22Z",
+      "level": "info",
+      "message": "Uploaded to YouTube as -begJn1NEMY (private, scheduled to go public at 2027-01-02T02:00:00Z)"
+    },
+    {
+      "time": "2027-01-01T23:33:55Z",
+      "level": "info",
+      "message": "Cover set from assets/job-0027/cover.jpg"
     }
   ],
   "checks": [
@@ -423,7 +471,7 @@
     }
   ],
   "created_at": "2027-01-01T23:06:26Z",
-  "updated_at": "2027-01-01T23:32:56Z",
+  "updated_at": "2027-01-01T23:33:55Z",
   "timestamps": {
     "research_done": "2027-01-01T23:12:47Z",
     "script_queued": "2027-01-01T23:12:47Z",
@@ -431,6 +479,7 @@
     "edit_running": "2027-01-01T23:29:48Z",
     "edit_failed": "2027-01-01T23:25:51Z",
     "edit_done": "2027-01-01T23:31:37Z",
-    "review_approved": "2027-01-01T23:32:56Z"
+    "review_approved": "2027-01-01T23:32:56Z",
+    "publish_done": "2027-01-01T23:33:22Z"
   }
 }
