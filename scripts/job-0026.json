@@ -1,0 +1,160 @@
+{
+  "id": "job-0026",
+  "format": "F02",
+  "hooks": [
+    {
+      "rank": 1,
+      "text": "Why did Anthropic stock drop 5.65%?",
+      "reason": "Direct question, names the company, the move and the day; the answer follows in the next scene."
+    },
+    {
+      "rank": 2,
+      "text": "Anthropic's stock fell 5.65% after Claude's private chat titles leaked.",
+      "reason": "Result first with the cause, but too long to say in 3 seconds and 'leaked' is stronger than the confirmed facts."
+    },
+    {
+      "rank": 3,
+      "text": "Claude sent private chat titles to a tracker. Anthropic's stock fell 5.65%.",
+      "reason": "Problem first, clear who and what, but two sentences push the number late."
+    },
+    {
+      "rank": 4,
+      "text": "Anthropic's stock fell 5.65% on the last trading day of 2026.",
+      "reason": "Result first with a moment, but no stakes."
+    },
+    {
+      "rank": 5,
+      "text": "Anthropic's stock is down 7.9% from its December high.",
+      "reason": "Number first, but a weaker contradiction and no cause."
+    }
+  ],
+  "scenes": [
+    {
+      "beat": "hook",
+      "voiceover": "Why did Anthropic stock drop 5.65%?",
+      "on_screen_text": "WHY -5.65%?",
+      "visual": "price chart",
+      "source": "Yahoo Finance (yfinance daily bar, Dec 31)",
+      "delivery": "excited",
+      "chart": {
+        "ticker": "ANT",
+        "start": "2026-12-01",
+        "end": "2026-12-31"
+      }
+    },
+    {
+      "beat": "context",
+      "voiceover": "Anthropic is the company behind the Claude chatbot.",
+      "on_screen_text": "CLAUDE",
+      "visual": "stat card",
+      "source": "Anthropic (company)",
+      "card": {
+        "kicker": "ANTHROPIC",
+        "big": "CLAUDE",
+        "sub": "the chatbot it makes"
+      }
+    },
+    {
+      "beat": "reason1",
+      "voiceover": "Claude's desktop app sent private chat titles to an outside tracker. Anthropic confirmed it late Thursday.",
+      "on_screen_text": "PRIVATE CHAT TITLES SHARED",
+      "visual": "headline card",
+      "source": "Yahoo Finance, Dec 31",
+      "card": {
+        "kicker": "THE REASON",
+        "title": "CHAT TITLES SHARED",
+        "headline": {
+          "text": "Anthropic's privacy problem just hit Wall Street",
+          "source": "Yahoo Finance, Dec 31"
+        }
+      }
+    },
+    {
+      "beat": "number",
+      "voiceover": "Even so, 66% of Wall Street analysts rate Anthropic a buy.",
+      "on_screen_text": "66% RATE IT A BUY",
+      "visual": "stat card",
+      "source": "Yahoo Finance analyst ratings",
+      "card": {
+        "kicker": "WALL STREET ANALYSTS",
+        "big": "66%",
+        "sub": "rate Anthropic a buy"
+      }
+    },
+    {
+      "beat": "reaction",
+      "voiceover": "It slid from 153 to 145 dollars, 7.9% off its high.",
+      "on_screen_text": "$153 > $145",
+      "visual": "price chart",
+      "source": "Yahoo Finance (yfinance daily closes, Dec 1 to Dec 31)",
+      "chart": {
+        "ticker": "ANT",
+        "start": "2026-12-01",
+        "end": "2026-12-31"
+      }
+    },
+    {
+      "beat": "payoff",
+      "voiceover": "So private chat titles reached a tracker, and the stock fell. Will users trust the chatbot again? So the real question is",
+      "on_screen_text": "CHAT TITLES, -5.65%",
+      "visual": "headline card",
+      "source": "Yahoo Finance, Dec 31",
+      "card": {
+        "kicker": "THE ANSWER",
+        "title": "CHAT TITLES SHARED",
+        "headline": {
+          "text": "Anthropic's privacy problem just hit Wall Street",
+          "source": "Yahoo Finance, Dec 31"
+        }
+      }
+    }
+  ],
+  "title": "Anthropic stock fell 5.65% over private chat titles",
+  "description": "Anthropic stock fell 5.65% on Thursday. Claude's app sent private chat titles to an outside tracker.\n\nA new stock story every weekday. Follow for the next big mover.\n\n#Anthropic #ANT #stockmarket #shorts",
+  "hashtags": [
+    "#Anthropic",
+    "#ANT",
+    "#stockmarket",
+    "#shorts"
+  ],
+  "packaging": {
+    "keyword": "Anthropic stock",
+    "title_pattern": "number_first",
+    "hook_type": "direct question",
+    "hashtag_set": "mover",
+    "cta_type": "end_question",
+    "cta_text": "Will users trust the chatbot again?",
+    "first_comment": "Will users trust the chatbot again after this?",
+    "comment_type": "opinion_question",
+    "voice": "set at narration time",
+    "series": null,
+    "returning_viewer_angle": "Follow-up on Anthropic's next update or its reply to users; a new stock story every weekday.",
+    "title_alternatives": [
+      {
+        "title": "Why did Anthropic's stock fall 5.65% on Thursday?",
+        "reason": "Same promise as the spoken hook, direct question."
+      },
+      {
+        "title": "Claude shared chat titles. Anthropic stock fell 5.65%",
+        "reason": "Problem first, same numbers, cause in the title."
+      }
+    ]
+  },
+  "retention_notes_avoided": "No retention notes exist yet (no posted video has a curve), so none to avoid.",
+  "advice_risk": [
+    "Analyst line says 66% of analysts rate Anthropic a buy (31 of 47) (Yahoo Finance ratings, Jan 1); information only, no advice wording. The word 'buy' appears only as the rating name."
+  ],
+  "unverified": [
+    "Ackman's remark and the 'Should You Sell?' headline: opinion or advice framing, left out.",
+    "IPO date and 'since IPO' gains: unverified, left out.",
+    "Past similar moves and valuation vs history: not available, left out.",
+    "Stock closes on Dec 24 high ($157.05) used only as the 7.9% gap from topic.json feed_context."
+  ],
+  "checks": [
+    {
+      "check": "script_length",
+      "seconds": 31.0,
+      "ok": true
+    }
+  ]
+}

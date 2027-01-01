@@ -46,11 +46,50 @@
   ],
   "est_spoken_s": 32,
   "helpful_data": {
-    "analyst_ratings": "Finnhub Dec 1, 2026: 9 strong buy, 8 buy, 3 hold, 0 sell (no month-ago count; too new)",
-    "price_target": "unverified",
-    "valuation": "unverified",
-    "past_similar_moves": "unverified (about 29 trading days of history)",
-    "names": "Dario Amodei, the CEO of Anthropic; Claude is Anthropic's AI chatbot"
+    "ticker": "ANT",
+    "fetched": "2027-01-01T21:41Z",
+    "note": "information only, never buy or sell advice; say sources on screen, never aloud",
+    "unverified": [
+      "past similar moves: the move size was not given",
+      "valuation vs history: not fetched; leave it out of the script"
+    ],
+    "analysts": {
+      "now": {
+        "period": "2027-01-01",
+        "strong_buy": 11,
+        "buy": 31,
+        "hold": 4,
+        "sell": 0,
+        "strong_sell": 1,
+        "buy_or_strong_buy": 42,
+        "sell_or_strong_sell": 1,
+        "total": 47,
+        "pct_buy_or_strong_buy": 89,
+        "pct_strong_buy": 23,
+        "pct_hold": 9,
+        "pct_sell_or_strong_sell": 2,
+        "pct_buy": 66
+      },
+      "source": "Yahoo Finance analyst ratings",
+      "as_of": "2027-01-01",
+      "before": {
+        "period": "2026-12-01",
+        "strong_buy": 3,
+        "buy": 12,
+        "hold": 3,
+        "sell": 0,
+        "strong_sell": 0,
+        "buy_or_strong_buy": 15,
+        "sell_or_strong_sell": 0,
+        "total": 18,
+        "pct_buy_or_strong_buy": 83,
+        "pct_strong_buy": 17,
+        "pct_hold": 17,
+        "pct_sell_or_strong_sell": 0
+      },
+      "strong_buy_change": 8,
+      "buy_or_strong_buy_change": 27
+    }
   },
   "feed_context": "Closes: Dec 18 $155.07, Dec 24 $157.05 (high), Dec 30 $153.37, Dec 31 $144.70; -7.9% from the Dec 24 high.",
   "format_fit": {

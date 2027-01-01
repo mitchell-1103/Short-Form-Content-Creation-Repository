@@ -1,8 +1,8 @@
 {
   "id": "job-0026",
   "topic": "Anthropic (ANT) -5.65%",
-  "stage": "script",
-  "status": "queued",
+  "stage": "review",
+  "status": "failed",
   "inputs": {
     "research_date": "2027-01-01",
     "candidates_file": "data/research/2027-01-01/job-0026.json",
@@ -38,9 +38,40 @@
           "claude-sonnet-5-5"
         ],
         "is_error": false
+      },
+      {
+        "label": "build",
+        "job": "job-0026",
+        "at": "2027-01-01T22:02:26Z",
+        "run_id": "53202903283",
+        "input_tokens": 42,
+        "cache_creation_input_tokens": 56114,
+        "cache_read_input_tokens": 1179592,
+        "output_tokens": 9215,
+        "total_tokens": 1244963,
+        "num_turns": 24,
+        "duration_s": 1245,
+        "cost_usd_equiv": 2.0064,
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "is_error": false
       }
     ],
-    "topic": "data/job-0026/topic.json"
+    "topic": "data/job-0026/topic.json",
+    "script": "scripts/job-0026.json",
+    "video": "output/job-0026.mp4",
+    "animations": [
+      "char_chart_flat",
+      "char_analyst_glow",
+      "price_line"
+    ],
+    "cover": "assets/job-0026/cover.jpg",
+    "failure": {
+      "kind": "unknown",
+      "why": "Auto daily did not publish: the reviewer lists 13c script leads / nothing touches; review: 13c script leads, chart count",
+      "fix": "Nothing to press: it tries again once today, then tomorrow. The run log has the details."
+    }
   },
   "logs": [
     {
@@ -62,13 +93,506 @@
       "time": "2027-01-01T21:38:08Z",
       "level": "info",
       "message": "Script stage queued"
+    },
+    "script: retention notes avoided: none exist yet (no posted video has a curve). Format F02, 30.4 s, script_rules ok, wording ok.",
+    {
+      "time": "2027-01-01T22:00:00Z",
+      "level": "info",
+      "message": "narration (Gemini Charon, no backup) and assets done; ANT latest bar Dec 31 verified (close 144.70)"
+    },
+    {
+      "time": "2027-01-01T21:43:59Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T21:44:22Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 1: hook text 'WHY -5.65%?' leaves the safe zone or enters the caption band\n  scene 5: big number '$153.37 > $144.70' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2027-01-01T21:44:30Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T21:44:53Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 1: hook text 'WHY -5.65%?' leaves the safe zone or enters the caption band box=(145.79000000000002, 246.94000000000003, 923.4100000000001, 334.26) safe=(64.8, 249.6, 928.8, 1382.3999999999999) band=(64.8, 1232, 928.8, 1382)\n  scene 5: big number '$153.37 > $144.70' leaves the safe zone or enters the caption band box=(104.24000000000001, 439.4, 964.96, 533.74) safe=(64.8, 249.6, 928.8, 1382.3999999999999) band=(64.8, 1232, 928.8, 1382)"
+    },
+    {
+      "time": "2027-01-01T21:44:57Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T21:45:18Z",
+      "stage": "edit",
+      "message": "editor failed: layout check failed:\n  scene 1: hook text 'WHY? / -5.65%' leaves the safe zone or enters the caption band"
+    },
+    {
+      "time": "2027-01-01T21:45:27Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T21:46:21Z",
+      "stage": "edit",
+      "message": "rendered output/job-0026.mp4 (31.4 s); warnings: card_chat_titles.png: a cover-crop would have cut 17% off the picture; shown whole instead (389x259 px); card_chat_titles.png: a cover-crop would have cut 5% off the picture; shown whole instead (692x461 px)"
+    },
+    {
+      "time": "2027-01-01T21:46:24Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 3.00 s (score 0.96, from the hook)"
+    },
+    {
+      "time": "2027-01-01T21:46:25Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T21:47:18Z",
+      "stage": "edit",
+      "message": "rendered output/job-0026.mp4 (31.4 s); warnings: card_chat_titles.png: a cover-crop would have cut 17% off the picture; shown whole instead (389x259 px); card_chat_titles.png: a cover-crop would have cut 5% off the picture; shown whole instead (692x461 px)"
+    },
+    {
+      "time": "2027-01-01T21:47:37Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T21:48:25Z",
+      "stage": "edit",
+      "message": "rendered output/job-0026.mp4 (31.4 s); warnings: card_chat_titles.png: a cover-crop would have cut 17% off the picture; shown whole instead (389x259 px); card_chat_titles.png: a cover-crop would have cut 5% off the picture; shown whole instead (692x461 px)"
+    },
+    {
+      "time": "2027-01-01T21:48:41Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T21:49:30Z",
+      "stage": "edit",
+      "message": "rendered output/job-0026.mp4 (31.4 s); warnings: card_chat_titles.png: a cover-crop would have cut 17% off the picture; shown whole instead (389x259 px); card_chat_titles.png: a cover-crop would have cut 5% off the picture; shown whole instead (692x461 px); card_trust.png: a cover-crop would have cut 17% off the picture; shown whole instead (389x259 px); card_trust.png: a cover-crop would have cut 5% off the picture; shown whole instead (692x461 px)"
+    },
+    {
+      "time": "2027-01-01T21:49:35Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 3.00 s (score 0.96, from the hook)"
+    },
+    {
+      "time": "2027-01-01T21:50:33Z",
+      "stage": "review",
+      "message": "review done: 1 FAIL (analyst counter 66% vs voice 89%), 5 WARN"
+    },
+    {
+      "time": "2027-01-01T21:56:33Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T21:57:20Z",
+      "stage": "edit",
+      "message": "rendered output/job-0026.mp4 (29.2 s); warnings: card_chat_titles.png: a cover-crop would have cut 17% off the picture; shown whole instead (389x259 px); card_chat_titles.png: a cover-crop would have cut 5% off the picture; shown whole instead (692x461 px); card_trust.png: a cover-crop would have cut 17% off the picture; shown whole instead (389x259 px); card_trust.png: a cover-crop would have cut 5% off the picture; shown whole instead (692x461 px)"
+    },
+    {
+      "time": "2027-01-01T21:57:23Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.50 s (score 0.85, from the hook)"
+    },
+    {
+      "time": "2027-01-01T21:57:28Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T21:58:15Z",
+      "stage": "edit",
+      "message": "rendered output/job-0026.mp4 (29.2 s); warnings: card_chat_titles.png: a cover-crop would have cut 17% off the picture; shown whole instead (389x259 px); card_chat_titles.png: a cover-crop would have cut 5% off the picture; shown whole instead (692x461 px); card_trust.png: a cover-crop would have cut 17% off the picture; shown whole instead (389x259 px); card_trust.png: a cover-crop would have cut 5% off the picture; shown whole instead (692x461 px)"
+    },
+    {
+      "time": "2027-01-01T21:58:16Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.50 s (score 0.85, from the hook)"
+    },
+    {
+      "time": "2027-01-01T21:59:55Z",
+      "stage": "edit",
+      "message": "editor started"
+    },
+    {
+      "time": "2027-01-01T22:00:44Z",
+      "stage": "edit",
+      "message": "rendered output/job-0026.mp4 (29.2 s); warnings: card_chat_titles.png: a cover-crop would have cut 17% off the picture; shown whole instead (389x259 px); card_chat_titles.png: a cover-crop would have cut 5% off the picture; shown whole instead (692x461 px); card_trust.png: a cover-crop would have cut 17% off the picture; shown whole instead (389x259 px); card_trust.png: a cover-crop would have cut 5% off the picture; shown whole instead (692x461 px)"
+    },
+    {
+      "time": "2027-01-01T22:00:46Z",
+      "level": "info",
+      "message": "Cover: picked the frame at 2.50 s (score 0.85, from the hook)"
+    },
+    {
+      "time": "2027-01-01T22:02:05Z",
+      "stage": "review",
+      "message": "Review done: 1 FAIL (scene 2 editor-added chart while voice talks about Claude), 6 WARN. Awaiting user decision."
+    },
+    {
+      "time": "2027-01-01T22:02:20Z",
+      "level": "warn",
+      "message": "Review fails remaining after 2 fix rounds: scene 2 has an editor-added character chart (board $145 -5.65%) while the voice names the Claude chatbot (visuals-follow-script, 13c); chart count is 3, at the cap. Warns: voice backup Chatterbox (Gemini quota/word mismatch), E01 photo count, yt-human burstiness, repeated headline card scenes 3 and 6. Fixed earlier: analyst counter vs voice (now 66% buy), scene 6 empty space, hook safe-zone."
+    },
+    {
+      "time": "2027-01-01T22:02:27Z",
+      "level": "error",
+      "message": "Auto daily did not publish: the reviewer lists 13c script leads / nothing touches; review: 13c script leads, chart count"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "name": "hook text within 1.5 s",
+      "stage": "review",
+      "result": "warn",
+      "detail": "WHY -5.65% ANT on screen at 0.0/0.5/1.5 s with the chart; but at 0.0 s the chart is a single bar (format wants a line already moving); hook sentence ends 3.08 s (aim 3.0)"
+    },
+    {
+      "name": "safe zone",
+      "stage": "review",
+      "result": "pass",
+      "detail": "layout check pass"
+    },
+    {
+      "name": "captions legible",
+      "stage": "review",
+      "result": "pass",
+      "detail": "white/yellow on dark band; scene 2 backdrop ghost words ('STOCK: ANT') are dim grey, not same colour as caption"
+    },
+    {
+      "name": "no black/empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "name": "visual change every 3 s",
+      "stage": "review",
+      "result": "warn",
+      "detail": "editor says 2.5 s (counts captions), but scene 3 (about 5.6 s) and scene 6 (about 6.7 s) show the same card with only captions changing (pixel diff 0.2%)"
+    },
+    {
+      "name": "length 25-45 s",
+      "stage": "review",
+      "result": "warn",
+      "detail": "25.9 s finished, just over the floor (29.2 s before the speed-up; F02 window 28-36 met)"
+    },
+    {
+      "name": "voice above music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "design mix voice -16 / music -28.5 LUFS; master -14.9 LUFS; separate stems not re-measured"
+    },
+    {
+      "name": "numbers match data",
+      "stage": "review",
+      "result": "pass",
+      "detail": "66% = 31/47 Buy step, 153->145, 7.9% off high, 144.70, -5.65 all match topic.json; edit checks 'numbers traced' and 'voice and screen' pass. Minor: scene 5 source line says 'Dec 24 to Dec 31' while the chart runs Dec 1-31 and 153 is the Dec 30 close"
+    },
+    {
+      "name": "format F02 layout/beats",
+      "stage": "review",
+      "result": "pass",
+      "detail": "6 beats, layout boxes applied; animations fill column pass; no overlaps"
+    },
+    {
+      "name": "publish check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "publish.py --check ok"
+    },
+    {
+      "name": "hook universal/stranger",
+      "stage": "review",
+      "result": "pass",
+      "detail": "'Why did Anthropic stock drop 5.65%?' names who, what, and asks why; loud enough; cause comes next"
+    },
+    {
+      "name": "script_rules",
+      "stage": "review",
+      "result": "pass",
+      "detail": "content rules ok; analyst line matches helpful_data (66% Buy step, Yahoo), information only"
+    },
+    {
+      "name": "voice (backup)",
+      "stage": "review",
+      "result": "warn",
+      "detail": "VOICE BACKUP USED: Chatterbox, Gemini failed after 3 requests (word/loud-tail mismatches); no clipped edge noted; script words unchanged; not listened to by ear here"
+    },
+    {
+      "name": "edit style E01",
+      "stage": "review",
+      "result": "warn",
+      "detail": "1 real photo/clip scene, style wants 3"
+    },
+    {
+      "name": "yt_checks",
+      "stage": "review",
+      "result": "warn",
+      "detail": "yt-human flagged spoken lines (76) and description (75), weakest burstiness; titles ok, tags ok"
+    },
+    {
+      "name": "cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "cover.jpg exists; cover_wide.jpg ok 1280x720 69 KB"
+    },
+    {
+      "name": "space_check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "worst scene 6 at 14.2% empty; shorts.py ok"
+    },
+    {
+      "name": "centered",
+      "stage": "review",
+      "result": "pass",
+      "detail": "axis x=535"
+    },
+    {
+      "name": "variety 13b",
+      "stage": "review",
+      "result": "warn",
+      "detail": "animations: char_chart_flat, char_analyst_glow, price_line (flat before glow, no repeats). But the same headline card layout is used in scenes 3 and 6"
+    },
+    {
+      "name": "13c script leads / nothing touches",
+      "stage": "review",
+      "result": "fail",
+      "detail": "Scene 2 (voice: 'Anthropic is the company behind the Claude chatbot') shows a flat-vector character price chart the voice is not talking about; editor-added chart. Total 3 chart pictures (hook chart, scene 2 board, scene 5 price line) is at the cap, no touching or cut-off seen"
+    },
+    {
+      "name": "loop",
+      "stage": "review",
+      "result": "pass",
+      "detail": "seam reads: '...So the real question is | Why did Anthropic stock drop 5.65%?' natural; comment question present"
+    },
+    {
+      "name": "layout: safe zone, caption band, no overlaps",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "6 scenes, 30 captions; captions in their own band y 1232-1382, clear of charts, cards and overlays"
+    },
+    {
+      "name": "hook (first 3 s)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "the hook's first sentence ends at 3.08 s (aim for 3.0 s or less)"
+    },
+    {
+      "name": "centering",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "everything centered on x=535 px (0.5 percent left of true center, column 142-928 px)"
+    },
+    {
+      "name": "animations fill the column",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every animation spans at least 88% of the safe column"
+    },
+    {
+      "name": "even gaps between elements",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no gap between stacked elements over 140 px"
+    },
+    {
+      "name": "empty space (max empty band)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "no empty band over 191 px"
+    },
+    {
+      "name": "voice and screen show the same number",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "4 spoken price/percent/amount numbers checked against the screen (±0.3 s)"
+    },
+    {
+      "name": "numbers traced to job data",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every number on screen and in the voiceover matches the job data"
+    },
+    {
+      "name": "prices match the chart",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "every price with cents matches a chart close"
+    },
+    {
+      "name": "visual change at least every 3 s",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "longest gap 2.5 s, from 21.9 s"
+    },
+    {
+      "name": "edit style E01 (Punchy news)",
+      "stage": "edit",
+      "result": "warn",
+      "detail": "1 scenes with a real photo or clip (style wants 3); log more in sources.json with role backdrop or chart_intro"
+    },
+    {
+      "name": "article screenshots",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "0 (max 2, 3 s each)"
+    },
+    {
+      "name": "length",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "29.2 s"
+    },
+    {
+      "name": "format F02 (Why did it move?)",
+      "stage": "edit",
+      "result": "pass",
+      "detail": "layout boxes, length and hook rules applied"
+    },
+    {
+      "name": "review: hook on screen 0-1.5 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "WHY -5.65% above the chart with ANT at 0.0, 0.5 and 1.5 s; spoken hook at 0.0 s"
+    },
+    {
+      "name": "review: hook cold read (10a, 10a2, 10b)",
+      "stage": "review",
+      "result": "pass",
+      "detail": "'Why did Anthropic stock drop 5.65%?' names who, what and the number; cause withheld on purpose (question hook)"
+    },
+    {
+      "name": "review: safe zone, centering",
+      "stage": "review",
+      "result": "pass",
+      "detail": "editor layout and centering checks pass; frames show everything inside the column"
+    },
+    {
+      "name": "review: captions legible",
+      "stage": "review",
+      "result": "warn",
+      "detail": "caption band is dark and readable, but in scene 2 (about 3-6 s) large light-grey ghost words (ANTHROPIC, claude chatbot, STOCK: ANT) sit right behind and under the caption band; text near text of similar tone"
+    },
+    {
+      "name": "review: no black or empty frames",
+      "stage": "review",
+      "result": "pass",
+      "detail": "none"
+    },
+    {
+      "name": "review: visual change every 3 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "longest gap 2.5 s"
+    },
+    {
+      "name": "review: length 25-45 s",
+      "stage": "review",
+      "result": "pass",
+      "detail": "25.9 s finished (29.2 s before the 1.13 speed-up); shorts.py ok"
+    },
+    {
+      "name": "review: voice above music",
+      "stage": "review",
+      "result": "pass",
+      "detail": "built-in mix targets voice -16 LUFS, music -28.5 LUFS ducked (about 12 dB); master -14.9 LUFS; not separately measurable on the finished file"
+    },
+    {
+      "name": "review: numbers match data",
+      "stage": "review",
+      "result": "pass",
+      "detail": "5.65%, 144.70/$145, 153, 7.9% off high, 66% buy (pct_buy 66 in helpful_data) all trace to topic.json; edit checks pass. Note: 89% rate buy or strong buy, 66% is the plain 'Buy' step"
+    },
+    {
+      "name": "review: format F02 beats/layout",
+      "stage": "review",
+      "result": "pass",
+      "detail": "6 beats, layout boxes applied; hook hit 3.08 s (editor warn, 3.0 s aim)"
+    },
+    {
+      "name": "review: publish.py --check",
+      "stage": "review",
+      "result": "pass",
+      "detail": "ok"
+    },
+    {
+      "name": "review: script_rules.py",
+      "stage": "review",
+      "result": "pass",
+      "detail": "content rules ok"
+    },
+    {
+      "name": "review: yt_checks",
+      "stage": "review",
+      "result": "warn",
+      "detail": "yt-human flags the spoken lines (76) and description (75) for low burstiness; titles and tags ok"
+    },
+    {
+      "name": "review: cover",
+      "stage": "review",
+      "result": "pass",
+      "detail": "cover.jpg exists, picked from hook frame 2.5 s; cover_wide.jpg ok (1280x720, 69 KB)"
+    },
+    {
+      "name": "review: filled screen (space_check)",
+      "stage": "review",
+      "result": "pass",
+      "detail": "worst scene 6 at 14.2% empty; no top blank or gap warnings"
+    },
+    {
+      "name": "review: variety (13b)",
+      "stage": "review",
+      "result": "pass",
+      "detail": "char_chart_flat, char_analyst_glow, price_line; flat before glow, no repeats"
+    },
+    {
+      "name": "review: 13c script leads, chart count",
+      "stage": "review",
+      "result": "fail",
+      "detail": "Scene 2 (voice: 'Anthropic is the company behind the Claude chatbot') still shows an editor-added flat-vector chart character with a $145 -5.65% board and a drawing price line, under the CLAUDE card. The voice is not talking about a chart, so it breaks 'visuals follow the script'. The claimed fix did not take effect in this render. Total chart pictures are 3 (hook chart, scene 2 character chart, scene 5 price line), at the cap but one is unjustified"
+    },
+    {
+      "name": "review: voice",
+      "stage": "review",
+      "result": "warn",
+      "detail": "VOICE BACKUP USED: Chatterbox after Gemini quota/word-check failed (3 requests). Voice is a backup, not #1; no narration 'unverified' notes found. Not a fail"
+    },
+    {
+      "name": "review: edit style E01",
+      "stage": "review",
+      "result": "warn",
+      "detail": "only 1 scene with a real photo or clip (style wants 3)"
+    },
+    {
+      "name": "review: scene 2 opening",
+      "stage": "review",
+      "result": "warn",
+      "detail": "first ~0.7 s of scene 2 is only the small ANTHROPIC kicker over a ghost-word backdrop; the visual arrives late"
+    },
+    {
+      "name": "review: repeated layout",
+      "stage": "review",
+      "result": "warn",
+      "detail": "scenes 3 and 6 use the same headline card layout and text (CHAT TITLES SHARED, same cutout headline)"
+    }
+  ],
   "created_at": "2027-01-01T21:33:26Z",
-  "updated_at": "2027-01-01T21:38:08Z",
+  "updated_at": "2027-01-01T22:02:29Z",
   "timestamps": {
     "research_done": "2027-01-01T21:38:08Z",
-    "script_queued": "2027-01-01T21:38:08Z"
+    "script_queued": "2027-01-01T21:38:08Z",
+    "build_started": "2027-01-01T21:41:40Z",
+    "edit_running": "2027-01-01T21:59:55Z",
+    "edit_failed": "2027-01-01T21:45:18Z",
+    "edit_done": "2027-01-01T22:00:44Z",
+    "review_failed": "2027-01-01T22:02:27Z"
   }
 }

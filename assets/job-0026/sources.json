@@ -1,0 +1,202 @@
+[
+  {
+    "file": "assets/job-0026/chart_ANT_2026-12-01_2026-12-31.mp4",
+    "asset": "chart:chart_ANT_2026-12-01_2026-12-31.mp4",
+    "type": "price chart",
+    "source": "generated",
+    "data_source": "Yahoo Finance via yfinance",
+    "data_file": "chart_ANT_2026-12-01_2026-12-31.prices.csv",
+    "sample_data": false,
+    "license": "own work",
+    "credit_required": false,
+    "created_at": "2027-01-01T21:43:35+00:00"
+  },
+  {
+    "source": "generated",
+    "source_url": null,
+    "author": null,
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2027-01-01T21:43:47Z",
+    "file": "assets/job-0026/chart_ANT_2026-12-01_2026-12-31.mp4",
+    "scene": 1,
+    "role": "main",
+    "modified": "price chart, green up red down",
+    "data_source": "Yahoo Finance via yfinance daily bars Dec 1-31 2026, latest bar Dec 31 close 144.70"
+  },
+  {
+    "source": "generated",
+    "source_url": null,
+    "author": null,
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2027-01-01T21:43:47Z",
+    "file": "assets/job-0026/card_anthropic.png",
+    "scene": 2,
+    "role": "backdrop",
+    "modified": "own themed title card, warm orange look, no logo",
+    "data_source": "topic.json"
+  },
+  {
+    "source": "generated",
+    "source_url": null,
+    "author": null,
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2027-01-01T21:43:47Z",
+    "file": "assets/job-0026/card_chat_titles.png",
+    "scene": 3,
+    "role": "spotlight",
+    "modified": "own themed card chat titles to tracker",
+    "data_source": "topic.json (Yahoo Finance, Dec 31)"
+  },
+  {
+    "asset": "music",
+    "type": "music",
+    "file": "assets/job-0026/music.wav",
+    "scene": null,
+    "source": "incompetech.com (Kevin MacLeod)",
+    "source_url": "https://incompetech.com/music/royalty-free/music.html",
+    "download_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Disco%20Medusae.mp3",
+    "title": "Disco Medusae",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_required": true,
+    "credit_line": "\"Disco Medusae\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttps://creativecommons.org/licenses/by/4.0/ (cut to 31.2 s from 3.0 s, faded out, level matched)",
+    "commercial_use": true,
+    "isrc": "USUAN1500041",
+    "feels": [
+      "bright",
+      "grooving"
+    ],
+    "collection": "Disco and Lounge",
+    "bpm": 115.0,
+    "instruments": "percussion, bass, synths, clavinet, guitar",
+    "mood": "curious",
+    "track_seconds": 221.0,
+    "seconds": 31.239,
+    "start_in_track": 3.0,
+    "modified": "cut to 31.2 s from 3.0 s, faded out, level matched",
+    "downloaded_at": "2027-01-01T21:43:49Z",
+    "content_id_note": "Kevin MacLeod does not use Content ID. If a claim appears, dispute it citing CC BY 4.0 and this credit line, and add the track to templates/music-blocklist.json."
+  },
+  {
+    "source": "generated",
+    "source_url": null,
+    "author": null,
+    "license": "own work",
+    "license_url": null,
+    "credit_required": false,
+    "credit_line": null,
+    "real_person": null,
+    "date_taken": null,
+    "downloaded_at": "2027-01-01T22:10:00Z",
+    "file": "assets/job-0026/card_trust.png",
+    "scene": 6,
+    "role": "spotlight",
+    "modified": "own themed card: will users trust it again",
+    "data_source": "script"
+  },
+  {
+    "asset": "narration",
+    "type": "voiceover",
+    "tool": "Chatterbox TTS (Resemble AI) with a Kokoro-made reference voice",
+    "source": "https://github.com/resemble-ai/chatterbox",
+    "license": "MIT (Chatterbox code and weights); reference voice from Kokoro-82M, Apache-2.0",
+    "commercial_use": true,
+    "credit_required": false,
+    "synthetic_voice": true,
+    "file": "narration.wav",
+    "voice": "default",
+    "engine": "chatterbox"
+  },
+  {
+    "asset": "editor-cards",
+    "file": "output/job-0026.mp4",
+    "source": "generated",
+    "license": "own work",
+    "credit_required": false,
+    "scenes": [
+      {
+        "scene": 2,
+        "visual": "stat",
+        "data_source": "Anthropic (company)"
+      },
+      {
+        "scene": 3,
+        "visual": "headline",
+        "data_source": "Yahoo Finance, Dec 31"
+      },
+      {
+        "scene": 4,
+        "visual": "stat",
+        "data_source": "Yahoo Finance analyst ratings"
+      },
+      {
+        "scene": 5,
+        "visual": "stat",
+        "data_source": "Yahoo Finance (yfinance daily closes, Dec 1 to Dec 31)"
+      },
+      {
+        "scene": 6,
+        "visual": "headline",
+        "data_source": "Yahoo Finance, Dec 31"
+      }
+    ]
+  },
+  {
+    "asset": "editor-sfx",
+    "file": null,
+    "source": "generated",
+    "type": "sound effects",
+    "license": "own work (synthesized: sine-sweep hits, filtered-noise whooshes)",
+    "credit_required": false,
+    "events": [
+      {
+        "time": 0.0,
+        "sound": "hit"
+      },
+      {
+        "time": 3.296,
+        "sound": "whoosh"
+      },
+      {
+        "time": 5.966,
+        "sound": "whoosh"
+      },
+      {
+        "time": 12.307,
+        "sound": "whoosh"
+      },
+      {
+        "time": 13.127,
+        "sound": "hit"
+      },
+      {
+        "time": 16.289,
+        "sound": "whoosh"
+      },
+      {
+        "time": 16.949,
+        "sound": "hit"
+      },
+      {
+        "time": 21.664,
+        "sound": "whoosh"
+      }
+    ]
+  }
+]
