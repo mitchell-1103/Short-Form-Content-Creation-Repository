@@ -428,12 +428,21 @@ BUSINESS_TALK = re.compile(r"\b(?:sales|revenues?|profits?|earnings|income|custo
                            r"costs?|layoffs?|employees|staff|market share|rivals?)\b", re.I)
 
 
+MOVE_TALK = re.compile(r"\b(?:rose|rise[sn]?|rising|fell|fall(?:s|ing|en)?|drop(?:s|ped|ping)?|jump(?:s|ed|ing)?|slid|slide[s]?|sliding|sank|sink(?:s|ing)?|"
+                       r"surg(?:e|es|ed|ing)|plung(?:e|es|ed|ing)|tumbl(?:e|es|ed|ing)|climb(?:s|ed|ing)?|gain(?:s|ed|ing)?|lost|los(?:e|es|ing)|"
+                       r"slip(?:s|ped|ping)?|soar(?:s|ed|ing)?|crash(?:es|ed|ing)?|tank(?:s|ed|ing)?|rall(?:y|ies|ied)|dip(?:s|ped|ping)?|"
+                       r"mov(?:e|es|ed|ing)|higher|lower|peak(?:s|ed)?|bounc(?:e|es|ed|ing))\b|\d\s?(?:%|percent)", re.I)
+
+
 def voice_is_about_price(voice: str, topic: dict | None = None) -> bool:
     """A chart picture (flat vector chart, glow sketch chart, glowing price line) only runs while the voice is about the
     stock's price or its move (Mitch, 2026-12-25 permanent: visuals follow what is being said, never added to fill space).
     Nike job-0012 (2026-12-26): scene 4 said "Sales dropped 11% last quarter..." and showed the stock's price chart.
-    True when the voice says stock/price/dollars or the story's own move percent; False when it talks about the company's
-    business (sales, revenue, customers, rivals...) without any of those; a plain "it rose" stays True."""
+    Anthropic job-0026 (2027-01-01): scene 2 said "Anthropic is the company behind the Claude chatbot." and got a price chart,
+    the reviewer failed it and nothing was published: a voice that says nothing about price or a move gets NO chart.
+    True only on positive evidence: the voice says stock/price/dollars, the story's own move percent, a percent, or a
+    movement verb (rose, fell, slid, jumped...), and the first clause is not about the company's business (sales, rivals...)
+    unless it also names the stock or price."""
     voice = voice or ""
     if PRICE_TALK.search(voice):
         return True
@@ -444,7 +453,7 @@ def voice_is_about_price(voice: str, topic: dict | None = None) -> bool:
     except (TypeError, ValueError):
         pass
     first = re.split(r"[,.;:!?]", voice, maxsplit=1)[0]   # what the scene is about is its first clause ("Sales dropped 11%")
-    return not BUSINESS_TALK.search(first)
+    return bool(MOVE_TALK.search(voice)) and not BUSINESS_TALK.search(first)
 
 
 def choose(voice: str, topic: dict | None, price: float | None, have_closes: bool, prev: str | None,
