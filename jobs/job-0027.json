@@ -245,6 +245,11 @@
       "time": "2027-01-01T23:33:55Z",
       "level": "info",
       "message": "Cover set from assets/job-0027/cover.jpg"
+    },
+    {
+      "time": "2027-01-02T01:35:54Z",
+      "level": "warning",
+      "message": "Freshness check could not read a price (ModuleNotFoundError); kept as scheduled"
     }
   ],
   "checks": [
@@ -471,7 +476,7 @@
     }
   ],
   "created_at": "2027-01-01T23:06:26Z",
-  "updated_at": "2027-01-01T23:33:55Z",
+  "updated_at": "2027-01-02T01:35:54Z",
   "timestamps": {
     "research_done": "2027-01-01T23:12:47Z",
     "script_queued": "2027-01-01T23:12:47Z",
