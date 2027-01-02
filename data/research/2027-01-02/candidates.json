@@ -1,0 +1,704 @@
+{
+ "generated_as_of_et": "2027-01-02T12:00:00-05:00",
+ "data_as_of_et": "2026-12-31T16:00:00-05:00",
+ "note": "Close of Thu 2026-12-31 (Jan 1 market holiday, Jan 2 Saturday, so it is the latest official close; not today's move). Finnhub key not set: news from Yahoo Finance feed only (news via yfinance).",
+ "news_source": "Finnhub unavailable (no key); Yahoo Finance news via yfinance",
+ "candidates": [
+  {
+   "company": "Take-Two Interactive (maker of Grand Theft Auto)",
+   "ticker": "TTWO",
+   "move_percent": -0.45,
+   "price": 204.85,
+   "as_of_et": "2026-12-31T16:00:00-05:00",
+   "extra": {
+    "ytd_percent": -20.0,
+    "one_month_percent": -14.92,
+    "from_high_percent": -20.7,
+    "close_2025": 256.03
+   },
+   "cause": "Stock drifting lower in the weeks around the Grand Theft Auto VI launch; no single cause for the slide found. Launch figures (32.5M pre-orders, about $3.79B first-day retail sales) come from one outlet only.",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "Take-Two Interactive Software (TTWO) After GTA VI Launch, Is The Valuation Already Priced In?",
+     "outlet": "Simply Wall St.",
+     "date": "2026-12-30"
+    },
+    {
+     "headline": "How Much Further Could Take-Two Stock Fall?",
+     "outlet": "Trefis",
+     "date": "2027-01-01"
+    },
+    {
+     "headline": "Grand Theft Auto VI Sales Won't Decide Take-Two Stock",
+     "outlet": "Trefis",
+     "date": "2027-01-01"
+    }
+   ],
+   "hook_idea": "Grand Theft Auto VI is out, and the company behind it is still down 20% this year.",
+   "visual_idea": "Price line from the 2025 close to now with a GTA VI card; pre-order number card (only if a second source confirms).",
+   "story_type": "hype",
+   "risks": "Launch numbers single-sourced: verify before script or leave out. Stock cause unconfirmed, say so. Hype link to GTA VI is sourced (two outlets). Jargon to translate: pre-orders ok, net bookings, valuation priced in.",
+   "returning_viewer_angle": "Series: 'Hype vs stock'; sequel when Take-Two reports earnings later in January (Barchart).",
+   "search_keyword": "GTA 6 Take-Two stock",
+   "helpful_data": {
+    "analysts_now": "3 strong buy, 25 buy, 0 hold, 0 sell, 1 strong sell (Yahoo Finance, 2027-01-02)",
+    "analysts_month_ago": "3 strong buy, 25 buy, 1 strong sell (Yahoo, same table, -1m)",
+    "price_target": "average 290.55, low 170, high 350 (Yahoo, 29 analysts); change vs month ago unverified",
+    "valuation_vs_own_avg": "unverified",
+    "similar_past_moves": "unverified"
+   },
+   "scores": {
+    "hook": 20,
+    "recency": 16,
+    "curiosity": 12,
+    "audience": 10,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 5
+   },
+   "total_score": 84,
+   "rejected": false,
+   "rejected_reason": null,
+   "rank": 1,
+   "format_id": "F04-hype-tie-in",
+   "format_reason": "Hype tie-in fits: 30-40 s window, story type hype, 6 beats covered by the candidate's data",
+   "est_spoken_s": 32,
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 35
+   },
+   "alternatives": [
+    {
+     "format_id": "F08-myth-buster",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F01-shock-number",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F09-what-if-you-held",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "company": "Strategy (Michael Saylor's Bitcoin-buying company)",
+   "ticker": "MSTR",
+   "move_percent": 2.69,
+   "price": 64.1,
+   "as_of_et": "2026-12-31T16:00:00-05:00",
+   "extra": {
+    "ytd_percent": -57.8,
+    "from_high_percent": -67.3,
+    "high": 195.94,
+    "high_date": "2026-05-11",
+    "five_day_percent": 4.38
+   },
+   "cause": "Bitcoin's slide this year (down about 45% per Simply Wall St) weighed on the stock; Strategy quietly paused Bitcoin purchases in December per one outlet.",
+   "cause_confirmed": true,
+   "sources": [
+    {
+     "headline": "'I Buy Bitcoin on Every Floor,' Says Michael Saylor. Strategy Stock Plunged 58% in 2026 as Bitcoin's Slide Weighed on MSTR",
+     "outlet": "24/7 Wall St.",
+     "date": "2027-01-01"
+    },
+    {
+     "headline": "Is Strategy (MSTR) A Bargain After Bitcoin's 45% Slide?",
+     "outlet": "Simply Wall St.",
+     "date": "2027-01-01"
+    },
+    {
+     "headline": "Strategy and Robinhood Markets Are Down 40%+ From Their Highs",
+     "outlet": "TIKR",
+     "date": "2026-12-31"
+    }
+   ],
+   "hook_idea": "He says he buys Bitcoin on every dip, so why did his company's stock lose 58% this year?",
+   "visual_idea": "Line from $152 to $64 with the $196 May peak marked; Saylor quote as a headline card.",
+   "story_type": "round_trip",
+   "risks": "The December pause in purchases is from one outlet: verify or label. Must say 'Michael Saylor' in full. 'Bargain' headlines read as advice: do not use. Crypto topics carry tip risk.",
+   "returning_viewer_angle": "Series: 'Big names down for 2026' with Robinhood and Coinbase as follow-ups.",
+   "search_keyword": "Strategy MSTR Saylor Bitcoin",
+   "helpful_data": {
+    "analysts_now": "2 strong buy, 13 buy, 1 hold (Yahoo, 2027-01-02)",
+    "analysts_month_ago": "2 strong buy, 13 buy, 1 sell (Yahoo)",
+    "price_target": "average 204.67, low 75, high 435 (Yahoo, 15 analysts)",
+    "valuation_vs_own_avg": "unverified",
+    "similar_past_moves": "unverified"
+   },
+   "scores": {
+    "hook": 21,
+    "recency": 16,
+    "curiosity": 13,
+    "audience": 7,
+    "visual": 9,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 4
+   },
+   "total_score": 83,
+   "rejected": false,
+   "rejected_reason": null,
+   "rank": 2,
+   "format_id": "F06-back-where-it-started",
+   "format_reason": "Round trip: price vs its own earlier level (2025 close or the peak), both from the feed.",
+   "est_spoken_s": 38,
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+   },
+   "alternatives": [
+    {
+     "format_id": "F01-shock-number",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F09-what-if-you-held",
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "inventory": {
+    "comparison": true,
+    "headlines": 3
+   }
+  },
+  {
+   "company": "Robinhood (the trading app)",
+   "ticker": "HOOD",
+   "move_percent": -0.46,
+   "price": 69.96,
+   "as_of_et": "2026-12-31T16:00:00-05:00",
+   "extra": {
+    "ytd_percent": -38.1,
+    "five_day_percent": -7.66,
+    "from_high_percent": -43.9,
+    "high": 124.72,
+    "high_date": "2026-09-03"
+   },
+   "cause": "Crypto slump hit the app's trading revenue; first yearly decline in 4 years. Meanwhile Robinhood runs the Trump Accounts that Elon Musk's SpaceX topped up with shares.",
+   "cause_confirmed": true,
+   "sources": [
+    {
+     "headline": "Robinhood Stock Fell 38% in 2026, and Its Weekend Trading Still Isn't Here",
+     "outlet": "24/7 Wall St.",
+     "date": "2027-01-02"
+    },
+    {
+     "headline": "Robinhood Is the Broker Behind Trump Accounts, Now at $13 Billion After Musk's SpaceX Gift",
+     "outlet": "TIKR",
+     "date": "2027-01-01"
+    },
+    {
+     "headline": "HOOD Stock Headed For Its First Annual Decline In 4 Years",
+     "outlet": "Stocktwits",
+     "date": "2026-12-31"
+    }
+   ],
+   "hook_idea": "Robinhood just got two SpaceX shares into millions of accounts, but its own stock fell 38% this year.",
+   "visual_idea": "Phone-app style card with '2 SpaceX shares' and the 2026 price line.",
+   "story_type": "round_trip",
+   "risks": "Trump Accounts details (counts 9.2M vs 14M) differ by outlet: pick one sourced number. Political topic: stay neutral. Explain 'Trump Accounts' in a few words.",
+   "returning_viewer_angle": "Follow-up: weekend trading launch.",
+   "search_keyword": "Robinhood stock Trump Accounts",
+   "helpful_data": {
+    "analysts_now": "6 strong buy, 21 buy, 7 hold, 0 sell, 1 strong sell (Yahoo)",
+    "analysts_month_ago": "6 strong buy, 20 buy, 6 hold, 1 sell (Yahoo)",
+    "price_target": "average 113.88 (Yahoo, 33 analysts); Goldman target $97 (Stocktwits, 2026-12-31)",
+    "valuation_vs_own_avg": "unverified",
+    "similar_past_moves": "unverified"
+   },
+   "scores": {
+    "hook": 19,
+    "recency": 16,
+    "curiosity": 11,
+    "audience": 9,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 3,
+    "followup": 4
+   },
+   "total_score": 80,
+   "rejected": false,
+   "rejected_reason": null,
+   "rank": 3,
+   "format_id": "F03-good-news-bad-stock",
+   "format_reason": "Good news, bad stock: a positive story beside a falling share price.",
+   "est_spoken_s": 32,
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+   },
+   "alternatives": [
+    {
+     "format_id": "F01-shock-number",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F09-what-if-you-held",
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "inventory": {
+    "comparison": true,
+    "headlines": 3
+   }
+  },
+  {
+   "company": "Micron (computer memory chips)",
+   "ticker": "MU",
+   "move_percent": -2.61,
+   "price": 680.03,
+   "as_of_et": "2026-12-31T16:00:00-05:00",
+   "extra": {
+    "ytd_percent": 138.5,
+    "five_day_percent": -11.8,
+    "from_high_percent": -43.9,
+    "high": 1212.94,
+    "high_date": "2026-06-25"
+   },
+   "cause": "Fell 9.8% from Dec 22 to Dec 30 (Trefis); reason for the drop not confirmed (market vs sector split analysed, no company news).",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "Micron Fell Nearly 10% By December 30: Market, Sector Or Micron?",
+     "outlet": "Trefis",
+     "date": "2027-01-02"
+    },
+    {
+     "headline": "Tech's Biggest Non-Mag 7 Stocks 'Trounced the MAG7' in 2026... Micron and Sandisk",
+     "outlet": "TIKR",
+     "date": "2027-01-02"
+    }
+   ],
+   "hook_idea": "Micron more than doubled this year, yet it is 44% below its own June peak.",
+   "visual_idea": "Line up to $1,213 then back to $680 with both labels.",
+   "story_type": "round_trip",
+   "risks": "Cause unconfirmed; 'memory chip' and 'Magnificent 7' need plain explanations. Lower audience familiarity.",
+   "returning_viewer_angle": "Series: 'Big moves of 2026'.",
+   "search_keyword": "Micron stock",
+   "helpful_data": {
+    "analysts_now": "9 strong buy, 33 buy, 6 hold (Yahoo)",
+    "analysts_month_ago": "8 strong buy, 36 buy, 5 hold (Yahoo)",
+    "price_target": "average 1249.31, low 361, high 2000 (Yahoo, 45 analysts)",
+    "valuation_vs_own_avg": "unverified",
+    "similar_past_moves": "unverified"
+   },
+   "scores": {
+    "hook": 20,
+    "recency": 14,
+    "curiosity": 12,
+    "audience": 6,
+    "visual": 9,
+    "freshness": 10,
+    "competition": 4,
+    "followup": 4
+   },
+   "total_score": 79,
+   "rejected": false,
+   "rejected_reason": null,
+   "rank": 4,
+   "format_id": "F06-back-where-it-started",
+   "format_reason": "Round trip: price vs its own earlier level (2025 close or the peak), both from the feed.",
+   "est_spoken_s": 38,
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+   },
+   "alternatives": [
+    {
+     "format_id": "F01-shock-number",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F09-what-if-you-held",
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "inventory": {
+    "comparison": true,
+    "headlines": 2
+   }
+  },
+  {
+   "company": "Nvidia",
+   "ticker": "NVDA",
+   "move_percent": -1.33,
+   "price": 134.85,
+   "as_of_et": "2026-12-31T16:00:00-05:00",
+   "extra": {
+    "ytd_percent": -27.4,
+    "from_high_percent": -43.5,
+    "covered": "job-0027 on 2027-01-01"
+   },
+   "cause": "Law tightening China's access to advanced US AI chips took effect Saturday Jan 2 (Reuters). The Dec 31 close predates it, so the move is not caused by it.",
+   "cause_confirmed": true,
+   "sources": [
+    {
+     "headline": "US restricts China's access to AI chips following Nvidia scandal",
+     "outlet": "Reuters",
+     "date": "2027-01-02"
+    },
+    {
+     "headline": "Chip export bill becomes law, boxing in Nvidia and other tech companies",
+     "outlet": "Yahoo Finance",
+     "date": "2027-01-02"
+    }
+   ],
+   "hook_idea": "A new US law just limited who can buy Nvidia's best AI chips.",
+   "visual_idea": "Headline cutout plus price line, stock at $134.85 vs $238.86 high (Oct 6).",
+   "story_type": "breaking",
+   "risks": "Covered yesterday (job-0027). Price effect of the law is not yet in the data: do not claim one. Reuters piece mentions an 'Nvidia scandal' we have no details on: verify before use.",
+   "returning_viewer_angle": "Follow-up to the Jan 1 Nvidia video: what the law changes.",
+   "search_keyword": "Nvidia China chip law",
+   "helpful_data": {
+    "unverified": "analyst counts, targets, history not gathered"
+   },
+   "scores": {
+    "hook": 19,
+    "recency": 20,
+    "curiosity": 11,
+    "audience": 8,
+    "visual": 6,
+    "freshness": 2,
+    "competition": 2,
+    "followup": 4
+   },
+   "total_score": 72,
+   "rejected": false,
+   "rejected_reason": null,
+   "rank": 5,
+   "format_id": "F02-why-did-it-move",
+   "format_reason": "Why did it move: one clear cause, a Reuters-sourced law.",
+   "est_spoken_s": 32,
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 32
+   },
+   "alternatives": [
+    {
+     "format_id": "F01-shock-number",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F09-what-if-you-held",
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "inventory": {
+    "comparison": true,
+    "headlines": 2
+   }
+  },
+  {
+   "company": "Salesforce",
+   "ticker": "CRM",
+   "move_percent": -0.27,
+   "price": 152.53,
+   "as_of_et": "2026-12-31T16:00:00-05:00",
+   "extra": {
+    "ytd_percent": -41.9,
+    "from_high_percent": -42.1
+   },
+   "cause": "Down 16.6% since last earnings report (Zacks); cause of the year's slide not confirmed.",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "Why Is Salesforce (CRM) Down 16.6% Since Last Earnings Report?",
+     "outlet": "Zacks",
+     "date": "2027-01-01"
+    },
+    {
+     "headline": "Salesforce Is Down 42% From Its September High",
+     "outlet": "TIKR",
+     "date": "2027-01-01"
+    }
+   ],
+   "hook_idea": "Salesforce lost 42% of its value in 2026.",
+   "visual_idea": "Year line chart with the January peak.",
+   "story_type": "big_move",
+   "risks": "Business software is jargon heavy and unfamiliar to 15-30 viewers; cause unconfirmed; TIKR headline says 'get back to $260'.",
+   "returning_viewer_angle": "Weak.",
+   "search_keyword": "Salesforce stock",
+   "helpful_data": {
+    "unverified": "not gathered"
+   },
+   "scores": {
+    "hook": 16,
+    "recency": 10,
+    "curiosity": 8,
+    "audience": 3,
+    "visual": 8,
+    "freshness": 10,
+    "competition": 4,
+    "followup": 3
+   },
+   "total_score": 62,
+   "rejected": false,
+   "rejected_reason": null,
+   "rank": 6,
+   "format_id": "F01-shock-number",
+   "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+   "est_spoken_s": 32,
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 30
+   },
+   "alternatives": [
+    {
+     "format_id": "F02-why-did-it-move",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F08-myth-buster",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "company": "Snap (Snapchat)",
+   "ticker": "SNAP",
+   "move_percent": -4.07,
+   "price": 5.66,
+   "as_of_et": "2026-12-31T16:00:00-05:00",
+   "extra": {
+    "ytd_percent": -30.38,
+    "covered": "job-0024 on 2026-12-31"
+   },
+   "cause": "Agreed to pay up to $500 million to settle teen safety claims with US states, and to add teen limits.",
+   "cause_confirmed": true,
+   "sources": [
+    {
+     "headline": "Snap Agrees To Make Changes To Protect Teen Users As Part Settlement Worth Hundreds of Millions",
+     "outlet": "Yahoo Finance",
+     "date": "2026-12-31"
+    },
+    {
+     "headline": "Snap's Teen Safety Settlement Likely to Have Limited Financial Impact, B. Riley Says",
+     "outlet": "Yahoo Finance",
+     "date": "2026-12-31"
+    }
+   ],
+   "hook_idea": "Snapchat will pay up to $500 million over how it treated teens.",
+   "visual_idea": "Settlement headline card plus price line.",
+   "story_type": "big_move",
+   "risks": "Same company and story as job-0024 (Dec 31), inside the 14-day window; Dec 31 close differs from stock's earlier +6% day (TIKR) so numbers need care.",
+   "returning_viewer_angle": "Repeat, low.",
+   "search_keyword": "Snapchat settlement",
+   "helpful_data": {
+    "unverified": "not gathered"
+   },
+   "scores": {
+    "hook": 14,
+    "recency": 12,
+    "curiosity": 7,
+    "audience": 9,
+    "visual": 6,
+    "freshness": 0,
+    "competition": 3,
+    "followup": 2
+   },
+   "total_score": 53,
+   "rejected": false,
+   "rejected_reason": null,
+   "rank": 7,
+   "format_id": "F01-shock-number",
+   "format_reason": "Shock number fits: 27-34 s window, story type big_move, 6 beats covered by the candidate's data",
+   "est_spoken_s": 32,
+   "format_fit": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+     "4 beats can show a photo or card, 0 found so far (the asset finder fills the rest with themed cards, never generic stock)"
+    ],
+    "est_length_s": 30
+   },
+   "alternatives": [
+    {
+     "format_id": "F02-why-did-it-move",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F08-myth-buster",
+     "ok": true,
+     "issues": []
+    },
+    {
+     "format_id": "F04-hype-tie-in",
+     "ok": true,
+     "issues": []
+    }
+   ]
+  },
+  {
+   "company": "Coinbase",
+   "ticker": "COIN",
+   "move_percent": 1.24,
+   "price": 94.46,
+   "as_of_et": "2026-12-31T16:00:00-05:00",
+   "cause": "Analyst price-target story.",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "Coinbase Fell By Nearly 60% in 12 Months: This Wainwright Analyst Predicts 190% Gains",
+     "outlet": "24/7 Wall St.",
+     "date": "2027-01-01"
+    }
+   ],
+   "hook_idea": "n/a",
+   "visual_idea": "n/a",
+   "risks": "Advice risk.",
+   "rejected": true,
+   "rejected_reason": "Fails filter c: the story only works as a buy call (analyst predicts 190% gains); also covered in job-0017 on 2026-12-27.",
+   "scores": {
+    "hook": 0,
+    "recency": 0,
+    "curiosity": 0,
+    "audience": 0,
+    "visual": 0,
+    "freshness": 0,
+    "competition": 0,
+    "followup": 0
+   },
+   "total_score": 0,
+   "rank": 8,
+   "format_id": null,
+   "format_reason": null
+  },
+  {
+   "company": "Intel",
+   "ticker": "INTC",
+   "move_percent": -1.86,
+   "price": 55.52,
+   "as_of_et": "2026-12-31T16:00:00-05:00",
+   "cause": "unknown",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "Intel Is Down 61% From Its June High. What Will It Take to Get Back to $140?",
+     "outlet": "TIKR",
+     "date": "2027-01-01"
+    }
+   ],
+   "hook_idea": "n/a",
+   "visual_idea": "n/a",
+   "risks": "",
+   "rejected": true,
+   "rejected_reason": "Fails filter a: no reliable source for a cause; only a hypothetical 'what will it take to get back to $140' headline.",
+   "scores": {
+    "hook": 0,
+    "recency": 0,
+    "curiosity": 0,
+    "audience": 0,
+    "visual": 0,
+    "freshness": 0,
+    "competition": 0,
+    "followup": 0
+   },
+   "total_score": 0,
+   "rank": 9,
+   "format_id": null,
+   "format_reason": null
+  },
+  {
+   "company": "Super Micro Computer vs Micron",
+   "ticker": "SMCI",
+   "move_percent": -1.61,
+   "price": 25.65,
+   "as_of_et": "2026-12-31T16:00:00-05:00",
+   "cause": "unknown",
+   "cause_confirmed": false,
+   "sources": [
+    {
+     "headline": "Super Micro Computer Fell 12% in 2026 While Micron Rose 138%: Which Is the Better Buy?",
+     "outlet": "TIKR",
+     "date": "2027-01-02"
+    }
+   ],
+   "hook_idea": "n/a",
+   "visual_idea": "n/a",
+   "risks": "'Better Buy' framing is advice.",
+   "rejected": true,
+   "rejected_reason": "Fails filter d: Micron vs Super Micro Computer names are too easy to confuse, and a versus story does not fit in 25-45 s without a stranger-test failure; no cause for Super Micro's drop (-6.39% in 5 days).",
+   "scores": {
+    "hook": 0,
+    "recency": 0,
+    "curiosity": 0,
+    "audience": 0,
+    "visual": 0,
+    "freshness": 0,
+    "competition": 0,
+    "followup": 0
+   },
+   "total_score": 0,
+   "rank": 10,
+   "format_id": null,
+   "format_reason": null
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "job-0028",
+  "topic": "Research 2027-01-02",
+  "stage": "research",
+  "status": "awaiting",
+  "inputs": {
+    "research_date": "2027-01-02"
+  },
+  "outputs": {
+    "candidates": "data/research/2027-01-02/candidates.json",
+    "github_issue": 261
+  },
+  "logs": [
+    {
+      "time": "2027-01-02T12:00:00-05:00",
+      "message": "Research started; Finnhub key not set, news unavailable"
+    },
+    {
+      "time": "2027-01-02T12:05:00-05:00",
+      "message": "Gathered 10 candidates from yfinance (latest close 2026-12-31); filters applied; 3 rejected"
+    },
+    {
+      "time": "2027-01-02T12:30:00-05:00",
+      "message": "Saved candidates.json; awaiting the user's pick"
+    },
+    {
+      "time": "2027-01-02T18:05:48Z",
+      "level": "info",
+      "message": "Pick requested on GitHub issue #261"
+    }
+  ],
+  "checks": [],
+  "created_at": "2027-01-02T12:00:00-05:00",
+  "updated_at": "2027-01-02T18:05:48Z"
+}
