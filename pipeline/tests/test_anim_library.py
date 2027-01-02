@@ -205,6 +205,15 @@ def test_a_chart_only_runs_while_the_voice_is_about_the_price():
     assert lib.voice_is_about_price("In a single day, it slid from 34 to 32 dollars.", t)
     assert lib.voice_is_about_price("Nike fell 6.65% today.", t)
     assert lib.voice_is_about_price("Sales jumped, and the stock fell 6.65% anyway.", t)
+    # job-0026 (2027-01-01): a voice with no price talk and no move gets no chart, whatever else is said
+    for line in ("Anthropic is the company behind the Claude chatbot.",
+                 "Claude's desktop app sent private chat titles to an outside tracker. Anthropic confirmed it late Thursday.",
+                 "The company makes the Claude chatbot."):
+        assert not lib.voice_is_about_price(line, t), line
+        assert lib.choose(line, t, 145.0, True, None, "x") in (None, *lib.SCENES) and \
+            lib.choose(line, t, 145.0, True, None, "x") not in ("price_line", *lib.CHAR_CHART)
+    assert lib.voice_is_about_price("It slid from 153 to 145 dollars, 7.9% off its high.", t)
+    assert lib.voice_is_about_price("Then it dropped hard.", t)
 
 
 # ---- HyperFrames headline cutout entrances
