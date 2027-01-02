@@ -66,6 +66,7 @@ jobs:
       - name: Freshness check (a scheduled video whose stock moved 3% or more is taken back, rebuilt below)
         run: |
           python -m pip install -q -r pipeline/requirements-publish.txt || true
+          python -m pip install -q "yfinance>=0.2.50" || true   # the price check reads yfinance (2027-01-02: ModuleNotFoundError, so it never could take a video back)
           python pipeline/issuebot.py auto-fresh || echo "::warning::freshness check could not run"
       - name: Save the freshness result
         run: tools/state.sh save "Auto daily freshness check" || true
